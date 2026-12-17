@@ -135,10 +135,10 @@ Severity: **P0** breaks core function, **P1** serious, **P2** should fix, **P3**
 |---|---|---|---|---|---|---|---|---|
 | GATE-01 | P0 | `app/core/config.py:413,424`; `app/assets/classifiers/domain_gate_v1.json` | The code default is still the phrasing classifier. Production is only correct because of two undocumented Render settings. | 34% vs 90% answered; `grep` finds neither flag in `.github`, `.env.example` or deployment docs | One lost env var brings the outage back | Make the LLM gate the only path, delete the classifier, margin gate and flags | M | **Rebuild** (delete the classifier) |
 | GATE-02 | P0 | `app/services/answer_gate.py:137-175`; `app/services/llm.py:310` | A Groq failure is returned as a refusal, and the SDK silently retries 429s on the same key | `_unavailable()` returns `GateDecision(True, …)`; groq 0.13.1 `DEFAULT_MAX_RETRIES=2` | Load looks like "not confident" | `max_retries=0`; return 503 with "busy, try again"; show matched sections without an LLM answer | S | Fix |
-| GATE-03 | P1 | `app/services/retrieval.py:206`; `app/api/v1/legal.py:429` | The date prompt blocks urgent questions and uses substring matching | Fires on "My husband beats me…" and "Someone broke into my house" | A person in danger is asked for a date before help | Answer under current law first, offer the date as a refinement | S | Fix |
+| GATE-03 | P1 | `app/services/retrieval.py:206`; `app/api/v1/legal.py:429` | The date prompt blocks urgent questions and uses substring matching | Fires on "My husband beats me…" and "Someone broke into my house" | A person in danger is asked for a date before help | Answer at once and offer the date as an optional refinement | S | Fix |
 | GATE-04 | P2 | `app/services/retrieval.py:548` | The top-hit margin refuses correct matches | "bail", "arrest", "What is anticipatory bail?" refused by it alone | Adjacent relevant sections look "ambiguous" | Remove with GATE-01 | S | Rebuild |
 | GATE-05 | P2 | `app/services/llm.py:841-869` | User text goes straight into the judge and lookup prompts | Code read; no attack was attempted | A prompt injection could steer the verdict | Put the question in a separate, delimited user message; add injection tests | S | Fix |
-| RET-01 | P0 | `app/services/section_lookup.py`; `app/services/llm.py:859` | Section lookup names only repealed codes, and its results rank first | 32 lookups named 46 sections: IPC 26, CrPC 18, BSA 2, **BNS 0, BNSS 0** | Production answers on maintenance, bail and FIRs cited only CrPC | Choose by date: current law first, map old numbers to new, show old law as a labelled equivalent | M | Fix |
+| RET-01 | P0 | `app/services/section_lookup.py`; `app/services/llm.py:859` | Section lookup names only repealed codes, and its results rank first | 32 lookups named 46 sections: IPC 26, CrPC 18, BSA 2, **BNS 0, BNSS 0** | Production answers on maintenance, bail and FIRs cited only CrPC | Change the lookup prompt as well as adding the mapping (RET-02). The prompt already asks for both codes, but tells the model to name a new-code section only if it knows the number, so it leaves them out. Ask for the old section and offence name, map it to current law in code, and show old law as a labelled equivalent. | M | Fix |
 | RET-02 | P1 | missing | There is no IPC→BNS, CrPC→BNSS or Evidence Act→BSA mapping anywhere | `grep` for mapping terms finds no such table | Needed for RET-01; a core promise of the product | Add a reviewed mapping table with provenance | M | Build new |
 | RET-03 | P1 | `app/legal_corpus/ingest.py`; `app/services/embeddings.py` | Long sections are cut at 128 tokens when embedded | 1,241 of 2,155 sections exceed the limit; 48% of tokens embedded (BNSS 39%) | Later sub-sections are invisible to semantic search | Embed overlapping chunks and score a section by its best chunk | M | **Rebuild** the embedding step |
 | RET-04 | P1 | `app/services/retrieval.py:442` | Short queries are ANDed and long ones ORed | 20 of 30 paraphrases got 0 hits; "Police won't file my FIR" got 915 | Hybrid search is mostly vector-only for real questions | Always OR with `ts_rank_cd`, drop filler words | S | Fix |
@@ -159,7 +159,7 @@ Severity: **P0** breaks core function, **P1** serious, **P2** should fix, **P3**
 |---|---|---|---|---|---|---|---|---|
 | COMP-01 | P0 | `app/api/v1/complaints.py` `create_complaint` | Still uses the classifier gate, whatever the flags say | 5 of 8 ordinary narratives lost all citations, including theft, dowry cruelty and stalking | The drafter's legal basis silently disappears | Call `answer_gate.decide` | S | Fix |
 | COMP-02 | P0 | `app/services/pdf.py:152` | Re-creating a PDF crashes: `'str' object has no attribute 'value'` | Reproduced: 500 from the download route | Render's disk is wiped on restart, so older complaints cannot be downloaded | Convert with `ComplaintType(...)`; add a reload test | S | Fix |
-| COMP-03 | P1 | `app/api/v1/complaints.py` `download` | Ownership is checked only when the caller is logged in | Reproduced: anonymous request for an owned complaint returned 200 and the PDF | Exposes name, address and phone to anyone with the ID | 404 unless owner; signed link for anonymous complaints | S | Fix |
+| COMP-03 | P1 | `app/api/v1/complaints.py` `download` | Ownership is checked only when the caller is logged in | Reproduced: anonymous request for an owned complaint returned 200 and the PDF. The web page downloads through a plain link (`ComplaintPage.tsx:352`) that sends no login token, so owners rely on the same gap. | Exposes name, address and phone to anyone with the ID | Return a short-lived signed link when the complaint is created and require either that link or the owner's token; otherwise 404. An owner check alone would break downloads for logged-in users. | S | Fix |
 | COMP-04 | P2 | `app/schemas/complaint.py` | Most free-text fields have no length limit | Schema read | Oversized prompts and database errors | Add `max_length` to every field | S | Fix |
 | COMP-05 | P2 | `app/api/v1/complaints.py` | Retrieval for long narratives is poor | Of the 3 that kept citations, the assault one listed BNSS 150 and CrPC 144A | Irrelevant law in a formal complaint | Extract the offence first, then retrieve | M | Fix |
 
@@ -185,7 +185,7 @@ Severity: **P0** breaks core function, **P1** serious, **P2** should fix, **P3**
 | ID | Sev | Where | What is wrong | Evidence | Why it matters | Proposed fix | Effort | Fix or rebuild? |
 |---|---|---|---|---|---|---|---|---|
 | EVAL-01 | P1 | `.github/workflows/nightly-eval.yml` | Tests a pipeline production does not run | Flags never set | It could not have caught this outage | One config everywhere; run a small cached LLM set nightly | M | Fix |
-| EVAL-02 | P1 | `scripts/eval_golden_set.py` | No answer-rate metric and no realistic phrasing | 98% golden vs 34% paraphrase | The key failure is invisible | Add answer rate and false refusals; add ≥100 real-style questions written by someone else | M | Fix |
+| EVAL-02 | P1 | `scripts/eval_golden_set.py` | No answer-rate metric and no realistic phrasing | 98% golden vs 34% paraphrase | The key failure is invisible | Add answer rate and false refusals; add an independent held-out set supplied by the owner, including first-person out-of-scope questions | M | Fix |
 | EVAL-03 | P1 | `scripts/train_domain_classifier.py` | Scored on its own training data | Same golden questions in both | Inflated confidence | Delete with GATE-01; keep a held-out set | S | Rebuild |
 | EVAL-04 | P2 | `.github/workflows/nightly-eval.yml:246` | `eval \| tee` has no `pipefail` in that step | Workflow read | A crash in the eval can pass that step | Add `set -o pipefail` | S | Fix |
 | EVAL-05 | P2 | `scripts/eval_golden_set.py` | Uses top 10 while production uses 6 | Code read | Different candidate set | Use `RAG_TOP_K` | S | Fix |
@@ -207,7 +207,8 @@ Severity: **P0** breaks core function, **P1** serious, **P2** should fix, **P3**
 | SEC-05 | P1 | `app/api/v1/legal.py:365` (evasion path) | Raw query text is stored in the audit log | Code read; `LegalQuery` is redacted, the audit row is not | Breaks the privacy promise | Store the redacted text | S | Fix |
 | SEC-06 | P1 | `app/core/sentry.py` | Error reports can contain the user's question | Local test: a database error event contained the query text | Sends legal questions to a third party | `include_local_variables=False` and a `before_send` scrubber | S | Fix |
 | SEC-07 | P2 | `app/middleware/request_context.py` | The audit log hashes the proxy's IP | Uses `request.client.host`, not `client_ip` | Abuse cannot be traced | Share one helper with SEC-01 | S | Fix |
-| SEC-08 | P3 | `app/main.py` | `/health` publishes environment, origins and key count; docs are configured as public | Seen on production `/health` | Small information leak | Reduce to status and commit | S | Fix |
+| SEC-08 | P3 | `app/main.py` | `/health` publishes environment, origins and key count; docs are configured as public | Seen on production `/health` | Small information leak | Reduce to `status`, commit, gate mode and model (OPS-01). **Keep the exact text `"status":"ok"`**, because the uptime monitor checks for it; pin it with a test. | S | Fix |
+| SEC-09 | P2 | Render `ALLOWED_ORIGINS` setting; `app/core/config.py:72` | Production accepts browser requests from local development origins | Production `/health` lists `http://localhost:5173` and `http://localhost:3000` beside the live site | Any page served on those ports on a user's machine can call the API with credentials allowed | Production must allow only `https://caseiq-web.vercel.app`. Change the Render setting, and reject localhost origins at startup when `ENV=production`. | S | Fix |
 | API-01 | P1 | `app/schemas/legal.py`; `app/api/v1/knowledge.py` | Bad input returns 500 | 200-character `session_id`, `top_k="abc"`, bad `as_of` and `limit=-1` all gave 500 | Looks broken, fills Sentry | Typed bodies with limits | S | Fix |
 | API-02 | P2 | `app/schemas/legal.py` | A blank question is processed | `"    "` returned 200 with a refusal | Wastes work | Strip, then require 3 characters | S | Fix |
 | API-06 | P1 | `app/api/v1/legal.py:380-392`; `app/db/base.py` `get_db` | Blocked queries are probably never recorded | Code read, not run: the audit and query rows are added, then an exception is raised, and `get_db` rolls back on any exception. The failed-complaint status is lost the same way. | The abuse log is empty when it matters | Commit before raising, and store the redacted text | S | Fix |
@@ -242,6 +243,9 @@ The TypeScript build passes and lint gives 6 warnings. `npm audit` found no prod
 | OPS-03 | P2 | `requirements.txt` | Indirect dependencies are not locked | A clean install gave numpy 2.5.5; the published eval used 1.26.4 | Builds and scores drift | Use a lock file | S | Fix |
 | OPS-04 | P2 | `app/api/v1/legal.py:327`, `complaints.py` | The demo rate limit of 40/hour is still in place | The comment says to revisit it downward | One user can drain the quota | Set from measured tokens per query | S | Fix |
 | OPS-05 | P3 | repository | Tracked clutter | About 50 image files in `caseiq-web`, including a folder literally named `$SDIR`; `docs/logs_102819446422.zip` | Looks unprofessional, slow clones | Delete and ignore | S | Fix |
+| OPS-06 | P1 | `app/main.py` `/health` | `/health` rejects HEAD requests | `curl -I` on production returned `405` with `allow: GET` on 2026-12-17. The owner reports the monitor showed the app down for about 3 months. | A real outage could not be told apart from the false alarm | Accept GET and HEAD; test both | S | Fix |
+| OPS-07 | P2 | Sentry project settings | No alert rules exist, and delivery of production errors is unconfirmed | Reported by the owner; not checked in this review | Errors can pile up unseen | Document the required alerts (new issue, error spike, startup crash), who receives them, and a test that proves one production event arrives | S | Build new |
+| OPS-08 | P2 | Render deploy settings; `docs/deployment.md` | Merges that touch only docs or scripts redeploy the backend and wipe its disk | Production moved to `2cb0b96f`, a merge containing only `docs/review/` and `scripts/diagnostics/` files | Needless cold starts, and stored complaint PDFs are lost (see COMP-02) | Document the paths that should trigger a deploy: `caseiq-fastapi/app/**`, `alembic/**`, `alembic.ini`, `requirements*.txt`, `Dockerfile`, `.dockerignore`. Then set them as the Render build filter. | S | Fix |
 | DOC-01 | P2 | `README.md`, `docs/model-card.md` | Several numbers and claims are out of date | See section 4 | Reviewers will check | Generate the numbers from eval output | S | Fix |
 | DOC-02 | P3 | `docs/evaluation.md` | 625 kB diary format | File size | Nobody can find the current truth | One-page current results plus an archive | S | Rebuild |
 | DOC-03 | P2 | `caseiq-fastapi/.env.example` | Wrong starting settings | Llama 3.3 model, `local` embedder at 768 dimensions, gate flags missing | A new setup starts mismatched | Regenerate from `config.py` | S | Fix |
@@ -285,171 +289,244 @@ The TypeScript build passes and lint gives 6 warnings. `npm audit` found no prod
 
 ## 5. Fix plan
 
-Small PRs, each mergeable alone, in this order.
+Small PRs, each mergeable alone, in this order. Each commit lists the finding it closes, and the test for a fix goes in the same commit.
 
-### PR 1: `fix/gate-single-pipeline`
+Commit scopes: `api`, `web`, `corpus`, `eval`, `ci`, `ops`.
 
-**Title:** `fix: use one answer gate in every environment`
+**Order dependencies**
 
-**Goal:** GATE-01, GATE-04, RET-05, EVAL-03, OPS-01.
+- The complaints PR comes before the single-gate PR. The drafter still imports the classifier functions that the single-gate PR deletes.
+- Current law first comes after both corpus PRs. It needs section titles and correct commencement dates. Until then, RET-01 (P0) stays open and answers can still cite repealed law.
+- Both corpus PRs need a production re-ingest, run by the owner after merge.
 
-**Acceptance:** at least 26 of 29 paraphrases answered; golden out-of-scope refusal measured on the LLM gate and at least 42 of 45; `/health` shows the gate mode.
+### PR 1: `fix/complaint-download-access`
 
-**Precondition:** the golden set must first be run through the LLM gate. If it misses 42 of 45, fix the judge prompt before deleting anything.
+**Title:** `fix(api): restrict complaint downloads to their owner`
 
-- `test: add realistic paraphrase set for answer rate`
-- `feat: report gate mode and llm model in health`
-- `refactor: make relevance gate the only answer gate`
-- `refactor: remove domain classifier and margin gate`
-- `docs: document gate settings in env example`
+**Goal:** COMP-03 only.
+
+**Acceptance:** a request with only the ID gets 404, whether logged out or logged in as someone else. The owner's token works. The link returned at creation works for logged-in and anonymous users without a web change, and an expired or altered link gets 404.
+
+**Note:** the tests need an existing PDF file, because regeneration still fails until COMP-02 is fixed in PR 4.
+
+- `fix(api): require owner or signed link for complaint downloads` (COMP-03, first part of TEST-01)
 
 ### PR 2: `fix/groq-overload`
 
-**Title:** `fix: stop showing groq failures as refusals`
+**Title:** `fix(api): stop showing overload as refusals`
 
-**Goal:** GATE-02, LLM-05, FE-01, FE-02.
+**Goal:** GATE-02, GATE-03, LLM-05, OPS-06, FE-01, FE-02.
 
-**Acceptance:** a simulated 429 on every key returns 503 with a clear message; the question stays in the box; one 429 moves to the next key without sleeping.
+**Acceptance:** a simulated 429 on every key returns 503 with a clear message. One 429 moves to the next key without sleeping. The question stays in the box after a failure. "My husband beats me" is answered without a date prompt. `HEAD /health` and `GET /health` both return 200, and GET still contains `"status":"ok"`.
 
-- `fix: disable silent groq sdk retries`
-- `fix: return 503 when the relevance check is unavailable`
-- `fix(web): show overload and rate limit messages`
-- `fix(web): keep the question after a failed request`
-- `test: cover key rotation on 429`
+- `fix(api): return 503 when groq is unavailable` (GATE-02)
+- `fix(api): answer before asking for an incident date` (GATE-03)
+- `fix(api): reject malformed model replies` (LLM-05)
+- `fix(ops): accept head requests on health` (OPS-06)
+- `fix(web): show overload and rate limit messages` (FE-01)
+- `fix(web): keep the question after a failed request` (FE-02)
 
-### PR 3: `fix/complaint-drafts`
+### PR 3: `feat/eval-answer-rate`
 
-**Title:** `fix: repair complaint citations and downloads`
+**Title:** `feat(eval): measure answer rate and false refusals`
 
-**Goal:** COMP-01 to COMP-04, TEST-01.
+**Goal:** EVAL-02, EVAL-05, and a baseline for the LLM gate.
 
-**Acceptance:** at least 7 of the 8 test narratives keep citations; a reloaded complaint downloads; another person gets 404.
+**Held-out set:** the PR adds an empty, documented slot at `docs/held_out_set.json`, next to the golden set. The owner supplies the questions, including first-person out-of-scope ones. They are never used for training, prompt examples or tuning.
 
-- `fix: use the shared answer gate for complaints`
-- `fix: regenerate complaint pdf from stored type`
-- `fix: restrict complaint downloads to their owner`
-- `fix: limit complaint field lengths`
-- `test: cover complaint gating download and ownership`
+**Acceptance:** the report shows answer rate, false-refusal rate and out-of-scope refusal rate for each set. An LLM failure is counted separately, never as a refusal. All 89 golden questions have been run through the LLM gate and the results recorded, good or bad.
 
-### PR 4: `feat/current-law-first`
+**Budget:** at two calls per question and about 1,100 tokens per call, the golden run needs roughly 200,000 tokens. That is an estimate. Cache replies, stop at the first 429, and spread the run over several days if needed.
 
-**Title:** `feat: prefer current codes over repealed ones`
+- `feat(eval): report answer rate and false refusals` (EVAL-02)
+- `feat(eval): add held-out question set format` (EVAL-02)
+- `fix(eval): match production retrieval depth` (EVAL-05)
+- `docs(eval): record golden set results for the llm gate` (EVAL-02)
 
-**Goal:** RET-01, RET-02, RET-06, GATE-03.
+### PR 4: `fix/complaint-drafts`
 
-**Acceptance:** every present-day in-scope test answer cites BNS, BNSS or BSA; "My husband beats me" is answered without a date prompt.
+**Title:** `fix(api): repair complaint citations and pdf regeneration`
 
-- `feat: add reviewed old to new section mapping`
-- `feat: map looked up sections to current law`
-- `fix: answer urgent questions before asking for a date`
-- `test: require current law for undated questions`
+**Goal:** COMP-01, COMP-02, COMP-04, COMP-05, rest of TEST-01.
 
-### PR 5: `fix/security-hardening`
+**Acceptance:** with production settings, at least 7 of the 8 test narratives keep citations, and each of those cites a section for the right offence. A complaint reloaded from the database downloads after its file is deleted.
 
-**Title:** `fix: close session rate limit and logging gaps`
+- `fix(api): use the shared answer gate for complaints` (COMP-01, TEST-01)
+- `fix(api): regenerate complaint pdf from stored type` (COMP-02, TEST-01)
+- `fix(api): limit complaint field lengths` (COMP-04)
+- `fix(api): identify the offence before complaint retrieval` (COMP-05)
 
-**Goal:** SEC-01 to SEC-03, SEC-05 to SEC-07, API-01 to API-03, API-06, TEST-03.
+### PR 5: `refactor/single-answer-gate`
 
-**Acceptance:** rotating the header does not reset the limit; old tokens fail after a password change; bad input returns 422; `alembic check` passes.
+**Title:** `refactor(api): use one answer gate in every environment`
 
-- `fix: derive client ip from the trusted proxy`
-- `fix: revoke tokens on password change`
-- `fix: rate limit login attempts`
-- `fix: redact queries in audit logs and sentry`
-- `fix: persist audit rows for blocked queries`
-- `fix: validate knowledge and query inputs`
-- `fix: register all models for alembic`
+**Goal:** GATE-01, GATE-04, RET-05, EVAL-03, OPS-01.
 
-### PR 6: `chore/dependency-upgrades`
+**Precondition:** PR 3 is merged and the owner has supplied the held-out set.
 
-**Title:** `chore: upgrade vulnerable dependencies and lock versions`
+**Acceptance, on the held-out set:** at least 90% of in-scope questions answered, and at least 90% of out-of-scope questions refused, with first-person out-of-scope questions reported separately. These targets are proposed; agree them before the first run. The 29 paraphrases are a development check only and do not count towards acceptance. `/health` shows the gate mode and model.
+
+**If it fails:** adjust the judge prompt using the golden set and the paraphrases, then re-run. Do not delete the classifier until it passes.
+
+- `refactor(api): make the relevance gate the only gate` (GATE-01)
+- `refactor(api): remove the top hit margin check` (GATE-04)
+- `fix(api): always apply the similarity floor` (RET-05)
+- `refactor(eval): remove the domain classifier and its training` (EVAL-03)
+- `feat(ops): report gate mode and model in health` (OPS-01)
+
+### PR 6: `fix/security-hardening`
+
+**Title:** `fix(api): close session rate limit and logging gaps`
+
+**Goal:** SEC-01 to SEC-03, SEC-05 to SEC-07, SEC-09, API-01 to API-03, API-06, TEST-03.
+
+**Before merging:** remove the localhost entries from `ALLOWED_ORIGINS` in Render. Otherwise the new startup check will stop the deploy.
+
+**Acceptance:** changing the forwarded header does not reset the limit. Old tokens fail after a password change. Bad input returns 422. Production answers only `https://caseiq-web.vercel.app` in CORS checks. `alembic check` passes.
+
+- `fix(api): derive client ip from the trusted proxy` (SEC-01)
+- `fix(api): revoke tokens on password change` (SEC-02)
+- `fix(api): rate limit login attempts` (SEC-03)
+- `fix(api): redact queries in audit logs` (SEC-05)
+- `fix(ops): scrub queries from error reports` (SEC-06)
+- `fix(api): hash the real client ip in audit logs` (SEC-07)
+- `fix(ops): reject localhost origins in production` (SEC-09)
+- `fix(api): return 422 for invalid query inputs` (API-01)
+- `fix(api): reject blank questions` (API-02)
+- `fix(api): delete pre-login questions with the account` (API-03)
+- `fix(api): persist audit rows for blocked queries` (API-06)
+- `fix(api): register all models for migrations` (TEST-03)
+
+### PR 7: `chore/dependency-upgrades`
+
+**Title:** `chore(ops): upgrade vulnerable dependencies and lock versions`
 
 **Goal:** SEC-04, OPS-02, OPS-03.
 
-**Acceptance:** pip-audit shows no fixable runtime issue; all tests pass; the image is smaller.
+**Acceptance:** pip-audit shows no fixable runtime issue, all tests pass, golden retrieval scores do not change, and the image is smaller.
 
-- `build: split runtime and development requirements`
-- `chore: upgrade fastapi and starlette`
-- `chore: upgrade pyjwt multipart and pdf packages`
-- `build: use a multi stage docker image`
+- `chore(api): upgrade vulnerable runtime packages` (SEC-04)
+- `build(ops): split requirements and use a multi stage image` (OPS-02)
+- `build(ops): lock indirect dependencies` (OPS-03)
 
-### PR 7: `ci/eval-production-path`
+### PR 8: `ci/eval-production-path`
 
-**Title:** `ci: evaluate the pipeline production runs`
+**Title:** `ci(eval): test the pipeline production runs`
 
-**Goal:** EVAL-01, EVAL-02, EVAL-04 to EVAL-06, CORP-08.
+**Goal:** EVAL-01, EVAL-04, EVAL-06, CORP-08, OPS-07, OPS-08.
 
-**Acceptance:** putting the old classifier back makes the nightly job fail.
+**Acceptance:** a deliberately broken gate makes the nightly job fail. One test error from production is confirmed in Sentry and triggers an alert. A docs-only merge does not redeploy the backend.
 
-- `perf: remove leftover ingest sleeps`
-- `test: add answer rate and false refusal metrics`
-- `ci: fail nightly eval on low answer rate`
-- `ci: set pipefail for golden set step`
+- `ci(eval): run the production gate in nightly checks` (EVAL-01)
+- `ci(eval): set pipefail for the golden set step` (EVAL-04)
+- `feat(eval): gate citation accuracy and latency` (EVAL-06)
+- `perf(corpus): remove leftover ingest sleeps` (CORP-08)
+- `docs(ops): document required sentry alerts` (OPS-07)
+- `docs(ops): document backend deploy paths` (OPS-08)
 
-### PR 8: `refactor/corpus-v2`
+### PR 9a: `refactor/corpus-parsing`
 
-**Title:** `refactor: rebuild bnss and bsa parsing`
+**Title:** `refactor(corpus): rebuild bnss and bsa parsing`
 
-**Goal:** CORP-01 to CORP-07, CORP-09. Split it if it grows.
+**Goal:** CORP-01, CORP-02, CORP-04, CORP-06, CORP-09.
 
-**Acceptance:** no page headers or mixed headings; every row has a title; 20 of 20 sampled sections match the source; `as_of=2024-08-01` returns BNS 303.
+**Acceptance:** no page headers or mixed headings remain, every BNS, BNSS and BSA row has a title, and 20 of 20 sampled sections match the source PDF. Golden Recall@5 is no lower than 0.909, and held-out results are no worse than in PR 5.
 
-- `refactor: parse bnss and bsa by page position`
-- `fix: strip page headers and trailing schedules`
-- `feat: store section titles for the new codes`
-- `fix: use commencement dates for validity`
-- `feat: transcribe missing bnss schedule rows`
-- `refactor: separate state amendments from national text`
+- `refactor(corpus): parse bnss and bsa by page position` (CORP-01)
+- `fix(corpus): strip page headers and fail ingest if found` (CORP-02)
+- `feat(corpus): store section titles for the new codes` (CORP-04)
+- `fix(corpus): stop the last section before the schedules` (CORP-06)
+- `fix(corpus): share embedding text between ingest and admin` (CORP-09)
 
-### PR 9: `feat/chunked-retrieval`
+### PR 9b: `fix/corpus-dates-and-schedules`
 
-**Title:** `feat: embed full section text in chunks`
+**Title:** `fix(corpus): correct commencement dates and schedule data`
+
+**Goal:** CORP-03, CORP-05, CORP-07.
+
+**Acceptance:** a theft search with `as_of=2024-08-01` returns BNS 303, and one with `as_of=2024-06-01` does not. All 434 BNSS schedule rows are present, including theft, defamation and stalking. No state amendment appears as national text.
+
+- `fix(corpus): use commencement dates for validity` (CORP-03)
+- `feat(corpus): transcribe missing bnss schedule rows` (CORP-05)
+- `refactor(corpus): separate state amendments from national text` (CORP-07)
+
+### PR 10: `feat/current-law-first`
+
+**Title:** `feat(api): prefer current codes over repealed ones`
+
+**Goal:** RET-01, RET-02, RET-06.
+
+**Needs both** the mapping and a lookup prompt change. The mapping alone does not change which sections the model names.
+
+**Acceptance:** every undated in-scope test answer cites BNS, BNSS or BSA wherever a current equivalent exists. Old sections appear only as labelled equivalents. A question with a pre-July 2024 incident date still gets the old code.
+
+- `feat(corpus): add reviewed old to new section mapping` (RET-02)
+- `feat(api): update lookup prompt and map results to current law` (RET-01)
+- `fix(api): accept common section names in lookup` (RET-06)
+
+### PR 11: `feat/chunked-retrieval`
+
+**Title:** `feat(corpus): embed full section text in chunks`
 
 **Goal:** RET-03, RET-04, RET-07.
 
-**Acceptance:** 100% of corpus tokens embedded; right section in the top 6 for at least 26 of 29 paraphrases without the LLM lookup (20 today); golden Recall@5 no lower than 0.909.
+**Acceptance:** 100% of corpus tokens are embedded. The right section is in the top 6 for at least 26 of 29 paraphrases without the LLM lookup (20 today). Golden Recall@5 is no lower than 0.909, and held-out results are no worse than before.
 
-- `feat: add section chunk table and migration`
-- `feat: embed sections in overlapping chunks`
-- `fix: use or semantics for lexical search`
-- `refactor: remove manual synonym map`
+- `feat(corpus): embed sections in overlapping chunks` (RET-03)
+- `fix(api): use or semantics for lexical search` (RET-04)
+- `refactor(api): remove the manual synonym map` (RET-07)
 
-### PR 10: `feat/grounded-guidance`
+### PR 12: `feat/grounded-guidance`
 
-**Title:** `feat: verify guidance and reduce llm calls`
+**Title:** `feat(api): verify guidance and reduce model calls`
 
 **Goal:** GATE-05, LLM-01 to LLM-04, LLM-06, LLM-07, OPS-04.
 
-**Acceptance:** every step, deadline and right shown has a retrieved section; median answer time under 12 s; at most three Groq calls per answer.
+**Acceptance:** every step, deadline and right shown has a retrieved section. Median answer time is under 12 s, with at most three Groq calls per answer.
 
-- `feat: require citations for steps and deadlines`
-- `fix: remove unverified sections from summaries`
-- `perf: detect language locally`
-- `fix: isolate user text in judge prompts`
+- `fix(api): isolate user text in judge prompts` (GATE-05)
+- `fix(api): remove unverified sections from summaries` (LLM-01)
+- `feat(api): require citations for steps and deadlines` (LLM-02)
+- `perf(api): detect language locally` (LLM-03)
+- `fix(api): add telugu reply instruction` (LLM-04)
+- `fix(api): label unverified punishments` (LLM-06)
+- `perf(api): merge lookup and relevance calls` (LLM-07)
+- `fix(ops): set query limits from measured usage` (OPS-04)
 
-### PR 11: `fix/web-accessibility`
+### PR 13: `fix/web-accessibility`
 
-**Title:** `fix: improve loading states and accessibility`
+**Title:** `fix(web): improve loading states and accessibility`
 
 **Goal:** FE-03 to FE-11, TEST-04.
 
-**Acceptance:** AA contrast everywhere; loading and errors announced; slow-start message after 5 s.
+**Acceptance:** AA contrast everywhere, loading and errors are announced, and a slow-start message appears after 5 s.
 
-- `fix(web): explain slow starts`
-- `fix(web): raise dim text contrast`
-- `fix(web): label inputs and announce status`
-- `fix(web): separate cited and retrieved sections`
-- `test(web): add card and query flow tests`
+- `fix(web): explain slow starts` (FE-03)
+- `fix(web): separate cited and retrieved sections` (FE-04)
+- `fix(web): show accurate login errors` (FE-05)
+- `fix(web): raise dim text contrast` (FE-06)
+- `fix(web): label the question box and announce status` (FE-07)
+- `fix(web): remove nested main elements` (FE-08)
+- `feat(web): add page urls` (FE-09)
+- `perf(web): load the stations page on demand` (FE-10)
+- `fix(web): fail the build without an api url` (FE-11)
+- `test(web): add card and query flow tests` (TEST-04)
 
-### PR 12: `docs/refresh-claims`
+### PR 14: `docs/refresh-claims`
 
-**Title:** `docs: correct outdated claims and remove clutter`
+**Title:** `docs(ops): correct outdated claims and remove clutter`
 
 **Goal:** DOC-01 to DOC-03, OPS-05, API-04, API-05, CORP-10, TEST-02, TEST-05, SEC-08.
 
-**Acceptance:** every README number links to a current result file; no screenshots or log archives are tracked.
+**Acceptance:** every README number links to a current result file. No screenshots or log archives are tracked. `/health` is reduced but still contains the exact text `"status":"ok"`, checked by a test on the raw response.
 
-- `docs: update readme and model card numbers`
-- `docs: split current results from evaluation history`
-- `chore: remove tracked screenshots and logs`
-- `refactor: delete unused embedders and worker`
+- `docs(eval): update readme and model card numbers` (DOC-01)
+- `docs(eval): split current results from history` (DOC-02)
+- `docs(api): regenerate the env example` (DOC-03)
+- `chore(web): remove tracked screenshots and logs` (OPS-05)
+- `chore(api): remove unused settings and default debug off` (API-04)
+- `refactor(api): delete unused embedders and worker` (API-05)
+- `refactor(corpus): remove the update detection stub` (CORP-10)
+- `test(api): stop the rate limit test hanging` (TEST-02)
+- `ci(api): enforce lint rules` (TEST-05)
+- `fix(ops): reduce health output and keep status text` (SEC-08)
