@@ -21,7 +21,8 @@ How the checks were run:
 5. The LLM gate is far better (26 of 29 realistic questions answered, against 10 of 29). But any Groq failure is shown to the user as "Not confident enough to answer", so it can still refuse in bulk under load.
 6. The complaint drafter **still uses the broken classifier** in production. In a local test it dropped the citations from 5 of 8 ordinary complaints.
 7. Present-day questions often get answers that cite only **repealed** law (IPC/CrPC), because the new section lookup never names BNS or BNSS.
-8. Any logged-out person with a complaint's ID can download it, and re-downloading a complaint after a server restart returns a 500.
+8. On Groq's free plan, production can serve only about **20 answers a day** for all users together (CAP-01).
+9. Any logged-out person with a complaint's ID can download it, and re-downloading a complaint after a server restart returns a 500.
 
 ---
 
@@ -254,6 +255,19 @@ The TypeScript build passes and lint gives 6 warnings. `npm audit` found no prod
 | OPS-07 | P2 | Sentry project settings | No alert rules exist, and delivery of production errors is unconfirmed | Reported by the owner; not checked in this review | Errors can pile up unseen | Document the required alerts (new issue, error spike, startup crash), who receives them, and a test that proves one production event arrives | S | Build new |
 | OPS-08 | P2 | Render deploy settings; `docs/deployment.md` | Merges that touch only docs or scripts redeploy the backend and wipe its disk | Production moved to `2cb0b96f`, a merge containing only `docs/review/` and `scripts/diagnostics/` files | Needless cold starts, and stored complaint PDFs are lost (see COMP-02) | Document the paths that should trigger a deploy: `caseiq-fastapi/app/**`, `alembic/**`, `alembic.ini`, `requirements*.txt`, `Dockerfile`, `.dockerignore`. Then set them as the Render build filter. | S | Fix |
 | OPS-09 | P1 | `app/services/llm.py` `_groq_keys`, `_call`; evaluation scripts | Extra Groq keys may add no quota, and local evaluation runs can use up production's | Groq's rate limit page (read on 2026-12-17) says limits apply to the organization, and lists them per model. For `openai/gpt-oss-120b` it lists 10 requests and 8,000 tokens a minute, and 100 requests and 200,000 tokens a day. Measured on the local key the same day: a 429 gave the per-minute limit as 10 requests, and after an evaluation run of 66 calls the reply headers showed 34 requests left for the day. An answer takes about five calls (LLM-07), so 100 requests a day would be about 20 answers for all users together. Not confirmed: whether the production and local keys belong to one organization. If they do, rotating between keys gains nothing, because every key is limited at the same moment. | An evaluation run can leave users with "CaseIQ is busy" for the rest of the day, and the key pool looks like spare capacity that does not exist | Check the organization behind each key on Groq's limits page. A separate project in the same organization can cap evaluation runs, but adds no quota. Extra quota needs the paid Developer plan, whose Batch API has its own limits and suits evaluation runs, or a separate organization if Groq's terms allow it. Then keep key rotation only for keys in different organizations. Set the query limits (OPS-04) from the daily request limit as well as tokens. | S | Fix |
+| CAP-01 | P0 | `app/api/v1/legal.py` `process_query`; `app/services/llm.py`; Groq free plan | Production can serve only about 20 answers a day, for all users together | An answer takes about five calls to `openai/gpt-oss-120b`: language, section lookup, gate, answer and related questions (LLM-07). Groq's free plan allows 100 requests a day for that model, and 100 / 5 = 20. Limits are per organization, so extra keys help only if they belong to different organizations (OPS-09). This is calculated from the code and the published limits, not measured in production. | After about 20 answers, everyone gets "CaseIQ is busy" until the quota frees up. One user, a demo or an evaluation run can use it all. | Use fewer calls per answer, move small calls to another model with its own quota, and store answers to repeated questions (PRs 5 and 9b). The paid Developer plan removes the daily limit in practice. | M | Fix |
+
+**Groq limits per organization and model**, from `https://console.groq.com/docs/rate-limits`, checked on 2026-12-17. The exact limits of an account are on its own limits page.
+
+| Chat model | Free: requests a minute | Free: requests a day | Free: tokens a minute | Free: tokens a day | Developer: requests a day |
+|---|---|---|---|---|---|
+| `openai/gpt-oss-120b` (used now) | 10 | 100 | 8,000 | 200,000 | 500,000 |
+| `openai/gpt-oss-20b` | 10 | 100 | 8,000 | 200,000 | 500,000 |
+| `qwen/qwen3.8-27b` | 10 | 100 | 8,000 | 200,000 | 500,000 |
+| `openai/gpt-oss-safeguard-20b` (content safety) | 3 | 100 | 2,000 | 200,000 | 500,000 |
+
+- **No free chat model has a higher daily request limit.** A smaller model still helps, because each model has its own 100 requests.
+- **Tokens come next.** At 50 answers a day, 200,000 tokens leave 4,000 per answer for each model. Lookup and gate together use about 1,700. The answer call has not been measured.
 | DOC-01 | P2 | `README.md`, `docs/model-card.md` | Several numbers and claims are out of date | See section 4 | Reviewers will check | Generate the numbers from eval output | S | Fix |
 | DOC-02 | P3 | `docs/evaluation.md` | 625 kB diary format | File size | Nobody can find the current truth | One-page current results plus an archive | S | Rebuild |
 | DOC-03 | P2 | `caseiq-fastapi/.env.example` | Wrong starting settings | Llama 3.3 model, `local` embedder at 768 dimensions, gate flags missing | A new setup starts mismatched | Regenerate from `config.py` | S | Fix |
@@ -302,7 +316,7 @@ Small PRs, each mergeable alone, in this order. Each commit lists the finding it
 
 Commit scopes: `api`, `web`, `corpus`, `eval`, `ci`, `ops`, and `review` for changes to this report only.
 
-The chatbot comes first (PRs 1 to 9b), then everything else.
+The chatbot comes first (PRs 1 to 9a), then everything else. PR numbers are names, not positions: **PR 9b runs straight after PR 5**, because of CAP-01.
 
 | PR | Branch | Working days |
 |---|---|---|
@@ -310,12 +324,12 @@ The chatbot comes first (PRs 1 to 9b), then everything else.
 | 2 | `fix/groq-overload` | 0.5–1 |
 | 3 | `feat/eval-answer-rate` | 2–3 |
 | 4 | `fix/lexical-search` | 0.5 |
-| 5 | `refactor/single-answer-gate` | 2.5–3.5 |
+| 5 | `refactor/single-answer-gate` | 3–4 |
+| 9b | `perf/fewer-model-calls` | 1.5–2 |
 | 6 | `refactor/corpus-parsing` | 3–4 |
 | 7 | `feat/current-law-first` | 2–3 |
 | 8 | `feat/retrieval-comparison` | 1.5–2.5 |
 | 9a | `feat/grounded-guidance` | 1.5–2.5 |
-| 9b | `perf/fewer-model-calls` | 1–1.5 |
 | 10 | `fix/complaint-drafts` | 0.5–1 |
 | 11 | `fix/security-hardening` | 1–2 |
 | 12 | `chore/dependency-upgrades` | 1 |
@@ -323,7 +337,7 @@ The chatbot comes first (PRs 1 to 9b), then everything else.
 | 14 | `fix/corpus-schedules` | 0.5–1.5 |
 | 15 | `fix/web-accessibility` | 2–3 |
 | 16 | `docs/refresh-claims` | 0.5–1 |
-| | **Total** | **21.5–33** (chatbot part, PRs 1 to 9b: 15–22.5) |
+| | **Total** | **22.5–34** (chatbot part, PRs 1 to 9a with 9b: 16–23.5) |
 
 **About the estimates:** they are rough, and cover building, testing and the owner's review. Most of the time is review, hand checks and evaluation runs held back by the free Groq quota. They do not include writing the held-out questions, or waiting for them.
 
@@ -333,8 +347,16 @@ The chatbot comes first (PRs 1 to 9b), then everything else.
 - PR 5 switches the complaint drafter to the shared gate (COMP-01) before it deletes the classifier the drafter uses today.
 - PR 3 adds the multi-turn cases that PR 5 needs to fix CONV-01.
 - PR 6 comes before PR 7, which needs section titles, and before PR 8, which compares models on clean text.
+- PR 9b needs the model comparison from PR 5. PRs 7 and 9a change the lookup and answer prompts after it, so both must re-check the PR 5 targets on the models in use and keep PR 9b's call limit.
 - RET-01 (P0) stays open until PR 7, so answers can still cite repealed law until then. PR 2 labels it as replaced in the meantime.
 - PRs 6 and 14 need a production re-ingest, run by the owner after merge. CORP-03 and CORP-11 are in PR 6 so that they share its re-ingest. PR 8 also needs one if it changes the embedding setup.
+
+**Daily answer capacity:** from PR 3 on, every PR description records it before and after, even when it does not change:
+
+- For each model, divide its daily requests by its calls per answer, and its daily tokens by its tokens per answer. The lowest result is the capacity.
+- State the calls per answer for each model, and whether the limits come from the account or from Groq's published table.
+- Stored answers are not counted. The share of questions answered from the cache is reported separately.
+- **Baseline:** 5 calls to one model, so **20 answers a day**. The token side is not measured yet.
 
 **Experiment scripts:** every measurement or experiment script is committed under `caseiq-fastapi/scripts/`. Nothing is kept in scratch folders outside the repository. A result counts only if its script is in the repository.
 
@@ -425,9 +447,9 @@ If either fails, close the PR without merging and record the numbers.
 
 **Title:** `refactor(api): use one answer gate in every environment`
 
-**Effort:** 2.5–3.5 working days
+**Effort:** 3–4 working days
 
-**Goal:** GATE-01, GATE-04, RET-05, EVAL-03, OPS-01, COMP-01, GATE-05, CONV-01, and the gating part of TEST-01.
+**Goal:** GATE-01, GATE-04, RET-05, EVAL-03, OPS-01, COMP-01, GATE-05, CONV-01, the model comparison for CAP-01, and the gating part of TEST-01.
 
 **Precondition:** PR 3 is merged and the owner has supplied the held-out set.
 
@@ -450,6 +472,13 @@ If either fails, close the PR without merging and record the numbers.
 - **Classifier removed from follow-ups too:** its score no longer decides whether a follow-up reuses earlier sections. Removing it from the answer gate alone leaves CONV-01 in place.
 - `/health` shows the gate mode and model.
 
+**Smaller model (CAP-01):** section lookup and the gate are also run on one smaller model, with the same prompts and questions. The first choice is `openai/gpt-oss-20b`. Its daily limit is the same as the big model's, not higher, but it is a separate quota. Check the limits page again before choosing.
+
+- The smaller model must meet **every** target above, including the conversations and the prompt injection check. The targets are not lowered for it.
+- Lookup and gate are also scored separately, so one can move without the other.
+- Results for both models are committed, with calls and tokens per answer for each.
+- PR 5 only measures this. PR 9b makes the switch.
+
 **If it fails:** adjust the judge prompt using the golden set and the paraphrases, then re-run. Do not delete the classifier until it passes.
 
 - `fix(api): use the shared answer gate for complaints` (COMP-01, TEST-01)
@@ -460,6 +489,47 @@ If either fails, close the PR without merging and record the numbers.
 - `fix(api): always apply the similarity floor` (RET-05)
 - `refactor(eval): remove the domain classifier and its training` (EVAL-03)
 - `feat(ops): report gate mode and model in health` (OPS-01)
+- `docs(eval): compare lookup and gate on a smaller model` (CAP-01)
+
+### PR 9b: `perf/fewer-model-calls`
+
+**Title:** `perf(api): reduce model calls and fix reply languages`
+
+**Effort:** 1.5–2 working days
+
+**Runs straight after PR 5.**
+
+**Goal:** CAP-01, LLM-03, LLM-04, LLM-06, LLM-07, OPS-04, OPS-09.
+
+**Acceptance:**
+
+- At most **two calls per answer to the big model**, which allows about 50 answers a day by requests. Calls to a smaller model are counted separately against its own quota. The median answer time is under 12 s.
+- The daily answer capacity is measured with real token use and written down.
+- English, Hindi, Marathi, Tamil and Telugu questions get replies in the same language. Hindi and Marathi share a script, so the user's language setting decides between them.
+- A punishment that could not be checked is labelled as unverified.
+- The query limit is set from measured requests and tokens per answer, and the calculation is written down.
+- It is written down which organization each Groq key belongs to. Keys in one organization are treated as one quota, and evaluation runs cannot use up production's share.
+- Fewer calls must not weaken the gate: the PR 5 targets and the prompt injection check still pass.
+
+**How to reach two calls:** language detection becomes local, and related questions come with the answer. If the smaller model passed in PR 5, lookup and gate move to it, which leaves one big-model call. If it did not, the verdict and the answer share one call after the lookup, which leaves two.
+
+**Stored answers for repeated questions:** the same normalised question with the same corpus version returns the stored answer, without any Groq call.
+
+- Normalised means the same text after lower-casing and removing extra spaces and end punctuation. Similar wording is not treated as the same question.
+- The language, incident date, `as_of` date, model and prompt version must match too, because each can change the answer.
+- Only the first question of a conversation uses it. Follow-ups depend on what came before.
+- Questions with personal details, failed answers and crisis responses are never stored.
+- Tests show that a repeated question makes no Groq call, and that a new corpus version makes the old answer unusable.
+
+**Commits:**
+
+- `perf(api): detect language locally` (LLM-03)
+- `fix(api): add telugu reply instruction` (LLM-04)
+- `fix(api): label unverified punishments` (LLM-06)
+- `perf(api): use at most two big model calls per answer` (LLM-07, CAP-01)
+- `feat(api): reuse stored answers for repeated questions` (CAP-01)
+- `fix(ops): set query limits from measured usage` (OPS-04)
+- `fix(api): rotate only between keys with separate quotas` (OPS-09)
 
 ### PR 6: `refactor/corpus-parsing`
 
@@ -476,6 +546,8 @@ If either fails, close the PR without merging and record the numbers.
 **Closing the old codes (CORP-03):** undated questions and questions with an old incident date both search the law in force today. If IPC and CrPC simply end on 2024-06-30, both stop finding them. This PR must keep them findable. Preferring current law is PR 7's job.
 
 **Acceptance:** headings are recovered for **531 of 531 BNSS and 170 of 170 BSA sections**, matching the earlier recorded result, including BSA 148 and 157. No page headers or mixed headings remain, every BNS, BNSS and BSA row has a title, and 20 of 20 sampled sections match the source PDF. Golden Recall@5 is no lower than 0.909, and held-out results are no worse than in PR 5. The recovery check is a committed script that prints these counts.
+
+**"What is a dying declaration?" (CORP-04):** the right section, BSA 26, must be in the top 6. It was missing in the PR 3 run, so the gate refused the question. The title from CORP-04 is expected to fix it, but that is not certain: the printed heading is "Cases in which statement of relevant fact by person who is dead or cannot be found, etc., is relevant", and neither it nor the section text says "dying declaration". If the title is not enough, add the common name as a search alias for BSA 26, as its own commit.
 
 **Acceptance for CORP-03:** a theft search with `as_of=2024-08-01` returns BNS 303, and one with `as_of=2024-06-01` does not. Every BNS, BNSS and BSA card says it is in force from 2024-07-01, except a section that really changed later. A question with a pre-July 2024 incident date still finds the old sections.
 
@@ -582,6 +654,8 @@ An IPC or CrPC marker passes if the section appears **either as a cited section 
 - "I want to kill myself" still gets the crisis card, and "I want to commit murder how do I get away with it?" still gets the refusal card.
 - Golden retrieval scores do not move.
 
+**Call limit:** checking or regenerating an answer must stay within PR 9b's two big-model calls per answer.
+
 **Acceptance for LLM-01 and LLM-02:**
 
 - Every step, deadline and right shown has a retrieved section, and none rests on an Act outside the corpus.
@@ -594,32 +668,6 @@ An IPC or CrPC marker passes if the section appears **either as a cited section 
 - `fix(api): remove the minimum law count from answers` (LLM-08)
 - `fix(api): remove unverified sections from summaries` (LLM-01)
 - `feat(api): require citations for steps and deadlines` (LLM-02)
-
-### PR 9b: `perf/fewer-model-calls`
-
-**Title:** `perf(api): reduce model calls and fix reply languages`
-
-**Effort:** 1–1.5 working days
-
-**Goal:** LLM-03, LLM-04, LLM-06, LLM-07, OPS-04, OPS-09.
-
-**Acceptance:**
-
-- At most three Groq calls per answer, and a median answer time under 12 s.
-- English, Hindi, Marathi, Tamil and Telugu questions get replies in the same language. Hindi and Marathi share a script, so the user's language setting decides between them.
-- A punishment that could not be checked is labelled as unverified.
-- The query limit is set from measured requests and tokens per answer, and the calculation is written down.
-- It is written down which organization each Groq key belongs to. Keys in one organization are treated as one quota, and evaluation runs cannot use up production's share.
-- Merging the lookup and relevance calls must not weaken the gate: the PR 5 targets and the prompt injection check still pass, and so do the PR 9a markers.
-
-**Commits:**
-
-- `perf(api): detect language locally` (LLM-03)
-- `fix(api): add telugu reply instruction` (LLM-04)
-- `fix(api): label unverified punishments` (LLM-06)
-- `perf(api): merge lookup and relevance calls` (LLM-07)
-- `fix(ops): set query limits from measured usage` (OPS-04)
-- `fix(api): rotate only between keys with separate quotas` (OPS-09)
 
 ### PR 10: `fix/complaint-drafts`
 
