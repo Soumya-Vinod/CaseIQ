@@ -300,6 +300,11 @@
   text-decoration: none;
 }
 
+.downloadNote {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
 .pdfUnavailable {
   font-size: 0.85rem;
   color: var(--struck);

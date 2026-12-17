@@ -149,7 +149,8 @@ def _render(complaint: Complaint, path: str) -> bool:
     story.append(Paragraph(
         f"{_p(authority)},<br/>{_p(complaint.police_station_name) or '[Police Station]'}", st["body"]))
     story.append(Spacer(1, 0.1 * inch))
-    type_label = _TYPE_LABEL.get(complaint.complaint_type, complaint.complaint_type.value.replace("_", " ").title())
+    # A complaint reloaded from the database has a plain string here, not the enum.
+    type_label = _TYPE_LABEL[ComplaintType(complaint.complaint_type)]
     story.append(Paragraph(
         f"<b>SUBJECT:</b> {_p(type_label)} "
         f"regarding incident at {_p(complaint.incident_location)} on {complaint.incident_date}", st["body"]))

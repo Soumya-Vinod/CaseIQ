@@ -3,11 +3,15 @@ import hashlib
 import hmac
 from datetime import UTC, datetime, timedelta
 from typing import Any
+from uuid import UUID
 
 import jwt
 from passlib.context import CryptContext
 
 from app.core.config import settings
+
+# How long the download link returned with a new complaint keeps working.
+DOWNLOAD_LINK_LIFETIME = timedelta(hours=1)
 
 pwd_context = CryptContext(schemes=["argon2"], deprecated="auto")
 
@@ -59,6 +63,19 @@ def create_refresh_token(subject: str) -> str:
     return _create_token(
         subject, timedelta(days=settings.REFRESH_TOKEN_EXPIRE_DAYS), "refresh"
     )
+
+
+def create_complaint_download_token(complaint_id: UUID) -> str:
+    return _create_token(str(complaint_id), DOWNLOAD_LINK_LIFETIME, "complaint_download")
+
+
+def is_complaint_download_token(token: str, complaint_id: UUID) -> bool:
+    """True only for an unexpired download token issued for this complaint."""
+    try:
+        payload = decode_token(token)
+    except jwt.PyJWTError:
+        return False
+    return payload.get("type") == "complaint_download" and payload.get("sub") == str(complaint_id)
 
 
 def decode_token(token: str) -> dict[str, Any]:

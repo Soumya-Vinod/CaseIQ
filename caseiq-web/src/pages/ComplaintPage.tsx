@@ -347,14 +347,19 @@ function ComplaintResult({
 
       <div className={styles.actions}>
         {result.pdf_available && result.download_url ? (
-          <a
-            className={styles.downloadButton}
-            href={`${baseUrl}${result.download_url}`}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Download PDF
-          </a>
+          <>
+            <a
+              className={styles.downloadButton}
+              href={`${baseUrl}${result.download_url}`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Download PDF
+            </a>
+            <p className={styles.downloadNote}>
+              This download link works for 1 hour. Save the PDF now.
+            </p>
+          </>
         ) : (
           <p className={styles.pdfUnavailable}>
             PDF generation failed for this draft — the text above is still yours to copy.

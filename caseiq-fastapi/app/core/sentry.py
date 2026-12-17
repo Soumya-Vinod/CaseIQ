@@ -47,6 +47,23 @@ import sentry_sdk
 from app.core.build_info import get_build_info
 from app.core.config import settings
 
+# These libraries put the values they were given into their error messages:
+# saved rows for a database error, generated text for a Groq error.
+_MESSAGES_WITH_USER_TEXT = ("sqlalchemy", "asyncpg", "groq")
+
+
+def _remove_user_text(event, _hint):
+    """Download tokens travel in the query string, and questions can end up in
+    error messages. The error type and stack trace are kept."""
+    request = event.get("request", {})
+    request.pop("query_string", None)
+    if "url" in request:
+        request["url"] = request["url"].split("?", 1)[0]
+    for error in event.get("exception", {}).get("values", []):
+        if (error.get("module") or "").split(".")[0] in _MESSAGES_WITH_USER_TEXT:
+            error["value"] = "[message removed: may contain user text]"
+    return event
+
 
 def configure_sentry() -> None:
     """Call as the FIRST thing in app.main's lifespan, before
@@ -66,4 +83,7 @@ def configure_sentry() -> None:
         release=build.get("git_commit"),
         traces_sample_rate=0.0,
         send_default_pii=False,
+        include_local_variables=False,
+        max_request_body_size="never",
+        before_send=_remove_user_text,
     )

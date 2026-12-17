@@ -174,8 +174,9 @@ port was specified."
 `CMD` was hardcoded to `--port 8000`. Render injects its own `$PORT` env var and proxies to
 whatever port it chose — a hardcoded 8000 fails Render's health checks. Fixed:
 ```
-CMD uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}
+CMD uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --no-access-log
 ```
+(`--no-access-log` was added later, to keep complaint download tokens out of the logs.)
 Requires shell form (not the JSON-array `CMD [...]` form) for `${PORT}` to expand at all — Docker
 warns "JSONArgsRecommended" on this, which is expected and not fixable without giving up the
 dynamic port. `HEALTHCHECK`'s `CMD` updated the same way, for local `docker run -e PORT=...`
