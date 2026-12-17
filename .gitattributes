@@ -1,0 +1,17 @@
+# Store and check out every text file with LF line endings on all platforms.
+* text=auto eol=lf
+
+# Never convert these. The source PDFs are verified by SHA-256.
+*.pdf   binary
+*.onnx  binary
+*.ttf   binary
+*.otf   binary
+*.woff  binary
+*.woff2 binary
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.ico   binary
+*.webp  binary
+*.zip   binary
