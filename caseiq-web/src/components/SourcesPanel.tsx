@@ -4,6 +4,7 @@ import { ACT_LABELS } from "../utils/acts";
 import { isRedundantTitle } from "../utils/text";
 import { JudicialStatusBadge } from "./JudicialStatusBadge";
 import { OFFENCE_ATTR_ACTS, OffenceAttributesBlock } from "./OffenceAttributesBlock";
+import { ReplacedLawNote } from "./ReplacedLawNote";
 import { SectionDetailSheet } from "./SectionDetailSheet";
 import styles from "./SourcesPanel.module.css";
 
@@ -90,6 +91,7 @@ function SourceCard({
       </header>
 
       <p className={styles.actFullName}>{ACT_LABELS[section.act] ?? section.act}</p>
+      <ReplacedLawNote act={section.act} />
 
       {section.title && !isRedundantTitle(section.title, section.snippet) && (
         <h3 className={styles.title}>{section.title}</h3>

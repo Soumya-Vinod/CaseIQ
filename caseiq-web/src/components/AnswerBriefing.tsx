@@ -1,5 +1,6 @@
 import type { QueryOut } from "../api/types";
 import { nonEmptyArray, nonEmptyString, type StructuredData } from "../api/structuredData";
+import { ReplacedLawNote } from "./ReplacedLawNote";
 import styles from "./AnswerBriefing.module.css";
 
 const SEVERITY_LABEL: Record<string, string> = {
@@ -148,6 +149,7 @@ export function AnswerBriefing({ result }: { result: QueryOut }) {
                       <span className={styles.sectionTag}>§ {law.section}</span>
                     )}
                   </div>
+                  <ReplacedLawNote act={law.act} />
                   {nonEmptyString(law.title) && <p className={styles.lawTitle}>{law.title}</p>}
                   {nonEmptyString(law.why_applies) && (
                     <p className={styles.lawWhy}>{law.why_applies}</p>
@@ -170,6 +172,7 @@ export function AnswerBriefing({ result }: { result: QueryOut }) {
                     )}
                     {nonEmptyString(p.fine) && <PunishField label="Fine" value={p.fine} />}
                   </div>
+                  <ReplacedLawNote act={p.act} section={p.section} />
                 </div>
               ))}
             </div>
