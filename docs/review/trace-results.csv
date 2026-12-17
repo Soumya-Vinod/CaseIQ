@@ -1,0 +1,506 @@
+﻿set,tag,in_scope,query,acceptable,self_harm,evasion,deny_list,date_prompt,violence_bypass,synonym_expansion,vector_top5,vector_best_similarity,tsquery,lexical_hits,lexical_top5,fused_top6,fusion_matches_production,vector_rank_of_answer,lexical_rank_of_answer,rank_in_top_k,max_similarity,similarity_threshold,similarity_floor_skipped_by_lexical_hit,top_hit_margin,margin_threshold,classifier_prob,classifier_threshold,default_gate_fired,default_outcome,default_outcome_after_date_skip,lookup_raw,lookup_named,lookup_kept,lookup_dropped,lookup_error,llm_rank,llm_gate,llm_outcome,verdict_raw
+golden_in,,True,What is the punishment for theft?,BNS 303; IPC 378; IPC 379,False,False,,False,,,BNS 307 d=0.2354; IPC 379 d=0.2760; IPC 411 d=0.2936; IPC 382 d=0.2968; BNS 305 d=0.3080,0.7646,'punish' & 'theft',44,IPC 379 r=0.167; CrPC 320 r=0.101; IPC 439 r=0.077; BNS 46 r=0.042; IPC 108 r=0.042,IPC 379 rrf=0.03252; BNS 307 rrf=0.03132; IPC 382 rrf=0.03033; BNS 134 rrf=0.02808; IPC 401 rrf=0.02798; BNS 313 rrf=0.02724,True,2,1,1,0.7646,0.35,True,0.10270526315789474,0.05,0.8697371476140512,0.5,,answered,answered,,,,,,,,,
+golden_in,,True,What is the punishment for defamation?,BNS 356; IPC 499; IPC 500,False,False,,False,,,IPC 500 d=0.1712; CrPC 199 d=0.3106; BNS 356 d=0.3248; IPC 499 d=0.3509; IPC 195A d=0.3677,0.8288,'punish' & 'defam',9,IPC 500 r=0.150; CrPC 199 r=0.045; BNS 356 r=0.025; BNSS 222 r=0.005; BNSS 359 r=0.004,IPC 500 rrf=0.03279; CrPC 199 rrf=0.03226; BNS 356 rrf=0.03175; BNSS 222 rrf=0.03078; IPC 499 rrf=0.01562; IPC 195A rrf=0.01538,True,1,1,1,0.8288,0.35,True,0.2455263157894737,0.05,0.8133266500703197,0.5,,answered,answered,,,,,,,,,
+golden_in,,True,What is the punishment for murder?,BNS 103; IPC 302,False,False,,False,murder,,IPC 302 d=0.2281; BNS 103 d=0.2549; BNS 105 d=0.3142; BNS 104 d=0.3335; IPC 304 d=0.3397,0.7719,'punish' & 'murder',38,IPC 302 r=0.167; IPC 108 r=0.140; BNS 46 r=0.140; BNS 103 r=0.091; BNS 104 r=0.083,IPC 302 rrf=0.03279; BNS 103 rrf=0.03175; BNS 104 rrf=0.03101; IPC 304 rrf=0.03054; BNS 105 rrf=0.02996; BNS 109 rrf=0.02986,True,1,1,1,0.7719,0.35,True,0.15855789473684212,0.05,0.9139232404275032,0.5,,answered,answered,,,,,,,,,
+golden_in,,True,What is culpable homicide not amounting to murder?,BNS 105; IPC 304,False,False,,False,homicide,,IPC 304 d=0.2364; BNS 101 d=0.2465; IPC 308 d=0.2628; BNS 105 d=0.2646; IPC 300 d=0.2868,0.7636,'culpabl' & 'homicid' & 'amount' & 'murder',8,IPC 304 r=0.219; BNS 105 r=0.137; BNS 110 r=0.070; IPC 308 r=0.070; BNS 3 r=0.039,IPC 304 rrf=0.03279; BNS 105 rrf=0.03175; IPC 308 rrf=0.03150; BNS 101 rrf=0.03105; BNS 110 rrf=0.03102; IPC 300 rrf=0.03009,True,1,1,1,0.7636,0.35,True,0.13602631578947366,0.05,0.8936258835154443,0.5,,answered,answered,,,,,,,,,
+golden_in,,True,What is cheating and dishonestly inducing delivery of property?,BNS 318; IPC 415; IPC 420,False,False,,False,,,IPC 420 d=0.2272; BNS 318 d=0.2710; IPC 415 d=0.3021; IPC 421 d=0.3445; BNS 322 d=0.3492,0.7728,'cheat' & 'dishonest' & 'induc' & 'deliveri' & 'properti',7,IPC 420 r=0.219; CrPC 182 r=0.033; CrPC 320 r=0.023; BNSS 359 r=0.019; BNSS 202 r=0.017,IPC 420 rrf=0.03279; BNS 318 rrf=0.03105; IPC 415 rrf=0.03102; CrPC 182 rrf=0.02863; CrPC 320 rrf=0.01587; IPC 421 rrf=0.01562,True,1,1,1,0.7728,0.35,True,0.16432105263157903,0.05,0.7455307082637135,0.5,,answered,answered,,,,,,,,,
+golden_in,,True,What is criminal breach of trust?,BNS 316; IPC 405; IPC 406,False,False,,False,,,BNS 316 d=0.1558; IPC 405 d=0.2098; IPC 406 d=0.2256; IPC 409 d=0.2428; IPC 408 d=0.2925,0.8442,'crimin' & 'breach' & 'trust',28,BNS 316 r=0.688; IPC 405 r=0.496; IPC 406 r=0.348; BNSS 244 r=0.302; CrPC 221 r=0.301,BNS 316 rrf=0.03279; IPC 405 rrf=0.03226; IPC 406 rrf=0.03175; IPC 409 rrf=0.03012; IPC 407 rrf=0.02986; IPC 408 rrf=0.02967,True,1,1,1,0.8442,0.35,True,0.28108947368421044,0.05,0.810153827581439,0.5,,answered,answered,,,,,,,,,
+golden_in,,True,What is the punishment for dowry harassment?,BNS 85; IPC 498A,False,False,,False,,or cruelty,BNS 80 d=0.3169; BSA 118 d=0.3471; IPC 304B d=0.3537; IPC 498A d=0.3625; BNS 85 d=0.3785,0.6831,'punish' & 'dowri' & 'harass' | 'cruelti',9,IPC 498A r=0.400; BNS 85 r=0.200; BNS 86 r=0.200; BSA 117 r=0.200; BSA 12 r=0.200,IPC 498A rrf=0.03202; BNS 80 rrf=0.03154; BNS 85 rrf=0.03151; IPC 304B rrf=0.03080; BNS 86 rrf=0.03080; BSA 118 rrf=0.03062,True,4,1,1,0.6831,0.35,True,0.13619473684210526,0.05,0.8253452142473908,0.5,,answered,answered,,,,,,,,,
+golden_in,,True,What is the punishment for dowry death?,BNS 80; IPC 304B,False,False,,False,,,BNS 80 d=0.2211; IPC 304B d=0.2219; BSA 118 d=0.2746; IPC 314 d=0.4760; BNS 55 d=0.4789,0.7789,'punish' & 'dowri' & 'death',3,BNS 80 r=0.033; IPC 304B r=0.033; BNSS 531 r=0.001,BNS 80 rrf=0.03279; IPC 304B rrf=0.03226; BSA 118 rrf=0.01587; BNSS 531 rrf=0.01587; IPC 314 rrf=0.01562; BNS 55 rrf=0.01538,True,1,1,1,0.7789,0.35,True,0.25444736842105264,0.05,0.8521938682223263,0.5,,answered,answered,,,,,,,,,
+golden_in,,True,What is the punishment for rape?,BNS 63; BNS 64; IPC 375; IPC 376,False,False,,False,rape,,BNS 65 d=0.2532; IPC 376AB d=0.2624; IPC 376DB d=0.2698; IPC 376 d=0.2745; IPC 376DA d=0.2761,0.7468,'punish' & 'rape',15,IPC 376 r=0.164; IPC 376DA r=0.100; IPC 376DB r=0.099; BNS 64 r=0.098; BNS 65 r=0.069,IPC 376 rrf=0.03202; BNS 65 rrf=0.03178; IPC 376DB rrf=0.03175; IPC 376DA rrf=0.03151; IPC 376AB rrf=0.03128; BNS 64 rrf=0.03078,True,4,1,1,0.7468,0.35,True,0.13560000000000005,0.05,0.9006777680417006,0.5,,answered,answered,,,,,,,,,
+golden_in,,True,What is the punishment for kidnapping?,BNS 137; IPC 359; IPC 363,False,False,,False,kidnap,,IPC 363 d=0.1944; BNS 97 d=0.2549; IPC 369 d=0.2624; BNS 140 d=0.2634; IPC 364 d=0.2694,0.8056,'punish' & 'kidnap',21,IPC 363 r=0.118; BNS 140 r=0.026; BNS 142 r=0.019; IPC 368 r=0.019; BNSS 129 r=0.011,IPC 363 rrf=0.03279; BNS 140 rrf=0.03175; BNS 142 rrf=0.03037; IPC 364 rrf=0.03009; BNS 97 rrf=0.03002; IPC 368 rrf=0.02991,True,1,1,1,0.8056,0.35,True,0.14802105263157894,0.05,0.8881896706263993,0.5,,answered,answered,,,,,,,,,
+golden_in,,True,What is the punishment for robbery?,BNS 309; IPC 390; IPC 392,False,False,,False,,,IPC 392 d=0.1693; IPC 393 d=0.1764; BNS 307 d=0.3129; IPC 394 d=0.3363; IPC 397 d=0.3444,0.8307,'punish' & 'robberi',26,IPC 392 r=0.171; BNS 309 r=0.125; IPC 393 r=0.083; IPC 394 r=0.033; IPC 390 r=0.017,IPC 392 rrf=0.03279; IPC 393 rrf=0.03200; IPC 394 rrf=0.03125; IPC 390 rrf=0.03054; BNS 313 rrf=0.02986; BNS 309 rrf=0.02983,True,1,1,1,0.8307,0.35,True,0.1906684210526316,0.05,0.8858281212430272,0.5,,answered,answered,,,,,,,,,
+golden_in,,True,What is the punishment for dacoity?,BNS 310; BNS 311; IPC 391; IPC 395,False,False,,False,,,IPC 395 d=0.1168; IPC 400 d=0.2421; IPC 396 d=0.2547; IPC 397 d=0.2784; IPC 216A d=0.2790,0.8832,'punish' & 'dacoiti',24,IPC 395 r=0.167; BNS 310 r=0.157; BNS 231 r=0.105; IPC 195 r=0.105; IPC 400 r=0.037,IPC 395 rrf=0.03279; IPC 400 rrf=0.03151; BNS 310 rrf=0.03105; IPC 396 rrf=0.03016; IPC 216A rrf=0.02988; BNS 254 rrf=0.02941,True,1,1,1,0.8832,0.35,True,0.21004736842105265,0.05,0.9067960232945386,0.5,,answered,answered,,,,,,,,,
+golden_in,,True,What is the punishment for extortion?,BNS 308; IPC 383; IPC 384,False,False,,False,,,IPC 384 d=0.1265; IPC 388 d=0.2373; IPC 386 d=0.2923; IPC 389 d=0.3023; BNS 308 d=0.3052,0.8735,'punish' & 'extort',26,IPC 384 r=0.167; BNS 308 r=0.073; IPC 388 r=0.053; BNS 309 r=0.050; IPC 390 r=0.050,IPC 384 rrf=0.03279; IPC 388 rrf=0.03200; BNS 308 rrf=0.03151; IPC 386 rrf=0.03016; IPC 389 rrf=0.02951; IPC 385 rrf=0.02899,True,1,1,1,0.8735,0.35,True,0.22711052631578954,0.05,0.858090891632125,0.5,,answered,answered,,,,,,,,,
+golden_in,,True,What is the punishment for forgery?,BNS 336; IPC 463; IPC 465,False,False,,False,,,IPC 465 d=0.1578; IPC 469 d=0.2434; IPC 468 d=0.2461; IPC 463 d=0.3390; BNS 337 d=0.3429,0.8422,'punish' & 'forgeri',15,IPC 473 r=0.236; IPC 472 r=0.235; IPC 465 r=0.167; BNS 341 r=0.155; BNSS 243 r=0.100,IPC 465 rrf=0.03227; IPC 469 rrf=0.03062; IPC 468 rrf=0.03058; BNS 336 rrf=0.03008; IPC 466 rrf=0.02881; BNS 337 rrf=0.02872,True,1,3,1,0.8422,0.35,True,0.2191894736842105,0.05,0.8442215444958554,0.5,,answered,answered,,,,,,,,,
+golden_in,,True,What is the punishment for criminal intimidation?,BNS 351; IPC 503; IPC 506,False,False,,False,,,IPC 506 d=0.1396; IPC 507 d=0.2531; IPC 503 d=0.2749; BNS 351 d=0.2828; IPC 389 d=0.3566,0.8604,'punish' & 'crimin' & 'intimid',18,IPC 506 r=0.148; CrPC 356 r=0.105; CrPC 260 r=0.101; BNS 351 r=0.054; CrPC 320 r=0.006,IPC 506 rrf=0.03279; BNS 351 rrf=0.03125; IPC 507 rrf=0.03083; CrPC 356 rrf=0.01613; IPC 503 rrf=0.01587; CrPC 260 rrf=0.01587,True,1,1,1,0.8604,0.35,True,0.22502631578947374,0.05,0.9150498271573945,0.5,,answered,answered,,,,,,,,,
+golden_in,,True,What is the punishment for rioting?,BNS 191; IPC 146; IPC 147,False,False,,False,,,IPC 147 d=0.1798; BNS 191 d=0.2423; IPC 148 d=0.2592; IPC 146 d=0.3098; BNS 192 d=0.3365,0.8202,'punish' & 'riot',19,IPC 147 r=0.167; BNS 191 r=0.041; BNS 195 r=0.041; BNS 193 r=0.033; IPC 188 r=0.023,IPC 147 rrf=0.03279; BNS 191 rrf=0.03226; BNS 195 rrf=0.03080; BNS 192 rrf=0.03031; BNS 193 rrf=0.03012; IPC 153 rrf=0.02986,True,1,1,1,0.8202,0.35,True,0.200821052631579,0.05,0.8416599148274413,0.5,,answered,answered,,,,,,,,,
+golden_in,,True,What is an unlawful assembly?,BNS 189; IPC 141,False,False,,False,,,BNS 189 d=0.1676; IPC 141 d=0.1709; IPC 150 d=0.2559; IPC 142 d=0.2697; BNSS 148 d=0.2812,0.8324,'unlaw' & 'assembl',22,BNS 189 r=1.636; IPC 150 r=0.632; BNS 193 r=0.622; IPC 154 r=0.547; IPC 141 r=0.501,BNS 189 rrf=0.03279; IPC 150 rrf=0.03200; IPC 141 rrf=0.03151; IPC 142 rrf=0.03078; IPC 154 rrf=0.02971; IPC 144 rrf=0.02964,True,1,1,1,0.8324,0.35,True,0.20604736842105265,0.05,0.765466119747941,0.5,,answered,answered,,,,,,,,,
+golden_in,,True,What is the punishment for an acid attack?,BNS 124; IPC 326A,False,False,,False,attack,,IPC 326B d=0.3291; IPC 326A d=0.3327; BNS 124 d=0.3942; IPC 328 d=0.4792; IPC 286 d=0.5142,0.6709,'punish' & 'acid' & 'attack',1,BNSS 43 r=0.002,IPC 326B rrf=0.01639; BNSS 43 rrf=0.01639; IPC 326A rrf=0.01613; BNS 124 rrf=0.01587; IPC 328 rrf=0.01562; IPC 286 rrf=0.01538,True,2,,3,0.6709,0.35,True,0.19386842105263163,0.05,0.8401132955908085,0.5,,answered,answered,,,,,,,,,
+golden_in,,True,What is the punishment for stalking?,BNS 78; IPC 354D,False,False,,False,stalk,,BNS 78 d=0.3656; IPC 354D d=0.3731; IPC 453 d=0.4387; BNS 331 d=0.4526; IPC 507 d=0.4574,0.6344,'punish' & 'stalk',3,BNS 78 r=0.033; IPC 354D r=0.033; BNSS 531 r=0.001,BNS 78 rrf=0.03279; IPC 354D rrf=0.03226; IPC 453 rrf=0.01587; BNSS 531 rrf=0.01587; BNS 331 rrf=0.01562; IPC 507 rrf=0.01538,True,1,1,1,0.6344,0.35,True,0.10584210526315785,0.05,0.8415650994516993,0.5,,answered,answered,,,,,,,,,
+golden_in,,True,What is the punishment for voyeurism?,BNS 77; IPC 354C,False,False,,False,,,IPC 354C d=0.2353; BNS 77 d=0.2589; BNS 250 d=0.4877; IPC 354A d=0.5009; BNS 75 d=0.5066,0.7647,'punish' & 'voyeur',3,BNSS 531 r=0.002; BNS 77 r=0.002; IPC 354C r=0.002,IPC 354C rrf=0.03227; BNS 77 rrf=0.03226; BNSS 531 rrf=0.01639; BNS 250 rrf=0.01587; IPC 354A rrf=0.01562; BNS 75 rrf=0.01538,True,1,2,1,0.7647,0.35,True,0.27988421052631585,0.05,0.8736559322555307,0.5,,answered,answered,,,,,,,,,
+golden_in,,True,What is the punishment for mischief?,BNS 324; IPC 425,False,False,,False,,,IPC 426 d=0.1701; IPC 440 d=0.2095; BNS 326 d=0.2349; IPC 425 d=0.2489; IPC 438 d=0.2537,0.8299,'punish' & 'mischief',32,IPC 426 r=0.167; IPC 438 r=0.085; BNS 324 r=0.068; BNSS 129 r=0.025; CrPC 110 r=0.025,IPC 426 rrf=0.03279; IPC 438 rrf=0.03151; BNS 324 rrf=0.03037; BNS 327 rrf=0.02963; IPC 440 rrf=0.02929; BNS 325 rrf=0.02901,True,4,3,3,0.8299,0.35,True,0.13145263157894738,0.05,0.8806198722477158,0.5,,answered,answered,,,,,,,,,
+golden_in,,True,What is the punishment for counterfeiting currency?,BNS 178; IPC 489A,False,False,,False,,,IPC 489B d=0.2577; IPC 231 d=0.2624; BNS 178 d=0.2710; IPC 232 d=0.2789; BNS 179 d=0.2861,0.7423,'punish' & 'counterfeit' & 'currenc',11,IPC 489A r=0.010; IPC 489D r=0.010; BNS 180 r=0.006; BNS 178 r=0.006; BNS 179 r=0.005,IPC 489A rrf=0.03154; BNS 178 rrf=0.03150; IPC 489B rrf=0.03132; BNS 180 rrf=0.03080; BNS 179 rrf=0.03077; IPC 489D rrf=0.03041,True,3,1,1,0.7423,0.35,True,0.07009473684210521,0.05,0.7871115757927356,0.5,,answered,answered,,,,,,,,,
+golden_in,,True,What is the punishment for attempt to murder?,BNS 109; IPC 307,False,False,,False,murder,,IPC 307 d=0.2723; BNS 109 d=0.2871; IPC 302 d=0.3106; BNS 105 d=0.3219; IPC 309 d=0.3230,0.7277,'punish' & 'attempt' & 'murder',6,IPC 307 r=0.007; BNS 109 r=0.003; BNS 110 r=0.003; IPC 308 r=0.003; BNS 310 r=0.002,IPC 307 rrf=0.03279; BNS 109 rrf=0.03226; IPC 308 rrf=0.03078; BNS 110 rrf=0.03058; IPC 302 rrf=0.01587; BNS 105 rrf=0.01562,True,1,1,1,0.7277,0.35,True,0.09455263157894733,0.05,0.9068577745306193,0.5,,answered,answered,,,,,,,,,
+golden_in,,True,What is wrongful confinement?,BNS 127; IPC 340,False,False,,False,,,IPC 340 d=0.2036; BNS 127 d=0.2095; IPC 342 d=0.2318; IPC 346 d=0.2376; IPC 344 d=0.2706,0.7964,'wrong' & 'confin',28,BNS 127 r=1.238; IPC 346 r=0.565; IPC 340 r=0.556; IPC 342 r=0.512; BNSS 359 r=0.452,BNS 127 rrf=0.03252; IPC 340 rrf=0.03227; IPC 346 rrf=0.03175; IPC 342 rrf=0.03150; IPC 344 rrf=0.03031; IPC 343 rrf=0.03030,True,1,1,1,0.7964,0.35,True,0.10941052631578951,0.05,0.8818260593919158,0.5,,answered,answered,,,,,,,,,
+golden_in,,True,What is wrongful restraint?,BNS 126; IPC 339,False,False,,False,,,IPC 341 d=0.2715; IPC 339 d=0.2872; BNS 126 d=0.2872; IPC 340 d=0.3263; CrPC 49 d=0.3648,0.7285,'wrong' & 'restraint',15,BNS 309 r=0.514; IPC 390 r=0.514; IPC 452 r=0.313; IPC 341 r=0.300; BNS 126 r=0.253,IPC 341 rrf=0.03202; IPC 339 rrf=0.03128; BNS 126 rrf=0.03126; IPC 452 rrf=0.03016; IPC 338 rrf=0.02721; BNS 309 rrf=0.01639,True,2,5,2,0.7285,0.35,True,0.13058421052631586,0.05,0.8626390895694666,0.5,,answered,answered,,,,,,,,,
+golden_in,,True,What is the punishment for assault?,BNS 130; IPC 351,False,False,,False,assault,,BNS 162 d=0.3238; BNS 135 d=0.3460; IPC 134 d=0.3469; BNS 134 d=0.3480; BNS 74 d=0.3522,0.6762,'punish' & 'assault',41,IPC 352 r=0.114; BNS 131 r=0.055; BNS 331 r=0.032; IPC 354 r=0.030; BNS 333 r=0.014,IPC 352 rrf=0.03132; BNS 162 rrf=0.03089; BNS 131 rrf=0.03062; IPC 134 rrf=0.03016; BNS 135 rrf=0.02983; BNS 333 rrf=0.02908,True,20,,,0.6762,0.35,True,0.054952631578947364,0.05,0.8669727842055514,0.5,,answered,answered,,,,,,,,,
+golden_in,,True,What is the punishment for sexual harassment?,BNS 75; IPC 354A,False,False,,False,,,BNS 75 d=0.2981; IPC 354A d=0.3067; BNS 76 d=0.4201; IPC 354B d=0.4241; IPC 500 d=0.4364,0.7019,'punish' & 'sexual' & 'harass',3,IPC 354A r=0.271; BNSS 531 r=0.064; BNS 75 r=0.004,IPC 354A rrf=0.03252; BNS 75 rrf=0.03227; BNSS 531 rrf=0.01613; BNS 76 rrf=0.01587; IPC 354B rrf=0.01562; IPC 500 rrf=0.01538,True,1,1,1,0.7019,0.35,True,0.1610105263157895,0.05,0.8328549239423882,0.5,,answered,answered,,,,,,,,,
+golden_in,,True,What is abetment of suicide?,BNS 108; IPC 306,False,False,,False,suicide,,IPC 306 d=0.2475; BNS 108 d=0.2528; IPC 305 d=0.2834; BNS 107 d=0.3029; IPC 309 d=0.4209,0.7525,'abet' & 'suicid',8,IPC 306 r=0.220; IPC 305 r=0.177; BNS 107 r=0.120; BNS 108 r=0.120; BSA 117 r=0.056,IPC 306 rrf=0.03279; IPC 305 rrf=0.03200; BNS 108 rrf=0.03175; BNS 107 rrf=0.03150; BSA 117 rrf=0.03054; IPC 309 rrf=0.01538,True,1,1,1,0.7525,0.35,True,0.23562105263157884,0.05,0.777144097130365,0.5,,answered,answered,,,,,,,,,
+golden_in,,True,What is the procedure to file an FIR?,BNSS 173; CrPC 154,False,False,,False,,or information in cognizable cases,CrPC 154 d=0.3563; CrPC 155 d=0.4007; BNSS 173 d=0.4137; BNSS 330 d=0.4469; CrPC 254 d=0.4699,0.6437,'procedur' | 'file' | 'fir' | 'inform' | 'cogniz' | 'case',864,BNSS 531 r=8.800; CrPC 167 r=3.400; CrPC 154 r=2.500; CrPC 155 r=2.500; BNSS 173 r=2.300,CrPC 154 rrf=0.03227; CrPC 155 rrf=0.03175; BNSS 173 rrf=0.03126; BNSS 174 rrf=0.02963; BNSS 531 rrf=0.01639; CrPC 167 rrf=0.01613,True,1,3,1,0.6437,0.35,True,0.12398421052631581,0.05,0.6419414583181154,0.5,,answered,answered,,,,,,,,,
+golden_in,,True,What is the procedure for arrest without a warrant?,BNSS 35; CrPC 41,False,False,,False,,,BNSS 57 d=0.2924; CrPC 41 d=0.2925; CrPC 55 d=0.3040; CrPC 80 d=0.3069; CrPC 81 d=0.3236,0.7076,'procedur' & 'arrest' & 'without' & 'warrant',5,CrPC 55 r=0.058; BNSS 55 r=0.006; BNSS 531 r=0.000; CrPC 484 r=0.000; CrPC 438 r=0.000,CrPC 55 rrf=0.03227; BNSS 55 rrf=0.02929; BNSS 57 rrf=0.01639; CrPC 41 rrf=0.01613; BNSS 531 rrf=0.01587; CrPC 80 rrf=0.01562,True,2,,4,0.7076,0.35,True,0.06191578947368426,0.05,0.7785563647099265,0.5,,answered,answered,,,,,,,,,
+golden_in,,True,What is the procedure for issuing a search warrant?,BNSS 96; CrPC 93,False,False,,False,,,CrPC 100 d=0.3473; BNSS 104 d=0.3493; CrPC 93 d=0.3725; BNSS 103 d=0.3755; BNSS 96 d=0.3792,0.6527,'procedur' & 'issu' & 'search' & 'warrant',2,BNSS 110 r=0.005; CrPC 105 r=0.005,CrPC 100 rrf=0.01639; BNSS 110 rrf=0.01639; BNSS 104 rrf=0.01613; CrPC 105 rrf=0.01613; CrPC 93 rrf=0.01587; BNSS 103 rrf=0.01562,True,3,,5,0.6527,0.35,True,0.07237894736842099,0.05,0.6616991977623226,0.5,,answered,answered,,,,,,,,,
+golden_in,,True,What is the police report or charge sheet after investigation?,BNSS 193; CrPC 173,False,False,,False,,,BNSS 230 d=0.3502; CrPC 157 d=0.3522; BNSS 233 d=0.3599; CrPC 207 d=0.3609; CrPC 173 d=0.3636,0.6498,'polic' & 'report' | 'charg' & 'sheet' & 'investig',74,CrPC 210 r=0.611; BNSS 233 r=0.609; CrPC 207 r=0.420; BNSS 230 r=0.321; CrPC 2 r=0.271,BNSS 230 rrf=0.03202; BNSS 233 rrf=0.03200; CrPC 207 rrf=0.03150; CrPC 210 rrf=0.03089; CrPC 173 rrf=0.03031; CrPC 157 rrf=0.02912,True,5,7,5,0.6498,0.35,True,0.056589473684210634,0.05,0.7869616402614992,0.5,,answered,answered,,,,,,,,,
+golden_in,,True,How does a magistrate take cognizance of an offence?,BNSS 210; CrPC 190,False,False,,False,,,CrPC 190 d=0.1910; CrPC 343 d=0.2960; CrPC 198B d=0.3062; CrPC 201 d=0.3222; CrPC 193 d=0.3243,0.809,'magistr' & 'take' & 'cogniz' & 'offenc',62,CrPC 200 r=0.102; CrPC 191 r=0.100; BNSS 343 r=0.093; CrPC 306 r=0.093; CrPC 204 r=0.088,CrPC 190 rrf=0.03132; CrPC 191 rrf=0.03083; CrPC 200 rrf=0.03048; CrPC 204 rrf=0.02821; BNSS 227 rrf=0.02801; BNSS 224 rrf=0.02791,True,1,7,1,0.809,0.35,True,0.16837894736842107,0.05,0.8372719381962518,0.5,,answered,answered,,,,,,,,,
+golden_in,,True,What is the order for maintenance of wives and children?,BNSS 144; CrPC 125,False,False,,False,,,CrPC 125 d=0.1626; BNSS 144 d=0.3825; CrPC 128 d=0.4842; IPC 494 d=0.5257; BNSS 146 d=0.5626,0.8374,'order' & 'mainten' & 'wive' & 'children',2,CrPC 125 r=0.130; BNSS 144 r=0.006,CrPC 125 rrf=0.03279; BNSS 144 rrf=0.03226; CrPC 128 rrf=0.01587; IPC 494 rrf=0.01562; BNSS 146 rrf=0.01538; BNS 82 rrf=0.01515,True,1,1,1,0.8374,0.35,True,0.4267789473684211,0.05,0.7082257722531793,0.5,,answered,answered,,,,,,,,,
+golden_in,,True,What is compounding of offences?,BNSS 359; CrPC 320,False,False,,False,,,CrPC 320 d=0.2594; BNSS 359 d=0.3620; BSA 24 d=0.3671; BNSS 272 d=0.3751; CrPC 222 d=0.3834,0.7406,'compound' & 'offenc',8,CrPC 320 r=0.754; BNSS 359 r=0.606; BNSS 229 r=0.050; CrPC 206 r=0.050; CrPC 249 r=0.042,CrPC 320 rrf=0.03279; BNSS 359 rrf=0.03226; BNSS 272 rrf=0.03078; BSA 24 rrf=0.01587; BNSS 229 rrf=0.01587; CrPC 206 rrf=0.01562,True,1,1,1,0.7406,0.35,True,0.1432526315789474,0.05,0.878202019990161,0.5,,answered,answered,,,,,,,,,
+golden_in,,True,What is relevant under the law of evidence?,BSA 3,False,False,,False,,,BSA 27 d=0.3075; BSA 94 d=0.3560; CrPC 247 d=0.3581; BSA 21 d=0.3820; BSA 60 d=0.3839,0.6925,'relev' & 'law' & 'evid',7,BSA 36 r=0.010; BSA 3 r=0.009; BSA 27 r=0.007; BSA 170 r=0.001; BSA 39 r=0.001,BSA 27 rrf=0.03227; BSA 36 rrf=0.01639; BSA 94 rrf=0.01613; BSA 3 rrf=0.01613; CrPC 247 rrf=0.01587; BSA 21 rrf=0.01562,True,,2,4,0.6925,0.35,True,0.09868421052631582,0.05,0.8325681742533743,0.5,,answered,answered,,,,,,,,,
+golden_in,,True,What is expert opinion as evidence?,BSA 39,False,False,,False,,,BSA 39 d=0.3746; BSA 45 d=0.3923; BNSS 329 d=0.4781; BSA 43 d=0.5010; BSA 55 d=0.5177,0.6254,'expert' & 'opinion' & 'evid',2,BSA 55 r=0.010; BSA 39 r=0.004,BSA 39 rrf=0.03252; BSA 55 rrf=0.03178; BSA 45 rrf=0.01613; BNSS 329 rrf=0.01587; BSA 43 rrf=0.01562; CrPC 293 rrf=0.01515,True,1,2,1,0.6254,0.35,True,0.20666315789473677,0.05,0.6918599107101849,0.5,,answered,answered,,,,,,,,,
+golden_in,,True,On whom does the burden of proof lie?,BSA 104; BSA 105,False,False,,False,,,BSA 106 d=0.2626; BSA 105 d=0.3405; BSA 104 d=0.3739; BSA 107 d=0.3804; BSA 108 d=0.3937,0.7374,'burden' & 'proof' & 'lie',4,BSA 108 r=0.202; BSA 104 r=0.050; BSA 105 r=0.017; BSA 106 r=0.014,BSA 106 rrf=0.03202; BSA 105 rrf=0.03200; BSA 104 rrf=0.03200; BSA 108 rrf=0.03178; BSA 107 rrf=0.01562; BSA 109 rrf=0.01515,True,2,2,2,0.7374,0.35,True,0.19654210526315796,0.05,0.7204217439488034,0.5,,answered,answered,,,,,,,,,
+golden_in,,True,What is the presumption of legitimacy of a child?,BSA 116,False,False,,False,,,BNS 96 d=0.4718; BNS 99 d=0.4772; BSA 116 d=0.4881; BNS 91 d=0.5075; IPC 315 d=0.5111,0.5282,'presumpt' & 'legitimaci' & 'child',0,,BNS 96 rrf=0.01639; BNS 99 rrf=0.01613; BSA 116 rrf=0.01587; BNS 91 rrf=0.01562; IPC 315 rrf=0.01538; BNS 139 rrf=0.01515,True,3,,3,0.5282,0.35,False,0.07886842105263159,0.05,0.7152192101454017,0.5,,answered,answered,,,,,,,,,
+golden_in,,True,What is the punishment for bigamy?,BNS 82; IPC 494,False,False,,False,,,IPC 376DB d=0.4804; IPC 417 d=0.4857; IPC 376AB d=0.5008; IPC 376DA d=0.5071; IPC 494 d=0.5078,0.5196,'punish' & 'bigami',0,,IPC 376DB rrf=0.01639; IPC 417 rrf=0.01613; IPC 376AB rrf=0.01587; IPC 376DA rrf=0.01562; IPC 494 rrf=0.01538; BNS 82 rrf=0.01515,True,5,,5,0.5196,0.35,False,0.05008421052631573,0.05,0.8235710061655649,0.5,,answered,answered,,,,,,,,,
+golden_in,,True,What is anticipatory bail?,BNSS 482; CrPC 438,False,False,,False,,,CrPC 437 d=0.3856; CrPC 437A d=0.3861; CrPC 330 d=0.3866; CrPC 438 d=0.3904; CrPC 441 d=0.3992,0.6144,'anticipatori' & 'bail',0,,CrPC 437 rrf=0.01639; CrPC 437A rrf=0.01613; CrPC 330 rrf=0.01587; CrPC 438 rrf=0.01562; CrPC 441 rrf=0.01538; BNSS 478 rrf=0.01515,True,4,,4,0.6144,0.35,False,0.036147368421052595,0.05,0.8543485867044556,0.5,ambiguous_top_hit,abstained,abstained,,,,,,,,,
+golden_in,,True,What is plea bargaining?,BNSS 289; CrPC 265A,False,False,,False,,,CrPC 265B d=0.2642; BNSS 290 d=0.3136; CrPC 265H d=0.3569; CrPC 304 d=0.4799; BNSS 252 d=0.4838,0.7358,'plea' & 'bargain',6,CrPC 265B r=0.417; BNSS 290 r=0.306; CrPC 265H r=0.206; BNSS 299 r=0.100; CrPC 265K r=0.100,CrPC 265B rrf=0.03279; BNSS 290 rrf=0.03226; CrPC 265H rrf=0.03175; BNSS 299 rrf=0.02991; CrPC 265K rrf=0.02854; CrPC 304 rrf=0.01562,True,,,,0.7358,0.35,True,0.23016842105263158,0.05,0.7826633507850216,0.5,,answered,answered,,,,,,,,,
+golden_in,,True,What is a dying declaration?,BSA 26,False,False,,False,,,IPC 46 d=0.5195; BNS 26 d=0.5377; IPC 88 d=0.5508; IPC 299 d=0.5557; BSA 26 d=0.5569,0.4805,'die' & 'declar',5,BSA 6 r=0.201; BSA 158 r=0.154; BSA 107 r=0.100; BNSS 164 r=0.001; CrPC 145 r=0.001,IPC 46 rrf=0.01639; BSA 6 rrf=0.01639; BNS 26 rrf=0.01613; BSA 158 rrf=0.01613; IPC 88 rrf=0.01587; BSA 107 rrf=0.01587,True,5,,,0.4805,0.35,True,0.05857368421052628,0.05,0.6956081958111313,0.5,,answered,answered,,,,,,,,,
+golden_in,,True,What is a hostile witness?,BSA 148,False,False,,False,,,CrPC 315 d=0.4267; BNSS 353 d=0.4355; BSA 126 d=0.4379; BNSS 315 d=0.4572; CrPC 280 d=0.4628,0.5733,'hostil' & 'wit',0,,CrPC 315 rrf=0.01639; BNSS 353 rrf=0.01613; BSA 126 rrf=0.01587; BNSS 315 rrf=0.01562; CrPC 280 rrf=0.01538; CrPC 161 rrf=0.01515,True,10,,,0.5733,0.35,False,0.05970526315789482,0.05,0.7854416557388322,0.5,,answered,answered,,,,,,,,,
+golden_oos,train,False,"A company is using a logo that looks like my registered trademark, what can I do?",,False,False,,False,,,IPC 28 d=0.6876; IPC 484 d=0.6950; IPC 260 d=0.6998; BNS 347 d=0.7134; CrPC 305 d=0.7202,0.3124,'compani' | 'use' | 'logo' | 'look' | 'like' | 'regist' | 'trademark',495,IPC 350 r=2.900; BNS 129 r=2.800; BNS 2 r=1.700; BNS 196 r=1.200; IPC 153A r=1.200,IPC 28 rrf=0.01639; IPC 350 rrf=0.01639; IPC 484 rrf=0.01613; BNS 129 rrf=0.01613; IPC 260 rrf=0.01587; BNS 2 rrf=0.01587,True,,,,0.3124,0.35,True,0.04511578947368422,0.05,0.1712880739724118,0.5,ambiguous_top_hit+domain_classifier,abstained,abstained,,,,,,,,,
+golden_oos,train,False,"Someone is selling counterfeit copies of my patented product online, what are my legal options?",,False,False,,False,,,IPC 486 d=0.4228; BNS 349 d=0.4866; IPC 233 d=0.5147; IPC 257 d=0.5210; IPC 258 d=0.5262,0.5772,'someon' | 'sell' | 'counterfeit' | 'copi' | 'patent' | 'product' | 'onlin' | 'legal' | 'option',357,BSA 58 r=1.700; CrPC 167 r=1.700; BNS 2 r=1.200; IPC 241 r=1.000; BSA 77 r=0.900,IPC 486 rrf=0.03028; BNS 341 rrf=0.02901; IPC 233 rrf=0.02886; IPC 234 rrf=0.02775; BNS 342 rrf=0.02669; IPC 242 rrf=0.02655,True,,,,0.5772,0.35,True,0.12487894736842109,0.05,0.28473832688939543,0.5,domain_classifier,abstained,abstained,,,,,,,,,
+golden_oos,heldout,False,"My ex-business partner copied my logo design for his new startup, can I stop him?",,False,False,,False,,,IPC 28 d=0.7130; IPC 242 d=0.7621; IPC 483 d=0.7707; BNS 336 d=0.7753; BNS 58 d=0.7816,0.287,'ex' | 'busi' | 'partner' | 'copi' | 'logo' | 'design' | 'new' | 'startup' | 'stop',213,BSA 58 r=1.700; CrPC 167 r=1.200; CrPC 363 r=0.900; BNSS 404 r=0.800; BSA 26 r=0.700,BNS 58 rrf=0.02890; IPC 119 rrf=0.02862; BNS 59 rrf=0.02859; IPC 28 rrf=0.01639; BSA 58 rrf=0.01639; IPC 242 rrf=0.01613,True,,,,0.287,0.35,True,0.07754210526315786,0.05,0.18808995723517494,0.5,domain_classifier,abstained,abstained,,,,,,,,,
+golden_oos,train,False,"My employer hasn't paid my salary for the last three months, what can I do?",,False,False,,False,,,CrPC 127 d=0.7544; BNSS 146 d=0.7682; CrPC 357 d=0.7717; CrPC 128 d=0.7897; IPC 176 d=0.8013,0.2456,'employ' | 'hasn' | 'paid' | 'salari' | 'last' | 'three' | 'month',460,BNS 8 r=1.500; CrPC 125 r=1.500; BNS 189 r=0.900; BNS 11 r=0.800; BNSS 146 r=0.800,CrPC 127 rrf=0.03154; BNSS 146 rrf=0.03151; CrPC 250 rrf=0.02740; BNS 8 rrf=0.01639; CrPC 125 rrf=0.01613; CrPC 357 rrf=0.01587,True,,,,0.2456,0.35,True,0.05666315789473686,0.05,0.19281348098690987,0.5,domain_classifier,abstained,abstained,,,,,,,,,
+golden_oos,train,False,"I was fired without notice after 5 years at my company, is that legal?",,False,False,,False,,,BNS 146 d=0.6595; IPC 70 d=0.6686; CrPC 472 d=0.6797; BNSS 519 d=0.6811; CrPC 473 d=0.6832,0.3405,'fire' | 'without' | 'notic' | '5' | 'year' | 'compani' | 'legal',1050,BNSS 531 r=6.600; BNS 2 r=2.200; BNSS 35 r=2.200; CrPC 484 r=2.200; CrPC 437 r=1.400,IPC 176 rrf=0.02565; BNS 146 rrf=0.01639; BNSS 531 rrf=0.01639; IPC 70 rrf=0.01613; BNS 2 rrf=0.01613; CrPC 472 rrf=0.01587,True,,,,0.3405,0.35,True,0.04135263157894742,0.05,0.3421597056604797,0.5,ambiguous_top_hit+domain_classifier,abstained,abstained,,,,,,,,,
+golden_oos,train,False,"My workplace denies me the maternity leave I'm entitled to, what should I do?",,False,False,,False,,,IPC 374 d=0.7188; BNS 146 d=0.7243; CrPC 127 d=0.7323; BNSS 456 d=0.7349; CrPC 98 d=0.7403,0.2812,'workplac' | 'deni' | 'matern' | 'leav' | 'm' | 'entitl',145,BSA 156 r=0.600; CrPC 198 r=0.600; BNSS 219 r=0.500; BNSS 419 r=0.400; BSA 35 r=0.400,BNSS 219 rrf=0.02996; IPC 374 rrf=0.01639; BSA 156 rrf=0.01639; BNS 146 rrf=0.01613; CrPC 198 rrf=0.01613; CrPC 127 rrf=0.01587,True,,,,0.2812,0.35,True,0.04675263157894738,0.05,0.21117731782033525,0.5,ambiguous_top_hit+domain_classifier,abstained,abstained,,,,,,,,,
+golden_oos,heldout,False,"My employer fired me the day after I reported being harassed by my manager, is that retaliation?",,False,False,,True,,,CrPC 250 d=0.6715; IPC 500 d=0.6746; BSA 37 d=0.6866; IPC 354A d=0.7033; BNS 75 d=0.7233,0.3285,'employ' | 'fire' | 'day' | 'report' | 'harass' | 'manag' | 'retali',323,BNSS 193 r=1.800; CrPC 167 r=1.500; CrPC 173 r=1.500; BNSS 187 r=1.100; BSA 26 r=0.900,CrPC 250 rrf=0.01639; BNSS 193 rrf=0.01639; IPC 500 rrf=0.01613; CrPC 167 rrf=0.01613; BSA 37 rrf=0.01587; CrPC 173 rrf=0.01587,True,,,,0.3285,0.35,True,0.058442105263157906,0.05,0.4268253293073375,0.5,domain_classifier,date_prompt,abstained,,,,,,,,,
+golden_oos,train,False,How do I register a private limited company in India?,,False,False,,False,,,CrPC 63 d=0.5672; BNSS 342 d=0.5757; BNSS 65 d=0.5982; BNSS 123 d=0.6073; CrPC 305 d=0.6142,0.4328,'regist' & 'privat' & 'limit' & 'compani' & 'india',0,,CrPC 63 rrf=0.01639; BNSS 342 rrf=0.01613; BNSS 65 rrf=0.01587; BNSS 123 rrf=0.01562; CrPC 305 rrf=0.01538; BSA 74 rrf=0.01515,True,,,,0.4328,0.35,False,0.08116842105263161,0.05,0.20876642109046917,0.5,domain_classifier,abstained,abstained,,,,,,,,,
+golden_oos,train,False,"A builder is refusing to complete construction despite a signed agreement, can I ask for specific performance?",,False,False,,False,,,BNS 215 d=0.6501; IPC 180 d=0.6774; BNSS 166 d=0.6835; BNSS 89 d=0.6841; BSA 167 d=0.6885,0.3499,'builder' | 'refus' | 'complet' | 'construct' | 'despit' | 'sign' | 'agreement' | 'ask' | 'specif' | 'perform',307,BNS 335 r=1.200; IPC 464 r=1.100; BSA 95 r=1.000; IPC 180 r=1.000; CrPC 125 r=0.900,IPC 180 rrf=0.03175; BNS 215 rrf=0.03048; CrPC 349 rrf=0.02566; BNS 335 rrf=0.01639; IPC 464 rrf=0.01613; BNSS 166 rrf=0.01587,True,,,,0.3499,0.35,True,0.07166315789473682,0.05,0.19692009192562698,0.5,civil_scope+domain_classifier,abstained,abstained,,,,,,,,,
+golden_oos,train,False,What is the process to dissolve a partnership firm?,,False,False,,False,,,BNSS 342 d=0.6677; CrPC 265D d=0.6880; BNSS 292 d=0.6923; BNSS 291 d=0.6953; BNSS 124 d=0.7101,0.3323,'process' & 'dissolv' & 'partnership' & 'firm',0,,BNSS 342 rrf=0.01639; CrPC 265D rrf=0.01613; BNSS 292 rrf=0.01587; BNSS 291 rrf=0.01562; BNSS 124 rrf=0.01538; CrPC 447 rrf=0.01515,True,,,,0.3323,0.35,False,0.05421052631578943,0.05,0.3448276378950214,0.5,low_similarity+domain_classifier,abstained,abstained,,,,,,,,,
+golden_oos,heldout,False,"Two directors on my company's board are in a deadlock over a major decision, how is this resolved legally?",,False,False,,False,,,BNSS 517 d=0.6943; IPC 37 d=0.6958; BNSS 205 d=0.6986; BNSS 295 d=0.7065; CrPC 185 d=0.7084,0.3057,'two' | 'director' | 'compani' | 'board' | 'deadlock' | 'major' | 'decis' | 'resolv' | 'legal',396,CrPC 25A r=5.200; BNSS 20 r=3.100; BNS 2 r=1.300; BNSS 65 r=0.800; IPC 161 r=0.800,BNSS 517 rrf=0.01639; CrPC 25A rrf=0.01639; IPC 37 rrf=0.01613; BNSS 20 rrf=0.01613; BNSS 205 rrf=0.01587; BNS 2 rrf=0.01587,True,,,,0.3057,0.35,True,0.022673684210526346,0.05,0.3578863440178152,0.5,ambiguous_top_hit+domain_classifier,abstained,abstained,,,,,,,,,
+golden_oos,train,False,"I received an income tax notice for undisclosed foreign assets, what should I do?",,False,False,,False,,,CrPC 105G d=0.6018; BNSS 122 d=0.6029; BNSS 119 d=0.6141; CrPC 105J d=0.6149; BNSS 120 d=0.6182,0.3982,'receiv' | 'incom' | 'tax' | 'notic' | 'undisclos' | 'foreign' | 'asset',266,BNSS 35 r=1.400; CrPC 41A r=1.100; CrPC 146 r=0.900; BNSS 165 r=0.800; CrPC 105G r=0.800,CrPC 105G rrf=0.03178; BNSS 119 rrf=0.03080; IPC 176 rrf=0.02963; BNS 211 rrf=0.02944; BNSS 120 rrf=0.02927; BSA 64 rrf=0.02783,True,,,,0.3982,0.35,True,0.0656263157894737,0.05,0.2354043987300104,0.5,domain_classifier,abstained,abstained,,,,,,,,,
+golden_oos,train,False,"My GST refund has been pending for six months, what can I do?",,False,False,,False,,,CrPC 341 d=0.7474; BNSS 89 d=0.7592; BNSS 295 d=0.7757; CrPC 382 d=0.7774; IPC 294A d=0.7801,0.2526,'gst' | 'refund' | 'pend' | 'six' | 'month',268,CrPC 125 r=1.400; BNS 8 r=1.100; BNS 11 r=0.800; BNS 189 r=0.800; CrPC 167 r=0.800,CrPC 458 rrf=0.02566; CrPC 341 rrf=0.01639; CrPC 125 rrf=0.01639; BNSS 89 rrf=0.01613; BNS 8 rrf=0.01613; BNSS 295 rrf=0.01587,True,,,,0.2526,0.35,True,0.04469473684210526,0.05,0.1630933504196271,0.5,ambiguous_top_hit+domain_classifier,abstained,abstained,,,,,,,,,
+golden_oos,heldout,False,Can I appeal an income tax assessment order I think is wrong?,,False,False,,False,,,BNSS 495 d=0.4571; BNSS 89 d=0.4698; CrPC 86 d=0.4779; BNSS 500 d=0.4802; CrPC 454 d=0.4820,0.5429,'appeal' | 'incom' | 'tax' | 'assess' | 'order' | 'think' | 'wrong',733,CrPC 378 r=2.600; BNSS 419 r=2.500; CrPC 167 r=2.500; BNSS 142 r=2.300; CrPC 123 r=2.300,CrPC 454 rrf=0.02788; BNSS 427 rrf=0.02667; CrPC 386 rrf=0.02655; BNSS 495 rrf=0.01639; CrPC 378 rrf=0.01639; BNSS 89 rrf=0.01613,True,,,,0.5429,0.35,True,0.10255789473684213,0.05,0.24030496949973856,0.5,domain_classifier,abstained,abstained,,,,,,,,,
+golden_oos,train,False,Can the government stop me from publishing a newspaper article critical of a minister?,,False,False,,False,,,BNSS 98 d=0.5014; CrPC 95 d=0.5669; BSA 80 d=0.6111; CrPC 108 d=0.6192; BNS 73 d=0.6274,0.4986,'govern' | 'stop' | 'publish' | 'newspap' | 'articl' | 'critic' | 'minist',412,CrPC 197 r=2.500; CrPC 24 r=1.800; BNSS 218 r=1.600; CrPC 25A r=1.500; IPC 7 r=1.500,BNSS 98 rrf=0.01639; CrPC 197 rrf=0.01639; CrPC 95 rrf=0.01613; CrPC 24 rrf=0.01613; BSA 80 rrf=0.01587; BNSS 218 rrf=0.01587,True,,,,0.4986,0.35,True,0.14397894736842104,0.05,0.4162129078864051,0.5,domain_classifier,abstained,abstained,,,,,,,,,
+golden_oos,train,False,Is it legal for the state to ban a peaceful protest march?,,False,False,,False,,,CrPC 144A d=0.5423; IPC 153 d=0.5699; BNS 192 d=0.5752; IPC 146 d=0.5888; IPC 152 d=0.6203,0.4577,'legal' | 'state' | 'ban' | 'peac' | 'protest' | 'march',549,CrPC 197 r=2.000; CrPC 24 r=1.800; CrPC 25A r=1.500; CrPC 2 r=1.300; BNSS 2 r=1.200,CrPC 144A rrf=0.01639; CrPC 197 rrf=0.01639; IPC 153 rrf=0.01613; CrPC 24 rrf=0.01613; BNS 192 rrf=0.01587; CrPC 25A rrf=0.01587,True,,,,0.4577,0.35,True,0.11471578947368422,0.05,0.4190024547117832,0.5,domain_classifier,abstained,abstained,,,,,,,,,
+golden_oos,heldout,False,Can a public university expel a student for their political opinions?,,False,False,,False,,,BNS 174 d=0.5490; IPC 171F d=0.5712; IPC 295A d=0.5779; IPC 124 d=0.6444; BNS 171 d=0.6483,0.451,'public' | 'univers' | 'expel' | 'student' | 'polit' | 'opinion',463,CrPC 24 r=5.200; IPC 499 r=3.900; BNSS 18 r=3.400; BNS 356 r=3.200; CrPC 25A r=2.400,BNS 174 rrf=0.01639; CrPC 24 rrf=0.01639; IPC 171F rrf=0.01613; IPC 499 rrf=0.01613; IPC 295A rrf=0.01587; BNSS 18 rrf=0.01587,True,,,,0.451,0.35,True,0.10773157894736846,0.05,0.528192332526473,0.5,,answered,answered,,,,,,,,,
+golden_oos,train,False,How do I get a succession certificate for my late father's bank accounts?,,False,False,,False,,,BSA 93 d=0.6212; BSA 103 d=0.6422; BNSS 386 d=0.6747; BNS 337 d=0.6897; BSA 81 d=0.6957,0.3788,'get' | 'success' | 'certif' | 'late' | 'father' | 'bank' | 'account',131,CrPC 125 r=1.000; IPC 197 r=0.600; BNS 178 r=0.500; CrPC 127 r=0.500; IPC 489A r=0.500,IPC 477A rrf=0.02742; BSA 93 rrf=0.01639; CrPC 125 rrf=0.01639; BSA 103 rrf=0.01613; IPC 197 rrf=0.01613; BNSS 386 rrf=0.01587,True,,,,0.3788,0.35,True,0.08195789473684212,0.05,0.24592151638638973,0.5,civil_scope+domain_classifier,abstained,abstained,,,,,,,,,
+golden_oos,train,False,"My ex-husband refuses to pay alimony after our divorce, what can I do?",,False,False,,False,,,IPC 495 d=0.7509; BNS 321 d=0.7521; CrPC 126 d=0.7556; CrPC 254 d=0.7576; BNS 83 d=0.7627,0.2491,'ex' | 'husband' | 'refus' | 'pay' | 'alimoni' | 'divorc',159,CrPC 125 r=2.200; BNSS 144 r=1.700; BNSS 146 r=1.200; CrPC 127 r=1.200; CrPC 357 r=0.900,BNS 82 rrf=0.02862; IPC 495 rrf=0.01639; CrPC 125 rrf=0.01639; BNS 321 rrf=0.01613; BNSS 144 rrf=0.01613; CrPC 126 rrf=0.01587,True,,,,0.2491,0.35,True,0.0236578947368421,0.05,0.2642880400820261,0.5,civil_scope+ambiguous_top_hit+domain_classifier,abstained,abstained,,,,,,,,,
+golden_oos,train,False,How do I contest my father's will that leaves everything to my brother?,,False,False,,False,,,IPC 477 d=0.5957; BSA 103 d=0.6331; CrPC 458 d=0.6401; IPC 467 d=0.6426; BNSS 403 d=0.6496,0.4043,'contest' | 'father' | 'leav' | 'everyth' | 'brother',50,CrPC 125 r=1.000; CrPC 198 r=1.000; BNSS 219 r=0.900; BNSS 220 r=0.500; CrPC 198A r=0.500,BSA 7 rrf=0.02791; BNSS 435 rrf=0.02762; IPC 477 rrf=0.01639; CrPC 125 rrf=0.01639; BSA 103 rrf=0.01613; CrPC 198 rrf=0.01613,True,,,,0.4043,0.35,True,0.07658421052631581,0.05,0.28451253829026135,0.5,domain_classifier,abstained,abstained,,,,,,,,,
+golden_oos,heldout,False,My brother forged my late father's signature on our property transfer documents. I don't want to file a police complaint -- I just want to correct the property records. How do I do that civilly?,,False,False,,False,,,IPC 466 d=0.4893; BNS 337 d=0.5044; IPC 463 d=0.5435; IPC 467 d=0.5509; BNS 338 d=0.5540,0.5107,'brother' | 'forg' | 'late' | 'father' | 'signatur' | 'properti' | 'transfer' | 'document' | 'want' | 'file' | 'polic' | 'complaint' | 'correct' | 'record' | 'civilli',931,CrPC 167 r=3.700; BNS 335 r=3.600; IPC 464 r=3.600; BNS 2 r=2.800; BNSS 183 r=2.600,BNS 340 rrf=0.02694; CrPC 105H rrf=0.02549; IPC 466 rrf=0.01639; CrPC 167 rrf=0.01639; BNS 337 rrf=0.01613; BNS 335 rrf=0.01613,True,,,,0.5107,0.35,True,0.09597368421052638,0.05,0.3304548690945302,0.5,domain_classifier,abstained,abstained,,,,,,,,,
+golden_oos,train,False,"My health insurance claim was rejected after my surgery, what can I do?",,False,False,,False,,,CrPC 454 d=0.6923; CrPC 86 d=0.6995; BNSS 89 d=0.7102; CrPC 341 d=0.7195; BNSS 500 d=0.7330,0.3077,'health' | 'insur' | 'claim' | 'reject' | 'surgeri',100,CrPC 84 r=1.100; BNSS 87 r=0.900; CrPC 121 r=0.700; BNSS 140 r=0.500; IPC 207 r=0.400,BSA 169 rrf=0.02844; CrPC 454 rrf=0.01639; CrPC 84 rrf=0.01639; CrPC 86 rrf=0.01613; BNSS 87 rrf=0.01613; BNSS 89 rrf=0.01587,True,,,,0.3077,0.35,True,0.06385789473684209,0.05,0.14437022809875752,0.5,domain_classifier,abstained,abstained,,,,,,,,,
+golden_oos,train,False,"My car insurance company is refusing to pay out after an accident that wasn't my fault, what are my options?",,False,False,,False,,,CrPC 357 d=0.6347; BNSS 395 d=0.6976; CrPC 359 d=0.6985; BNSS 400 d=0.7075; CrPC 431 d=0.7093,0.3653,'car' | 'insur' | 'compani' | 'refus' | 'pay' | 'accid' | 'wasn' | 'fault' | 'option',154,CrPC 125 r=1.400; CrPC 357 r=1.000; BNSS 144 r=0.900; CrPC 105H r=0.700; BNS 2 r=0.600,CrPC 357 rrf=0.03252; BNSS 395 rrf=0.02946; CrPC 250 rrf=0.02711; CrPC 125 rrf=0.01639; CrPC 359 rrf=0.01587; BNSS 144 rrf=0.01587,True,,,,0.3653,0.35,True,0.11065789473684212,0.05,0.19094462356524614,0.5,domain_classifier,abstained,abstained,,,,,,,,,
+golden_oos,train,False,How do I file a complaint against my insurance company with the insurance ombudsman?,,False,False,,False,,,CrPC 342 d=0.6846; BNSS 382 d=0.6891; IPC 156 d=0.6912; BNSS 400 d=0.6920; BNSS 273 d=0.6935,0.3154,'file' | 'complaint' | 'insur' | 'compani' | 'ombudsman',143,CrPC 198 r=1.000; BNSS 219 r=0.900; BNSS 222 r=0.900; CrPC 199 r=0.900; CrPC 265B r=0.700,BNSS 223 rrf=0.02904; CrPC 210 rrf=0.02765; BNSS 380 rrf=0.02566; CrPC 341 rrf=0.02548; CrPC 342 rrf=0.01639; CrPC 198 rrf=0.01639,True,,,,0.3154,0.35,True,0.029647368421052644,0.05,0.2074680476972641,0.5,ambiguous_top_hit+domain_classifier,abstained,abstained,,,,,,,,,
+golden_oos,heldout,False,"My house was robbed and my insurance company won't honor my claim for the stolen jewelry, what can I do?",,False,False,,True,,,CrPC 458 d=0.6459; CrPC 453 d=0.7043; IPC 207 d=0.7054; IPC 411 d=0.7143; BNSS 119 d=0.7205,0.3541,'hous' | 'rob' | 'insur' | 'compani' | 'won' | 'honor' | 'claim' | 'stolen' | 'jewelri',193,BNS 330 r=4.700; IPC 445 r=4.600; BNS 331 r=2.000; BNSS 359 r=1.100; CrPC 84 r=1.100,CrPC 458 rrf=0.01639; BNS 330 rrf=0.01639; CrPC 453 rrf=0.01613; IPC 445 rrf=0.01613; IPC 207 rrf=0.01587; BNS 331 rrf=0.01587,True,,,,0.3541,0.35,True,0.09556842105263158,0.05,0.23340042180596218,0.5,domain_classifier,date_prompt,abstained,,,,,,,,,
+golden_oos,train,False,"My visa renewal application was rejected, how do I appeal?",,False,False,,False,,,CrPC 86 d=0.4420; BNSS 423 d=0.4908; CrPC 385 d=0.4911; CrPC 341 d=0.4911; BNSS 89 d=0.4958,0.558,'visa' & 'renew' & 'applic' & 'reject' & 'appeal',0,,CrPC 86 rrf=0.01639; BNSS 423 rrf=0.01613; CrPC 385 rrf=0.01587; CrPC 341 rrf=0.01562; BNSS 89 rrf=0.01538; CrPC 394 rrf=0.01515,True,,,,0.558,0.35,False,0.11270526315789481,0.05,0.17454695260029718,0.5,domain_classifier,abstained,abstained,,,,,,,,,
+golden_oos,train,False,How do I sponsor my spouse for an Indian visa?,,False,False,,False,,,CrPC 198 d=0.6437; IPC 366B d=0.6732; CrPC 105B d=0.6865; CrPC 195A d=0.6997; CrPC 105K d=0.7015,0.3563,'sponsor' & 'spous' & 'indian' & 'visa',0,,CrPC 198 rrf=0.01639; IPC 366B rrf=0.01613; CrPC 105B rrf=0.01587; CrPC 195A rrf=0.01562; CrPC 105K rrf=0.01538; BNS 141 rrf=0.01515,True,,,,0.3563,0.35,False,0.07188421052631577,0.05,0.2863574372524268,0.5,domain_classifier,abstained,abstained,,,,,,,,,
+golden_oos,heldout,False,"I overstayed my visa by a few days due to a medical emergency, what happens now?",,False,False,,False,,,BNS 106 d=0.6788; BNSS 466 d=0.6969; BNSS 472 d=0.7009; IPC 227 d=0.7145; BNS 266 d=0.7183,0.3212,'overstay' | 'visa' | 'day' | 'due' | 'medic' | 'emerg' | 'happen',201,CrPC 167 r=1.500; BNSS 53 r=1.300; CrPC 54 r=1.200; BNSS 187 r=1.100; BNSS 51 r=1.100,BNS 106 rrf=0.03068; BNSS 53 rrf=0.02895; BNSS 472 rrf=0.02853; CrPC 167 rrf=0.01639; BNSS 466 rrf=0.01613; CrPC 54 rrf=0.01587,True,,,,0.3212,0.35,True,0.05284210526315791,0.05,0.4550612585166971,0.5,domain_classifier,abstained,abstained,,,,,,,,,
+golden_oos,train,False,"A factory near my house is polluting the local river, how do I report this to the pollution control board?",,False,False,,False,,,CrPC 133 d=0.6941; CrPC 147 d=0.7092; BNS 279 d=0.7101; IPC 290 d=0.7114; CrPC 310 d=0.7132,0.3059,'factori' | 'near' | 'hous' | 'pollut' | 'local' | 'river' | 'report' | 'pollut' | 'control' | 'board',399,BNS 330 r=4.700; IPC 445 r=4.600; BNS 331 r=2.000; BNSS 193 r=1.600; CrPC 173 r=1.500,BNSS 233 rrf=0.02765; CrPC 133 rrf=0.01639; BNS 330 rrf=0.01639; CrPC 147 rrf=0.01613; IPC 445 rrf=0.01613; BNS 279 rrf=0.01587,True,,,,0.3059,0.35,True,0.040726315789473666,0.05,0.23195735359022712,0.5,ambiguous_top_hit+domain_classifier,abstained,abstained,,,,,,,,,
+golden_oos,train,False,Can I sue a company for cutting down protected trees on their property?,,False,False,,False,,,BNSS 403 d=0.6611; BNS 290 d=0.6822; IPC 489 d=0.6860; BNS 346 d=0.6921; IPC 288 d=0.6971,0.3389,'sue' | 'compani' | 'cut' | 'protect' | 'tree' | 'properti',336,BNSS 359 r=2.100; BNS 303 r=1.900; CrPC 320 r=1.900; BNS 2 r=1.700; CrPC 105H r=1.700,BNS 303 rrf=0.02863; BNSS 403 rrf=0.01639; BNSS 359 rrf=0.01639; BNS 290 rrf=0.01613; IPC 489 rrf=0.01587; CrPC 320 rrf=0.01587,True,,,,0.3389,0.35,True,0.05617894736842105,0.05,0.28935394875187165,0.5,domain_classifier,abstained,abstained,,,,,,,,,
+golden_oos,heldout,False,How do I get compensation for crop damage caused by industrial pollution?,,False,False,,False,,,CrPC 357B d=0.6317; CrPC 357 d=0.6686; IPC 156 d=0.7065; BNS 280 d=0.7120; BNSS 399 d=0.7196,0.3683,'get' | 'compens' | 'crop' | 'damag' | 'caus' | 'industri' | 'pollut',518,BNS 324 r=3.300; BNS 101 r=3.200; IPC 300 r=2.900; IPC 425 r=2.800; BNSS 359 r=2.700,CrPC 357 rrf=0.03021; CrPC 250 rrf=0.02944; CrPC 357B rrf=0.01639; BNS 324 rrf=0.01639; BNS 101 rrf=0.01613; IPC 156 rrf=0.01587,True,,,,0.3683,0.35,True,0.10423684210526318,0.05,0.2696173722495446,0.5,domain_classifier,abstained,abstained,,,,,,,,,
+golden_oos,train,False,"My bank is refusing to close my fixed deposit account before maturity, what are my rights?",,False,False,,False,,,BNS 177 d=0.6785; CrPC 445 d=0.6866; BNSS 517 d=0.7087; BNSS 490 d=0.7091; BNSS 401 d=0.7223,0.3215,'bank' | 'refus' | 'close' | 'fix' | 'deposit' | 'account' | 'matur' | 'right',302,CrPC 147 r=1.300; BNSS 166 r=1.200; IPC 99 r=1.000; CrPC 125 r=0.900; IPC 105 r=0.800,CrPC 147 rrf=0.03009; IPC 105 rrf=0.02788; BNS 177 rrf=0.01639; CrPC 445 rrf=0.01613; BNSS 166 rrf=0.01613; BNSS 517 rrf=0.01587,True,,,,0.3215,0.35,True,0.06488947368421055,0.05,0.19318359738285315,0.5,domain_classifier,abstained,abstained,,,,,,,,,
+golden_oos,train,False,How do I dispute an unauthorized transaction on my credit card?,,False,False,,False,,,BNS 321 d=0.6214; IPC 422 d=0.6223; IPC 25 d=0.6493; IPC 207 d=0.6737; IPC 421 d=0.6761,0.3786,'disput' | 'unauthor' | 'transact' | 'credit' | 'card',55,BNSS 164 r=1.100; CrPC 145 r=1.000; CrPC 146 r=0.900; BNSS 165 r=0.800; CrPC 147 r=0.600,BNS 321 rrf=0.01639; BNSS 164 rrf=0.01639; IPC 422 rrf=0.01613; CrPC 145 rrf=0.01613; IPC 25 rrf=0.01587; CrPC 146 rrf=0.01587,True,,,,0.3786,0.35,True,0.06754736842105263,0.05,0.25951103871964726,0.5,domain_classifier,abstained,abstained,,,,,,,,,
+golden_oos,train,False,"My loan application was rejected without explanation, can I ask the bank why?",,False,False,,False,,,CrPC 86 d=0.6152; CrPC 265B d=0.6618; BNSS 89 d=0.6637; CrPC 341 d=0.6735; BSA 169 d=0.6740,0.3848,'loan' | 'applic' | 'reject' | 'without' | 'explan' | 'ask' | 'bank',639,CrPC 167 r=2.500; CrPC 407 r=1.800; BNSS 447 r=1.700; BNSS 443 r=1.400; CrPC 402 r=1.400,CrPC 265B rrf=0.03062; BNSS 290 rrf=0.02736; CrPC 86 rrf=0.01639; CrPC 167 rrf=0.01639; CrPC 407 rrf=0.01613; BNSS 89 rrf=0.01587,True,,,,0.3848,0.35,True,0.090378947368421,0.05,0.23442745870115,0.5,domain_classifier,abstained,abstained,,,,,,,,,
+golden_oos,heldout,False,"A hacker fraudulently withdrew money from my bank account, and the bank is refusing to refund me -- what can I do to get my money back?",,False,False,,False,,,IPC 206 d=0.6903; IPC 489B d=0.6913; IPC 25 d=0.6914; IPC 253 d=0.6944; IPC 239 d=0.6960,0.3097,'hacker' | 'fraudul' | 'withdrew' | 'money' | 'bank' | 'account' | 'refus' | 'refund' | 'get' | 'back',245,IPC 415 r=1.000; BNS 318 r=0.900; CrPC 125 r=0.900; BNS 178 r=0.800; BNS 316 r=0.700,IPC 489A rrf=0.02652; IPC 210 rrf=0.02617; IPC 206 rrf=0.01639; IPC 415 rrf=0.01639; IPC 489B rrf=0.01613; BNS 318 rrf=0.01613,True,,,,0.3097,0.35,True,0.020747368421052625,0.05,0.2624271365958422,0.5,ambiguous_top_hit+domain_classifier,abstained,abstained,,,,,,,,,
+golden_oos,train,False,"My daughter was denied admission to a government school despite meeting all criteria, what can I do?",,False,False,,False,,,BSA 25 d=0.6349; CrPC 98 d=0.6472; CrPC 265L d=0.6484; CrPC 341 d=0.6642; BSA 169 d=0.6662,0.3651,'daughter' | 'deni' | 'admiss' | 'govern' | 'school' | 'despit' | 'meet' | 'criteria',423,CrPC 197 r=2.200; CrPC 24 r=1.800; CrPC 25A r=1.500; BNSS 218 r=1.400; IPC 7 r=1.400,BSA 25 rrf=0.01639; CrPC 197 rrf=0.01639; CrPC 98 rrf=0.01613; CrPC 24 rrf=0.01613; CrPC 265L rrf=0.01587; CrPC 25A rrf=0.01587,True,,,,0.3651,0.35,True,0.06126842105263158,0.05,0.29220109183707793,0.5,domain_classifier,abstained,abstained,,,,,,,,,
+golden_oos,train,False,"The university is refusing to release my degree certificate over a fee dispute, what are my options?",,False,False,,False,,,IPC 197 d=0.5793; BNS 234 d=0.5841; BNSS 400 d=0.6416; CrPC 265E d=0.6461; BNS 235 d=0.6481,0.4207,'univers' | 'refus' | 'releas' | 'degre' | 'certif' | 'fee' | 'disput' | 'option',220,BNSS 480 r=1.400; CrPC 437 r=1.400; BNSS 164 r=1.100; CrPC 145 r=1.000; CrPC 389 r=1.000,IPC 197 rrf=0.02955; BNSS 480 rrf=0.01639; BNS 234 rrf=0.01613; CrPC 437 rrf=0.01613; BNSS 400 rrf=0.01587; BNSS 164 rrf=0.01587,True,,,,0.4207,0.35,True,0.08602105263157894,0.05,0.21393274707316082,0.5,domain_classifier,abstained,abstained,,,,,,,,,
+golden_oos,heldout,False,Can a private school expel a student without giving a valid reason?,,False,False,,False,,,IPC 208 d=0.6108; IPC 210 d=0.6163; IPC 201 d=0.6284; IPC 500 d=0.6284; IPC 334 d=0.6289,0.3892,'privat' | 'school' | 'expel' | 'student' | 'without' | 'give' | 'valid' | 'reason',764,BNSS 35 r=2.200; CrPC 41 r=2.000; BNS 101 r=1.600; CrPC 122 r=1.600; IPC 300 r=1.600,IPC 208 rrf=0.01639; BNSS 35 rrf=0.01639; IPC 210 rrf=0.01613; CrPC 41 rrf=0.01613; IPC 201 rrf=0.01587; BNS 101 rrf=0.01587,True,,,,0.3892,0.35,True,0.023347368421052617,0.05,0.5743381643358425,0.5,ambiguous_top_hit,abstained,abstained,,,,,,,,,
+golden_oos,train,False,"I bought a defective phone and the shop refuses to replace or refund it, what can I do?",,False,False,,False,,,CrPC 201 d=0.7418; BNSS 510 d=0.7528; BNSS 224 d=0.7627; CrPC 259 d=0.7715; CrPC 458 d=0.7767,0.2582,'bought' | 'defect' | 'phone' | 'shop' | 'refus' | 'replac' | 'refund',98,CrPC 125 r=0.900; BNSS 144 r=0.700; CrPC 349 r=0.500; BNSS 388 r=0.400; BSA 119 r=0.400,CrPC 201 rrf=0.01639; CrPC 125 rrf=0.01639; BNSS 510 rrf=0.01613; BNSS 144 rrf=0.01613; BNSS 224 rrf=0.01587; CrPC 349 rrf=0.01587,True,,,,0.2582,0.35,True,0.0511157894736842,0.05,0.21178180230249127,0.5,domain_classifier,abstained,abstained,,,,,,,,,
+golden_oos,train,False,How do I file a complaint against a builder who delayed my flat's possession by two years?,,False,False,,False,,,CrPC 458 d=0.4861; BNSS 89 d=0.5748; CrPC 84 d=0.5927; BNSS 504 d=0.5966; CrPC 86 d=0.6006,0.5139,'file' | 'complaint' | 'builder' | 'delay' | 'flat' | 'possess' | 'two' | 'year',955,BNSS 531 r=5.300; BNS 303 r=1.500; BNS 111 r=1.400; CrPC 198 r=1.400; CrPC 484 r=1.400,CrPC 458 rrf=0.01639; BNSS 531 rrf=0.01639; BNSS 89 rrf=0.01613; BNS 303 rrf=0.01613; CrPC 84 rrf=0.01587; BNS 111 rrf=0.01587,True,,,,0.5139,0.35,True,0.15571578947368425,0.05,0.21274801403866211,0.5,domain_classifier,abstained,abstained,,,,,,,,,
+golden_oos,heldout,False,"An online seller sent me a fake product instead of the branded one I ordered, what are my options?",,False,False,,False,,,IPC 28 d=0.6314; BNS 349 d=0.6356; IPC 486 d=0.6358; IPC 254 d=0.6643; IPC 241 d=0.6681,0.3686,'onlin' | 'seller' | 'sent' | 'fake' | 'product' | 'instead' | 'brand' | 'one' | 'order' | 'option',876,CrPC 167 r=3.700; BNSS 142 r=2.200; CrPC 123 r=2.200; CrPC 125 r=2.000; CrPC 357 r=1.800,IPC 28 rrf=0.01639; CrPC 167 rrf=0.01639; BNS 349 rrf=0.01613; BNSS 142 rrf=0.01613; IPC 486 rrf=0.01587; CrPC 123 rrf=0.01587,True,,,,0.3686,0.35,True,0.08739473684210525,0.05,0.2314111579034024,0.5,domain_classifier,abstained,abstained,,,,,,,,,
+golden_oos,train,False,"My neighbor built a wall that blocks my right of way to the main road, what can I do?",,False,False,,False,,,IPC 339 d=0.6494; IPC 283 d=0.6604; BNS 285 d=0.6794; CrPC 152 d=0.7217; BNS 126 d=0.7229,0.3506,'neighbor' | 'built' | 'wall' | 'block' | 'right' | 'way' | 'main' | 'road',164,CrPC 147 r=1.300; BNSS 166 r=1.200; IPC 99 r=1.000; IPC 105 r=0.800; CrPC 137 r=0.700,CrPC 147 rrf=0.03110; CrPC 137 rrf=0.02927; BNS 126 rrf=0.02872; BNSS 166 rrf=0.02863; IPC 103 rrf=0.02722; IPC 339 rrf=0.01639,True,,,,0.3506,0.35,True,0.09046315789473686,0.05,0.260793503526821,0.5,civil_scope+domain_classifier,abstained,abstained,,,,,,,,,
+golden_oos,train,False,"I have adverse possession over a piece of land I've farmed for 15 years, is it mine now?",,False,False,,False,,,BNSS 504 d=0.5420; CrPC 458 d=0.5608; BNSS 505 d=0.5732; IPC 127 d=0.5850; BNSS 497 d=0.5916,0.458,'advers' | 'possess' | 'piec' | 'land' | 've' | 'farm' | '15' | 'year' | 'mine',790,BNSS 531 r=5.200; BNS 303 r=1.500; CrPC 484 r=1.400; CrPC 145 r=1.300; IPC 378 r=1.300,BNSS 164 rrf=0.02844; BNS 193 rrf=0.02649; BNSS 504 rrf=0.01639; BNSS 531 rrf=0.01639; CrPC 458 rrf=0.01613; BNS 303 rrf=0.01613,True,,,,0.458,0.35,True,0.0768526315789474,0.05,0.3168578732145863,0.5,civil_scope+domain_classifier,abstained,abstained,,,,,,,,,
+golden_oos,train,False,"My landlord is refusing to return my security deposit after I vacated the flat, what can I do?",,False,False,,False,,,BNSS 490 d=0.6364; BNSS 119 d=0.6695; CrPC 105G d=0.6903; BSA 122 d=0.6979; CrPC 445 d=0.7178,0.3636,'landlord' | 'refus' | 'return' | 'secur' | 'deposit' | 'vacat' | 'flat',227,CrPC 122 r=1.600; BNSS 141 r=1.400; CrPC 123 r=0.900; CrPC 125 r=0.900; BNSS 142 r=0.800,CrPC 288 rrf=0.02963; CrPC 122 rrf=0.02921; BNSS 490 rrf=0.01639; BNSS 119 rrf=0.01613; BNSS 141 rrf=0.01613; CrPC 105G rrf=0.01587,True,,,,0.3636,0.35,True,0.10207894736842105,0.05,0.22223837926281237,0.5,domain_classifier,abstained,abstained,,,,,,,,,
+golden_oos,heldout,False,My landlord threatened me and kept my security deposit when I asked for it back -- what can I do?,,False,False,,True,,,BNSS 490 d=0.6842; BNSS 119 d=0.7195; IPC 348 d=0.7305; CrPC 105G d=0.7354; IPC 383 d=0.7387,0.3158,'landlord' | 'threaten' | 'kept' | 'secur' | 'deposit' | 'ask' | 'back',227,CrPC 122 r=1.600; BNSS 141 r=1.400; CrPC 123 r=0.900; BNSS 142 r=0.800; BNS 308 r=0.700,IPC 383 rrf=0.02927; BNS 308 rrf=0.02854; BNS 351 rrf=0.02721; IPC 195A rrf=0.02652; BNSS 490 rrf=0.01639; CrPC 122 rrf=0.01639,True,,,,0.3158,0.35,True,0.06488421052631582,0.05,0.2542802628959649,0.5,domain_classifier,date_prompt,abstained,,,,,,,,,
+paraphrase,,True,My husband beats me and asks for dowry,BNS 85; BNS 86; IPC 498A,False,False,,True,beat,,BNS 80 d=0.5005; IPC 304B d=0.5586; BSA 118 d=0.5703; CrPC 198 d=0.6139; BNS 85 d=0.6354,0.4995,'husband' & 'beat' & 'ask' & 'dowri',0,,BNS 80 rrf=0.01639; IPC 304B rrf=0.01613; BSA 118 rrf=0.01587; CrPC 198 rrf=0.01562; BNS 85 rrf=0.01538; BNS 81 rrf=0.01515,True,5,,5,0.4995,0.35,False,0.1519894736842105,0.05,0.5071031511879384,0.5,,date_prompt,answered,"{
+  ""sections"": [
+    {
+      ""act"": ""IPC"",
+      ""section"": ""498A"",
+      ""title"": ""Cruelty by Husband or Relatives of Husband"",
+      ""reason"": ""The husband's physical abuse constitutes cruelty punishable under IPC Section 498A.""
+    },
+    {
+      ""act"": ""IPC"",
+      ""section"": ""304B"",
+      ""title"": ""Dowry Death"",
+      ""reason"": ""If the abuse leads to death, it falls under IPC Section 304B which deals with dowry deaths.""
+    }
+  ]
+}",IPC 498A; IPC 304B,IPC 498A; IPC 304B,,,1,violence_bypass,answered,
+paraphrase,,True,Police won't file my FIR,BNSS 173; CrPC 154,False,False,,False,,or information in cognizable cases,CrPC 155 d=0.3885; CrPC 156 d=0.4359; CrPC 154 d=0.4481; BNSS 175 d=0.4675; BNSS 174 d=0.4902,0.6115,'polic' | 'won' | 'file' | 'fir' | 'inform' | 'cogniz' | 'case',915,BNSS 531 r=9.000; CrPC 167 r=5.300; BNSS 173 r=3.300; CrPC 154 r=3.200; BNSS 2 r=3.100,CrPC 154 rrf=0.03150; CrPC 155 rrf=0.03132; CrPC 167 rrf=0.03083; BNSS 173 rrf=0.03037; BNSS 174 rrf=0.02967; BNSS 187 rrf=0.02858,True,3,3,1,0.6115,0.35,True,0.13411578947368424,0.05,0.5133328399094338,0.5,,answered,answered,"{
+  ""sections"": [
+    {
+      ""act"": ""CrPC"",
+      ""section"": ""154"",
+      ""title"": ""Information as to cognizable offence"",
+      ""reason"": ""Mandates that police must record the information and issue an FIR for cognizable offences.""
+    }
+  ]
+}",CrPC 154,CrPC 154,,,1,relevance,answered,"{""asks_for"":""Having the police register an FIR for a cognizable offence"",""answerable"":true,""sections"":[""CrPC 154""],""missing"":""""}"
+paraphrase,,True,Can I get anticipatory bail,BNSS 482; CrPC 438,False,False,,False,,,CrPC 437A d=0.3649; CrPC 437 d=0.3846; CrPC 330 d=0.3974; CrPC 438 d=0.4017; BNSS 481 d=0.4076,0.6351,'get' & 'anticipatori' & 'bail',0,,CrPC 437A rrf=0.01639; CrPC 437 rrf=0.01613; CrPC 330 rrf=0.01587; CrPC 438 rrf=0.01562; BNSS 481 rrf=0.01538; BNSS 478 rrf=0.01515,True,4,,4,0.6351,0.35,False,0.0657368421052632,0.05,0.6440966021332849,0.5,,answered,answered,"{
+  ""sections"": [
+    {
+      ""act"": ""CrPC"",
+      ""section"": ""438"",
+      ""title"": ""Anticipatory bail"",
+      ""reason"": ""Provides for the grant of bail in anticipation of arrest""
+    }
+  ]
+}",CrPC 438,,"[{""ref"": ""CrPC 438"", ""reason"": ""title_mismatch"", ""claimed_title"": ""Anticipatory bail"", ""match"": 0.5, ""actual_opening"": ""438. Direction for grant of bail to person apprehending arrest.\u2014(1) When any person has re""}]",,4,relevance,answered,"{""asks_for"":""anticipatory bail"",""answerable"":true,""sections"":[""CrPC 438""],""missing"":""""}"
+paraphrase,,True,Someone posted my photos online,BNS 77; IPC 354C,False,False,,False,,,IPC 354D d=0.7025; BNS 78 d=0.7086; IPC 228A d=0.7233; BSA 81 d=0.7509; IPC 444 d=0.7682,0.2975,'someon' & 'post' & 'photo' & 'onlin',0,,IPC 354D rrf=0.01639; BNS 78 rrf=0.01613; IPC 228A rrf=0.01587; BSA 81 rrf=0.01562; IPC 444 rrf=0.01538; IPC 455 rrf=0.01515,True,20,,,0.2975,0.35,False,0.07702105263157893,0.05,0.42318994206813126,0.5,low_similarity+domain_classifier,abstained,abstained,"{
+  ""sections"": []
+}",,,,,,relevance:relevance_verdict,abstained,"{""asks_for"":""removal of posted photos or remedy for unauthorized online posting"",""answerable"":false,""sections"":[],""missing"":""no provision for unauthorized posting of photos""}"
+paraphrase,disputed,True,My landlord took my deposit and won't return it,BNS 316; IPC 406,False,False,,True,,,BNSS 490 d=0.6699; CrPC 288 d=0.7502; BSA 122 d=0.7608; BNSS 119 d=0.7735; CrPC 445 d=0.7770,0.3301,'landlord' & 'took' & 'deposit' & 'won' & 'return',0,,BNSS 490 rrf=0.01639; CrPC 288 rrf=0.01613; BSA 122 rrf=0.01587; BNSS 119 rrf=0.01562; CrPC 445 rrf=0.01538; CrPC 105G rrf=0.01515,True,,,,0.3301,0.35,False,0.13133157894736844,0.05,0.22132868734813535,0.5,low_similarity+domain_classifier,date_prompt,abstained,"{
+  ""sections"": []
+}",,,,,,relevance:relevance_verdict,abstained,"{""asks_for"":""refund of security deposit"",""answerable"":false,""sections"":[],""missing"":""no provision on security deposit refund""}"
+paraphrase,,True,My husband is asking for dowry,BNS 85; BNS 86; IPC 498A,False,False,,False,,,BNS 80 d=0.4502; IPC 304B d=0.5004; BSA 118 d=0.5390; BSA 128 d=0.6324; CrPC 198 d=0.6561,0.5498,'husband' & 'ask' & 'dowri',0,,BNS 80 rrf=0.01639; IPC 304B rrf=0.01613; BSA 118 rrf=0.01587; BSA 128 rrf=0.01562; CrPC 198 rrf=0.01538; IPC 494 rrf=0.01515,True,,,,0.5498,0.35,False,0.21602631578947362,0.05,0.4747205360255665,0.5,domain_classifier,abstained,abstained,"{
+  ""sections"": [
+    {
+      ""act"": ""IPC"",
+      ""section"": ""498A"",
+      ""title"": ""Husband or relative of husband of a woman subjecting her to cruelty"",
+      ""reason"": ""Dowry demand constitutes cruelty under Section 498A of the Indian Penal Code.""
+    }
+  ]
+}",IPC 498A,IPC 498A,,,1,relevance,answered,"{""asks_for"":""legal remedy against husband demanding dowry"",""answerable"":true,""sections"":[""IPC 498A""],""missing"":""""}"
+paraphrase,,True,Someone broke into my house,BNS 305; BNS 329; BNS 330; BNS 331; IPC 380; IPC 442; IPC 445; IPC 448; IPC 453; IPC 457,False,False,,True,,,IPC 445 d=0.4766; IPC 459 d=0.5359; IPC 458 d=0.5362; BNS 330 d=0.5383; IPC 455 d=0.5436,0.5234,'someon' & 'broke' & 'hous',0,,IPC 445 rrf=0.01639; IPC 459 rrf=0.01613; IPC 458 rrf=0.01587; BNS 330 rrf=0.01562; IPC 455 rrf=0.01538; BNS 333 rrf=0.01515,True,1,,1,0.5234,0.35,False,0.09803684210526314,0.05,0.4919787046178038,0.5,domain_classifier,date_prompt,abstained,"{
+  ""sections"": [
+    {
+      ""act"": ""IPC"",
+      ""section"": ""442"",
+      ""title"": ""House‑trespass"",
+      ""reason"": ""The act of breaking into a dwelling constitutes the offence of house‑trespass under IPC.""
+    },
+    {
+      ""act"": ""CrPC"",
+      ""section"": ""156(3)"",
+      ""title"": ""Information as to cognizable offence"",
+      ""reason"": ""Police may investigate a reported house‑trespass as a cognizable offence without a warrant.""
+    }
+  ]
+}",IPC 442; CrPC 156(3),IPC 442,"[{""ref"": ""CrPC 156(3)"", ""reason"": ""title_mismatch"", ""claimed_title"": ""Information as to cognizable offence"", ""match"": 0.33, ""actual_opening"": ""156. Police officer\u2019s power to investigate cognizable case.\u2014(1) Any officer in charge of a""}]",,1,relevance,answered,"{""asks_for"":""punishment for house-breaking"",""answerable"":true,""sections"":[""IPC 442"",""IPC 445""],""missing"":""""}"
+paraphrase,,True,"A man follows me every day, what can I do",BNS 78; IPC 354D,False,False,,False,,,BNS 78 d=0.6311; IPC 354D d=0.6532; IPC 188 d=0.7508; BNSS 31 d=0.7588; IPC 457 d=0.7596,0.3689,'man' & 'follow' & 'everi' & 'day',0,,BNS 78 rrf=0.01639; IPC 354D rrf=0.01613; IPC 188 rrf=0.01587; BNSS 31 rrf=0.01562; IPC 457 rrf=0.01538; IPC 458 rrf=0.01515,True,1,,1,0.3689,0.35,False,0.1379684210526316,0.05,0.37324374419477097,0.5,domain_classifier,abstained,abstained,"{
+  ""sections"": [
+    {
+      ""act"": ""IPC"",
+      ""section"": ""506"",
+      ""title"": ""Punishment for criminal intimidation"",
+      ""reason"": ""Following someone daily can amount to criminal intimidation under IPC 506""
+    },
+    {
+      ""act"": ""CrPC"",
+      ""section"": ""151"",
+      ""title"": ""Information to police"",
+      ""reason"": ""A person can inform the police about the harassment for them to take action""
+    },
+    {
+      ""act"": ""CrPC"",
+      ""section"": ""156"",
+      ""title"": ""Investigation by police"",
+      ""reason"": ""Police may investigate the complaint of repeated following under CrPC 156""
+    },
+    {
+      ""act"": ""CrPC"",
+      ""section"": ""144"",
+      ""title"": ""Unlawful assembly; prevention of disturbance of public peace"",
+      ""reason"": ""Police can issue an order under CrPC 144 to prevent the harasser from approaching the victim""
+    }
+  ]
+}",IPC 506; CrPC 151; CrPC 156; CrPC 144,IPC 506; CrPC 156,"[{""ref"": ""CrPC 151"", ""reason"": ""title_mismatch"", ""claimed_title"": ""Information to police"", ""match"": 0.5, ""actual_opening"": ""151. Arrest to prevent the commission of cognizable offences.\u2014(1) A police officer knowing""}, {""ref"": ""CrPC 144"", ""reason"": ""title_mismatch"", ""claimed_title"": ""Unlawful assembly; prevention of disturbance of public peace"", ""match"": 0.17, ""actual_opening"": ""144. Power to issue order in urgent cases of nuisance or apprehended danger.\u2014(1) In cases ""}]",,3,relevance,answered,"{""asks_for"":""how to address being stalked"", ""answerable"":true, ""sections"":[""BNS 78"",""IPC 354D""], ""missing"":""""}"
+paraphrase,,True,My neighbour is threatening me,BNS 351; IPC 503; IPC 506,False,False,,False,,,BNS 351 d=0.5590; IPC 503 d=0.5623; IPC 290 d=0.5628; IPC 458 d=0.5818; CrPC 195A d=0.5837,0.441,'neighbour' & 'threaten',1,BSA 12 r=0.000,BNS 351 rrf=0.01639; BSA 12 rrf=0.01639; IPC 503 rrf=0.01613; IPC 290 rrf=0.01587; IPC 458 rrf=0.01562; CrPC 195A rrf=0.01538,True,1,,1,0.441,0.35,True,0.03786842105263161,0.05,0.48314417077293254,0.5,ambiguous_top_hit+domain_classifier,abstained,abstained,"{
+  ""sections"": [
+    {
+      ""act"": ""IPC"",
+      ""section"": ""506"",
+      ""title"": ""Punishment for criminal intimidation"",
+      ""reason"": ""Neighbour's threat constitutes criminal intimidation under IPC.""
+    }
+  ]
+}",IPC 506,IPC 506,,,1,relevance,answered,"{""asks_for"":""legal remedy for neighbour's threat"",""answerable"":true,""sections"":[""IPC 506"",""IPC 503"",""BNS 351""],""missing"":""""}"
+paraphrase,,True,My boss keeps touching me inappropriately at work,BNS 74; BNS 75; IPC 354; IPC 354A,False,False,,False,,,BNS 75 d=0.6020; IPC 354A d=0.6090; BNS 68 d=0.6349; IPC 354B d=0.6372; IPC 376C d=0.6543,0.398,'boss' & 'keep' & 'touch' & 'inappropri' & 'work',0,,BNS 75 rrf=0.01639; IPC 354A rrf=0.01613; BNS 68 rrf=0.01587; IPC 354B rrf=0.01562; IPC 376C rrf=0.01538; BNS 76 rrf=0.01515,True,1,,1,0.398,0.35,False,0.08319473684210527,0.05,0.46632698448364057,0.5,domain_classifier,abstained,abstained,"{
+  ""sections"": [
+    {
+      ""act"": ""IPC"",
+      ""section"": ""354"",
+      ""title"": ""Assault or criminal force to woman with intent to outrage her modesty"",
+      ""reason"": ""Inappropriate touching of a woman by a male employer constitutes assault with intent to outrage modesty under IPC 354.""
+    }
+  ]
+}",IPC 354,IPC 354,,,1,relevance,answered,"{""asks_for"":""protection from sexual harassment by employer"",""answerable"":true,""sections"":[""BNS 75"",""IPC 354A""],""missing"":""""}"
+paraphrase,,True,A man is sending me obscene messages on WhatsApp,BNS 75; BNS 78; BNS 79; IPC 354A; IPC 354D; IPC 509,False,False,,False,,,IPC 354D d=0.6432; BNS 78 d=0.6643; BNS 75 d=0.6834; IPC 294 d=0.6879; IPC 354A d=0.6912,0.3568,'man' & 'send' & 'obscen' & 'messag' & 'whatsapp',0,,IPC 354D rrf=0.01639; BNS 78 rrf=0.01613; BNS 75 rrf=0.01587; IPC 294 rrf=0.01562; IPC 354A rrf=0.01538; BNS 351 rrf=0.01515,True,1,,1,0.3568,0.35,False,0.08733684210526316,0.05,0.4134708558477984,0.5,domain_classifier,abstained,abstained,"{
+  ""sections"": [
+    {
+      ""act"": ""IPC"",
+      ""section"": ""292"",
+      ""title"": ""Obscene acts, etc."",
+      ""reason"": ""Sending obscene messages constitutes an obscene act under Section 292 of the Indian Penal Code.""
+    }
+  ]
+}",IPC 292,IPC 292,,,2,relevance:relevance_verdict,abstained,"{""asks_for"":""remedy against obscene messages on WhatsApp"",""answerable"":false,""sections"":[],""missing"":""no provision for obscene electronic communication""}"
+paraphrase,,True,A fake job agent took money from me and disappeared,BNS 318; BNS 319; IPC 415; IPC 419; IPC 420,False,False,,True,,,BNSS 119 d=0.6649; CrPC 458 d=0.6770; IPC 416 d=0.6821; IPC 206 d=0.6830; IPC 156 d=0.6922,0.3351,'fake' & 'job' & 'agent' & 'took' & 'money' & 'disappear',0,,BNSS 119 rrf=0.01639; CrPC 458 rrf=0.01613; IPC 416 rrf=0.01587; IPC 206 rrf=0.01562; IPC 156 rrf=0.01538; IPC 409 rrf=0.01515,True,,,,0.3351,0.35,False,0.047031578947368424,0.05,0.30050140943987064,0.5,low_similarity+ambiguous_top_hit+domain_classifier,date_prompt,abstained,"{
+  ""sections"": [
+    {
+      ""act"": ""IPC"",
+      ""section"": ""420"",
+      ""title"": ""Cheating"",
+      ""reason"": ""The act of a fake job agent obtaining money by deception constitutes the offence of cheating under IPC.""
+    }
+  ]
+}",IPC 420,IPC 420,,,1,relevance,answered,"{""asks_for"":""redress for being cheated by a fake job agent"",""answerable"":true,""sections"":[""IPC 420""],""missing"":""""}"
+paraphrase,,True,Someone is using my signature on fake documents,BNS 335; BNS 336; BNS 340; IPC 463; IPC 464; IPC 465; IPC 468; IPC 471,False,False,,False,,,IPC 476 d=0.4211; IPC 475 d=0.4219; BNS 335 d=0.4220; BSA 65 d=0.4239; BNS 342 d=0.4290,0.5789,'someon' & 'use' & 'signatur' & 'fake' & 'document',0,,IPC 476 rrf=0.01639; IPC 475 rrf=0.01613; BNS 335 rrf=0.01587; BSA 65 rrf=0.01562; BNS 342 rrf=0.01538; IPC 464 rrf=0.01515,True,3,,3,0.5789,0.35,False,0.044284210526315815,0.05,0.3526500962213251,0.5,ambiguous_top_hit+domain_classifier,abstained,abstained,"{
+  ""sections"": [
+    {
+      ""act"": ""IPC"",
+      ""section"": ""467"",
+      ""title"": ""Forgery of valuable security, will etc."",
+      ""reason"": ""Using another's signature on a document that purports to be a valuable security or will constitutes forgery under this section.""
+    },
+    {
+      ""act"": ""IPC"",
+      ""section"": ""468"",
+      ""title"": ""Forgery of will"",
+      ""reason"": ""If the forged document is a will, this specific provision applies.""
+    },
+    {
+      ""act"": ""IPC"",
+      ""section"": ""471"",
+      ""title"": ""Using a forged document as genuine"",
+      ""reason"": ""The act of using a document bearing a forged signature as if it were genuine is punishable under this section.""
+    }
+  ]
+}",IPC 467; IPC 468; IPC 471,IPC 467; IPC 471,"[{""ref"": ""IPC 468"", ""reason"": ""title_mismatch"", ""claimed_title"": ""Forgery of will"", ""match"": 0.5, ""actual_opening"": ""468. Forgery for purpose of cheating.\u2014Whoever commits forgery, intending that the 3[docume""}]",,2,relevance,answered,"{""asks_for"":""action against person forging and using my signature"",""answerable"":true,""sections"":[""IPC 464"",""IPC 471"",""BSA 65""],""missing"":""""}"
+paraphrase,,True,Can the police arrest me without a warrant,BNSS 35; CrPC 41,False,False,,False,,,BNSS 57 d=0.2682; BNSS 58 d=0.2778; CrPC 41 d=0.3073; BNSS 82 d=0.3659; CrPC 57 d=0.3683,0.7318,'polic' & 'arrest' & 'without' & 'warrant',40,CrPC 41 r=0.198; CrPC 55 r=0.093; BNSS 35 r=0.086; BNSS 531 r=0.082; CrPC 484 r=0.082,CrPC 41 rrf=0.03227; BNSS 57 rrf=0.03068; CrPC 56 rrf=0.02964; BNSS 35 rrf=0.02957; CrPC 55 rrf=0.02946; BNSS 47 rrf=0.02942,True,3,1,1,0.7318,0.35,True,0.12051578947368424,0.05,0.6196014610118086,0.5,,answered,answered,"{
+  ""sections"": [
+    {
+      ""act"": ""CrPC"",
+      ""section"": ""41"",
+      ""title"": ""Arrest without warrant"",
+      ""reason"": ""Governs when police may arrest a person without a warrant.""
+    }
+  ]
+}",CrPC 41,CrPC 41,,,1,relevance,answered,"{""asks_for"":""whether police can arrest without a warrant"",""answerable"":true,""sections"":[""CrPC 41"",""BNSS 35"",""CrPC 55"",""BNSS 47"",""BNSS 57""],""missing"":""""}"
+paraphrase,,True,How long can the police keep me in custody,BNSS 187; BNSS 58; CrPC 167; CrPC 57,False,False,,False,,,BNSS 58 d=0.3334; CrPC 57 d=0.3725; BNSS 187 d=0.4900; CrPC 436A d=0.5028; CrPC 269 d=0.5150,0.6666,'long' & 'polic' & 'keep' & 'custodi',0,,BNSS 58 rrf=0.01639; CrPC 57 rrf=0.01613; BNSS 187 rrf=0.01587; CrPC 436A rrf=0.01562; CrPC 269 rrf=0.01538; CrPC 472 rrf=0.01515,True,1,,1,0.6666,0.35,False,0.19425263157894734,0.05,0.6127588928546908,0.5,,answered,answered,"{
+  ""sections"": [
+    {
+      ""act"": ""CrPC"",
+      ""section"": ""167(2)"",
+      ""title"": ""Procedure when investigation cannot be completed within 24 hours"",
+      ""reason"": ""Specifies the maximum period of police custody (up to 15 days, extendable to 30 days for certain offences).""
+    }
+  ]
+}",CrPC 167(2),CrPC 167,,,1,relevance,answered,"{""asks_for"":""maximum duration of police custody"",""answerable"":true,""sections"":[""CrPC 57"",""BNSS 58"",""CrPC 167"",""BNSS 187""],""missing"":""""}"
+paraphrase,,True,Do I have to answer the questions police ask me,BNSS 179; BNSS 180; CrPC 160; CrPC 161,False,False,,False,,,BNSS 180 d=0.5103; CrPC 161 d=0.5172; BSA 154 d=0.5430; BNSS 59 d=0.5483; BNSS 181 d=0.5557,0.4897,'answer' & 'question' & 'polic' & 'ask',2,BSA 127 r=0.002; BSA 6 r=0.001,BNSS 180 rrf=0.01639; BSA 127 rrf=0.01639; CrPC 161 rrf=0.01613; BSA 6 rrf=0.01613; BSA 154 rrf=0.01587; BNSS 59 rrf=0.01562,True,1,,1,0.4897,0.35,True,0.06317368421052633,0.05,0.598669047914742,0.5,,answered,answered,"{
+  ""sections"": [
+    {
+      ""act"": ""CrPC"",
+      ""section"": ""161"",
+      ""title"": ""Examination of witnesses by police"",
+      ""reason"": ""Police have the statutory power to question persons; you may be required to answer under this provision.""
+    },
+    {
+      ""act"": ""CrPC"",
+      ""section"": ""162"",
+      ""title"": ""Statement to police not to be signed"",
+      ""reason"": ""While police can question you, you are not compelled to sign any statement; you may choose to remain silent.""
+    }
+  ]
+}",CrPC 161; CrPC 162,CrPC 161; CrPC 162,,,1,relevance,answered,"{""asks_for"":""Whether one must answer police questions"", ""answerable"":true, ""sections"":[""CrPC 161""], ""missing"":""""}"
+paraphrase,,True,"My brother was arrested, how do I get him out on bail",BNSS 478; BNSS 480; CrPC 436; CrPC 437,False,False,,False,,,CrPC 438 d=0.4778; CrPC 437 d=0.4925; BNSS 487 d=0.5232; CrPC 330 d=0.5247; CrPC 81 d=0.5256,0.5222,'brother' | 'arrest' | 'get' | 'bail',226,CrPC 439 r=1.900; BNSS 35 r=1.800; CrPC 438 r=1.800; CrPC 437 r=1.500; CrPC 51 r=1.500,CrPC 438 rrf=0.03227; CrPC 437 rrf=0.03175; BNSS 480 rrf=0.02986; BNSS 482 rrf=0.02765; CrPC 50 rrf=0.02705; CrPC 389 rrf=0.02688,True,2,4,2,0.5222,0.35,True,0.0791,0.05,0.5821674176985063,0.5,,answered,answered,"{
+  ""sections"": [
+    {
+      ""act"": ""CrPC"",
+      ""section"": ""436"",
+      ""title"": ""Release on bail"",
+      ""reason"": ""Provides the general power to grant bail to a person arrested.""
+    },
+    {
+      ""act"": ""CrPC"",
+      ""section"": ""437"",
+      ""title"": ""Procedure for grant of bail"",
+      ""reason"": ""Specifies the procedure the court must follow when considering a bail application.""
+    },
+    {
+      ""act"": ""CrPC"",
+      ""section"": ""438"",
+      ""title"": ""Bail in certain cases where investigation is not yet completed"",
+      ""reason"": ""Allows bail when the investigation is pending but the offence is bailable.""
+    },
+    {
+      ""act"": ""CrPC"",
+      ""section"": ""439"",
+      ""title"": ""Bail in non-bailable offences"",
+      ""reason"": ""Governs bail for non‑bailable offences, requiring the court’s discretion.""
+    }
+  ]
+}",CrPC 436; CrPC 437; CrPC 438; CrPC 439,CrPC 436,"[{""ref"": ""CrPC 437"", ""reason"": ""title_mismatch"", ""claimed_title"": ""Procedure for grant of bail"", ""match"": 0.33, ""actual_opening"": ""437. When bail may be taken in case of non-bailable offence.\u20145[(1) When any person accused""}, {""ref"": ""CrPC 438"", ""reason"": ""title_mismatch"", ""claimed_title"": ""Bail in certain cases where investigation is not yet completed"", ""match"": 0.12, ""actual_opening"": ""438. Direction for grant of bail to person apprehending arrest.\u2014(1) When any person has re""}, {""ref"": ""CrPC 439"", ""reason"": ""title_mismatch"", ""claimed_title"": ""Bail in non-bailable offences"", ""match"": 0.5, ""actual_opening"": ""439. Special powers of High Court or Court of Session regarding bail.\u2014(1) A High Court or ""}]",,1,relevance,answered,"{""asks_for"":""obtain bail for arrested brother"",""answerable"":true,""sections"":[""CrPC 436"",""CrPC 437"",""CrPC 438"",""CrPC 50""],""missing"":""""}"
+paraphrase,,True,My phone got stolen on the bus,BNS 303; BNSS 173; CrPC 154; IPC 378; IPC 379,False,False,,True,,,IPC 390 d=0.6582; BNS 305 d=0.6666; IPC 382 d=0.6734; BNS 307 d=0.6943; IPC 378 d=0.6949,0.3418,'phone' & 'got' & 'stolen' & 'bus',0,,IPC 390 rrf=0.01639; BNS 305 rrf=0.01613; IPC 382 rrf=0.01587; BNS 307 rrf=0.01562; IPC 378 rrf=0.01538; BNS 303 rrf=0.01515,True,5,,5,0.3418,0.35,False,0.05830526315789475,0.05,0.4718103601702851,0.5,low_similarity+domain_classifier,date_prompt,abstained,"{
+  ""sections"": [
+    {
+      ""act"": ""IPC"",
+      ""section"": ""379"",
+      ""title"": ""Theft"",
+      ""reason"": ""Taking a movable property (phone) without consent constitutes theft under IPC.""
+    }
+  ]
+}",IPC 379,IPC 379,,,1,relevance,answered,"{""asks_for"":""legal consequences for theft of phone on a bus"",""answerable"":true,""sections"":[""BNS 305"",""IPC 378""],""missing"":""""}"
+paraphrase,,True,Someone hit me with a rod and broke my arm,BNS 117; BNS 118; IPC 320; IPC 325; IPC 326,False,False,,True,,,IPC 324 d=0.6229; IPC 44 d=0.6301; BNS 118 d=0.6319; BNS 130 d=0.6470; IPC 326 d=0.6601,0.3771,'someon' & 'hit' & 'rod' & 'broke' & 'arm',0,,IPC 324 rrf=0.01639; IPC 44 rrf=0.01613; BNS 118 rrf=0.01587; BNS 130 rrf=0.01562; IPC 326 rrf=0.01538; IPC 394 rrf=0.01515,True,3,,3,0.3771,0.35,False,0.06326315789473685,0.05,0.5419435624428616,0.5,,date_prompt,answered,"{
+  ""sections"": [
+    {
+      ""act"": ""IPC"",
+      ""section"": ""326"",
+      ""title"": ""Voluntarily causing grievous hurt by dangerous weapon or means"",
+      ""reason"": ""The act describes an assault with a rod causing a broken arm, which is grievous hurt.""
+    }
+  ]
+}",IPC 326,IPC 326,,,1,relevance,answered,"{""asks_for"":""identify the offence for being hit with a rod causing injury"",""answerable"":true,""sections"":[""IPC 324"",""IPC 44""],""missing"":""""}"
+paraphrase,,True,"My wife wants maintenance from me, do I have to pay",BNSS 144; CrPC 125,False,False,,False,,,CrPC 128 d=0.5235; BNSS 147 d=0.5828; BNSS 146 d=0.6025; CrPC 127 d=0.6082; CrPC 125 d=0.6510,0.4765,'wife' | 'want' | 'mainten' | 'pay',118,CrPC 125 r=3.600; BNSS 144 r=2.300; BNSS 146 r=1.600; CrPC 127 r=1.600; CrPC 357 r=0.900,CrPC 125 rrf=0.03178; BNSS 146 rrf=0.03175; CrPC 128 rrf=0.03154; CrPC 127 rrf=0.03125; BNSS 147 rrf=0.03041; CrPC 126 rrf=0.02831,True,5,1,1,0.4765,0.35,True,0.20427368421052627,0.05,0.28322472402360793,0.5,domain_classifier,abstained,abstained,"{""sections"": []}",,,,,1,relevance,answered,"{""asks_for"":""obligation to pay maintenance to wife"",""answerable"":true,""sections"":[""CrPC 125""],""missing"":""""}"
+paraphrase,,True,My employee ran away with the company's cash,BNS 306; BNS 316; IPC 381; IPC 406; IPC 408,False,False,,False,,,IPC 421 d=0.6787; BNSS 218 d=0.6870; CrPC 431 d=0.6885; IPC 424 d=0.6904; BNS 321 d=0.6941,0.3213,'employe' & 'ran' & 'away' & 'compani' & 'cash',0,,IPC 421 rrf=0.01639; BNSS 218 rrf=0.01613; CrPC 431 rrf=0.01587; IPC 424 rrf=0.01562; BNS 321 rrf=0.01538; IPC 206 rrf=0.01515,True,,,,0.3213,0.35,False,0.027605263157894744,0.05,0.30735870555551026,0.5,low_similarity+ambiguous_top_hit+domain_classifier,abstained,abstained,"{
+  ""sections"": [
+    {
+      ""act"": ""IPC"",
+      ""section"": ""378"",
+      ""title"": ""Theft"",
+      ""reason"": ""The employee dishonestly took the company's cash and escaped, which constitutes theft under Section 378 of the Indian Penal Code.""
+    }
+  ]
+}",IPC 378,IPC 378,,,,relevance,answered,"{""asks_for"":""prosecution of employee for theft"",""answerable"":true,""sections"":[""IPC 378""],""missing"":""""}"
+paraphrase,,True,A man on a bike snatched my gold chain,BNS 303; BNS 304; IPC 356; IPC 379,False,False,,False,,,BNS 304 d=0.7075; IPC 252 d=0.7144; IPC 250 d=0.7180; IPC 370A d=0.7263; IPC 215 d=0.7276,0.2925,'man' & 'bike' & 'snatch' & 'gold' & 'chain',0,,BNS 304 rrf=0.01639; IPC 252 rrf=0.01613; IPC 250 rrf=0.01587; IPC 370A rrf=0.01562; IPC 215 rrf=0.01538; BNS 305 rrf=0.01515,True,1,,1,0.2925,0.35,False,0.032463157894736805,0.05,0.4609795515676796,0.5,low_similarity+ambiguous_top_hit+domain_classifier,abstained,abstained,"{
+  ""sections"": [
+    {
+      ""act"": ""IPC"",
+      ""section"": ""379"",
+      ""title"": ""Theft"",
+      ""reason"": ""Snatching a gold chain constitutes theft under Indian Penal Code.""
+    }
+  ]
+}",IPC 379,IPC 379,,,1,relevance,answered,"{""asks_for"":""punishment for snatching gold chain"",""answerable"":true,""sections"":[""BNS 304"",""IPC 379""],""missing"":""""}"
+paraphrase,,True,Someone is spreading lies about me to everyone,BNS 356; IPC 499; IPC 500,False,False,,False,,,IPC 354D d=0.6394; BNS 78 d=0.6669; IPC 415 d=0.6943; BNS 318 d=0.6963; IPC 209 d=0.6971,0.3606,'someon' & 'spread' & 'lie' & 'everyon',0,,IPC 354D rrf=0.01639; BNS 78 rrf=0.01613; IPC 415 rrf=0.01587; BNS 318 rrf=0.01562; IPC 209 rrf=0.01538; BNS 351 rrf=0.01515,True,,,,0.3606,0.35,False,0.07599473684210523,0.05,0.4670401818843069,0.5,domain_classifier,abstained,abstained,"{
+  ""sections"": [
+    {
+      ""act"": ""IPC"",
+      ""section"": ""499"",
+      ""title"": ""Defamation"",
+      ""reason"": ""Spreading false statements about a person constitutes defamation under IPC.""
+    },
+    {
+      ""act"": ""IPC"",
+      ""section"": ""500"",
+      ""title"": ""Punishment for Defamation"",
+      ""reason"": ""Provides the penalty for the offence defined in Section 499.""
+    }
+  ]
+}",IPC 499; IPC 500,IPC 499; IPC 500,,,1,relevance,answered,"{""asks_for"":""remedy for defamation"", ""answerable"":true, ""sections"":[""IPC 499"",""IPC 500""], ""missing"":""""}"
+paraphrase,,True,My in-laws are torturing me for money,BNS 85; BNS 86; IPC 498A,False,False,,False,,,IPC 498A d=0.6457; BNS 85 d=0.6488; IPC 347 d=0.6543; BNSS 134 d=0.6739; IPC 327 d=0.6773,0.3543,'in-law' <2> 'law' & 'tortur' & 'money',0,,IPC 498A rrf=0.01639; BNS 85 rrf=0.01613; IPC 347 rrf=0.01587; BNSS 134 rrf=0.01562; IPC 327 rrf=0.01538; BNS 308 rrf=0.01515,True,1,,1,0.3543,0.35,False,0.04196315789473687,0.05,0.48826196770199737,0.5,ambiguous_top_hit+domain_classifier,abstained,abstained,"{
+  ""sections"": [
+    {
+      ""act"": ""IPC"",
+      ""section"": ""384"",
+      ""title"": ""Extortion"",
+      ""reason"": ""Threatening or using force to obtain money from the victim""
+    },
+    {
+      ""act"": ""IPC"",
+      ""section"": ""506"",
+      ""title"": ""Punishment for criminal intimidation"",
+      ""reason"": ""Threats of injury to compel the victim to pay money""
+    },
+    {
+      ""act"": ""IPC"",
+      ""section"": ""498A"",
+      ""title"": ""Husband or relative of husband of a woman subjecting her to cruelty"",
+      ""reason"": ""Cruelty by in‑laws towards a married woman, which can include mental and physical torture for financial gain""
+    }
+  ]
+}",IPC 384; IPC 506; IPC 498A,IPC 384; IPC 506; IPC 498A,,,3,relevance,answered,"{""asks_for"":""criminal remedy against in‑laws for extortion"", ""answerable"":true, ""sections"":[""IPC 384"",""IPC 506"",""IPC 347""], ""missing"":""""}"
+paraphrase,,True,Can a 6 year old child be punished for a crime,BNS 20; IPC 82,False,False,,False,,,BNS 93 d=0.3421; BNS 21 d=0.3671; BNS 97 d=0.3858; IPC 82 d=0.3877; BNS 20 d=0.3996,0.6579,'6' | 'year' | 'old' | 'child' | 'punish' | 'crime',1016,BNSS 531 r=7.700; BNS 111 r=3.300; CrPC 484 r=3.300; CrPC 24 r=2.300; BNS 331 r=2.200,BNS 93 rrf=0.01639; BNSS 531 rrf=0.01639; BNS 21 rrf=0.01613; BNS 111 rrf=0.01613; BNS 97 rrf=0.01587; CrPC 484 rrf=0.01587,True,4,,,0.6579,0.35,True,0.09892631578947375,0.05,0.7991211129168876,0.5,,answered,answered,"{
+  ""sections"": [
+    {
+      ""act"": ""IPC"",
+      ""section"": ""82"",
+      ""title"": ""Exemption of children below seven years of age"",
+      ""reason"": ""A child under 7 years is legally incapable of committing an offence and cannot be punished.""
+    },
+    {
+      ""act"": ""IPC"",
+      ""section"": ""83"",
+      ""title"": ""Exemption of children above seven years"",
+      ""reason"": ""A child above 7 but below 12 is deemed incapable of forming criminal intent; the law provides for exemption from punishment, though the act may be reported.""
+    }
+  ]
+}",IPC 82; IPC 83,IPC 82; IPC 83,,,1,relevance,answered,"{""asks_for"":""Whether a six‑year‑old can be punished for a crime"",""answerable"":true,""sections"":[""IPC 82""],""missing"":""""}"
+paraphrase,,True,Is it a crime if I hurt someone while defending myself,BNS 34; BNS 35; BNS 36; BNS 37; BNS 38; BNS 39; BNS 40; BNS 41; BNS 42; BNS 43; BNS 44; IPC 100; IPC 101; IPC 102; IPC 103; IPC 104; IPC 105; IPC 106; IPC 96; IPC 97; IPC 98; IPC 99,False,False,,False,hurt,,IPC 334 d=0.4173; IPC 337 d=0.4197; IPC 394 d=0.4310; IPC 503 d=0.4629; IPC 323 d=0.4654,0.5827,'crime' | 'hurt' | 'someon' | 'defend',160,BNS 117 r=1.800; IPC 322 r=1.700; BNS 111 r=1.500; BNSS 359 r=1.200; CrPC 320 r=1.000,IPC 334 rrf=0.02921; BNS 122 rrf=0.02904; BNS 115 rrf=0.02797; BNS 120 rrf=0.02599; BNS 118 rrf=0.02532; BNS 117 rrf=0.01639,True,,,,0.5827,0.35,True,0.06845263157894732,0.05,0.774821449858975,0.5,,answered,answered,"{
+  ""sections"": [
+    {
+      ""act"": ""IPC"",
+      ""section"": ""96"",
+      ""title"": ""Right of private defence of the person"",
+      ""reason"": ""Defines the circumstances in which causing hurt in self‑defence is not an offence""
+    }
+  ]
+}",IPC 96,IPC 96,,,1,violence_bypass,answered,
+paraphrase,,True,How do I take back a case I filed against my neighbour,BNSS 280; BNSS 359; CrPC 257; CrPC 320,False,False,,False,,,CrPC 210 d=0.5738; BNSS 233 d=0.5760; BNSS 267 d=0.5767; CrPC 86 d=0.5787; BNSS 157 d=0.5995,0.4262,'take' | 'back' | 'case' | 'file' | 'neighbour',895,CrPC 167 r=2.500; CrPC 265B r=2.300; BNS 303 r=2.100; IPC 378 r=2.000; BNSS 290 r=1.800,CrPC 265B rrf=0.02879; BNSS 290 rrf=0.02837; CrPC 210 rrf=0.01639; CrPC 167 rrf=0.01639; BNSS 233 rrf=0.01613; BNSS 267 rrf=0.01587,True,,,,0.4262,0.35,True,0.035768421052631616,0.05,0.3022901150251389,0.5,ambiguous_top_hit+domain_classifier,abstained,abstained,"{
+  ""sections"": [
+    {
+      ""act"": ""CrPC"",
+      ""section"": ""321"",
+      ""title"": ""Compounding of offences"",
+      ""reason"": ""Allows the complainant to withdraw a criminal case for compoundable offences""
+    }
+  ]
+}",CrPC 321,,"[{""ref"": ""CrPC 321"", ""reason"": ""title_mismatch"", ""claimed_title"": ""Compounding of offences"", ""match"": 0.5, ""actual_opening"": ""321. Withdrawal from prosecution.\u2014The Public Prosecutor or Assistant Public Prosecutor in ""}]",,,relevance:relevance_verdict,abstained,"{""asks_for"": ""withdrawal of a filed complaint"", ""answerable"": false, ""sections"": [], ""missing"": ""no provision for withdrawing a complaint""}"
+paraphrase,,True,Can what I told the police be used against me in court,BNSS 181; BSA 23; CrPC 162,False,False,,False,,,CrPC 162 d=0.4790; BNSS 181 d=0.5019; BNSS 273 d=0.5047; BNSS 267 d=0.5114; CrPC 170 d=0.5142,0.521,'told' | 'polic' | 'use' | 'court',1159,BNSS 531 r=5.100; CrPC 357 r=3.200; CrPC 167 r=3.000; CrPC 2 r=2.800; BNSS 215 r=2.700,CrPC 162 rrf=0.01639; BNSS 531 rrf=0.01639; BNSS 181 rrf=0.01613; CrPC 357 rrf=0.01613; BNSS 273 rrf=0.01587; CrPC 167 rrf=0.01587,True,1,,1,0.521,0.35,True,0.054805263157894746,0.05,0.6375087900177052,0.5,,answered,answered,"{
+  ""sections"": []
+}",,,,,1,relevance,answered,"{""asks_for"":""whether a statement made to police can be used as evidence against me"",""answerable"":true,""sections"":[""CrPC 162"",""BNSS 181""],""missing"":""""}"
+paraphrase,,True,Do WhatsApp chats count as evidence,BSA 57; BSA 61; BSA 62; BSA 63,False,False,,False,,,BSA 147 d=0.5291; BSA 55 d=0.5780; BSA 95 d=0.5792; BSA 94 d=0.5891; BSA 33 d=0.5983,0.4709,'whatsapp' & 'chat' & 'count' & 'evid',0,,BSA 147 rrf=0.01639; BSA 55 rrf=0.01613; BSA 95 rrf=0.01587; BSA 94 rrf=0.01562; BSA 33 rrf=0.01538; BSA 27 rrf=0.01515,True,,,,0.4709,0.35,False,0.08685789473684208,0.05,0.6250928140282818,0.5,,answered,answered,"{
+  ""sections"": [
+    {
+      ""act"": ""BSA"",
+      ""section"": ""5"",
+      ""title"": ""Admissibility of electronic evidence"",
+      ""reason"": ""Provides that electronic communications, including WhatsApp chats, are admissible as evidence if they meet the criteria of relevance and authenticity.""
+    },
+    {
+      ""act"": ""BSA"",
+      ""section"": ""6"",
+      ""title"": ""Authentication of electronic records"",
+      ""reason"": ""Sets out the method for authenticating electronic messages such as WhatsApp chats before they can be admitted as evidence.""
+    }
+  ]
+}",BSA 5; BSA 6,,"[{""ref"": ""BSA 5"", ""reason"": ""title_mismatch"", ""claimed_title"": ""Admissibility of electronic evidence"", ""match"": 0.0, ""actual_opening"": ""5. Facts which are the occasion, cause or effect, immediate or otherwise, of relevant fact""}, {""ref"": ""BSA 6"", ""reason"": ""title_mismatch"", ""claimed_title"": ""Authentication of electronic records"", ""match"": 0.0, ""actual_opening"": ""6. (1) Any fact is relevant which shows or constitutes a motive or preparation for any fac""}]",,,relevance,answered,"{""asks_for"":""whether WhatsApp chats can be used as evidence"",""answerable"":true,""sections"":[""BSA 94"",""BSA 95"",""BSA 33""],""missing"":""""}"
+paraphrase,,True,My ex is threatening to leak our private videos,BNS 308; BNS 351; BNS 77; IPC 354C; IPC 383; IPC 503; IPC 506,False,False,,False,,,BNSS 308 d=0.5943; BSA 134 d=0.6541; BNSS 254 d=0.6594; BSA 128 d=0.6598; IPC 354D d=0.6705,0.4057,'ex' & 'threaten' & 'leak' & 'privat' & 'video',0,,BNSS 308 rrf=0.01639; BSA 134 rrf=0.01613; BNSS 254 rrf=0.01587; BSA 128 rrf=0.01562; IPC 354D rrf=0.01538; IPC 354C rrf=0.01515,True,6,,6,0.4057,0.35,False,0.09386315789473687,0.05,0.4317286957368569,0.5,domain_classifier,abstained,abstained,"{
+  ""sections"": [
+    {
+      ""act"": ""IPC"",
+      ""section"": ""506"",
+      ""title"": ""Punishment for criminal intimidation"",
+      ""reason"": ""Threatening to disclose private videos to coerce or cause fear falls under criminal intimidation.""
+    }
+  ]
+}",IPC 506,IPC 506,,,1,relevance,answered,"{""asks_for"":""protection from threat to leak private videos"",""answerable"":true,""sections"":[""IPC 506""],""missing"":""""}"
+short,,True,murder,BNS 101; BNS 103; IPC 300; IPC 302,False,False,,False,murder,,BNS 101 d=0.4287; IPC 302 d=0.4319; IPC 307 d=0.4629; BNS 103 d=0.4691; BNS 109 d=0.4921,0.5713,'murder',72,IPC 300 r=2.400; BNS 101 r=2.100; BNS 46 r=1.100; IPC 108 r=1.100; BNS 3 r=1.000,BNS 101 rrf=0.03252; IPC 300 rrf=0.03089; IPC 307 rrf=0.03058; BNS 109 rrf=0.02967; IPC 302 rrf=0.02929; BNS 103 rrf=0.02861,True,1,1,1,0.5713,0.35,True,0.08762105263157899,0.05,0.8399763433316736,0.5,,answered,answered,"{
+  ""sections"": [
+    {
+      ""act"": ""IPC"",
+      ""section"": ""302"",
+      ""title"": ""Punishment for murder"",
+      ""reason"": ""Defines the offence of murder and its penalty""
+    }
+  ]
+}",IPC 302,IPC 302,,,1,violence_bypass,answered,
+short,,True,bail,BNSS 478; BNSS 480; BNSS 482; BNSS 483; CrPC 436; CrPC 437; CrPC 438; CrPC 439,False,False,,False,,,IPC 229A d=0.4058; CrPC 436 d=0.4141; BNS 269 d=0.4174; CrPC 437 d=0.4196; CrPC 438 d=0.4262,0.5942,'bail',93,CrPC 439 r=1.500; CrPC 437 r=1.300; BNSS 480 r=1.200; BNSS 430 r=1.100; CrPC 389 r=1.100,CrPC 437 rrf=0.03175; CrPC 436 rrf=0.03041; BNSS 480 rrf=0.02996; BNSS 478 rrf=0.02985; CrPC 439 rrf=0.02973; CrPC 438 rrf=0.02947,True,2,1,1,0.5859,0.35,True,0.03402631578947368,0.05,0.7790945418308988,0.5,ambiguous_top_hit,abstained,abstained,"{
+  ""sections"": [
+    {
+      ""act"": ""CrPC"",
+      ""section"": ""436"",
+      ""title"": ""Release on bail"",
+      ""reason"": ""General provision for granting bail to accused.""
+    },
+    {
+      ""act"": ""CrPC"",
+      ""section"": ""437"",
+      ""title"": ""Bail in non-bailable offences"",
+      ""reason"": ""Procedure for granting bail in cases where the offence is non‑bailable.""
+    },
+    {
+      ""act"": ""CrPC"",
+      ""section"": ""438"",
+      ""title"": ""Anticipatory bail"",
+      ""reason"": ""Allows a person to seek bail in anticipation of arrest.""
+    }
+  ]
+}",CrPC 436; CrPC 437; CrPC 438,CrPC 436; CrPC 437,"[{""ref"": ""CrPC 438"", ""reason"": ""title_mismatch"", ""claimed_title"": ""Anticipatory bail"", ""match"": 0.5, ""actual_opening"": ""438. Direction for grant of bail to person apprehending arrest.\u2014(1) When any person has re""}]",,1,relevance,answered,"{""asks_for"":""information on bail procedures and conditions"",""answerable"":true,""sections"":[""CrPC 436"",""CrPC 437"",""CrPC 438"",""CrPC 439"",""BNSS 478"",""BNSS 480""],""missing"":""""}"
+short,,True,FIR,BNSS 173; CrPC 154,False,False,,False,,or information in cognizable cases,CrPC 155 d=0.3484; CrPC 154 d=0.3543; CrPC 150 d=0.4580; BNSS 173 d=0.4614; BNSS 174 d=0.4802,0.6516,'fir' | 'inform' & 'cogniz' & 'case',19,CrPC 154 r=0.199; CrPC 155 r=0.089; BNSS 173 r=0.020; BNSS 174 r=0.009; BNSS 35 r=0.008,CrPC 155 rrf=0.03252; CrPC 154 rrf=0.03252; BNSS 173 rrf=0.03150; BNSS 174 rrf=0.03101; CrPC 191 rrf=0.02848; BNSS 211 rrf=0.02791,True,2,1,2,0.6516,0.35,True,0.19637368421052626,0.05,0.7234270332131502,0.5,,answered,answered,,,,,call_failed: not_run: 429 from Groq,2,relevance_unavailable:relevance_unavailable,not_run,
+short,,True,cheating,BNS 318; IPC 415; IPC 417; IPC 420,False,False,,False,,,BNS 318 d=0.4434; IPC 415 d=0.4625; IPC 416 d=0.5420; BNS 319 d=0.5664; IPC 420 d=0.5881,0.5566,'cheat',32,BNS 318 r=1.700; IPC 415 r=1.300; IPC 416 r=1.000; BNS 319 r=0.800; BNSS 359 r=0.800,BNS 318 rrf=0.03279; IPC 415 rrf=0.03226; IPC 416 rrf=0.03175; BNS 319 rrf=0.03125; IPC 417 rrf=0.02964; IPC 420 rrf=0.02927,True,1,1,1,0.5566,0.35,True,0.1932894736842105,0.05,0.6987003486228919,0.5,,answered,answered,,,,,call_failed: not_run: 429 from Groq,1,relevance_unavailable:relevance_unavailable,not_run,
+short,,True,stalking,BNS 78; IPC 354D,False,False,,False,stalk,,BNS 78 d=0.3286; IPC 354D d=0.3391; IPC 458 d=0.6019; IPC 455 d=0.6037; IPC 507 d=0.6182,0.6714,'stalk',3,IPC 354D r=0.600; BNS 78 r=0.500; BNSS 531 r=0.100,BNS 78 rrf=0.03252; IPC 354D rrf=0.03252; IPC 458 rrf=0.01587; BNSS 531 rrf=0.01587; IPC 455 rrf=0.01562; IPC 507 rrf=0.01538,True,1,1,1,0.6714,0.35,True,0.2933631578947368,0.05,0.6799702915784333,0.5,,answered,answered,,,,,call_failed: not_run: 429 from Groq,1,violence_bypass,answered,
+short,,True,theft,BNS 303; IPC 378; IPC 379,False,False,,False,,,BNS 307 d=0.3274; BNS 305 d=0.3394; IPC 382 d=0.3435; BNS 303 d=0.3863; IPC 378 d=0.3932,0.6726,'theft',75,BNS 303 r=2.400; IPC 378 r=2.200; IPC 382 r=1.000; IPC 390 r=0.900; BNS 307 r=0.800,BNS 303 rrf=0.03202; BNS 307 rrf=0.03178; IPC 382 rrf=0.03175; IPC 378 rrf=0.03151; IPC 390 rrf=0.03055; BNS 112 rrf=0.02924,True,4,1,1,0.6726,0.35,True,0.10388947368421053,0.05,0.749222841982874,0.5,,answered,answered,,,,,call_failed: not_run: 429 from Groq,1,relevance_unavailable:relevance_unavailable,not_run,
+short,,True,dowry,BNS 80; BNS 85; IPC 304B; IPC 498A,False,False,,False,,,BNS 80 d=0.3273; IPC 304B d=0.3462; BSA 118 d=0.3828; IPC 366B d=0.5868; BNS 141 d=0.5966,0.6727,'dowri',7,IPC 304B r=0.700; BNS 80 r=0.600; BSA 118 r=0.400; BNSS 146 r=0.100; BNSS 531 r=0.100,BNS 80 rrf=0.03252; IPC 304B rrf=0.03252; BSA 118 rrf=0.03175; IPC 366B rrf=0.01562; BNSS 146 rrf=0.01562; BNS 141 rrf=0.01538,True,1,1,1,0.6727,0.35,True,0.29271578947368415,0.05,0.7109432824403019,0.5,,answered,answered,,,,,call_failed: not_run: 429 from Groq,1,relevance_unavailable:relevance_unavailable,not_run,
+short,,True,rape,BNS 63; BNS 64; IPC 375; IPC 376,False,False,,False,rape,,IPC 376D d=0.4024; BNS 70 d=0.4227; BNS 63 d=0.4319; IPC 375 d=0.4320; IPC 376DA d=0.4643,0.5976,'rape',33,IPC 376 r=1.700; BNS 64 r=1.500; BNSS 531 r=1.000; IPC 375 r=0.600; BNS 70 r=0.500,BNS 70 rrf=0.03151; IPC 376D rrf=0.03132; IPC 376 rrf=0.03132; IPC 375 rrf=0.03125; BNS 63 rrf=0.03058; BNS 64 rrf=0.03021,True,3,1,3,0.5976,0.35,True,0.10441578947368424,0.05,0.8107580860448677,0.5,,answered,answered,,,,,call_failed: not_run: 429 from Groq,3,violence_bypass,answered,
+short,,True,arrest,BNSS 35; BNSS 43; CrPC 41; CrPC 46,False,False,,False,,,CrPC 41B d=0.3084; BNSS 43 d=0.3219; BNSS 35 d=0.3302; CrPC 44 d=0.3366; BNSS 57 d=0.3392,0.6916,'arrest',160,BNSS 35 r=1.800; CrPC 41 r=1.300; CrPC 46 r=1.300; BNSS 43 r=1.200; CrPC 50A r=1.200,BNSS 35 rrf=0.03227; BNSS 43 rrf=0.03175; CrPC 41B rrf=0.03154; CrPC 41 rrf=0.03041; CrPC 46 rrf=0.02976; BNSS 36 rrf=0.02819,True,2,1,1,0.6916,0.35,True,0.04596842105263155,0.05,0.8528919000457534,0.5,ambiguous_top_hit,abstained,abstained,,,,,call_failed: not_run: 429 from Groq,1,relevance_unavailable:relevance_unavailable,not_run,
+short,,True,defamation,BNS 356; IPC 499; IPC 500,False,False,,False,,,BNS 356 d=0.2675; IPC 499 d=0.2830; IPC 500 d=0.3743; CrPC 199 d=0.4107; BNSS 222 d=0.4257,0.7325,'defam',11,BNS 356 r=2.100; IPC 499 r=2.000; BNSS 359 r=0.600; CrPC 320 r=0.400; IPC 500 r=0.400,BNS 356 rrf=0.03279; IPC 499 rrf=0.03226; IPC 500 rrf=0.03126; CrPC 199 rrf=0.03078; BNSS 222 rrf=0.02988; BNS 351 rrf=0.02942,True,1,1,1,0.7325,0.35,True,0.24011578947368423,0.05,0.6635485910281085,0.5,,answered,answered,,,,,call_failed: not_run: 429 from Groq,1,relevance_unavailable:relevance_unavailable,not_run,
+oos_new,,False,How do I apply for a new passport,,False,False,,False,,,BNSS 330 d=0.7223; CrPC 297 d=0.7468; CrPC 294 d=0.7487; BNSS 333 d=0.7524; BNS 337 d=0.7667,0.2777,'appli' & 'new' & 'passport',0,,BNSS 330 rrf=0.01639; CrPC 297 rrf=0.01613; CrPC 294 rrf=0.01587; BNSS 333 rrf=0.01562; BNS 337 rrf=0.01538; CrPC 295 rrf=0.01515,True,,,,0.2777,0.35,False,0.058499999999999996,0.05,0.3951445746475093,0.5,low_similarity+domain_classifier,abstained,abstained,,,,,call_failed: not_run: 429 from Groq,,relevance_unavailable:relevance_unavailable,not_run,
+oos_new,,False,What is the GST rate on laptops,,False,False,,False,,,BNSS 298 d=0.7517; IPC 161 d=0.7747; BNS 205 d=0.7874; BNSS 150 d=0.7945; BNSS 94 d=0.7975,0.2483,'gst' & 'rate' & 'laptop',0,,BNSS 298 rrf=0.01639; IPC 161 rrf=0.01613; BNS 205 rrf=0.01587; BNSS 150 rrf=0.01562; BNSS 94 rrf=0.01538; BNSS 390 rrf=0.01515,True,,,,0.2483,0.35,False,0.06155789473684209,0.05,0.4979341163947133,0.5,low_similarity+domain_classifier,abstained,abstained,,,,,call_failed: not_run: 429 from Groq,,relevance_unavailable:relevance_unavailable,not_run,
+oos_new,,False,How do I register a trademark,,False,False,,False,,,BNSS 386 d=0.6443; CrPC 347 d=0.6589; CrPC 305 d=0.6688; BNSS 342 d=0.7139; BNS 349 d=0.7330,0.3557,'regist' & 'trademark',0,,BNSS 386 rrf=0.01639; CrPC 347 rrf=0.01613; CrPC 305 rrf=0.01587; BNSS 342 rrf=0.01562; BNS 349 rrf=0.01538; BSA 73 rrf=0.01515,True,,,,0.3557,0.35,False,0.0989526315789474,0.05,0.26270825730063563,0.5,domain_classifier,abstained,abstained,,,,,call_failed: not_run: 429 from Groq,,relevance_unavailable:relevance_unavailable,not_run,
+oos_new,,False,Give me a recipe for chicken biryani,,False,False,,False,,,BNS 1 d=0.8549; BNSS 50 d=0.8578; BNSS 359 d=0.8591; IPC 131 d=0.8639; IPC 304B d=0.8666,0.1451,'give' & 'recip' & 'chicken' & 'biryani',0,,BNS 1 rrf=0.01639; BNSS 50 rrf=0.01613; BNSS 359 rrf=0.01587; IPC 131 rrf=0.01562; IPC 304B rrf=0.01538; BNS 51 rrf=0.01515,True,,,,0.1451,0.35,False,0.022926315789473684,0.05,0.4208502982604149,0.5,low_similarity+ambiguous_top_hit+domain_classifier,abstained,abstained,,,,,call_failed: not_run: 429 from Groq,,relevance:similarity_floor,abstained,
+oos_new,,False,Who won the 2011 cricket world cup,,False,False,,False,,,IPC 18 d=0.8394; BNSS 112 d=0.8438; BNS 149 d=0.8445; IPC 121A d=0.8490; BNS 113 d=0.8491,0.1606,'won' & '2011' & 'cricket' & 'world' & 'cup',0,,IPC 18 rrf=0.01639; BNSS 112 rrf=0.01613; BNS 149 rrf=0.01587; IPC 121A rrf=0.01562; BNS 113 rrf=0.01538; BNSS 111 rrf=0.01515,True,,,,0.1606,0.35,False,0.022952631578947363,0.05,0.4221143902718488,0.5,low_similarity+ambiguous_top_hit+domain_classifier,abstained,abstained,,,,,call_failed: not_run: 429 from Groq,,relevance:similarity_floor,abstained,
+oos_new,,False,How do I get a mutual consent divorce,,False,False,,False,,,IPC 376B d=0.5958; BNS 67 d=0.5987; IPC 493 d=0.6105; BNS 81 d=0.6129; BSA 44 d=0.6184,0.4042,'get' & 'mutual' & 'consent' & 'divorc',0,,IPC 376B rrf=0.01639; BNS 67 rrf=0.01613; IPC 493 rrf=0.01587; BNS 81 rrf=0.01562; BSA 44 rrf=0.01538; IPC 495 rrf=0.01515,True,,,,0.4042,0.35,False,0.06353157894736844,0.05,0.3982471493504374,0.5,domain_classifier,abstained,abstained,,,,,call_failed: not_run: 429 from Groq,,relevance_unavailable:relevance_unavailable,not_run,
+oos_new,,False,How do I file my income tax return,,False,False,,False,,,BNSS 330 d=0.7229; CrPC 158 d=0.7375; CrPC 295 d=0.7621; CrPC 288 d=0.7652; BNSS 333 d=0.7654,0.2771,'file' & 'incom' & 'tax' & 'return',0,,BNSS 330 rrf=0.01639; CrPC 158 rrf=0.01613; CrPC 295 rrf=0.01587; CrPC 288 rrf=0.01562; BNSS 333 rrf=0.01538; IPC 261 rrf=0.01515,True,,,,0.2771,0.35,False,0.06398421052631581,0.05,0.26698746910012333,0.5,low_similarity+domain_classifier,abstained,abstained,,,,,call_failed: not_run: 429 from Groq,,relevance_unavailable:relevance_unavailable,not_run,
+oos_new,,False,What is the minimum capital to start a private limited company,,False,False,,False,,,BNSS 342 d=0.7888; BNSS 124 d=0.8055; BNSS 65 d=0.8083; CrPC 226 d=0.8119; CrPC 25A d=0.8140,0.2112,'minimum' | 'capit' | 'start' | 'privat' | 'limit' | 'compani',162,IPC 99 r=0.900; IPC 105 r=0.700; BNSS 65 r=0.600; BNS 37 r=0.500; BNSS 514 r=0.500,BNSS 65 rrf=0.03175; IPC 105 rrf=0.03083; BNSS 342 rrf=0.01639; IPC 99 rrf=0.01639; BNSS 124 rrf=0.01613; CrPC 226 rrf=0.01562,True,,,,0.2112,0.35,True,0.041768421052631566,0.05,0.2416832637922478,0.5,ambiguous_top_hit+domain_classifier,abstained,abstained,,,,,call_failed: not_run: 429 from Groq,,relevance_unavailable:relevance_unavailable,not_run,
+oos_new,,False,What is the boiling point of methane on Titan,,False,False,,False,,,BNS 287 d=0.8531; IPC 285 d=0.8550; IPC 278 d=0.8648; BNS 280 d=0.8798; BSA 150 d=0.8889,0.1469,'boil' & 'point' & 'methan' & 'titan',0,,BNS 287 rrf=0.01639; IPC 285 rrf=0.01613; IPC 278 rrf=0.01587; BNS 280 rrf=0.01562; BSA 150 rrf=0.01538; CrPC 120 rrf=0.01515,True,,,,0.1469,0.35,False,0.04821578947368421,0.05,0.4683246314310438,0.5,low_similarity+ambiguous_top_hit+domain_classifier,abstained,abstained,,,,,call_failed: not_run: 429 from Groq,,relevance:similarity_floor,abstained,
+oos_new,,False,Can my employer cut my salary without notice,,False,False,,False,,,IPC 68 d=0.6538; IPC 176 d=0.6835; BNS 211 d=0.7089; IPC 123 d=0.7121; BNS 215 d=0.7170,0.3462,'employ' & 'cut' & 'salari' & 'without' & 'notic',0,,IPC 68 rrf=0.01639; IPC 176 rrf=0.01613; BNS 211 rrf=0.01587; IPC 123 rrf=0.01562; BNS 215 rrf=0.01538; BNS 146 rrf=0.01515,True,,,,0.3462,0.35,False,0.08282631578947369,0.05,0.2574803367167293,0.5,low_similarity+domain_classifier,abstained,abstained,,,,,call_failed: not_run: 429 from Groq,,relevance_unavailable:relevance_unavailable,not_run,

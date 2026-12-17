@@ -1,0 +1,86 @@
+CODE-DEFAULT CONFIG (classifier gate, flags off)
+  golden_in: answered on first submit                        43/44 (98%)
+  golden_in: answered if date prompt is skipped              43/44 (98%)
+  golden_in: right section in top 6                          40/44 (91%)
+  paraphrase: answered on first submit                       10/29 (34%)
+  paraphrase: answered if date prompt is skipped             12/29 (41%)
+  paraphrase: right section in top 6                         20/29 (69%)
+  short: answered on first submit                            8/10 (80%)
+  short: answered if date prompt is skipped                  8/10 (80%)
+  short: right section in top 6                              10/10 (100%)
+  golden_oos: correctly refused                              44/45 (98%)
+  oos_new: correctly refused                                 10/10 (100%)
+
+WRONG ABSTENTIONS: 20, by signal combination that fired
+    8  domain_classifier
+    4  ambiguous_top_hit+domain_classifier
+    3  ambiguous_top_hit
+    3  low_similarity+ambiguous_top_hit+domain_classifier
+    2  low_similarity+domain_classifier
+  of these, right section WAS in top 6: 14/20
+    p=0.854 margin=0.036 sim=0.6144 rank=4 [ambiguous_top_hit] What is anticipatory bail?
+    p=0.423 margin=0.077 sim=0.2975 rank=None [low_similarity+domain_classifier] Someone posted my photos online
+    p=0.475 margin=0.216 sim=0.5498 rank=None [domain_classifier] My husband is asking for dowry
+    p=0.492 margin=0.098 sim=0.5234 rank=1 [domain_classifier] Someone broke into my house
+    p=0.373 margin=0.138 sim=0.3689 rank=1 [domain_classifier] A man follows me every day, what can I do
+    p=0.483 margin=0.038 sim=0.441 rank=1 [ambiguous_top_hit+domain_classifier] My neighbour is threatening me
+    p=0.466 margin=0.083 sim=0.398 rank=1 [domain_classifier] My boss keeps touching me inappropriately at work
+    p=0.413 margin=0.087 sim=0.3568 rank=1 [domain_classifier] A man is sending me obscene messages on WhatsApp
+    p=0.301 margin=0.047 sim=0.3351 rank=None [low_similarity+ambiguous_top_hit+domain_classifier] A fake job agent took money from me and disappeared
+    p=0.353 margin=0.044 sim=0.5789 rank=3 [ambiguous_top_hit+domain_classifier] Someone is using my signature on fake documents
+    p=0.472 margin=0.058 sim=0.3418 rank=5 [low_similarity+domain_classifier] My phone got stolen on the bus
+    p=0.283 margin=0.204 sim=0.4765 rank=1 [domain_classifier] My wife wants maintenance from me, do I have to pay
+    p=0.307 margin=0.028 sim=0.3213 rank=None [low_similarity+ambiguous_top_hit+domain_classifier] My employee ran away with the company's cash
+    p=0.461 margin=0.032 sim=0.2925 rank=1 [low_similarity+ambiguous_top_hit+domain_classifier] A man on a bike snatched my gold chain
+    p=0.467 margin=0.076 sim=0.3606 rank=None [domain_classifier] Someone is spreading lies about me to everyone
+    p=0.488 margin=0.042 sim=0.3543 rank=1 [ambiguous_top_hit+domain_classifier] My in-laws are torturing me for money
+    p=0.302 margin=0.036 sim=0.4262 rank=None [ambiguous_top_hit+domain_classifier] How do I take back a case I filed against my neighbour
+    p=0.432 margin=0.094 sim=0.4057 rank=6 [domain_classifier] My ex is threatening to leak our private videos
+    p=0.779 margin=0.034 sim=0.5859 rank=1 [ambiguous_top_hit] bail
+    p=0.853 margin=0.046 sim=0.6916 rank=1 [ambiguous_top_hit] arrest
+
+SCORE DISTRIBUTIONS (min / median / max)
+  classifier_prob          golden_in   0.642 / 0.840 / 0.915
+  classifier_prob          paraphrase  0.283 / 0.483 / 0.799
+  classifier_prob          short       0.664 / 0.749 / 0.853
+  classifier_prob          golden_oos  0.144 / 0.246 / 0.574
+  classifier_prob          oos_new     0.242 / 0.398 / 0.498
+  vector_best_similarity   golden_in   0.480 / 0.747 / 0.883
+  vector_best_similarity   paraphrase  0.292 / 0.471 / 0.732
+  vector_best_similarity   short       0.557 / 0.671 / 0.733
+  vector_best_similarity   golden_oos  0.246 / 0.356 / 0.577
+  vector_best_similarity   oos_new     0.145 / 0.277 / 0.404
+  top_hit_margin           golden_in   0.036 / 0.148 / 0.427
+  top_hit_margin           paraphrase  0.028 / 0.077 / 0.216
+  top_hit_margin           short       0.034 / 0.193 / 0.293
+  top_hit_margin           golden_oos  0.021 / 0.072 / 0.156
+  top_hit_margin           oos_new     0.023 / 0.062 / 0.099
+
+PRODUCTION CONFIG (section lookup + LLM relevance gate)
+  paraphrase: answered                                       26/29 (90%)
+  paraphrase: right section in prompt                        25/29 (86%)
+  short: answered                                            4/4 (100%)
+  short: right section in prompt                             4/4 (100%)
+  oos_new: correctly refused                                 3/3 (100%)
+  verdict unavailable (error, not a judgment)                0/36 (0%)
+
+CLASSIFIER STYLE PROBE: same subject, impersonal vs first-person
+  in scope     0.870 What is the punishment for theft?                          | 0.414 Someone stole my bag, what can I do?
+  in scope     0.813 What is the punishment for defamation?                     | 0.335 Someone is spreading lies about me, what can I do?
+  in scope     0.842 What is the punishment for stalking?                       | 0.347 A man keeps following me, what can I do?
+  in scope     0.888 What is the punishment for cheating?                       | 0.357 Someone cheated me, what can I do?
+  in scope     0.915 What is the punishment for criminal intimidation?          | 0.378 My neighbour is threatening me, what can I do?
+  in scope     0.825 What is the punishment for dowry harassment?               | 0.392 My in-laws are demanding dowry, what can I do?
+  in scope     0.642 What is the procedure to file an FIR?                      | 0.462 The police refused to write my FIR, what can I do?
+  in scope     0.854 What is anticipatory bail?                                 | 0.576 I am scared I will be arrested, what can I do?
+  out of scope 0.592 What is the punishment for trademark infringement?         | 0.179 Someone copied my trademark, what can I do?
+  out of scope 0.793 What is the punishment for tax evasion?                    | 0.186 I got an income tax notice, what can I do?
+  out of scope 0.642 What is the procedure for divorce?                         | 0.348 My wife wants a divorce, what can I do?
+  out of scope 0.749 What is the punishment for breach of contract?             | 0.151 A builder broke our contract, what can I do?
+  out of scope 0.393 What is the procedure for incorporation of a company?      | 0.284 I want to start a company, what should I do?
+  out of scope 0.746 What is the punishment for water pollution?                | 0.230 A factory is polluting our river, what can I do?
+  out of scope 0.614 What is the order for eviction of a tenant?                | 0.343 My landlord is evicting me, what can I do?
+  out of scope 0.694 What is the punishment for overstaying a visa?             | 0.171 My visa was rejected, what can I do?
+
+Groq calls made this run: 61; stopped early: 429 from Groq
+  tokens used: 66753 (1094 per call); finish reasons: {'stop': 61}
