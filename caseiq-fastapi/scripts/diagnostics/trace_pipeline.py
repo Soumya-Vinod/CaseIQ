@@ -27,12 +27,14 @@ import asyncio
 import csv
 import hashlib
 import json
+import re
 import time
 from collections import Counter
 from datetime import date
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from groq import RateLimitError
 from sqlalchemy import text
 
 from app.core.config import settings
@@ -77,18 +79,30 @@ class PacedCache:
         self.data = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
         self.window: list[tuple[float, int]] = []
         self.stopped: str | None = None
+        self.limit_hit = ""
         self.calls = 0
         self.last_raw = ""
         self.usage: list[dict] = []
+        self.usage_path = path.with_suffix(".usage.jsonl")
         self._real = llm_service._call
         for k in llm_service._groq_keys:
             create = k.client.chat.completions.create
 
             async def recorded(*a, _create=create, **kw):
-                resp = await _create(*a, **kw)
+                try:
+                    resp = await _create(*a, **kw)
+                except RateLimitError as exc:
+                    # Which limit, without the account id that Groq's message also holds.
+                    limit = re.search(r"on ([a-z ]+ \(\w+\)): Limit (\d+), Used (\d+)", str(exc))
+                    self.limit_hit = f": {limit[1]}, {limit[3]} of {limit[2]} used" if limit else ""
+                    raise
                 u = resp.usage
                 self.usage.append({"prompt": u.prompt_tokens, "completion": u.completion_tokens,
                                    "finish": resp.choices[0].finish_reason})
+                # Kept beside the cache, so a run resumed over several days can
+                # still report what it cost in total.
+                with self.usage_path.open("a", encoding="utf-8") as f:
+                    f.write(json.dumps(self.usage[-1]) + "\n")
                 return resp
 
             k.client.chat.completions.create = recorded
@@ -119,9 +133,12 @@ class PacedCache:
             # _call fails over to the next key on a 429, so the exception alone
             # can't show one happened: a key on cooldown can.
             if any(k.is_cold for k in llm_service._groq_keys):
-                self.stopped = "429 from Groq"
+                self.stopped = f"429 from Groq{self.limit_hit}"
         self.data[key] = self.last_raw = out
-        self.path.write_text(json.dumps(self.data), encoding="utf-8")
+        # Replace, not overwrite: an interrupted write must not lose the cache.
+        tmp = self.path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(self.data), encoding="utf-8")
+        tmp.replace(self.path)
         return out
 
 
