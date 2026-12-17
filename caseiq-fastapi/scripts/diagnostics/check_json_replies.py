@@ -1,7 +1,7 @@
 """Checks that Groq accepts JSON mode with the real prompts and model, and that
 every structured reply can be used. Seven small calls, no database.
 
-Replies are cached on disk, calls are paced, and it stops at the first 429.
+Replies are cached on disk and calls are throttled, see scripts/groq_budget.py.
 
 Usage (from caseiq-fastapi/):
   python -m scripts.diagnostics.check_json_replies --cache <path outside the repo>
@@ -13,7 +13,7 @@ import asyncio
 from pathlib import Path
 
 from app.services.llm import llm_service
-from scripts.diagnostics.trace_pipeline import PacedCache
+from scripts.groq_budget import PacedCache
 
 THEFT = {
     "act": "BNS", "section": "303", "title": "Theft",

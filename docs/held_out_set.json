@@ -1,0 +1,20 @@
+{
+  "about": {
+    "purpose": "Questions kept apart from all development, to show how CaseIQ handles wording nobody tuned it on. Never use them for training, prompt examples or tuning.",
+    "who_writes_them": "The project owner. The data lead labels each one before the first run.",
+    "fields": {
+      "question": "The text exactly as a person would type it.",
+      "label": "in_scope, out_of_scope or borderline. Borderline questions are reported but left out of every rate.",
+      "first_person": "true if the person describes their own situation, otherwise false.",
+      "acceptable_sections": "Every section that would be a right answer, as [act, section] pairs. Required for in_scope, empty for out_of_scope."
+    },
+    "example": {
+      "question": "Someone took my scooter last night, what do I do?",
+      "label": "in_scope",
+      "first_person": true,
+      "acceptable_sections": [["BNS", "303"], ["IPC", "379"]]
+    },
+    "run": "From caseiq-fastapi/: python -m scripts.eval_answer_rate --cache <file outside the repository>"
+  },
+  "questions": []
+}

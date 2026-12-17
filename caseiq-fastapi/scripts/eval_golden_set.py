@@ -48,9 +48,7 @@ threshold check parses it.
 
 EXTENDED 2026-10-11: with settings.RELEVANCE_GATE_ENABLED on, would_abstain
 comes from app.services.answer_gate.decide -- the same call /legal/query
-makes -- over the first settings.RAG_TOP_K of the TOP_K rows (production gates
-on RAG_TOP_K; the first RAG_TOP_K of a TOP_K fusion are the same rows in the
-same order). That makes one Groq call per query, and a verdict that can't be
+makes. That makes one Groq call per query, and a verdict that can't be
 obtained (a 503 in production) is recorded here as "relevance_unavailable" -- so
 any such row exits non-zero: it would otherwise count as a correct
 out-of-scope refusal (or an in-scope false refusal) that no verdict made. Flag off: behaviour and stdout byte-identical to before.
@@ -58,6 +56,10 @@ With the flag on, stdout gains a "Relevance gate in-scope refusals" line;
 nightly-eval.yml's false-positive check parses the Option E line, which is
 not a veto under this gate, and must move to the new line before the flag is
 turned on there.
+
+CHANGED 2026-12-17: scores the settings.RAG_TOP_K (6) rows production uses.
+It scored 10 before, so MRR and "Misses" gave credit to sections at rank 7-10
+that no real answer ever sees. Recall@5 is unaffected.
 """
 from __future__ import annotations
 
@@ -83,7 +85,7 @@ from app.services.retrieval import (
     is_civil_scope_mismatch, semantic_search, touches_violence_or_harm,
 )
 
-TOP_K = 10
+TOP_K = settings.RAG_TOP_K
 SCHEMA_VERSION = 2
 _PACKAGES = ("fastembed", "onnxruntime", "tokenizers", "numpy", "huggingface-hub", "sqlalchemy", "asyncpg")
 
@@ -191,7 +193,7 @@ async def _relevance_gate(question: str, sections: list[dict]) -> dict | None:
     if touches_violence_or_harm(question):
         return {"abstained": False, "gate": "violence_bypass", "fired": [], "verdict": None}
     try:
-        d = await decide_gate(question, sections[:settings.RAG_TOP_K])
+        d = await decide_gate(question, sections)
     except LLMBusyError:
         d = GateDecision(True, gate="relevance_unavailable")
     return {"abstained": d.abstained, "gate": d.gate, "fired": [sig.signal for sig in d.fired],
