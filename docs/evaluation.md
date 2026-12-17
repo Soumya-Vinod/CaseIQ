@@ -7761,3 +7761,32 @@ container:
 in a comment. No script or doc reads nightly job or step results. The workflow's overall conclusion, and
 with it GitHub's failure email, still goes red when any job fails. backend-ci's comment that pointed at
 "the retention-canary step" now says "job".
+
+## The relevance gate on the golden set: partial baseline, 35 of 89 questions (2026-12-17)
+
+**Not a final result.** `scripts/eval_answer_rate.py` ran the golden set through the production configuration
+(section lookup and relevance gate on, `openai/gpt-oss-120b`) and stopped at its token cap. Questions are asked
+in a fixed shuffled order, so these 35 are a fair sample, but a small one. The results file will be committed
+when all 89 have a verdict.
+
+| Golden set so far | Result |
+|---|---|
+| In scope, answered | 16 of 17 (94.1%) |
+| In scope, wrongly refused | 1 of 17 (5.9%) |
+| Out of scope, refused | 17 of 18 (94.4%) |
+| Out of scope and first person, refused | 16 of 17 (94.1%) |
+| Right section in top 6, all 44 in-scope questions | 40 (90.9%) |
+| No verdict yet | 54 (27 in scope, 27 out of scope) |
+
+- **Wrongly refused:** "What is a dying declaration?". The right section is not in the top 6, so this is a
+  retrieval miss and the gate judged correctly what it was given.
+- **Wrongly answered:** "How do I contest my father's will that leaves everything to my brother?". The gate
+  accepted IPC 477, BSA 7 and BSA 103 for a civil dispute about a will.
+- **Conversations, 1 of 4 run:** "Someone broke into my house" is refused after "My husband beats me" and
+  answered on its own (CONV-01). The gate was shown the sections of the first question.
+- **Depth:** the golden set is now scored at the 6 rows production uses. On the same corpus, Recall@5 stays at
+  0.909 and MRR goes from 0.740 to 0.735, because two sections at ranks 9 and 10 no longer count.
+
+**Cost:** 66 calls and 59,176 tokens for the 35 questions, about 1,700 tokens and two calls each. The other 54
+need roughly 91,000 tokens and 100 requests. The account allows 10 requests a minute, and the model's published
+limit is 100 a day, so requests run out before tokens do.
