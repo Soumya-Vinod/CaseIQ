@@ -1,3 +1,5 @@
+import pytest
+
 from app.services.llm import LLMService
 
 
@@ -32,6 +34,21 @@ def test_vocabulary_free_followup_not_read_as_new_topic():
         {"role": "assistant", "content": "..."},
     ]
     assert LLMService.is_new_topic("what happens if I am the one doing it", history) is False
+
+
+@pytest.mark.parametrize("query, follow_up", [
+    ("Someone broke into my house", False),  # CONV-01: its own subject
+    ("My landlord took my deposit", False),
+    ("what's the weather like today", False),
+    ("What is the punishment?", True),
+    ("And if he was armed?", True),
+    ("Can they arrest him for it?", True),
+])
+def test_only_a_question_without_its_own_subject_refers_back(query, follow_up):
+    assert LLMService.refers_back(query) is follow_up
+    history = [{"role": "user", "content": "My husband beats me"}, {"role": "assistant", "content": "..."}]
+    if "arrest" not in query:  # a listed crime word decides on its own
+        assert LLMService.is_new_topic(query, history) is not follow_up
 
 
 def test_vocabulary_free_first_turn_still_new_topic():

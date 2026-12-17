@@ -23,7 +23,8 @@ def _section(act, number):
 
 @pytest.fixture
 def model(monkeypatch, db):
-    """Judges a question answerable when it contains "theft"."""
+    """Judges a question answerable when it contains "theft", or says "that"
+    and is shown the theft section."""
     sessions = async_sessionmaker(db.bind, expire_on_commit=False, class_=AsyncSession)
     monkeypatch.setattr(base, "SessionLocal", sessions)
     monkeypatch.setattr(eval_answer_rate, "SessionLocal", sessions)
@@ -39,7 +40,7 @@ def model(monkeypatch, db):
     async def judge(query, sections):
         if "judge down" in query:
             raise LLMBusyError()
-        ok = "theft" in query
+        ok = "theft" in query or ("that" in query and sections[0]["section"] == "303")
         return {"answerable": ok, "sections": [f"{s['act']} {s['section']}" for s in sections] if ok else []}
 
     monkeypatch.setattr(legal, "semantic_search", search)
@@ -62,10 +63,8 @@ async def test_outcomes(model, question, outcome):
 
 async def test_turns_share_a_session_and_rows_are_removed(model, db, monkeypatch):
     async with eval_answer_rate.Pipeline() as pipeline:
-        weak = {**_section("BNS", "1"), "classifier_in_scope_prob": 0.1}
-
         async def search(_db, query, **_kwargs):
-            return [weak] if "that" in query else [_section("BNS", "303")]
+            return [_section("BNS", "1") if "that" in query else _section("BNS", "303")]
 
         monkeypatch.setattr(legal, "semantic_search", search)
         followed = await pipeline.ask(["What is theft?", "And what about that?"])
