@@ -253,6 +253,7 @@ The TypeScript build passes and lint gives 6 warnings. `npm audit` found no prod
 | OPS-06 | P1 | `app/main.py` `/health` | `/health` rejects HEAD requests | `curl -I` on production returned `405` with `allow: GET` on 2026-12-17. The owner reports the monitor showed the app down for about 3 months. | A real outage could not be told apart from the false alarm | Accept GET and HEAD; test both | S | Fix |
 | OPS-07 | P2 | Sentry project settings | No alert rules exist, and delivery of production errors is unconfirmed | Reported by the owner; not checked in this review | Errors can pile up unseen | Document the required alerts (new issue, error spike, startup crash), who receives them, and a test that proves one production event arrives | S | Build new |
 | OPS-08 | P2 | Render deploy settings; `docs/deployment.md` | Merges that touch only docs or scripts redeploy the backend and wipe its disk | Production moved to `2cb0b96f`, a merge containing only `docs/review/` and `scripts/diagnostics/` files | Needless cold starts, and stored complaint PDFs are lost (see COMP-02) | Document the paths that should trigger a deploy: `caseiq-fastapi/app/**`, `alembic/**`, `alembic.ini`, `requirements*.txt`, `Dockerfile`, `.dockerignore`. Then set them as the Render build filter. | S | Fix |
+| OPS-09 | P1 | `app/services/llm.py` `_groq_keys`, `_call`; evaluation scripts | Extra Groq keys may add no quota, and local evaluation runs can use up production's | Groq's rate limit page (read on 2026-12-17) says limits apply to the organization, and lists them per model. For `openai/gpt-oss-120b` it lists 10 requests and 8,000 tokens a minute, and 100 requests and 200,000 tokens a day. Measured on the local key the same day: a 429 gave the per-minute limit as 10 requests, and after an evaluation run of 66 calls the reply headers showed 34 requests left for the day. An answer takes about five calls (LLM-07), so 100 requests a day would be about 20 answers for all users together. Not confirmed: whether the production and local keys belong to one organization. If they do, rotating between keys gains nothing, because every key is limited at the same moment. | An evaluation run can leave users with "CaseIQ is busy" for the rest of the day, and the key pool looks like spare capacity that does not exist | Check the organization behind each key on Groq's limits page. A separate project in the same organization can cap evaluation runs, but adds no quota. Extra quota needs the paid Developer plan, whose Batch API has its own limits and suits evaluation runs, or a separate organization if Groq's terms allow it. Then keep key rotation only for keys in different organizations. Set the query limits (OPS-04) from the daily request limit as well as tokens. | S | Fix |
 | DOC-01 | P2 | `README.md`, `docs/model-card.md` | Several numbers and claims are out of date | See section 4 | Reviewers will check | Generate the numbers from eval output | S | Fix |
 | DOC-02 | P3 | `docs/evaluation.md` | 625 kB diary format | File size | Nobody can find the current truth | One-page current results plus an archive | S | Rebuild |
 | DOC-03 | P2 | `caseiq-fastapi/.env.example` | Wrong starting settings | Llama 3.3 model, `local` embedder at 768 dimensions, gate flags missing | A new setup starts mismatched | Regenerate from `config.py` | S | Fix |
@@ -600,14 +601,15 @@ An IPC or CrPC marker passes if the section appears **either as a cited section 
 
 **Effort:** 1–1.5 working days
 
-**Goal:** LLM-03, LLM-04, LLM-06, LLM-07, OPS-04.
+**Goal:** LLM-03, LLM-04, LLM-06, LLM-07, OPS-04, OPS-09.
 
 **Acceptance:**
 
 - At most three Groq calls per answer, and a median answer time under 12 s.
 - English, Hindi, Marathi, Tamil and Telugu questions get replies in the same language. Hindi and Marathi share a script, so the user's language setting decides between them.
 - A punishment that could not be checked is labelled as unverified.
-- The query limit is set from measured tokens per answer, and the calculation is written down.
+- The query limit is set from measured requests and tokens per answer, and the calculation is written down.
+- It is written down which organization each Groq key belongs to. Keys in one organization are treated as one quota, and evaluation runs cannot use up production's share.
 - Merging the lookup and relevance calls must not weaken the gate: the PR 5 targets and the prompt injection check still pass, and so do the PR 9a markers.
 
 **Commits:**
@@ -617,6 +619,7 @@ An IPC or CrPC marker passes if the section appears **either as a cited section 
 - `fix(api): label unverified punishments` (LLM-06)
 - `perf(api): merge lookup and relevance calls` (LLM-07)
 - `fix(ops): set query limits from measured usage` (OPS-04)
+- `fix(api): rotate only between keys with separate quotas` (OPS-09)
 
 ### PR 10: `fix/complaint-drafts`
 
