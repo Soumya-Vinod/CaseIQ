@@ -19,10 +19,12 @@ Rates, per set. Borderline questions and LLM failures are in none of them:
   right section in top 6     in-scope questions where retrieval alone finds an
                              acceptable section; needs no model call
 
-Costs two Groq calls per question. Replies are cached on disk as they arrive
-and the run stops calling at the first 429. Run the same command again to
-continue: cached questions cost nothing. Questions not reached are reported as
-not run, never as refused.
+Costs two Groq calls per question, from the same daily quota as production if
+the keys share an organization. Replies are cached as they arrive, calls are
+throttled, and the run stops at --max-tokens or a per-day limit (groq_budget.py).
+Run the same command again to continue: cached questions cost nothing. Questions
+not reached are reported as not run, never as refused. Questions are asked in a
+fixed shuffled order, so an unfinished run is a fair sample of its set.
 
 Writes its own session rows to the database and deletes them afterwards, so it
 refuses to run against one that is not local.
@@ -35,6 +37,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import hashlib
 import json
 import uuid
 from collections import Counter
@@ -55,13 +58,14 @@ from app.db.base import SessionLocal, engine
 from app.models.legal import LegalQuery
 from app.services.llm import llm_service
 from app.services.retrieval import semantic_search
-from scripts.diagnostics.trace_pipeline import PacedCache
 from scripts.eval_golden_set import _run_header
 from scripts.eval_sets import (
     DOCS, LABELS, Case, load_conversations, load_golden, load_held_out, load_paraphrases,
 )
 
-SETS = ("conversation", "held_out", "golden", "paraphrase")
+from scripts.groq_budget import PacedCache, read_log
+
+SETS = ("held_out", "golden", "conversation", "paraphrase")
 
 ANSWERED, REFUSED = "answered", "refused"
 CRISIS = "crisis_support"      # fixed helpline message: neither an answer nor a refusal
@@ -244,13 +248,16 @@ def report(results: dict) -> str:
     lines.append(f"Tokens: {t['this_run']} in {t['calls_this_run']} calls this run; "
                  f"{t['all_runs']} in {t['calls_all_runs']} calls for every run with this cache. "
                  f"Stopped early: {results['run']['stopped_early'] or 'no'}")
+    lines += [f"429: {hit}" for hit in results["run"]["rate_limits_hit"]]
     return "\n".join(lines) + "\n"
 
 
-async def evaluate(cases: dict[str, list[Case]], llm: PacedCache | None, llm_sets: set[str]) -> list[dict]:
+async def evaluate(cases: dict[str, list[Case]], llm: PacedCache | None, llm_sets: list[str]) -> list[dict]:
     rows = []
     async with Pipeline() as pipeline, SessionLocal() as db:
-        for case in (c for name in SETS for c in cases[name]):
+        order = [c for name in [*llm_sets, *(s for s in SETS if s not in llm_sets)]
+                 for c in sorted(cases[name], key=lambda c: hashlib.sha256(c.question.encode()).digest())]
+        for case in order:
             top_k = _labels(await semantic_search(db, case.question))
             row = {"set": case.set, "kind": case.kind, "turns": case.turns, "question": case.question,
                    "label": case.label, "first_person": case.first_person,
@@ -280,20 +287,22 @@ async def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--cache", required=True, type=Path, help="keep this outside the repository")
     ap.add_argument("--out", type=Path, default=DOCS / "answer_rate_results.json")
-    ap.add_argument("--llm-sets", default="conversation,held_out,golden",
-                    help="sets to run through the gate, or none; retrieval is scored for all of them")
-    ap.add_argument("--tpm", type=int, default=7500, help="token budget per minute")
+    ap.add_argument("--llm-sets", default="held_out,golden,conversation",
+                    help="sets to run through the gate, in this order, or none; "
+                         "retrieval is scored for all of them")
+    ap.add_argument("--tpm", type=int, default=7500, help="most tokens to use per minute")
+    ap.add_argument("--max-tokens", type=int, default=60_000, help="most tokens to use in this run")
     args = ap.parse_args()
 
     if urlsplit(settings.DATABASE_URL).hostname not in ("localhost", "127.0.0.1"):
         raise SystemExit("refusing: DATABASE_URL is not local")
-    llm_sets = set() if args.llm_sets == "none" else set(args.llm_sets.split(","))
-    if unknown := llm_sets - set(SETS):
+    llm_sets = [] if args.llm_sets == "none" else args.llm_sets.split(",")
+    if unknown := set(llm_sets) - set(SETS):
         raise SystemExit(f"unknown set: {', '.join(sorted(unknown))}")
     engine.sync_engine.echo = False
 
     cases = load_cases()
-    llm = PacedCache(args.cache, args.tpm) if llm_sets else None  # needs a Groq key
+    llm = PacedCache(args.cache, args.tpm, args.max_tokens) if llm_sets else None  # needs a Groq key
     with patch.object(llm_service, "_call", llm or llm_service._call):
         rows = await evaluate(cases, llm, llm_sets)
     async with SessionLocal() as db:
@@ -302,15 +311,17 @@ async def main() -> None:
     used = lambda calls: sum(u["prompt"] + u["completion"] for u in calls)  # noqa: E731
     now = llm.usage if llm else []
     stopped = llm.stopped if llm else None
-    log = args.cache.with_suffix(".usage.jsonl")
-    ever = [json.loads(line) for line in log.read_text(encoding="utf-8").splitlines()] if log.exists() else []
+    ever = read_log(args.cache.with_suffix(".usage.jsonl"))
     results = {
         "run": {**header, "model": settings.GROQ_MODEL, "llm_sets": sorted(llm_sets),
                 "flags": {"RELEVANCE_GATE_ENABLED": True, "SECTION_LOOKUP_ENABLED": True},
                 "tokens": {"this_run": used(now), "calls_this_run": len(now),
                            "all_runs": used(ever), "calls_all_runs": len(ever)},
                 "finish_reasons": dict(Counter(u["finish"] for u in ever)),
-                "stopped_early": stopped},
+                "stopped_early": stopped,
+                "connection_retries": llm.connect_retries if llm else 0,
+                "requests_left_today": llm.requests_left_today if llm else None,
+                "rate_limits_hit": read_log(args.cache.with_suffix(".429.jsonl"))},
         "summary": {name: summarise([r for r in rows if r["set"] == name]) for name in SETS},
         "questions": rows,
     }

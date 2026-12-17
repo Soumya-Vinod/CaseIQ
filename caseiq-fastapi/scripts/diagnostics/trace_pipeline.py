@@ -8,9 +8,8 @@ Both gate configurations are traced from one run:
              app.services.answer_gate.classifier_gate
   llm_*      RELEVANCE_GATE_ENABLED + SECTION_LOOKUP_ENABLED, what production
              was found running on 2026-12-17 (--llm). Two Groq calls per
-             query. Replies are cached on disk, calls are paced, SDK retries
-             are off, and the run stops calling at the first 429. Unmade calls
-             are recorded as "not_run", never as refusals.
+             query. Replies are cached on disk and calls are throttled, see
+             scripts/groq_budget.py. Unmade calls are recorded as "not_run", never as refusals.
 
 Generation is NOT run: this measures whether a question reaches the model.
 
@@ -25,16 +24,12 @@ from __future__ import annotations
 import argparse
 import asyncio
 import csv
-import hashlib
 import json
-import re
-import time
 from collections import Counter
 from datetime import date
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from groq import RateLimitError
 from sqlalchemy import text
 
 from app.core.config import settings
@@ -51,6 +46,7 @@ from app.services.section_lookup import lookup_sections, merge
 from scripts.diagnostics.trace_queries import (
     OUT_OF_SCOPE, PARAPHRASES, SHORT, STYLE_PAIRS_IN_SCOPE, STYLE_PAIRS_OUT_OF_SCOPE,
 )
+from scripts.groq_budget import PacedCache
 
 _GOLDEN = Path(__file__).resolve().parents[3] / "docs" / "golden_set.json"
 _ALL = 100_000
@@ -69,77 +65,6 @@ def load_queries() -> list[dict]:
     rows += [{"set": "oos_new", "query": q, "in_scope": False, "tag": "", "acceptable": []}
              for q in OUT_OF_SCOPE]
     return rows
-
-
-class PacedCache:
-    """Wraps llm_service._call: disk cache, token-paced, hard stop on a 429."""
-
-    def __init__(self, path: Path, tokens_per_minute: int) -> None:
-        self.path, self.tpm = path, tokens_per_minute
-        self.data = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
-        self.window: list[tuple[float, int]] = []
-        self.stopped: str | None = None
-        self.limit_hit = ""
-        self.calls = 0
-        self.last_raw = ""
-        self.usage: list[dict] = []
-        self.usage_path = path.with_suffix(".usage.jsonl")
-        self._real = llm_service._call
-        for k in llm_service._groq_keys:
-            create = k.client.chat.completions.create
-
-            async def recorded(*a, _create=create, **kw):
-                try:
-                    resp = await _create(*a, **kw)
-                except RateLimitError as exc:
-                    # Which limit, without the account id that Groq's message also holds.
-                    limit = re.search(r"on ([a-z ]+ \(\w+\)): Limit (\d+), Used (\d+)", str(exc))
-                    self.limit_hit = f": {limit[1]}, {limit[3]} of {limit[2]} used" if limit else ""
-                    raise
-                u = resp.usage
-                self.usage.append({"prompt": u.prompt_tokens, "completion": u.completion_tokens,
-                                   "finish": resp.choices[0].finish_reason})
-                # Kept beside the cache, so a run resumed over several days can
-                # still report what it cost in total.
-                with self.usage_path.open("a", encoding="utf-8") as f:
-                    f.write(json.dumps(self.usage[-1]) + "\n")
-                return resp
-
-            k.client.chat.completions.create = recorded
-
-    async def __call__(self, messages, *, temperature=None, max_tokens=3000, extra_body=None,
-                       json_mode=False):
-        key = hashlib.sha256(json.dumps(
-            [settings.GROQ_MODEL, messages, temperature, max_tokens, extra_body, json_mode]).encode()).hexdigest()
-        if key in self.data:
-            self.last_raw = self.data[key]
-            return self.last_raw
-        if self.stopped:
-            raise RuntimeError(f"not_run: {self.stopped}")
-        # Groq admits against prompt + max_tokens; ~4 characters per token.
-        need = sum(len(m["content"]) for m in messages) // 4 + max_tokens
-        while True:
-            now = time.monotonic()
-            self.window = [(t, n) for t, n in self.window if now - t < 62]
-            if not self.window or sum(n for _, n in self.window) + need <= self.tpm:
-                break
-            await asyncio.sleep(2)
-        self.window.append((time.monotonic(), need))
-        self.calls += 1
-        try:
-            out = await self._real(messages, temperature=temperature, max_tokens=max_tokens,
-                                   extra_body=extra_body, json_mode=json_mode)
-        finally:
-            # _call fails over to the next key on a 429, so the exception alone
-            # can't show one happened: a key on cooldown can.
-            if any(k.is_cold for k in llm_service._groq_keys):
-                self.stopped = f"429 from Groq{self.limit_hit}"
-        self.data[key] = self.last_raw = out
-        # Replace, not overwrite: an interrupted write must not lose the cache.
-        tmp = self.path.with_suffix(".tmp")
-        tmp.write_text(json.dumps(self.data), encoding="utf-8")
-        tmp.replace(self.path)
-        return out
 
 
 def _rank_of(rows: list[dict], acceptable: set[str]) -> int | None:
