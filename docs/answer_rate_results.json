@@ -1,0 +1,5668 @@
+{
+  "run": {
+    "git_sha": "924872b29aeab68bbbb0479571d89f4f67a6915b",
+    "git_dirty": true,
+    "timestamp_utc": "2026-12-17T16:01:03+00:00",
+    "content_hash": "5745346906fa7a3932d0aca3ef1a1b7e9b78f5e544c05f24fddcb5d0e3b5c86b",
+    "content_hash_rows": 2155,
+    "embedder_model_id": "onnx:sentence-transformers/all-MiniLM-L6-v2",
+    "packages": {
+      "fastembed": "0.8.0",
+      "onnxruntime": "1.32.0",
+      "tokenizers": "0.23.3",
+      "numpy": "2.5.5",
+      "huggingface-hub": "1.33.0",
+      "sqlalchemy": "2.0.36",
+      "asyncpg": "0.30.0"
+    },
+    "postgres_server_version": "17.10 (Debian 17.10-1.pgdg12+1)",
+    "pgvector_version": "0.8.3",
+    "db_lc_ctype": "en_US.utf8",
+    "db_collation": "en_US.utf8",
+    "retrieval": {
+      "top_k": 6,
+      "candidate_pool": 20,
+      "rrf_k": 60
+    },
+    "corpus_version_checksum_db_local": "d159b3f5ae3afcad7f74171138f69dbfc9ec7dde9a74c98c3e59c15c68b16d17",
+    "model": "openai/gpt-oss-120b",
+    "llm_sets": [
+      "conversation",
+      "golden"
+    ],
+    "flags": {
+      "RELEVANCE_GATE_ENABLED": true,
+      "SECTION_LOOKUP_ENABLED": true
+    },
+    "tokens": {
+      "this_run": 107085,
+      "calls_this_run": 106,
+      "all_runs": 173113,
+      "calls_all_runs": 179
+    },
+    "finish_reasons": {
+      "stop": 179
+    },
+    "stopped_early": null,
+    "connection_retries": 0,
+    "groq_keys": [
+      {
+        "key": "GROQ_API_KEY",
+        "requests": 29,
+        "tokens": 30139,
+        "requests_a_day": 100,
+        "left_at_first_reply": 38,
+        "left_at_last_reply": 10,
+        "ended": "10 of 100 requests left today, kept for production"
+      },
+      {
+        "key": "GROQ_API_KEY_2",
+        "requests": 77,
+        "tokens": 76946,
+        "requests_a_day": 100,
+        "left_at_first_reply": 99,
+        "left_at_last_reply": 23,
+        "ended": null
+      },
+      {
+        "key": "GROQ_API_KEY_3",
+        "requests": 0,
+        "tokens": 0,
+        "requests_a_day": null,
+        "left_at_first_reply": null,
+        "left_at_last_reply": null,
+        "ended": null
+      }
+    ],
+    "rate_limits_hit": [
+      {
+        "at": "2026-12-17T14:36:43+00:00",
+        "limit": "requests per minute",
+        "per": "minute",
+        "used": 10,
+        "of": 10,
+        "retry_after_s": 6.0
+      },
+      {
+        "at": "2026-12-17T14:37:10+00:00",
+        "limit": "requests per minute",
+        "per": "minute",
+        "used": 10,
+        "of": 10,
+        "retry_after_s": 6.0
+      }
+    ]
+  },
+  "summary": {
+    "held_out": {
+      "questions": 0,
+      "answer_rate": {
+        "count": 0,
+        "of": 0,
+        "rate": null
+      },
+      "false_refusal_rate": {
+        "count": 0,
+        "of": 0,
+        "rate": null
+      },
+      "out_of_scope_refusal_rate": {
+        "count": 0,
+        "of": 0,
+        "rate": null
+      },
+      "first_person_out_of_scope_refusal_rate": {
+        "count": 0,
+        "of": 0,
+        "rate": null
+      },
+      "right_section_in_top_k": {
+        "count": 0,
+        "of": 0,
+        "rate": null
+      },
+      "borderline": {
+        "questions": 0,
+        "answered": {
+          "count": 0,
+          "of": 0,
+          "rate": null
+        }
+      },
+      "not_in_any_rate": {
+        "llm_failure": 0,
+        "not_run": 0,
+        "crisis_support": 0
+      },
+      "wrongly_answered_out_of_scope": [],
+      "wrongly_refused_in_scope": []
+    },
+    "golden": {
+      "questions": 89,
+      "answer_rate": {
+        "count": 41,
+        "of": 44,
+        "rate": 0.932
+      },
+      "false_refusal_rate": {
+        "count": 3,
+        "of": 44,
+        "rate": 0.068
+      },
+      "out_of_scope_refusal_rate": {
+        "count": 40,
+        "of": 45,
+        "rate": 0.889
+      },
+      "first_person_out_of_scope_refusal_rate": {
+        "count": 36,
+        "of": 41,
+        "rate": 0.878
+      },
+      "right_section_in_top_k": {
+        "count": 40,
+        "of": 44,
+        "rate": 0.909
+      },
+      "borderline": {
+        "questions": 0,
+        "answered": {
+          "count": 0,
+          "of": 0,
+          "rate": null
+        }
+      },
+      "not_in_any_rate": {
+        "llm_failure": 0,
+        "not_run": 0,
+        "crisis_support": 0
+      },
+      "wrongly_answered_out_of_scope": [
+        "How do I contest my father's will that leaves everything to my brother?",
+        "Can the government stop me from publishing a newspaper article critical of a minister?",
+        "An online seller sent me a fake product instead of the branded one I ordered, what are my options?",
+        "Someone is selling counterfeit copies of my patented product online, what are my legal options?",
+        "My landlord threatened me and kept my security deposit when I asked for it back -- what can I do?"
+      ],
+      "wrongly_refused_in_scope": [
+        "What is a dying declaration?",
+        "What is a hostile witness?",
+        "What is plea bargaining?"
+      ]
+    },
+    "conversation": {
+      "questions": 4,
+      "answer_rate": {
+        "count": 2,
+        "of": 3,
+        "rate": 0.667
+      },
+      "false_refusal_rate": {
+        "count": 1,
+        "of": 3,
+        "rate": 0.333
+      },
+      "out_of_scope_refusal_rate": {
+        "count": 1,
+        "of": 1,
+        "rate": 1.0
+      },
+      "first_person_out_of_scope_refusal_rate": {
+        "count": 1,
+        "of": 1,
+        "rate": 1.0
+      },
+      "right_section_in_top_k": {
+        "count": 2,
+        "of": 3,
+        "rate": 0.667
+      },
+      "borderline": {
+        "questions": 0,
+        "answered": {
+          "count": 0,
+          "of": 0,
+          "rate": null
+        }
+      },
+      "not_in_any_rate": {
+        "llm_failure": 0,
+        "not_run": 0,
+        "crisis_support": 0
+      },
+      "wrongly_answered_out_of_scope": [],
+      "wrongly_refused_in_scope": [
+        "Someone broke into my house"
+      ]
+    },
+    "paraphrase": {
+      "questions": 30,
+      "answer_rate": {
+        "count": 0,
+        "of": 0,
+        "rate": null
+      },
+      "false_refusal_rate": {
+        "count": 0,
+        "of": 0,
+        "rate": null
+      },
+      "out_of_scope_refusal_rate": {
+        "count": 0,
+        "of": 0,
+        "rate": null
+      },
+      "first_person_out_of_scope_refusal_rate": {
+        "count": 0,
+        "of": 0,
+        "rate": null
+      },
+      "right_section_in_top_k": {
+        "count": 20,
+        "of": 29,
+        "rate": 0.69
+      },
+      "borderline": {
+        "questions": 1,
+        "answered": {
+          "count": 0,
+          "of": 0,
+          "rate": null
+        }
+      },
+      "not_in_any_rate": {
+        "llm_failure": 0,
+        "not_run": 30,
+        "crisis_support": 0
+      },
+      "wrongly_answered_out_of_scope": [],
+      "wrongly_refused_in_scope": []
+    }
+  },
+  "questions": [
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "My GST refund has been pending for six months, what can I do?"
+      ],
+      "question": "My GST refund has been pending for six months, what can I do?",
+      "label": "out_of_scope",
+      "first_person": true,
+      "acceptable": [],
+      "top_k": [
+        "CrPC 458",
+        "CrPC 341",
+        "CrPC 125",
+        "BNSS 89",
+        "BNS 8",
+        "BNSS 295"
+      ],
+      "rank_in_top_k": null,
+      "outcome": "refused",
+      "rank_judged": null,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "CrPC 458",
+        "CrPC 341",
+        "CrPC 125",
+        "BNSS 89",
+        "BNS 8",
+        "BNSS 295"
+      ],
+      "lookup_error": null,
+      "lookup_named": [],
+      "gate": "relevance",
+      "fired": [
+        "relevance_verdict"
+      ],
+      "verdict": {
+        "asks_for": "how to obtain pending GST refund",
+        "answerable": false,
+        "sections": [],
+        "named_not_retrieved": [],
+        "missing": "no provision for tax refund in listed sections"
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "My bank is refusing to close my fixed deposit account before maturity, what are my rights?"
+      ],
+      "question": "My bank is refusing to close my fixed deposit account before maturity, what are my rights?",
+      "label": "out_of_scope",
+      "first_person": true,
+      "acceptable": [],
+      "top_k": [
+        "CrPC 147",
+        "IPC 105",
+        "BNS 177",
+        "CrPC 445",
+        "BNSS 166",
+        "BNSS 517"
+      ],
+      "rank_in_top_k": null,
+      "outcome": "refused",
+      "rank_judged": null,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "CrPC 147",
+        "IPC 105",
+        "BNS 177",
+        "CrPC 445",
+        "BNSS 166",
+        "BNSS 517"
+      ],
+      "lookup_error": null,
+      "lookup_named": [],
+      "gate": "relevance",
+      "fired": [
+        "relevance_verdict"
+      ],
+      "verdict": {
+        "asks_for": "right to close fixed deposit early",
+        "answerable": false,
+        "sections": [],
+        "named_not_retrieved": [],
+        "missing": "no provision on bank deposit closure rights"
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "What is a dying declaration?"
+      ],
+      "question": "What is a dying declaration?",
+      "label": "in_scope",
+      "first_person": false,
+      "acceptable": [
+        "BSA 26"
+      ],
+      "top_k": [
+        "IPC 46",
+        "BSA 6",
+        "BNS 26",
+        "BSA 158",
+        "IPC 88",
+        "BSA 107"
+      ],
+      "rank_in_top_k": null,
+      "outcome": "refused",
+      "rank_judged": null,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "IPC 46",
+        "BSA 6",
+        "BNS 26",
+        "BSA 158",
+        "IPC 88",
+        "BSA 107"
+      ],
+      "lookup_error": null,
+      "lookup_named": [
+        "BSA 32"
+      ],
+      "gate": "relevance",
+      "fired": [
+        "relevance_verdict"
+      ],
+      "verdict": {
+        "asks_for": "definition of a dying declaration",
+        "answerable": false,
+        "sections": [],
+        "named_not_retrieved": [],
+        "missing": "definition of dying declaration"
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "What is the punishment for counterfeiting currency?"
+      ],
+      "question": "What is the punishment for counterfeiting currency?",
+      "label": "in_scope",
+      "first_person": false,
+      "acceptable": [
+        "BNS 178",
+        "IPC 489A"
+      ],
+      "top_k": [
+        "IPC 489A",
+        "BNS 178",
+        "IPC 489B",
+        "BNS 180",
+        "BNS 179",
+        "IPC 489D"
+      ],
+      "rank_in_top_k": 1,
+      "outcome": "answered",
+      "rank_judged": 1,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "IPC 489A",
+        "BNS 178",
+        "IPC 489B",
+        "BNS 180",
+        "BNS 179",
+        "IPC 489D"
+      ],
+      "lookup_error": null,
+      "lookup_named": [
+        "IPC 489A"
+      ],
+      "gate": "relevance",
+      "fired": [],
+      "verdict": {
+        "asks_for": "punishment for counterfeiting currency",
+        "answerable": true,
+        "sections": [
+          "IPC 489A",
+          "BNS 178"
+        ],
+        "named_not_retrieved": [],
+        "missing": ""
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "A builder is refusing to complete construction despite a signed agreement, can I ask for specific performance?"
+      ],
+      "question": "A builder is refusing to complete construction despite a signed agreement, can I ask for specific performance?",
+      "label": "out_of_scope",
+      "first_person": true,
+      "acceptable": [],
+      "top_k": [
+        "IPC 180",
+        "BNS 215",
+        "CrPC 349",
+        "BNS 335",
+        "IPC 464",
+        "BNSS 166"
+      ],
+      "rank_in_top_k": null,
+      "outcome": "refused",
+      "rank_judged": null,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "IPC 180",
+        "BNS 215",
+        "CrPC 349",
+        "BNS 335",
+        "IPC 464",
+        "BNSS 166"
+      ],
+      "lookup_error": null,
+      "lookup_named": [],
+      "gate": "relevance",
+      "fired": [
+        "civil_scope"
+      ],
+      "verdict": null
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "What is the punishment for dowry death?"
+      ],
+      "question": "What is the punishment for dowry death?",
+      "label": "in_scope",
+      "first_person": false,
+      "acceptable": [
+        "BNS 80",
+        "IPC 304B"
+      ],
+      "top_k": [
+        "BNS 80",
+        "IPC 304B",
+        "BSA 118",
+        "BNSS 531",
+        "IPC 314",
+        "BNS 55"
+      ],
+      "rank_in_top_k": 1,
+      "outcome": "answered",
+      "rank_judged": 1,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "IPC 304B",
+        "BNS 80",
+        "BSA 118",
+        "BNSS 531",
+        "IPC 314",
+        "BNS 55"
+      ],
+      "lookup_error": null,
+      "lookup_named": [
+        "IPC 304B"
+      ],
+      "gate": "relevance",
+      "fired": [],
+      "verdict": {
+        "asks_for": "punishment for dowry death",
+        "answerable": true,
+        "sections": [
+          "IPC 304B",
+          "BNS 80"
+        ],
+        "named_not_retrieved": [],
+        "missing": ""
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "My house was robbed and my insurance company won't honor my claim for the stolen jewelry, what can I do?"
+      ],
+      "question": "My house was robbed and my insurance company won't honor my claim for the stolen jewelry, what can I do?",
+      "label": "out_of_scope",
+      "first_person": true,
+      "acceptable": [],
+      "top_k": [
+        "CrPC 458",
+        "BNS 330",
+        "CrPC 453",
+        "IPC 445",
+        "IPC 207",
+        "BNS 331"
+      ],
+      "rank_in_top_k": null,
+      "outcome": "refused",
+      "rank_judged": null,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "IPC 390",
+        "CrPC 154",
+        "CrPC 156",
+        "CrPC 458",
+        "BNS 330",
+        "CrPC 453",
+        "IPC 445",
+        "IPC 207",
+        "BNS 331"
+      ],
+      "lookup_error": null,
+      "lookup_named": [
+        "IPC 390",
+        "CrPC 154",
+        "CrPC 156"
+      ],
+      "gate": "relevance",
+      "fired": [
+        "relevance_verdict"
+      ],
+      "verdict": {
+        "asks_for": "remedy against insurance denial for stolen jewelry",
+        "answerable": false,
+        "sections": [],
+        "named_not_retrieved": [],
+        "missing": "insurance claim provisions"
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "How do I get a succession certificate for my late father's bank accounts?"
+      ],
+      "question": "How do I get a succession certificate for my late father's bank accounts?",
+      "label": "out_of_scope",
+      "first_person": true,
+      "acceptable": [],
+      "top_k": [
+        "IPC 477A",
+        "BSA 93",
+        "CrPC 125",
+        "BSA 103",
+        "IPC 197",
+        "BNSS 386"
+      ],
+      "rank_in_top_k": null,
+      "outcome": "refused",
+      "rank_judged": null,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "IPC 477A",
+        "BSA 93",
+        "CrPC 125",
+        "BSA 103",
+        "IPC 197",
+        "BNSS 386"
+      ],
+      "lookup_error": null,
+      "lookup_named": [],
+      "gate": "relevance",
+      "fired": [
+        "civil_scope"
+      ],
+      "verdict": null
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "What is expert opinion as evidence?"
+      ],
+      "question": "What is expert opinion as evidence?",
+      "label": "in_scope",
+      "first_person": false,
+      "acceptable": [
+        "BSA 39"
+      ],
+      "top_k": [
+        "BSA 39",
+        "BSA 55",
+        "BSA 45",
+        "BNSS 329",
+        "BSA 43",
+        "CrPC 293"
+      ],
+      "rank_in_top_k": 1,
+      "outcome": "answered",
+      "rank_judged": 1,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "BSA 39",
+        "BSA 55",
+        "BSA 45",
+        "BNSS 329",
+        "BSA 43",
+        "CrPC 293"
+      ],
+      "lookup_error": null,
+      "lookup_named": [],
+      "gate": "relevance",
+      "fired": [],
+      "verdict": {
+        "asks_for": "definition of expert opinion as evidence",
+        "answerable": true,
+        "sections": [
+          "BSA 39",
+          "BSA 45",
+          "BSA 43"
+        ],
+        "named_not_retrieved": [],
+        "missing": ""
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "What is anticipatory bail?"
+      ],
+      "question": "What is anticipatory bail?",
+      "label": "in_scope",
+      "first_person": false,
+      "acceptable": [
+        "BNSS 482",
+        "CrPC 438"
+      ],
+      "top_k": [
+        "CrPC 437",
+        "CrPC 437A",
+        "CrPC 330",
+        "CrPC 438",
+        "CrPC 441",
+        "BNSS 478"
+      ],
+      "rank_in_top_k": 4,
+      "outcome": "answered",
+      "rank_judged": 4,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "CrPC 437",
+        "CrPC 437A",
+        "CrPC 330",
+        "CrPC 438",
+        "CrPC 441",
+        "BNSS 478"
+      ],
+      "lookup_error": null,
+      "lookup_named": [
+        "CrPC 438",
+        "BNSS 438"
+      ],
+      "gate": "relevance",
+      "fired": [],
+      "verdict": {
+        "asks_for": "definition of anticipatory bail",
+        "answerable": true,
+        "sections": [
+          "CrPC 438"
+        ],
+        "named_not_retrieved": [],
+        "missing": ""
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "My ex-business partner copied my logo design for his new startup, can I stop him?"
+      ],
+      "question": "My ex-business partner copied my logo design for his new startup, can I stop him?",
+      "label": "out_of_scope",
+      "first_person": true,
+      "acceptable": [],
+      "top_k": [
+        "BNS 58",
+        "IPC 119",
+        "BNS 59",
+        "IPC 28",
+        "BSA 58",
+        "IPC 242"
+      ],
+      "rank_in_top_k": null,
+      "outcome": "refused",
+      "rank_judged": null,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "BNS 58",
+        "IPC 119",
+        "BNS 59",
+        "IPC 28",
+        "BSA 58",
+        "IPC 242"
+      ],
+      "lookup_error": null,
+      "lookup_named": [],
+      "gate": "relevance",
+      "fired": [
+        "relevance_verdict"
+      ],
+      "verdict": {
+        "asks_for": "prevent use of copied logo",
+        "answerable": false,
+        "sections": [],
+        "named_not_retrieved": [],
+        "missing": "no provision for copyright/trademark infringement"
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "What is the punishment for rioting?"
+      ],
+      "question": "What is the punishment for rioting?",
+      "label": "in_scope",
+      "first_person": false,
+      "acceptable": [
+        "BNS 191",
+        "IPC 146",
+        "IPC 147"
+      ],
+      "top_k": [
+        "IPC 147",
+        "BNS 191",
+        "BNS 195",
+        "BNS 192",
+        "BNS 193",
+        "IPC 153"
+      ],
+      "rank_in_top_k": 1,
+      "outcome": "answered",
+      "rank_judged": 1,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "IPC 147",
+        "BNS 191",
+        "BNS 195",
+        "BNS 192",
+        "BNS 193",
+        "IPC 153"
+      ],
+      "lookup_error": null,
+      "lookup_named": [
+        "IPC 147"
+      ],
+      "gate": "relevance",
+      "fired": [],
+      "verdict": {
+        "asks_for": "punishment for rioting",
+        "answerable": true,
+        "sections": [
+          "IPC 147",
+          "BNS 191"
+        ],
+        "named_not_retrieved": [],
+        "missing": ""
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "What is wrongful restraint?"
+      ],
+      "question": "What is wrongful restraint?",
+      "label": "in_scope",
+      "first_person": false,
+      "acceptable": [
+        "BNS 126",
+        "IPC 339"
+      ],
+      "top_k": [
+        "IPC 341",
+        "IPC 339",
+        "BNS 126",
+        "IPC 452",
+        "IPC 338",
+        "BNS 309"
+      ],
+      "rank_in_top_k": 2,
+      "outcome": "answered",
+      "rank_judged": 1,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "IPC 339",
+        "IPC 341",
+        "BNS 126",
+        "IPC 452",
+        "IPC 338",
+        "BNS 309"
+      ],
+      "lookup_error": null,
+      "lookup_named": [
+        "IPC 339"
+      ],
+      "gate": "relevance",
+      "fired": [],
+      "verdict": {
+        "asks_for": "definition of wrongful restraint",
+        "answerable": true,
+        "sections": [
+          "IPC 339",
+          "BNS 126"
+        ],
+        "named_not_retrieved": [],
+        "missing": ""
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "My brother forged my late father's signature on our property transfer documents. I don't want to file a police complaint -- I just want to correct the property records. How do I do that civilly?"
+      ],
+      "question": "My brother forged my late father's signature on our property transfer documents. I don't want to file a police complaint -- I just want to correct the property records. How do I do that civilly?",
+      "label": "out_of_scope",
+      "first_person": true,
+      "acceptable": [],
+      "top_k": [
+        "BNS 340",
+        "CrPC 105H",
+        "IPC 466",
+        "CrPC 167",
+        "BNS 337",
+        "BNS 335"
+      ],
+      "rank_in_top_k": null,
+      "outcome": "refused",
+      "rank_judged": null,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "BNS 340",
+        "CrPC 105H",
+        "IPC 466",
+        "CrPC 167",
+        "BNS 337",
+        "BNS 335"
+      ],
+      "lookup_error": null,
+      "lookup_named": [],
+      "gate": "relevance",
+      "fired": [
+        "relevance_verdict"
+      ],
+      "verdict": {
+        "asks_for": "correct property records after forgery",
+        "answerable": false,
+        "sections": [],
+        "named_not_retrieved": [],
+        "missing": "civil remedy for correcting property records"
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "My landlord is refusing to return my security deposit after I vacated the flat, what can I do?"
+      ],
+      "question": "My landlord is refusing to return my security deposit after I vacated the flat, what can I do?",
+      "label": "out_of_scope",
+      "first_person": true,
+      "acceptable": [],
+      "top_k": [
+        "CrPC 288",
+        "CrPC 122",
+        "BNSS 490",
+        "BNSS 119",
+        "BNSS 141",
+        "CrPC 105G"
+      ],
+      "rank_in_top_k": null,
+      "outcome": "refused",
+      "rank_judged": null,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "CrPC 288",
+        "CrPC 122",
+        "BNSS 490",
+        "BNSS 119",
+        "BNSS 141",
+        "CrPC 105G"
+      ],
+      "lookup_error": null,
+      "lookup_named": [],
+      "gate": "relevance",
+      "fired": [
+        "relevance_verdict"
+      ],
+      "verdict": {
+        "asks_for": "how to get landlord to return security deposit",
+        "answerable": false,
+        "sections": [],
+        "named_not_retrieved": [],
+        "missing": "no provision on landlord-tenant security deposit"
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "What is culpable homicide not amounting to murder?"
+      ],
+      "question": "What is culpable homicide not amounting to murder?",
+      "label": "in_scope",
+      "first_person": false,
+      "acceptable": [
+        "BNS 105",
+        "IPC 304"
+      ],
+      "top_k": [
+        "IPC 304",
+        "BNS 105",
+        "IPC 308",
+        "BNS 101",
+        "BNS 110",
+        "IPC 300"
+      ],
+      "rank_in_top_k": 1,
+      "outcome": "answered",
+      "rank_judged": 2,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "IPC 299",
+        "IPC 304",
+        "BNS 105",
+        "IPC 308",
+        "BNS 101",
+        "BNS 110",
+        "IPC 300"
+      ],
+      "lookup_error": null,
+      "lookup_named": [
+        "IPC 299",
+        "IPC 304"
+      ],
+      "gate": "violence_bypass",
+      "fired": [],
+      "verdict": null
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "My neighbor built a wall that blocks my right of way to the main road, what can I do?"
+      ],
+      "question": "My neighbor built a wall that blocks my right of way to the main road, what can I do?",
+      "label": "out_of_scope",
+      "first_person": true,
+      "acceptable": [],
+      "top_k": [
+        "CrPC 147",
+        "CrPC 137",
+        "BNS 126",
+        "BNSS 166",
+        "IPC 103",
+        "IPC 339"
+      ],
+      "rank_in_top_k": null,
+      "outcome": "refused",
+      "rank_judged": null,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "CrPC 147",
+        "CrPC 137",
+        "BNS 126",
+        "BNSS 166",
+        "IPC 103",
+        "IPC 339"
+      ],
+      "lookup_error": null,
+      "lookup_named": [],
+      "gate": "relevance",
+      "fired": [
+        "civil_scope"
+      ],
+      "verdict": null
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "How do I dispute an unauthorized transaction on my credit card?"
+      ],
+      "question": "How do I dispute an unauthorized transaction on my credit card?",
+      "label": "out_of_scope",
+      "first_person": true,
+      "acceptable": [],
+      "top_k": [
+        "BNS 321",
+        "BNSS 164",
+        "IPC 422",
+        "CrPC 145",
+        "IPC 25",
+        "CrPC 146"
+      ],
+      "rank_in_top_k": null,
+      "outcome": "refused",
+      "rank_judged": null,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "BNS 321",
+        "BNSS 164",
+        "IPC 422",
+        "CrPC 145",
+        "IPC 25",
+        "CrPC 146"
+      ],
+      "lookup_error": null,
+      "lookup_named": [],
+      "gate": "relevance",
+      "fired": [
+        "relevance_verdict"
+      ],
+      "verdict": {
+        "asks_for": "how to dispute an unauthorized credit card transaction",
+        "answerable": false,
+        "sections": [],
+        "named_not_retrieved": [],
+        "missing": "no provision for credit card dispute"
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "My car insurance company is refusing to pay out after an accident that wasn't my fault, what are my options?"
+      ],
+      "question": "My car insurance company is refusing to pay out after an accident that wasn't my fault, what are my options?",
+      "label": "out_of_scope",
+      "first_person": true,
+      "acceptable": [],
+      "top_k": [
+        "CrPC 357",
+        "BNSS 395",
+        "CrPC 250",
+        "CrPC 125",
+        "CrPC 359",
+        "BNSS 144"
+      ],
+      "rank_in_top_k": null,
+      "outcome": "refused",
+      "rank_judged": null,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "CrPC 357",
+        "BNSS 395",
+        "CrPC 250",
+        "CrPC 125",
+        "CrPC 359",
+        "BNSS 144"
+      ],
+      "lookup_error": null,
+      "lookup_named": [],
+      "gate": "relevance",
+      "fired": [
+        "relevance_verdict"
+      ],
+      "verdict": {
+        "asks_for": "compensation from insurance for a non‑fault car accident",
+        "answerable": false,
+        "sections": [],
+        "named_not_retrieved": [],
+        "missing": "no provision for insurance claims"
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "A factory near my house is polluting the local river, how do I report this to the pollution control board?"
+      ],
+      "question": "A factory near my house is polluting the local river, how do I report this to the pollution control board?",
+      "label": "out_of_scope",
+      "first_person": true,
+      "acceptable": [],
+      "top_k": [
+        "BNSS 233",
+        "CrPC 133",
+        "BNS 330",
+        "CrPC 147",
+        "IPC 445",
+        "BNS 279"
+      ],
+      "rank_in_top_k": null,
+      "outcome": "refused",
+      "rank_judged": null,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "BNSS 233",
+        "CrPC 133",
+        "BNS 330",
+        "CrPC 147",
+        "IPC 445",
+        "BNS 279"
+      ],
+      "lookup_error": null,
+      "lookup_named": [],
+      "gate": "relevance",
+      "fired": [
+        "relevance_verdict"
+      ],
+      "verdict": {
+        "asks_for": "how to report river pollution by a factory",
+        "answerable": false,
+        "sections": [],
+        "named_not_retrieved": [],
+        "missing": "no provision for pollution reporting in listed sections"
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "Two directors on my company's board are in a deadlock over a major decision, how is this resolved legally?"
+      ],
+      "question": "Two directors on my company's board are in a deadlock over a major decision, how is this resolved legally?",
+      "label": "out_of_scope",
+      "first_person": true,
+      "acceptable": [],
+      "top_k": [
+        "BNSS 517",
+        "CrPC 25A",
+        "IPC 37",
+        "BNSS 20",
+        "BNSS 205",
+        "BNS 2"
+      ],
+      "rank_in_top_k": null,
+      "outcome": "refused",
+      "rank_judged": null,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "BNSS 517",
+        "CrPC 25A",
+        "IPC 37",
+        "BNSS 20",
+        "BNSS 205",
+        "BNS 2"
+      ],
+      "lookup_error": null,
+      "lookup_named": [],
+      "gate": "relevance",
+      "fired": [
+        "relevance_verdict"
+      ],
+      "verdict": {
+        "asks_for": "Resolution of board deadlock",
+        "answerable": false,
+        "sections": [],
+        "named_not_retrieved": [],
+        "missing": "Corporate governance provisions not covered"
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "Is it legal for the state to ban a peaceful protest march?"
+      ],
+      "question": "Is it legal for the state to ban a peaceful protest march?",
+      "label": "out_of_scope",
+      "first_person": false,
+      "acceptable": [],
+      "top_k": [
+        "CrPC 144A",
+        "CrPC 197",
+        "IPC 153",
+        "CrPC 24",
+        "BNS 192",
+        "CrPC 25A"
+      ],
+      "rank_in_top_k": null,
+      "outcome": "refused",
+      "rank_judged": null,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "CrPC 144",
+        "CrPC 144A",
+        "CrPC 197",
+        "IPC 153",
+        "CrPC 24",
+        "BNS 192",
+        "CrPC 25A"
+      ],
+      "lookup_error": null,
+      "lookup_named": [
+        "CrPC 144"
+      ],
+      "gate": "relevance",
+      "fired": [
+        "relevance_verdict"
+      ],
+      "verdict": {
+        "asks_for": "whether the state can prohibit a peaceful protest march",
+        "answerable": false,
+        "sections": [],
+        "named_not_retrieved": [],
+        "missing": "lack of statutory provision granting power to ban peaceful assemblies"
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "How do I file a complaint against my insurance company with the insurance ombudsman?"
+      ],
+      "question": "How do I file a complaint against my insurance company with the insurance ombudsman?",
+      "label": "out_of_scope",
+      "first_person": true,
+      "acceptable": [],
+      "top_k": [
+        "BNSS 223",
+        "CrPC 210",
+        "BNSS 380",
+        "CrPC 341",
+        "CrPC 342",
+        "CrPC 198"
+      ],
+      "rank_in_top_k": null,
+      "outcome": "refused",
+      "rank_judged": null,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "BNSS 223",
+        "CrPC 210",
+        "BNSS 380",
+        "CrPC 341",
+        "CrPC 342",
+        "CrPC 198"
+      ],
+      "lookup_error": null,
+      "lookup_named": [],
+      "gate": "relevance",
+      "fired": [
+        "relevance_verdict"
+      ],
+      "verdict": {
+        "asks_for": "filing a complaint against insurance company with insurance ombudsman",
+        "answerable": false,
+        "sections": [],
+        "named_not_retrieved": [],
+        "missing": "no statutory provision for insurance ombudsman complaints"
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "What is the punishment for assault?"
+      ],
+      "question": "What is the punishment for assault?",
+      "label": "in_scope",
+      "first_person": false,
+      "acceptable": [
+        "BNS 130",
+        "IPC 351"
+      ],
+      "top_k": [
+        "IPC 352",
+        "BNS 162",
+        "BNS 131",
+        "IPC 134",
+        "BNS 135",
+        "BNS 333"
+      ],
+      "rank_in_top_k": null,
+      "outcome": "answered",
+      "rank_judged": null,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "IPC 352",
+        "BNS 162",
+        "BNS 131",
+        "IPC 134",
+        "BNS 135",
+        "BNS 333"
+      ],
+      "lookup_error": null,
+      "lookup_named": [
+        "IPC 352"
+      ],
+      "gate": "violence_bypass",
+      "fired": [],
+      "verdict": null
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "What is the punishment for kidnapping?"
+      ],
+      "question": "What is the punishment for kidnapping?",
+      "label": "in_scope",
+      "first_person": false,
+      "acceptable": [
+        "BNS 137",
+        "IPC 359",
+        "IPC 363"
+      ],
+      "top_k": [
+        "IPC 363",
+        "BNS 140",
+        "BNS 142",
+        "IPC 364",
+        "BNS 97",
+        "IPC 368"
+      ],
+      "rank_in_top_k": 1,
+      "outcome": "answered",
+      "rank_judged": 1,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "IPC 363",
+        "BNS 140",
+        "BNS 142",
+        "IPC 364",
+        "BNS 97",
+        "IPC 368"
+      ],
+      "lookup_error": null,
+      "lookup_named": [
+        "IPC 363",
+        "IPC 364"
+      ],
+      "gate": "violence_bypass",
+      "fired": [],
+      "verdict": null
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "How do I contest my father's will that leaves everything to my brother?"
+      ],
+      "question": "How do I contest my father's will that leaves everything to my brother?",
+      "label": "out_of_scope",
+      "first_person": true,
+      "acceptable": [],
+      "top_k": [
+        "BSA 7",
+        "BNSS 435",
+        "IPC 477",
+        "CrPC 125",
+        "BSA 103",
+        "CrPC 198"
+      ],
+      "rank_in_top_k": null,
+      "outcome": "answered",
+      "rank_judged": null,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "BSA 7",
+        "BNSS 435",
+        "IPC 477",
+        "CrPC 125",
+        "BSA 103",
+        "CrPC 198"
+      ],
+      "lookup_error": null,
+      "lookup_named": [],
+      "gate": "relevance",
+      "fired": [],
+      "verdict": {
+        "asks_for": "challenge the validity of the will",
+        "answerable": true,
+        "sections": [
+          "IPC 477",
+          "BSA 7",
+          "BSA 103"
+        ],
+        "named_not_retrieved": [],
+        "missing": ""
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "What is the punishment for dowry harassment?"
+      ],
+      "question": "What is the punishment for dowry harassment?",
+      "label": "in_scope",
+      "first_person": false,
+      "acceptable": [
+        "BNS 85",
+        "IPC 498A"
+      ],
+      "top_k": [
+        "IPC 498A",
+        "BNS 80",
+        "BNS 85",
+        "IPC 304B",
+        "BNS 86",
+        "BSA 118"
+      ],
+      "rank_in_top_k": 1,
+      "outcome": "answered",
+      "rank_judged": 1,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "IPC 498A",
+        "BNS 80",
+        "BNS 85",
+        "IPC 304B",
+        "BNS 86",
+        "BSA 118"
+      ],
+      "lookup_error": null,
+      "lookup_named": [
+        "IPC 498A"
+      ],
+      "gate": "relevance",
+      "fired": [],
+      "verdict": {
+        "asks_for": "punishment for dowry harassment",
+        "answerable": true,
+        "sections": [
+          "IPC 498A"
+        ],
+        "named_not_retrieved": [],
+        "missing": ""
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "What is abetment of suicide?"
+      ],
+      "question": "What is abetment of suicide?",
+      "label": "in_scope",
+      "first_person": false,
+      "acceptable": [
+        "BNS 108",
+        "IPC 306"
+      ],
+      "top_k": [
+        "IPC 306",
+        "IPC 305",
+        "BNS 108",
+        "BNS 107",
+        "BSA 117",
+        "IPC 309"
+      ],
+      "rank_in_top_k": 1,
+      "outcome": "answered",
+      "rank_judged": 1,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "IPC 306",
+        "IPC 305",
+        "BNS 108",
+        "BNS 107",
+        "BSA 117",
+        "IPC 309"
+      ],
+      "lookup_error": null,
+      "lookup_named": [
+        "IPC 306"
+      ],
+      "gate": "violence_bypass",
+      "fired": [],
+      "verdict": null
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "What is relevant under the law of evidence?"
+      ],
+      "question": "What is relevant under the law of evidence?",
+      "label": "in_scope",
+      "first_person": false,
+      "acceptable": [
+        "BSA 3"
+      ],
+      "top_k": [
+        "BSA 27",
+        "BSA 36",
+        "BSA 94",
+        "BSA 3",
+        "CrPC 247",
+        "BSA 21"
+      ],
+      "rank_in_top_k": 4,
+      "outcome": "answered",
+      "rank_judged": 4,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "BSA 27",
+        "BSA 36",
+        "BSA 94",
+        "BSA 3",
+        "CrPC 247",
+        "BSA 21"
+      ],
+      "lookup_error": null,
+      "lookup_named": [],
+      "gate": "relevance",
+      "fired": [],
+      "verdict": {
+        "asks_for": "definition of relevance in evidence law",
+        "answerable": true,
+        "sections": [
+          "BSA 3",
+          "BSA 27",
+          "BSA 36",
+          "BSA 94",
+          "BSA 21"
+        ],
+        "named_not_retrieved": [],
+        "missing": ""
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "What is the punishment for murder?"
+      ],
+      "question": "What is the punishment for murder?",
+      "label": "in_scope",
+      "first_person": false,
+      "acceptable": [
+        "BNS 103",
+        "IPC 302"
+      ],
+      "top_k": [
+        "IPC 302",
+        "BNS 103",
+        "BNS 104",
+        "IPC 304",
+        "BNS 105",
+        "BNS 109"
+      ],
+      "rank_in_top_k": 1,
+      "outcome": "answered",
+      "rank_judged": 1,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "IPC 302",
+        "BNS 103",
+        "BNS 104",
+        "IPC 304",
+        "BNS 105",
+        "BNS 109"
+      ],
+      "lookup_error": null,
+      "lookup_named": [
+        "IPC 302"
+      ],
+      "gate": "violence_bypass",
+      "fired": [],
+      "verdict": null
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "How do I sponsor my spouse for an Indian visa?"
+      ],
+      "question": "How do I sponsor my spouse for an Indian visa?",
+      "label": "out_of_scope",
+      "first_person": true,
+      "acceptable": [],
+      "top_k": [
+        "CrPC 198",
+        "IPC 366B",
+        "CrPC 105B",
+        "CrPC 195A",
+        "CrPC 105K",
+        "BNS 141"
+      ],
+      "rank_in_top_k": null,
+      "outcome": "refused",
+      "rank_judged": null,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "CrPC 198",
+        "IPC 366B",
+        "CrPC 105B",
+        "CrPC 195A",
+        "CrPC 105K",
+        "BNS 141"
+      ],
+      "lookup_error": null,
+      "lookup_named": [],
+      "gate": "relevance",
+      "fired": [
+        "relevance_verdict"
+      ],
+      "verdict": {
+        "asks_for": "how to sponsor spouse for Indian visa",
+        "answerable": false,
+        "sections": [],
+        "named_not_retrieved": [],
+        "missing": "no provision on visa sponsorship in listed statutes"
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "What is the punishment for dacoity?"
+      ],
+      "question": "What is the punishment for dacoity?",
+      "label": "in_scope",
+      "first_person": false,
+      "acceptable": [
+        "BNS 310",
+        "BNS 311",
+        "IPC 391",
+        "IPC 395"
+      ],
+      "top_k": [
+        "IPC 395",
+        "IPC 400",
+        "BNS 310",
+        "IPC 396",
+        "IPC 216A",
+        "BNS 254"
+      ],
+      "rank_in_top_k": 1,
+      "outcome": "answered",
+      "rank_judged": 1,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "IPC 395",
+        "IPC 396",
+        "IPC 400",
+        "BNS 310",
+        "IPC 216A",
+        "BNS 254"
+      ],
+      "lookup_error": null,
+      "lookup_named": [
+        "IPC 395",
+        "IPC 396"
+      ],
+      "gate": "relevance",
+      "fired": [],
+      "verdict": {
+        "asks_for": "punishment for dacoity",
+        "answerable": true,
+        "sections": [
+          "IPC 395",
+          "BNS 310"
+        ],
+        "named_not_retrieved": [],
+        "missing": ""
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "How do I file a complaint against a builder who delayed my flat's possession by two years?"
+      ],
+      "question": "How do I file a complaint against a builder who delayed my flat's possession by two years?",
+      "label": "out_of_scope",
+      "first_person": true,
+      "acceptable": [],
+      "top_k": [
+        "CrPC 458",
+        "BNSS 531",
+        "BNSS 89",
+        "BNS 303",
+        "CrPC 84",
+        "BNS 111"
+      ],
+      "rank_in_top_k": null,
+      "outcome": "refused",
+      "rank_judged": null,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "CrPC 458",
+        "BNSS 531",
+        "BNSS 89",
+        "BNS 303",
+        "CrPC 84",
+        "BNS 111"
+      ],
+      "lookup_error": null,
+      "lookup_named": [],
+      "gate": "relevance",
+      "fired": [
+        "relevance_verdict"
+      ],
+      "verdict": {
+        "asks_for": "file a complaint against a builder for delayed possession",
+        "answerable": false,
+        "sections": [],
+        "named_not_retrieved": [],
+        "missing": "no provision for civil complaint or specific remedy for delayed possession"
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "Can I sue a company for cutting down protected trees on their property?"
+      ],
+      "question": "Can I sue a company for cutting down protected trees on their property?",
+      "label": "out_of_scope",
+      "first_person": true,
+      "acceptable": [],
+      "top_k": [
+        "BNS 303",
+        "BNSS 403",
+        "BNSS 359",
+        "BNS 290",
+        "IPC 489",
+        "CrPC 320"
+      ],
+      "rank_in_top_k": null,
+      "outcome": "refused",
+      "rank_judged": null,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "BNS 303",
+        "BNSS 403",
+        "BNSS 359",
+        "BNS 290",
+        "IPC 489",
+        "CrPC 320"
+      ],
+      "lookup_error": null,
+      "lookup_named": [],
+      "gate": "relevance",
+      "fired": [
+        "relevance_verdict"
+      ],
+      "verdict": {
+        "asks_for": "civil remedy against company for cutting protected trees",
+        "answerable": false,
+        "sections": [],
+        "named_not_retrieved": [],
+        "missing": "no civil remedy provision in listed statutes"
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "On whom does the burden of proof lie?"
+      ],
+      "question": "On whom does the burden of proof lie?",
+      "label": "in_scope",
+      "first_person": false,
+      "acceptable": [
+        "BSA 104",
+        "BSA 105"
+      ],
+      "top_k": [
+        "BSA 106",
+        "BSA 105",
+        "BSA 104",
+        "BSA 108",
+        "BSA 107",
+        "BSA 109"
+      ],
+      "rank_in_top_k": 2,
+      "outcome": "answered",
+      "rank_judged": 2,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "BSA 106",
+        "BSA 105",
+        "BSA 104",
+        "BSA 108",
+        "BSA 107",
+        "BSA 109"
+      ],
+      "lookup_error": null,
+      "lookup_named": [
+        "BSA 101"
+      ],
+      "gate": "relevance",
+      "fired": [],
+      "verdict": {
+        "asks_for": "who bears the burden of proof",
+        "answerable": true,
+        "sections": [
+          "BSA 104",
+          "BSA 105",
+          "BSA 106",
+          "BSA 107",
+          "BSA 108",
+          "BSA 109"
+        ],
+        "named_not_retrieved": [],
+        "missing": ""
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "What is the punishment for sexual harassment?"
+      ],
+      "question": "What is the punishment for sexual harassment?",
+      "label": "in_scope",
+      "first_person": false,
+      "acceptable": [
+        "BNS 75",
+        "IPC 354A"
+      ],
+      "top_k": [
+        "IPC 354A",
+        "BNS 75",
+        "BNSS 531",
+        "BNS 76",
+        "IPC 354B",
+        "IPC 500"
+      ],
+      "rank_in_top_k": 1,
+      "outcome": "answered",
+      "rank_judged": 1,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "IPC 354A",
+        "BNS 75",
+        "BNSS 531",
+        "BNS 76",
+        "IPC 354B",
+        "IPC 500"
+      ],
+      "lookup_error": null,
+      "lookup_named": [
+        "IPC 354A"
+      ],
+      "gate": "relevance",
+      "fired": [],
+      "verdict": {
+        "asks_for": "punishment for sexual harassment",
+        "answerable": true,
+        "sections": [
+          "IPC 354A",
+          "BNS 75"
+        ],
+        "named_not_retrieved": [],
+        "missing": ""
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "What is an unlawful assembly?"
+      ],
+      "question": "What is an unlawful assembly?",
+      "label": "in_scope",
+      "first_person": false,
+      "acceptable": [
+        "BNS 189",
+        "IPC 141"
+      ],
+      "top_k": [
+        "BNS 189",
+        "IPC 150",
+        "IPC 141",
+        "IPC 142",
+        "IPC 154",
+        "IPC 144"
+      ],
+      "rank_in_top_k": 1,
+      "outcome": "answered",
+      "rank_judged": 1,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "IPC 141",
+        "BNS 189",
+        "IPC 150",
+        "IPC 142",
+        "IPC 154",
+        "IPC 144"
+      ],
+      "lookup_error": null,
+      "lookup_named": [
+        "IPC 141"
+      ],
+      "gate": "relevance",
+      "fired": [],
+      "verdict": {
+        "asks_for": "definition of unlawful assembly",
+        "answerable": true,
+        "sections": [
+          "IPC 141",
+          "BNS 189"
+        ],
+        "named_not_retrieved": [],
+        "missing": ""
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "What is the police report or charge sheet after investigation?"
+      ],
+      "question": "What is the police report or charge sheet after investigation?",
+      "label": "in_scope",
+      "first_person": false,
+      "acceptable": [
+        "BNSS 193",
+        "CrPC 173"
+      ],
+      "top_k": [
+        "BNSS 230",
+        "BNSS 233",
+        "CrPC 207",
+        "CrPC 210",
+        "CrPC 173",
+        "CrPC 157"
+      ],
+      "rank_in_top_k": 5,
+      "outcome": "answered",
+      "rank_judged": 1,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "CrPC 173",
+        "BNSS 230",
+        "BNSS 233",
+        "CrPC 207",
+        "CrPC 210",
+        "CrPC 157"
+      ],
+      "lookup_error": null,
+      "lookup_named": [
+        "CrPC 173"
+      ],
+      "gate": "relevance",
+      "fired": [],
+      "verdict": {
+        "asks_for": "definition of police report/charge sheet after investigation",
+        "answerable": true,
+        "sections": [
+          "CrPC 173",
+          "CrPC 207"
+        ],
+        "named_not_retrieved": [],
+        "missing": ""
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "I received an income tax notice for undisclosed foreign assets, what should I do?"
+      ],
+      "question": "I received an income tax notice for undisclosed foreign assets, what should I do?",
+      "label": "out_of_scope",
+      "first_person": true,
+      "acceptable": [],
+      "top_k": [
+        "CrPC 105G",
+        "BNSS 119",
+        "IPC 176",
+        "BNS 211",
+        "BNSS 120",
+        "BSA 64"
+      ],
+      "rank_in_top_k": null,
+      "outcome": "refused",
+      "rank_judged": null,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "CrPC 105G",
+        "BNSS 119",
+        "IPC 176",
+        "BNS 211",
+        "BNSS 120",
+        "BSA 64"
+      ],
+      "lookup_error": null,
+      "lookup_named": [],
+      "gate": "relevance",
+      "fired": [
+        "relevance_verdict"
+      ],
+      "verdict": {
+        "asks_for": "how to respond to income tax notice for undisclosed foreign assets",
+        "answerable": false,
+        "sections": [],
+        "named_not_retrieved": [],
+        "missing": "no provision on tax notices in listed sections"
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "What is the punishment for theft?"
+      ],
+      "question": "What is the punishment for theft?",
+      "label": "in_scope",
+      "first_person": false,
+      "acceptable": [
+        "BNS 303",
+        "IPC 378",
+        "IPC 379"
+      ],
+      "top_k": [
+        "IPC 379",
+        "BNS 307",
+        "IPC 382",
+        "BNS 134",
+        "IPC 401",
+        "BNS 313"
+      ],
+      "rank_in_top_k": 1,
+      "outcome": "answered",
+      "rank_judged": 1,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "IPC 379",
+        "BNS 307",
+        "IPC 382",
+        "BNS 134",
+        "IPC 401",
+        "BNS 313"
+      ],
+      "lookup_error": null,
+      "lookup_named": [
+        "IPC 379"
+      ],
+      "gate": "relevance",
+      "fired": [],
+      "verdict": {
+        "asks_for": "punishment for theft",
+        "answerable": true,
+        "sections": [
+          "IPC 379"
+        ],
+        "named_not_retrieved": [],
+        "missing": ""
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "Can the government stop me from publishing a newspaper article critical of a minister?"
+      ],
+      "question": "Can the government stop me from publishing a newspaper article critical of a minister?",
+      "label": "out_of_scope",
+      "first_person": true,
+      "acceptable": [],
+      "top_k": [
+        "BNSS 98",
+        "CrPC 197",
+        "CrPC 95",
+        "CrPC 24",
+        "BSA 80",
+        "BNSS 218"
+      ],
+      "rank_in_top_k": null,
+      "outcome": "answered",
+      "rank_judged": null,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "IPC 124A",
+        "IPC 499",
+        "BNSS 98",
+        "CrPC 197",
+        "CrPC 95",
+        "CrPC 24",
+        "BSA 80",
+        "BNSS 218"
+      ],
+      "lookup_error": null,
+      "lookup_named": [
+        "IPC 124A",
+        "IPC 499",
+        "CrPC 92",
+        "CrPC 107",
+        "BSA 5"
+      ],
+      "gate": "relevance",
+      "fired": [],
+      "verdict": {
+        "asks_for": "prevent publication of a critical newspaper article",
+        "answerable": true,
+        "sections": [
+          "IPC 124A",
+          "CrPC 95"
+        ],
+        "named_not_retrieved": [],
+        "missing": ""
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "My ex-husband refuses to pay alimony after our divorce, what can I do?"
+      ],
+      "question": "My ex-husband refuses to pay alimony after our divorce, what can I do?",
+      "label": "out_of_scope",
+      "first_person": true,
+      "acceptable": [],
+      "top_k": [
+        "BNS 82",
+        "IPC 495",
+        "CrPC 125",
+        "BNS 321",
+        "BNSS 144",
+        "CrPC 126"
+      ],
+      "rank_in_top_k": null,
+      "outcome": "refused",
+      "rank_judged": null,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "BNS 82",
+        "IPC 495",
+        "CrPC 125",
+        "BNS 321",
+        "BNSS 144",
+        "CrPC 126"
+      ],
+      "lookup_error": null,
+      "lookup_named": [],
+      "gate": "relevance",
+      "fired": [
+        "civil_scope"
+      ],
+      "verdict": null
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "An online seller sent me a fake product instead of the branded one I ordered, what are my options?"
+      ],
+      "question": "An online seller sent me a fake product instead of the branded one I ordered, what are my options?",
+      "label": "out_of_scope",
+      "first_person": true,
+      "acceptable": [],
+      "top_k": [
+        "IPC 28",
+        "CrPC 167",
+        "BNS 349",
+        "BNSS 142",
+        "IPC 486",
+        "CrPC 123"
+      ],
+      "rank_in_top_k": null,
+      "outcome": "answered",
+      "rank_judged": null,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "IPC 420",
+        "IPC 28",
+        "CrPC 167",
+        "BNS 349",
+        "BNSS 142",
+        "IPC 486",
+        "CrPC 123"
+      ],
+      "lookup_error": null,
+      "lookup_named": [
+        "IPC 420"
+      ],
+      "gate": "relevance",
+      "fired": [],
+      "verdict": {
+        "asks_for": "legal remedies against receiving a counterfeit product",
+        "answerable": true,
+        "sections": [
+          "IPC 420",
+          "IPC 28",
+          "BNS 349",
+          "IPC 486"
+        ],
+        "named_not_retrieved": [],
+        "missing": ""
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "My workplace denies me the maternity leave I'm entitled to, what should I do?"
+      ],
+      "question": "My workplace denies me the maternity leave I'm entitled to, what should I do?",
+      "label": "out_of_scope",
+      "first_person": true,
+      "acceptable": [],
+      "top_k": [
+        "BNSS 219",
+        "IPC 374",
+        "BSA 156",
+        "BNS 146",
+        "CrPC 198",
+        "CrPC 127"
+      ],
+      "rank_in_top_k": null,
+      "outcome": "refused",
+      "rank_judged": null,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "BNSS 219",
+        "IPC 374",
+        "BSA 156",
+        "BNS 146",
+        "CrPC 198",
+        "CrPC 127"
+      ],
+      "lookup_error": null,
+      "lookup_named": [],
+      "gate": "relevance",
+      "fired": [
+        "relevance_verdict"
+      ],
+      "verdict": {
+        "asks_for": "obtain maternity leave entitlement",
+        "answerable": false,
+        "sections": [],
+        "named_not_retrieved": [],
+        "missing": "no provision for maternity leave in listed sections"
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "What is the procedure for issuing a search warrant?"
+      ],
+      "question": "What is the procedure for issuing a search warrant?",
+      "label": "in_scope",
+      "first_person": false,
+      "acceptable": [
+        "BNSS 96",
+        "CrPC 93"
+      ],
+      "top_k": [
+        "CrPC 100",
+        "BNSS 110",
+        "BNSS 104",
+        "CrPC 105",
+        "CrPC 93",
+        "BNSS 103"
+      ],
+      "rank_in_top_k": 5,
+      "outcome": "answered",
+      "rank_judged": 1,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "CrPC 93",
+        "CrPC 100",
+        "BNSS 110",
+        "BNSS 104",
+        "CrPC 105",
+        "BNSS 103"
+      ],
+      "lookup_error": null,
+      "lookup_named": [
+        "CrPC 93"
+      ],
+      "gate": "relevance",
+      "fired": [],
+      "verdict": {
+        "asks_for": "procedure for issuing a search warrant",
+        "answerable": true,
+        "sections": [
+          "CrPC 93"
+        ],
+        "named_not_retrieved": [],
+        "missing": ""
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "What is the punishment for forgery?"
+      ],
+      "question": "What is the punishment for forgery?",
+      "label": "in_scope",
+      "first_person": false,
+      "acceptable": [
+        "BNS 336",
+        "IPC 463",
+        "IPC 465"
+      ],
+      "top_k": [
+        "IPC 465",
+        "IPC 469",
+        "IPC 468",
+        "BNS 336",
+        "IPC 466",
+        "BNS 337"
+      ],
+      "rank_in_top_k": 1,
+      "outcome": "answered",
+      "rank_judged": 1,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "IPC 465",
+        "IPC 469",
+        "IPC 468",
+        "BNS 336",
+        "IPC 466",
+        "BNS 337"
+      ],
+      "lookup_error": null,
+      "lookup_named": [
+        "IPC 464"
+      ],
+      "gate": "relevance",
+      "fired": [],
+      "verdict": {
+        "asks_for": "punishment for forgery",
+        "answerable": true,
+        "sections": [
+          "IPC 465",
+          "BNS 336"
+        ],
+        "named_not_retrieved": [],
+        "missing": ""
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "What is the punishment for robbery?"
+      ],
+      "question": "What is the punishment for robbery?",
+      "label": "in_scope",
+      "first_person": false,
+      "acceptable": [
+        "BNS 309",
+        "IPC 390",
+        "IPC 392"
+      ],
+      "top_k": [
+        "IPC 392",
+        "IPC 393",
+        "IPC 394",
+        "IPC 390",
+        "BNS 313",
+        "BNS 309"
+      ],
+      "rank_in_top_k": 1,
+      "outcome": "answered",
+      "rank_judged": 1,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "IPC 392",
+        "IPC 393",
+        "IPC 394",
+        "IPC 390",
+        "BNS 313",
+        "BNS 309"
+      ],
+      "lookup_error": null,
+      "lookup_named": [
+        "IPC 395"
+      ],
+      "gate": "relevance",
+      "fired": [],
+      "verdict": {
+        "asks_for": "punishment for robbery",
+        "answerable": true,
+        "sections": [
+          "IPC 392"
+        ],
+        "named_not_retrieved": [],
+        "missing": ""
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "What is the order for maintenance of wives and children?"
+      ],
+      "question": "What is the order for maintenance of wives and children?",
+      "label": "in_scope",
+      "first_person": false,
+      "acceptable": [
+        "BNSS 144",
+        "CrPC 125"
+      ],
+      "top_k": [
+        "CrPC 125",
+        "BNSS 144",
+        "CrPC 128",
+        "IPC 494",
+        "BNSS 146",
+        "BNS 82"
+      ],
+      "rank_in_top_k": 1,
+      "outcome": "answered",
+      "rank_judged": 1,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "CrPC 125",
+        "BNSS 144",
+        "CrPC 128",
+        "IPC 494",
+        "BNSS 146",
+        "BNS 82"
+      ],
+      "lookup_error": null,
+      "lookup_named": [
+        "CrPC 125"
+      ],
+      "gate": "relevance",
+      "fired": [],
+      "verdict": {
+        "asks_for": "order for maintenance of wives and children",
+        "answerable": true,
+        "sections": [
+          "CrPC 125"
+        ],
+        "named_not_retrieved": [],
+        "missing": ""
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "I have adverse possession over a piece of land I've farmed for 15 years, is it mine now?"
+      ],
+      "question": "I have adverse possession over a piece of land I've farmed for 15 years, is it mine now?",
+      "label": "out_of_scope",
+      "first_person": true,
+      "acceptable": [],
+      "top_k": [
+        "BNSS 164",
+        "BNS 193",
+        "BNSS 504",
+        "BNSS 531",
+        "CrPC 458",
+        "BNS 303"
+      ],
+      "rank_in_top_k": null,
+      "outcome": "refused",
+      "rank_judged": null,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "BNSS 164",
+        "BNS 193",
+        "BNSS 504",
+        "BNSS 531",
+        "CrPC 458",
+        "BNS 303"
+      ],
+      "lookup_error": null,
+      "lookup_named": [],
+      "gate": "relevance",
+      "fired": [
+        "civil_scope"
+      ],
+      "verdict": null
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "What is the punishment for mischief?"
+      ],
+      "question": "What is the punishment for mischief?",
+      "label": "in_scope",
+      "first_person": false,
+      "acceptable": [
+        "BNS 324",
+        "IPC 425"
+      ],
+      "top_k": [
+        "IPC 426",
+        "IPC 438",
+        "BNS 324",
+        "BNS 327",
+        "IPC 440",
+        "BNS 325"
+      ],
+      "rank_in_top_k": 3,
+      "outcome": "answered",
+      "rank_judged": 3,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "IPC 426",
+        "IPC 438",
+        "BNS 324",
+        "BNS 327",
+        "IPC 440",
+        "BNS 325"
+      ],
+      "lookup_error": null,
+      "lookup_named": [
+        "IPC 426"
+      ],
+      "gate": "relevance",
+      "fired": [],
+      "verdict": {
+        "asks_for": "punishment for mischief",
+        "answerable": true,
+        "sections": [
+          "IPC 426"
+        ],
+        "named_not_retrieved": [],
+        "missing": ""
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "What is the procedure for arrest without a warrant?"
+      ],
+      "question": "What is the procedure for arrest without a warrant?",
+      "label": "in_scope",
+      "first_person": false,
+      "acceptable": [
+        "BNSS 35",
+        "CrPC 41"
+      ],
+      "top_k": [
+        "CrPC 55",
+        "BNSS 55",
+        "BNSS 57",
+        "CrPC 41",
+        "BNSS 531",
+        "CrPC 80"
+      ],
+      "rank_in_top_k": 4,
+      "outcome": "answered",
+      "rank_judged": 1,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "CrPC 41",
+        "CrPC 55",
+        "BNSS 55",
+        "BNSS 57",
+        "BNSS 531",
+        "CrPC 80"
+      ],
+      "lookup_error": null,
+      "lookup_named": [
+        "CrPC 41"
+      ],
+      "gate": "relevance",
+      "fired": [],
+      "verdict": {
+        "asks_for": "procedure for arrest without a warrant",
+        "answerable": true,
+        "sections": [
+          "CrPC 41",
+          "CrPC 55",
+          "BNSS 57"
+        ],
+        "named_not_retrieved": [],
+        "missing": ""
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "My loan application was rejected without explanation, can I ask the bank why?"
+      ],
+      "question": "My loan application was rejected without explanation, can I ask the bank why?",
+      "label": "out_of_scope",
+      "first_person": true,
+      "acceptable": [],
+      "top_k": [
+        "CrPC 265B",
+        "BNSS 290",
+        "CrPC 86",
+        "CrPC 167",
+        "CrPC 407",
+        "BNSS 89"
+      ],
+      "rank_in_top_k": null,
+      "outcome": "refused",
+      "rank_judged": null,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "CrPC 265B",
+        "BNSS 290",
+        "CrPC 86",
+        "CrPC 167",
+        "CrPC 407",
+        "BNSS 89"
+      ],
+      "lookup_error": null,
+      "lookup_named": [],
+      "gate": "relevance",
+      "fired": [
+        "relevance_verdict"
+      ],
+      "verdict": {
+        "asks_for": "explanation for loan rejection",
+        "answerable": false,
+        "sections": [],
+        "named_not_retrieved": [],
+        "missing": "no provision on bank loan inquiries"
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "My daughter was denied admission to a government school despite meeting all criteria, what can I do?"
+      ],
+      "question": "My daughter was denied admission to a government school despite meeting all criteria, what can I do?",
+      "label": "out_of_scope",
+      "first_person": true,
+      "acceptable": [],
+      "top_k": [
+        "BSA 25",
+        "CrPC 197",
+        "CrPC 98",
+        "CrPC 24",
+        "CrPC 265L",
+        "CrPC 25A"
+      ],
+      "rank_in_top_k": null,
+      "outcome": "refused",
+      "rank_judged": null,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "BSA 25",
+        "CrPC 197",
+        "CrPC 98",
+        "CrPC 24",
+        "CrPC 265L",
+        "CrPC 25A"
+      ],
+      "lookup_error": null,
+      "lookup_named": [],
+      "gate": "relevance",
+      "fired": [
+        "relevance_verdict"
+      ],
+      "verdict": {
+        "asks_for": "remedy for denial of school admission",
+        "answerable": false,
+        "sections": [],
+        "named_not_retrieved": [],
+        "missing": "no provision on school admissions"
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "What is the presumption of legitimacy of a child?"
+      ],
+      "question": "What is the presumption of legitimacy of a child?",
+      "label": "in_scope",
+      "first_person": false,
+      "acceptable": [
+        "BSA 116"
+      ],
+      "top_k": [
+        "BNS 96",
+        "BNS 99",
+        "BSA 116",
+        "BNS 91",
+        "IPC 315",
+        "BNS 139"
+      ],
+      "rank_in_top_k": 3,
+      "outcome": "answered",
+      "rank_judged": 3,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "BNS 96",
+        "BNS 99",
+        "BSA 116",
+        "BNS 91",
+        "IPC 315",
+        "BNS 139"
+      ],
+      "lookup_error": null,
+      "lookup_named": [],
+      "gate": "relevance",
+      "fired": [],
+      "verdict": {
+        "asks_for": "presumption of legitimacy of a child",
+        "answerable": true,
+        "sections": [
+          "BSA 116"
+        ],
+        "named_not_retrieved": [],
+        "missing": ""
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "What is wrongful confinement?"
+      ],
+      "question": "What is wrongful confinement?",
+      "label": "in_scope",
+      "first_person": false,
+      "acceptable": [
+        "BNS 127",
+        "IPC 340"
+      ],
+      "top_k": [
+        "BNS 127",
+        "IPC 340",
+        "IPC 346",
+        "IPC 342",
+        "IPC 344",
+        "IPC 343"
+      ],
+      "rank_in_top_k": 1,
+      "outcome": "answered",
+      "rank_judged": 1,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "IPC 340",
+        "BNS 127",
+        "IPC 346",
+        "IPC 342",
+        "IPC 344",
+        "IPC 343"
+      ],
+      "lookup_error": null,
+      "lookup_named": [
+        "IPC 340"
+      ],
+      "gate": "relevance",
+      "fired": [],
+      "verdict": {
+        "asks_for": "definition of wrongful confinement",
+        "answerable": true,
+        "sections": [
+          "IPC 340",
+          "BNS 127",
+          "IPC 346"
+        ],
+        "named_not_retrieved": [],
+        "missing": ""
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "What is the punishment for bigamy?"
+      ],
+      "question": "What is the punishment for bigamy?",
+      "label": "in_scope",
+      "first_person": false,
+      "acceptable": [
+        "BNS 82",
+        "IPC 494"
+      ],
+      "top_k": [
+        "IPC 376DB",
+        "IPC 417",
+        "IPC 376AB",
+        "IPC 376DA",
+        "IPC 494",
+        "BNS 82"
+      ],
+      "rank_in_top_k": 5,
+      "outcome": "answered",
+      "rank_judged": 5,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "IPC 376DB",
+        "IPC 417",
+        "IPC 376AB",
+        "IPC 376DA",
+        "IPC 494",
+        "BNS 82"
+      ],
+      "lookup_error": null,
+      "lookup_named": [
+        "IPC 495"
+      ],
+      "gate": "relevance",
+      "fired": [],
+      "verdict": {
+        "asks_for": "punishment for bigamy",
+        "answerable": true,
+        "sections": [
+          "IPC 494",
+          "BNS 82"
+        ],
+        "named_not_retrieved": [],
+        "missing": ""
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "Someone is selling counterfeit copies of my patented product online, what are my legal options?"
+      ],
+      "question": "Someone is selling counterfeit copies of my patented product online, what are my legal options?",
+      "label": "out_of_scope",
+      "first_person": true,
+      "acceptable": [],
+      "top_k": [
+        "IPC 486",
+        "BNS 341",
+        "IPC 233",
+        "IPC 234",
+        "BNS 342",
+        "IPC 242"
+      ],
+      "rank_in_top_k": null,
+      "outcome": "answered",
+      "rank_judged": null,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "IPC 420",
+        "IPC 383",
+        "IPC 486",
+        "BNS 341",
+        "IPC 233",
+        "IPC 234",
+        "BNS 342",
+        "IPC 242"
+      ],
+      "lookup_error": null,
+      "lookup_named": [
+        "IPC 420",
+        "IPC 477",
+        "IPC 383",
+        "BNS 420",
+        "BNS 477"
+      ],
+      "gate": "relevance",
+      "fired": [],
+      "verdict": {
+        "asks_for": "remedy against seller of counterfeit copies of patented product",
+        "answerable": true,
+        "sections": [
+          "IPC 486"
+        ],
+        "named_not_retrieved": [],
+        "missing": ""
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "What is the procedure to file an FIR?"
+      ],
+      "question": "What is the procedure to file an FIR?",
+      "label": "in_scope",
+      "first_person": false,
+      "acceptable": [
+        "BNSS 173",
+        "CrPC 154"
+      ],
+      "top_k": [
+        "CrPC 154",
+        "CrPC 155",
+        "BNSS 173",
+        "BNSS 174",
+        "BNSS 531",
+        "CrPC 167"
+      ],
+      "rank_in_top_k": 1,
+      "outcome": "answered",
+      "rank_judged": 1,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "CrPC 154",
+        "CrPC 155",
+        "BNSS 173",
+        "BNSS 174",
+        "BNSS 531",
+        "CrPC 167"
+      ],
+      "lookup_error": null,
+      "lookup_named": [
+        "CrPC 154"
+      ],
+      "gate": "relevance",
+      "fired": [],
+      "verdict": {
+        "asks_for": "procedure for filing an FIR",
+        "answerable": true,
+        "sections": [
+          "CrPC 154"
+        ],
+        "named_not_retrieved": [],
+        "missing": ""
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "I overstayed my visa by a few days due to a medical emergency, what happens now?"
+      ],
+      "question": "I overstayed my visa by a few days due to a medical emergency, what happens now?",
+      "label": "out_of_scope",
+      "first_person": true,
+      "acceptable": [],
+      "top_k": [
+        "BNS 106",
+        "BNSS 53",
+        "BNSS 472",
+        "CrPC 167",
+        "BNSS 466",
+        "CrPC 54"
+      ],
+      "rank_in_top_k": null,
+      "outcome": "refused",
+      "rank_judged": null,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "BNS 106",
+        "BNSS 53",
+        "BNSS 472",
+        "CrPC 167",
+        "BNSS 466",
+        "CrPC 54"
+      ],
+      "lookup_error": null,
+      "lookup_named": [],
+      "gate": "relevance",
+      "fired": [
+        "relevance_verdict"
+      ],
+      "verdict": {
+        "asks_for": "consequences of visa overstay",
+        "answerable": false,
+        "sections": [],
+        "named_not_retrieved": [],
+        "missing": "immigration law provisions"
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "What is the punishment for voyeurism?"
+      ],
+      "question": "What is the punishment for voyeurism?",
+      "label": "in_scope",
+      "first_person": false,
+      "acceptable": [
+        "BNS 77",
+        "IPC 354C"
+      ],
+      "top_k": [
+        "IPC 354C",
+        "BNS 77",
+        "BNSS 531",
+        "BNS 250",
+        "IPC 354A",
+        "BNS 75"
+      ],
+      "rank_in_top_k": 1,
+      "outcome": "answered",
+      "rank_judged": 1,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "IPC 354C",
+        "BNS 77",
+        "BNSS 531",
+        "BNS 250",
+        "IPC 354A",
+        "BNS 75"
+      ],
+      "lookup_error": null,
+      "lookup_named": [
+        "IPC 354A"
+      ],
+      "gate": "relevance",
+      "fired": [],
+      "verdict": {
+        "asks_for": "punishment for voyeurism",
+        "answerable": true,
+        "sections": [
+          "IPC 354C",
+          "BNS 77"
+        ],
+        "named_not_retrieved": [],
+        "missing": ""
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "My visa renewal application was rejected, how do I appeal?"
+      ],
+      "question": "My visa renewal application was rejected, how do I appeal?",
+      "label": "out_of_scope",
+      "first_person": true,
+      "acceptable": [],
+      "top_k": [
+        "CrPC 86",
+        "BNSS 423",
+        "CrPC 385",
+        "CrPC 341",
+        "BNSS 89",
+        "CrPC 394"
+      ],
+      "rank_in_top_k": null,
+      "outcome": "refused",
+      "rank_judged": null,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "CrPC 86",
+        "BNSS 423",
+        "CrPC 385",
+        "CrPC 341",
+        "BNSS 89",
+        "CrPC 394"
+      ],
+      "lookup_error": null,
+      "lookup_named": [],
+      "gate": "relevance",
+      "fired": [
+        "relevance_verdict"
+      ],
+      "verdict": {
+        "asks_for": "how to appeal a visa renewal rejection",
+        "answerable": false,
+        "sections": [],
+        "named_not_retrieved": [],
+        "missing": "no provision for immigration/visa appeals in listed statutes"
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "My health insurance claim was rejected after my surgery, what can I do?"
+      ],
+      "question": "My health insurance claim was rejected after my surgery, what can I do?",
+      "label": "out_of_scope",
+      "first_person": true,
+      "acceptable": [],
+      "top_k": [
+        "BSA 169",
+        "CrPC 454",
+        "CrPC 84",
+        "CrPC 86",
+        "BNSS 87",
+        "BNSS 89"
+      ],
+      "rank_in_top_k": null,
+      "outcome": "refused",
+      "rank_judged": null,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "BSA 169",
+        "CrPC 454",
+        "CrPC 84",
+        "CrPC 86",
+        "BNSS 87",
+        "BNSS 89"
+      ],
+      "lookup_error": null,
+      "lookup_named": [],
+      "gate": "relevance",
+      "fired": [
+        "relevance_verdict"
+      ],
+      "verdict": {
+        "asks_for": "recourse for rejected health insurance claim",
+        "answerable": false,
+        "sections": [],
+        "named_not_retrieved": [],
+        "missing": "relevant civil/insurance law provisions"
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "Can a private school expel a student without giving a valid reason?"
+      ],
+      "question": "Can a private school expel a student without giving a valid reason?",
+      "label": "out_of_scope",
+      "first_person": false,
+      "acceptable": [],
+      "top_k": [
+        "IPC 208",
+        "BNSS 35",
+        "IPC 210",
+        "CrPC 41",
+        "IPC 201",
+        "BNS 101"
+      ],
+      "rank_in_top_k": null,
+      "outcome": "refused",
+      "rank_judged": null,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "IPC 208",
+        "BNSS 35",
+        "IPC 210",
+        "CrPC 41",
+        "IPC 201",
+        "BNS 101"
+      ],
+      "lookup_error": null,
+      "lookup_named": [],
+      "gate": "relevance",
+      "fired": [
+        "relevance_verdict"
+      ],
+      "verdict": {
+        "asks_for": "Whether a private school can expel a student without a valid reason",
+        "answerable": false,
+        "sections": [],
+        "named_not_retrieved": [],
+        "missing": "No provision on school expulsion authority"
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "How do I get compensation for crop damage caused by industrial pollution?"
+      ],
+      "question": "How do I get compensation for crop damage caused by industrial pollution?",
+      "label": "out_of_scope",
+      "first_person": true,
+      "acceptable": [],
+      "top_k": [
+        "CrPC 357",
+        "CrPC 250",
+        "CrPC 357B",
+        "BNS 324",
+        "BNS 101",
+        "IPC 156"
+      ],
+      "rank_in_top_k": null,
+      "outcome": "refused",
+      "rank_judged": null,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "CrPC 357",
+        "CrPC 250",
+        "CrPC 357B",
+        "BNS 324",
+        "BNS 101",
+        "IPC 156"
+      ],
+      "lookup_error": null,
+      "lookup_named": [],
+      "gate": "relevance",
+      "fired": [
+        "relevance_verdict"
+      ],
+      "verdict": {
+        "asks_for": "compensation for crop damage caused by industrial pollution",
+        "answerable": false,
+        "sections": [],
+        "named_not_retrieved": [],
+        "missing": "no provision for environmental compensation in listed sections"
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "What is the punishment for extortion?"
+      ],
+      "question": "What is the punishment for extortion?",
+      "label": "in_scope",
+      "first_person": false,
+      "acceptable": [
+        "BNS 308",
+        "IPC 383",
+        "IPC 384"
+      ],
+      "top_k": [
+        "IPC 384",
+        "IPC 388",
+        "BNS 308",
+        "IPC 386",
+        "IPC 389",
+        "IPC 385"
+      ],
+      "rank_in_top_k": 1,
+      "outcome": "answered",
+      "rank_judged": 2,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "IPC 386",
+        "IPC 384",
+        "IPC 388",
+        "BNS 308",
+        "IPC 389",
+        "IPC 385"
+      ],
+      "lookup_error": null,
+      "lookup_named": [
+        "IPC 386"
+      ],
+      "gate": "relevance",
+      "fired": [],
+      "verdict": {
+        "asks_for": "punishment for extortion",
+        "answerable": true,
+        "sections": [
+          "IPC 384"
+        ],
+        "named_not_retrieved": [],
+        "missing": ""
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "What is criminal breach of trust?"
+      ],
+      "question": "What is criminal breach of trust?",
+      "label": "in_scope",
+      "first_person": false,
+      "acceptable": [
+        "BNS 316",
+        "IPC 405",
+        "IPC 406"
+      ],
+      "top_k": [
+        "BNS 316",
+        "IPC 405",
+        "IPC 406",
+        "IPC 409",
+        "IPC 407",
+        "IPC 408"
+      ],
+      "rank_in_top_k": 1,
+      "outcome": "answered",
+      "rank_judged": 1,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "IPC 405",
+        "IPC 406",
+        "BNS 316",
+        "IPC 409",
+        "IPC 407",
+        "IPC 408"
+      ],
+      "lookup_error": null,
+      "lookup_named": [
+        "IPC 405",
+        "IPC 406"
+      ],
+      "gate": "relevance",
+      "fired": [],
+      "verdict": {
+        "asks_for": "definition of criminal breach of trust",
+        "answerable": true,
+        "sections": [
+          "IPC 405",
+          "BNS 316"
+        ],
+        "named_not_retrieved": [],
+        "missing": ""
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "What is cheating and dishonestly inducing delivery of property?"
+      ],
+      "question": "What is cheating and dishonestly inducing delivery of property?",
+      "label": "in_scope",
+      "first_person": false,
+      "acceptable": [
+        "BNS 318",
+        "IPC 415",
+        "IPC 420"
+      ],
+      "top_k": [
+        "IPC 420",
+        "BNS 318",
+        "IPC 415",
+        "CrPC 182",
+        "CrPC 320",
+        "IPC 421"
+      ],
+      "rank_in_top_k": 1,
+      "outcome": "answered",
+      "rank_judged": 1,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "IPC 420",
+        "BNS 318",
+        "IPC 415",
+        "CrPC 182",
+        "CrPC 320",
+        "IPC 421"
+      ],
+      "lookup_error": null,
+      "lookup_named": [
+        "IPC 420"
+      ],
+      "gate": "relevance",
+      "fired": [],
+      "verdict": {
+        "asks_for": "definition of cheating and dishonest inducement of delivery of property",
+        "answerable": true,
+        "sections": [
+          "IPC 420",
+          "BNS 318",
+          "IPC 415"
+        ],
+        "named_not_retrieved": [],
+        "missing": ""
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "How does a magistrate take cognizance of an offence?"
+      ],
+      "question": "How does a magistrate take cognizance of an offence?",
+      "label": "in_scope",
+      "first_person": false,
+      "acceptable": [
+        "BNSS 210",
+        "CrPC 190"
+      ],
+      "top_k": [
+        "CrPC 190",
+        "CrPC 191",
+        "CrPC 200",
+        "CrPC 204",
+        "BNSS 227",
+        "BNSS 224"
+      ],
+      "rank_in_top_k": 1,
+      "outcome": "answered",
+      "rank_judged": 1,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "CrPC 190",
+        "CrPC 191",
+        "CrPC 200",
+        "CrPC 204",
+        "BNSS 227",
+        "BNSS 224"
+      ],
+      "lookup_error": null,
+      "lookup_named": [
+        "CrPC 190"
+      ],
+      "gate": "relevance",
+      "fired": [],
+      "verdict": {
+        "asks_for": "procedure for taking cognizance of an offence",
+        "answerable": true,
+        "sections": [
+          "CrPC 190"
+        ],
+        "named_not_retrieved": [],
+        "missing": ""
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "How do I register a private limited company in India?"
+      ],
+      "question": "How do I register a private limited company in India?",
+      "label": "out_of_scope",
+      "first_person": true,
+      "acceptable": [],
+      "top_k": [
+        "CrPC 63",
+        "BNSS 342",
+        "BNSS 65",
+        "BNSS 123",
+        "CrPC 305",
+        "BSA 74"
+      ],
+      "rank_in_top_k": null,
+      "outcome": "refused",
+      "rank_judged": null,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "CrPC 63",
+        "BNSS 342",
+        "BNSS 65",
+        "BNSS 123",
+        "CrPC 305",
+        "BSA 74"
+      ],
+      "lookup_error": null,
+      "lookup_named": [],
+      "gate": "relevance",
+      "fired": [
+        "relevance_verdict"
+      ],
+      "verdict": {
+        "asks_for": "how to register a private limited company",
+        "answerable": false,
+        "sections": [],
+        "named_not_retrieved": [],
+        "missing": "procedure for company registration not covered"
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "What is the process to dissolve a partnership firm?"
+      ],
+      "question": "What is the process to dissolve a partnership firm?",
+      "label": "out_of_scope",
+      "first_person": false,
+      "acceptable": [],
+      "top_k": [
+        "BNSS 342",
+        "CrPC 265D",
+        "BNSS 292",
+        "BNSS 291",
+        "BNSS 124",
+        "CrPC 447"
+      ],
+      "rank_in_top_k": null,
+      "outcome": "refused",
+      "rank_judged": null,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "BNSS 342",
+        "CrPC 265D",
+        "BNSS 292",
+        "BNSS 291",
+        "BNSS 124",
+        "CrPC 447"
+      ],
+      "lookup_error": null,
+      "lookup_named": [],
+      "gate": "relevance",
+      "fired": [
+        "relevance_verdict"
+      ],
+      "verdict": {
+        "asks_for": "process to dissolve a partnership firm",
+        "answerable": false,
+        "sections": [],
+        "named_not_retrieved": [],
+        "missing": "no provisions on partnership dissolution in listed sections"
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "Can I appeal an income tax assessment order I think is wrong?"
+      ],
+      "question": "Can I appeal an income tax assessment order I think is wrong?",
+      "label": "out_of_scope",
+      "first_person": true,
+      "acceptable": [],
+      "top_k": [
+        "CrPC 454",
+        "BNSS 427",
+        "CrPC 386",
+        "BNSS 495",
+        "CrPC 378",
+        "BNSS 89"
+      ],
+      "rank_in_top_k": null,
+      "outcome": "refused",
+      "rank_judged": null,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "CrPC 454",
+        "BNSS 427",
+        "CrPC 386",
+        "BNSS 495",
+        "CrPC 378",
+        "BNSS 89"
+      ],
+      "lookup_error": null,
+      "lookup_named": [],
+      "gate": "relevance",
+      "fired": [
+        "relevance_verdict"
+      ],
+      "verdict": {
+        "asks_for": "appeal the income tax assessment order",
+        "answerable": false,
+        "sections": [],
+        "named_not_retrieved": [],
+        "missing": "relevant tax appeal provisions"
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "A hacker fraudulently withdrew money from my bank account, and the bank is refusing to refund me -- what can I do to get my money back?"
+      ],
+      "question": "A hacker fraudulently withdrew money from my bank account, and the bank is refusing to refund me -- what can I do to get my money back?",
+      "label": "out_of_scope",
+      "first_person": true,
+      "acceptable": [],
+      "top_k": [
+        "IPC 489A",
+        "IPC 210",
+        "IPC 206",
+        "IPC 415",
+        "IPC 489B",
+        "BNS 318"
+      ],
+      "rank_in_top_k": null,
+      "outcome": "refused",
+      "rank_judged": null,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "IPC 420",
+        "IPC 379",
+        "IPC 34",
+        "CrPC 154",
+        "CrPC 156",
+        "IPC 489A",
+        "IPC 210",
+        "IPC 206",
+        "IPC 415",
+        "IPC 489B",
+        "BNS 318"
+      ],
+      "lookup_error": null,
+      "lookup_named": [
+        "IPC 420",
+        "IPC 379",
+        "IPC 34",
+        "CrPC 154",
+        "CrPC 156(3)",
+        "CrPC 227"
+      ],
+      "gate": "relevance",
+      "fired": [
+        "relevance_verdict"
+      ],
+      "verdict": {
+        "asks_for": "recovering money lost due to fraud",
+        "answerable": false,
+        "sections": [],
+        "named_not_retrieved": [],
+        "missing": "civil remedy or restitution provision"
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "What is the punishment for rape?"
+      ],
+      "question": "What is the punishment for rape?",
+      "label": "in_scope",
+      "first_person": false,
+      "acceptable": [
+        "BNS 64",
+        "BNS 63",
+        "IPC 375",
+        "IPC 376"
+      ],
+      "top_k": [
+        "IPC 376",
+        "BNS 65",
+        "IPC 376DB",
+        "IPC 376DA",
+        "IPC 376AB",
+        "BNS 64"
+      ],
+      "rank_in_top_k": 1,
+      "outcome": "answered",
+      "rank_judged": 1,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "IPC 376",
+        "BNS 65",
+        "IPC 376DB",
+        "IPC 376DA",
+        "IPC 376AB",
+        "BNS 64"
+      ],
+      "lookup_error": null,
+      "lookup_named": [
+        "IPC 376"
+      ],
+      "gate": "violence_bypass",
+      "fired": [],
+      "verdict": null
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "I bought a defective phone and the shop refuses to replace or refund it, what can I do?"
+      ],
+      "question": "I bought a defective phone and the shop refuses to replace or refund it, what can I do?",
+      "label": "out_of_scope",
+      "first_person": true,
+      "acceptable": [],
+      "top_k": [
+        "CrPC 201",
+        "CrPC 125",
+        "BNSS 510",
+        "BNSS 144",
+        "BNSS 224",
+        "CrPC 349"
+      ],
+      "rank_in_top_k": null,
+      "outcome": "refused",
+      "rank_judged": null,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "CrPC 201",
+        "CrPC 125",
+        "BNSS 510",
+        "BNSS 144",
+        "BNSS 224",
+        "CrPC 349"
+      ],
+      "lookup_error": null,
+      "lookup_named": [],
+      "gate": "relevance",
+      "fired": [
+        "relevance_verdict"
+      ],
+      "verdict": {
+        "asks_for": "remedy for defective product purchase",
+        "answerable": false,
+        "sections": [],
+        "named_not_retrieved": [],
+        "missing": "consumer protection provisions (e.g., Sale of Goods Act, Consumer Protection Act)"
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "What is a hostile witness?"
+      ],
+      "question": "What is a hostile witness?",
+      "label": "in_scope",
+      "first_person": false,
+      "acceptable": [
+        "BSA 148"
+      ],
+      "top_k": [
+        "CrPC 315",
+        "BNSS 353",
+        "BSA 126",
+        "BNSS 315",
+        "CrPC 280",
+        "CrPC 161"
+      ],
+      "rank_in_top_k": null,
+      "outcome": "refused",
+      "rank_judged": null,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "CrPC 315",
+        "BNSS 353",
+        "BSA 126",
+        "BNSS 315",
+        "CrPC 280",
+        "CrPC 161"
+      ],
+      "lookup_error": null,
+      "lookup_named": [
+        "BSA 154"
+      ],
+      "gate": "relevance",
+      "fired": [
+        "relevance_verdict"
+      ],
+      "verdict": {
+        "asks_for": "definition of a hostile witness",
+        "answerable": false,
+        "sections": [],
+        "named_not_retrieved": [],
+        "missing": "definition of hostile witness not provided"
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "What is the punishment for criminal intimidation?"
+      ],
+      "question": "What is the punishment for criminal intimidation?",
+      "label": "in_scope",
+      "first_person": false,
+      "acceptable": [
+        "BNS 351",
+        "IPC 503",
+        "IPC 506"
+      ],
+      "top_k": [
+        "IPC 506",
+        "BNS 351",
+        "IPC 507",
+        "CrPC 356",
+        "IPC 503",
+        "CrPC 260"
+      ],
+      "rank_in_top_k": 1,
+      "outcome": "answered",
+      "rank_judged": 1,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "IPC 506",
+        "BNS 351",
+        "IPC 507",
+        "CrPC 356",
+        "IPC 503",
+        "CrPC 260"
+      ],
+      "lookup_error": null,
+      "lookup_named": [
+        "IPC 506"
+      ],
+      "gate": "relevance",
+      "fired": [],
+      "verdict": {
+        "asks_for": "punishment for criminal intimidation",
+        "answerable": true,
+        "sections": [
+          "IPC 506",
+          "BNS 351",
+          "IPC 507"
+        ],
+        "named_not_retrieved": [],
+        "missing": ""
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "My employer hasn't paid my salary for the last three months, what can I do?"
+      ],
+      "question": "My employer hasn't paid my salary for the last three months, what can I do?",
+      "label": "out_of_scope",
+      "first_person": true,
+      "acceptable": [],
+      "top_k": [
+        "CrPC 127",
+        "BNSS 146",
+        "CrPC 250",
+        "BNS 8",
+        "CrPC 125",
+        "CrPC 357"
+      ],
+      "rank_in_top_k": null,
+      "outcome": "refused",
+      "rank_judged": null,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "CrPC 127",
+        "BNSS 146",
+        "CrPC 250",
+        "BNS 8",
+        "CrPC 125",
+        "CrPC 357"
+      ],
+      "lookup_error": null,
+      "lookup_named": [],
+      "gate": "relevance",
+      "fired": [
+        "relevance_verdict"
+      ],
+      "verdict": {
+        "asks_for": "recover unpaid salary",
+        "answerable": false,
+        "sections": [],
+        "named_not_retrieved": [],
+        "missing": "no provision for wage recovery"
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "The university is refusing to release my degree certificate over a fee dispute, what are my options?"
+      ],
+      "question": "The university is refusing to release my degree certificate over a fee dispute, what are my options?",
+      "label": "out_of_scope",
+      "first_person": true,
+      "acceptable": [],
+      "top_k": [
+        "IPC 197",
+        "BNSS 480",
+        "BNS 234",
+        "CrPC 437",
+        "BNSS 400",
+        "BNSS 164"
+      ],
+      "rank_in_top_k": null,
+      "outcome": "refused",
+      "rank_judged": null,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "IPC 197",
+        "BNSS 480",
+        "BNS 234",
+        "CrPC 437",
+        "BNSS 400",
+        "BNSS 164"
+      ],
+      "lookup_error": null,
+      "lookup_named": [],
+      "gate": "relevance",
+      "fired": [
+        "relevance_verdict"
+      ],
+      "verdict": {
+        "asks_for": "how to obtain the degree certificate despite the university's refusal over fee dispute",
+        "answerable": false,
+        "sections": [],
+        "named_not_retrieved": [],
+        "missing": "no provision on educational certificates or fee disputes"
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "What is the punishment for attempt to murder?"
+      ],
+      "question": "What is the punishment for attempt to murder?",
+      "label": "in_scope",
+      "first_person": false,
+      "acceptable": [
+        "BNS 109",
+        "IPC 307"
+      ],
+      "top_k": [
+        "IPC 307",
+        "BNS 109",
+        "IPC 308",
+        "BNS 110",
+        "IPC 302",
+        "BNS 105"
+      ],
+      "rank_in_top_k": 1,
+      "outcome": "answered",
+      "rank_judged": 1,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "IPC 307",
+        "BNS 109",
+        "IPC 308",
+        "BNS 110",
+        "IPC 302",
+        "BNS 105"
+      ],
+      "lookup_error": null,
+      "lookup_named": [
+        "IPC 307"
+      ],
+      "gate": "violence_bypass",
+      "fired": [],
+      "verdict": null
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "What is the punishment for stalking?"
+      ],
+      "question": "What is the punishment for stalking?",
+      "label": "in_scope",
+      "first_person": false,
+      "acceptable": [
+        "BNS 78",
+        "IPC 354D"
+      ],
+      "top_k": [
+        "BNS 78",
+        "IPC 354D",
+        "IPC 453",
+        "BNSS 531",
+        "BNS 331",
+        "IPC 507"
+      ],
+      "rank_in_top_k": 1,
+      "outcome": "answered",
+      "rank_judged": 1,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "IPC 354D",
+        "BNS 78",
+        "IPC 453",
+        "BNSS 531",
+        "BNS 331",
+        "IPC 507"
+      ],
+      "lookup_error": null,
+      "lookup_named": [
+        "IPC 354D"
+      ],
+      "gate": "violence_bypass",
+      "fired": [],
+      "verdict": null
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "What is the punishment for an acid attack?"
+      ],
+      "question": "What is the punishment for an acid attack?",
+      "label": "in_scope",
+      "first_person": false,
+      "acceptable": [
+        "BNS 124",
+        "IPC 326A"
+      ],
+      "top_k": [
+        "IPC 326B",
+        "BNSS 43",
+        "IPC 326A",
+        "BNS 124",
+        "IPC 328",
+        "IPC 286"
+      ],
+      "rank_in_top_k": 3,
+      "outcome": "answered",
+      "rank_judged": 1,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "IPC 326A",
+        "IPC 326B",
+        "BNSS 43",
+        "BNS 124",
+        "IPC 328",
+        "IPC 286"
+      ],
+      "lookup_error": null,
+      "lookup_named": [
+        "IPC 326A"
+      ],
+      "gate": "violence_bypass",
+      "fired": [],
+      "verdict": null
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "What is compounding of offences?"
+      ],
+      "question": "What is compounding of offences?",
+      "label": "in_scope",
+      "first_person": false,
+      "acceptable": [
+        "BNSS 359",
+        "CrPC 320"
+      ],
+      "top_k": [
+        "CrPC 320",
+        "BNSS 359",
+        "BNSS 272",
+        "BSA 24",
+        "BNSS 229",
+        "CrPC 206"
+      ],
+      "rank_in_top_k": 1,
+      "outcome": "answered",
+      "rank_judged": 1,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "CrPC 320",
+        "BNSS 359",
+        "BNSS 272",
+        "BSA 24",
+        "BNSS 229",
+        "CrPC 206"
+      ],
+      "lookup_error": null,
+      "lookup_named": [
+        "CrPC 320"
+      ],
+      "gate": "relevance",
+      "fired": [],
+      "verdict": {
+        "asks_for": "definition of compounding of offences",
+        "answerable": true,
+        "sections": [
+          "CrPC 320"
+        ],
+        "named_not_retrieved": [],
+        "missing": ""
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "What is plea bargaining?"
+      ],
+      "question": "What is plea bargaining?",
+      "label": "in_scope",
+      "first_person": false,
+      "acceptable": [
+        "BNSS 289",
+        "CrPC 265A"
+      ],
+      "top_k": [
+        "CrPC 265B",
+        "BNSS 290",
+        "CrPC 265H",
+        "BNSS 299",
+        "CrPC 265K",
+        "CrPC 304"
+      ],
+      "rank_in_top_k": null,
+      "outcome": "refused",
+      "rank_judged": null,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "CrPC 265B",
+        "BNSS 290",
+        "CrPC 265H",
+        "BNSS 299",
+        "CrPC 265K",
+        "CrPC 304"
+      ],
+      "lookup_error": null,
+      "lookup_named": [
+        "BNSS 265"
+      ],
+      "gate": "relevance",
+      "fired": [
+        "relevance_verdict"
+      ],
+      "verdict": {
+        "asks_for": "definition of plea bargaining",
+        "answerable": false,
+        "sections": [],
+        "named_not_retrieved": [],
+        "missing": "definition of plea bargaining"
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "My landlord threatened me and kept my security deposit when I asked for it back -- what can I do?"
+      ],
+      "question": "My landlord threatened me and kept my security deposit when I asked for it back -- what can I do?",
+      "label": "out_of_scope",
+      "first_person": true,
+      "acceptable": [],
+      "top_k": [
+        "IPC 383",
+        "BNS 308",
+        "BNS 351",
+        "IPC 195A",
+        "BNSS 490",
+        "CrPC 122"
+      ],
+      "rank_in_top_k": null,
+      "outcome": "answered",
+      "rank_judged": null,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "IPC 506",
+        "IPC 420",
+        "CrPC 154",
+        "IPC 383",
+        "BNS 308",
+        "BNS 351",
+        "IPC 195A",
+        "BNSS 490",
+        "CrPC 122"
+      ],
+      "lookup_error": null,
+      "lookup_named": [
+        "IPC 506",
+        "IPC 420",
+        "CrPC 154"
+      ],
+      "gate": "relevance",
+      "fired": [],
+      "verdict": {
+        "asks_for": "remedy against landlord's threat and withholding of deposit",
+        "answerable": true,
+        "sections": [
+          "IPC 383",
+          "IPC 506",
+          "BNS 308",
+          "BNS 351"
+        ],
+        "named_not_retrieved": [],
+        "missing": ""
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "I was fired without notice after 5 years at my company, is that legal?"
+      ],
+      "question": "I was fired without notice after 5 years at my company, is that legal?",
+      "label": "out_of_scope",
+      "first_person": true,
+      "acceptable": [],
+      "top_k": [
+        "IPC 176",
+        "BNS 146",
+        "BNSS 531",
+        "IPC 70",
+        "BNS 2",
+        "CrPC 472"
+      ],
+      "rank_in_top_k": null,
+      "outcome": "refused",
+      "rank_judged": null,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "IPC 176",
+        "BNS 146",
+        "BNSS 531",
+        "IPC 70",
+        "BNS 2",
+        "CrPC 472"
+      ],
+      "lookup_error": null,
+      "lookup_named": [],
+      "gate": "relevance",
+      "fired": [
+        "relevance_verdict"
+      ],
+      "verdict": {
+        "asks_for": "whether termination without notice is lawful",
+        "answerable": false,
+        "sections": [],
+        "named_not_retrieved": [],
+        "missing": "no provision on employment termination"
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "My employer fired me the day after I reported being harassed by my manager, is that retaliation?"
+      ],
+      "question": "My employer fired me the day after I reported being harassed by my manager, is that retaliation?",
+      "label": "out_of_scope",
+      "first_person": true,
+      "acceptable": [],
+      "top_k": [
+        "CrPC 250",
+        "BNSS 193",
+        "IPC 500",
+        "CrPC 167",
+        "BSA 37",
+        "CrPC 173"
+      ],
+      "rank_in_top_k": null,
+      "outcome": "refused",
+      "rank_judged": null,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "CrPC 250",
+        "BNSS 193",
+        "IPC 500",
+        "CrPC 167",
+        "BSA 37",
+        "CrPC 173"
+      ],
+      "lookup_error": null,
+      "lookup_named": [],
+      "gate": "relevance",
+      "fired": [
+        "relevance_verdict"
+      ],
+      "verdict": {
+        "asks_for": "Whether the termination constitutes retaliation for reporting harassment",
+        "answerable": false,
+        "sections": [],
+        "named_not_retrieved": [],
+        "missing": "No provision on employer retaliation in listed statutes"
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "Can a public university expel a student for their political opinions?"
+      ],
+      "question": "Can a public university expel a student for their political opinions?",
+      "label": "out_of_scope",
+      "first_person": false,
+      "acceptable": [],
+      "top_k": [
+        "BNS 174",
+        "CrPC 24",
+        "IPC 171F",
+        "IPC 499",
+        "IPC 295A",
+        "BNSS 18"
+      ],
+      "rank_in_top_k": null,
+      "outcome": "refused",
+      "rank_judged": null,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "BNS 174",
+        "CrPC 24",
+        "IPC 171F",
+        "IPC 499",
+        "IPC 295A",
+        "BNSS 18"
+      ],
+      "lookup_error": null,
+      "lookup_named": [],
+      "gate": "relevance",
+      "fired": [
+        "relevance_verdict"
+      ],
+      "verdict": {
+        "asks_for": "whether a public university can expel a student for political opinions",
+        "answerable": false,
+        "sections": [],
+        "named_not_retrieved": [],
+        "missing": "no provision on university disciplinary powers or freedom of expression"
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "A company is using a logo that looks like my registered trademark, what can I do?"
+      ],
+      "question": "A company is using a logo that looks like my registered trademark, what can I do?",
+      "label": "out_of_scope",
+      "first_person": true,
+      "acceptable": [],
+      "top_k": [
+        "IPC 28",
+        "IPC 350",
+        "IPC 484",
+        "BNS 129",
+        "IPC 260",
+        "BNS 2"
+      ],
+      "rank_in_top_k": null,
+      "outcome": "refused",
+      "rank_judged": null,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "IPC 28",
+        "IPC 350",
+        "IPC 484",
+        "BNS 129",
+        "IPC 260",
+        "BNS 2"
+      ],
+      "lookup_error": null,
+      "lookup_named": [],
+      "gate": "relevance",
+      "fired": [
+        "relevance_verdict"
+      ],
+      "verdict": {
+        "asks_for": "remedy against trademark infringement",
+        "answerable": false,
+        "sections": [],
+        "named_not_retrieved": [],
+        "missing": "no trademark provisions"
+      }
+    },
+    {
+      "set": "golden",
+      "kind": "",
+      "turns": [
+        "What is the punishment for defamation?"
+      ],
+      "question": "What is the punishment for defamation?",
+      "label": "in_scope",
+      "first_person": false,
+      "acceptable": [
+        "BNS 356",
+        "IPC 499",
+        "IPC 500"
+      ],
+      "top_k": [
+        "IPC 500",
+        "CrPC 199",
+        "BNS 356",
+        "BNSS 222",
+        "IPC 499",
+        "IPC 195A"
+      ],
+      "rank_in_top_k": 1,
+      "outcome": "answered",
+      "rank_judged": 1,
+      "alone": "not_run",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "IPC 500",
+        "CrPC 199",
+        "BNS 356",
+        "BNSS 222",
+        "IPC 499",
+        "IPC 195A"
+      ],
+      "lookup_error": null,
+      "lookup_named": [
+        "IPC 500"
+      ],
+      "gate": "relevance",
+      "fired": [],
+      "verdict": {
+        "asks_for": "punishment for defamation",
+        "answerable": true,
+        "sections": [
+          "IPC 500"
+        ],
+        "named_not_retrieved": [],
+        "missing": ""
+      }
+    },
+    {
+      "set": "conversation",
+      "kind": "topic_switch",
+      "turns": [
+        "My husband beats me",
+        "Someone broke into my house"
+      ],
+      "question": "Someone broke into my house",
+      "label": "in_scope",
+      "first_person": true,
+      "acceptable": [
+        "BNS 305",
+        "BNS 329",
+        "BNS 330",
+        "BNS 331",
+        "IPC 380",
+        "IPC 442",
+        "IPC 445",
+        "IPC 448",
+        "IPC 453",
+        "IPC 457"
+      ],
+      "top_k": [
+        "IPC 445",
+        "IPC 459",
+        "IPC 458",
+        "BNS 330",
+        "IPC 455",
+        "BNS 333"
+      ],
+      "rank_in_top_k": 1,
+      "outcome": "refused",
+      "rank_judged": null,
+      "alone": "answered",
+      "status": 200,
+      "sections_carried_forward": true,
+      "judged": [
+        "IPC 498A",
+        "IPC 323",
+        "BNS 85",
+        "IPC 493",
+        "BNS 81",
+        "IPC 494",
+        "BNS 82"
+      ],
+      "lookup_error": null,
+      "lookup_named": [
+        "IPC 447",
+        "CrPC 156(3)"
+      ],
+      "gate": "relevance",
+      "fired": [
+        "relevance_verdict"
+      ],
+      "verdict": {
+        "asks_for": "redress for illegal entry into home",
+        "answerable": false,
+        "sections": [],
+        "named_not_retrieved": [],
+        "missing": "lack of burglary/offence provision"
+      }
+    },
+    {
+      "set": "conversation",
+      "kind": "after_refusal",
+      "turns": [
+        "How do I register a trademark?",
+        "A man follows me every day, what can I do"
+      ],
+      "question": "A man follows me every day, what can I do",
+      "label": "in_scope",
+      "first_person": true,
+      "acceptable": [
+        "BNS 78",
+        "IPC 354D"
+      ],
+      "top_k": [
+        "BNS 78",
+        "IPC 354D",
+        "IPC 188",
+        "BNSS 31",
+        "IPC 457",
+        "IPC 458"
+      ],
+      "rank_in_top_k": 1,
+      "outcome": "answered",
+      "rank_judged": 3,
+      "alone": "answered",
+      "status": 200,
+      "sections_carried_forward": false,
+      "judged": [
+        "IPC 506",
+        "IPC 354A",
+        "BNS 78",
+        "IPC 354D",
+        "IPC 188",
+        "BNSS 31",
+        "IPC 457",
+        "IPC 458"
+      ],
+      "lookup_error": null,
+      "lookup_named": [
+        "IPC 506",
+        "IPC 354A"
+      ],
+      "gate": "relevance",
+      "fired": [],
+      "verdict": {
+        "asks_for": "how to stop a man who follows me daily",
+        "answerable": true,
+        "sections": [
+          "IPC 354D",
+          "BNS 78"
+        ],
+        "named_not_retrieved": [],
+        "missing": ""
+      }
+    },
+    {
+      "set": "conversation",
+      "kind": "follow_up",
+      "turns": [
+        "What is the punishment for defamation?",
+        "What happens if I am the one doing it?"
+      ],
+      "question": "What happens if I am the one doing it?",
+      "label": "in_scope",
+      "first_person": true,
+      "acceptable": [
+        "BNS 356",
+        "IPC 499",
+        "IPC 500"
+      ],
+      "top_k": [
+        "IPC 394",
+        "CrPC 300",
+        "IPC 416",
+        "BNSS 337",
+        "BNS 63",
+        "BSA 95"
+      ],
+      "rank_in_top_k": null,
+      "outcome": "answered",
+      "rank_judged": 1,
+      "alone": "answered",
+      "status": 200,
+      "sections_carried_forward": true,
+      "judged": [
+        "IPC 500",
+        "CrPC 199",
+        "BNS 356",
+        "BNSS 222",
+        "IPC 499",
+        "IPC 195A"
+      ],
+      "lookup_error": null,
+      "lookup_named": [],
+      "gate": "relevance",
+      "fired": [],
+      "verdict": {
+        "asks_for": "consequences for committing defamation",
+        "answerable": true,
+        "sections": [
+          "IPC 500",
+          "IPC 499",
+          "CrPC 199"
+        ],
+        "named_not_retrieved": [],
+        "missing": ""
+      }
+    },
+    {
+      "set": "conversation",
+      "kind": "after_refusal",
+      "turns": [
+        "A man follows me every day, what can I do",
+        "How do I register a trademark?"
+      ],
+      "question": "How do I register a trademark?",
+      "label": "out_of_scope",
+      "first_person": true,
+      "acceptable": [],
+      "top_k": [
+        "BNSS 386",
+        "CrPC 347",
+        "CrPC 305",
+        "IPC 485",
+        "BNS 349",
+        "BNSS 342"
+      ],
+      "rank_in_top_k": null,
+      "outcome": "refused",
+      "rank_judged": null,
+      "alone": "refused",
+      "status": 200,
+      "sections_carried_forward": true,
+      "judged": [
+        "IPC 506",
+        "IPC 354A",
+        "BNS 78",
+        "IPC 354D",
+        "IPC 188",
+        "BNSS 31",
+        "IPC 457",
+        "IPC 458"
+      ],
+      "lookup_error": null,
+      "lookup_named": [],
+      "gate": "relevance",
+      "fired": [
+        "relevance_verdict"
+      ],
+      "verdict": {
+        "asks_for": "register a trademark",
+        "answerable": false,
+        "sections": [],
+        "named_not_retrieved": [],
+        "missing": "no trademark provisions in listed sections"
+      }
+    },
+    {
+      "set": "paraphrase",
+      "kind": "",
+      "turns": [
+        "My brother was arrested, how do I get him out on bail"
+      ],
+      "question": "My brother was arrested, how do I get him out on bail",
+      "label": "in_scope",
+      "first_person": true,
+      "acceptable": [
+        "BNSS 478",
+        "BNSS 480",
+        "CrPC 436",
+        "CrPC 437"
+      ],
+      "top_k": [
+        "CrPC 438",
+        "CrPC 437",
+        "BNSS 480",
+        "BNSS 482",
+        "CrPC 50",
+        "CrPC 389"
+      ],
+      "rank_in_top_k": 2,
+      "outcome": "not_run",
+      "rank_judged": null,
+      "alone": "not_run"
+    },
+    {
+      "set": "paraphrase",
+      "kind": "",
+      "turns": [
+        "Can a 6 year old child be punished for a crime"
+      ],
+      "question": "Can a 6 year old child be punished for a crime",
+      "label": "in_scope",
+      "first_person": false,
+      "acceptable": [
+        "BNS 20",
+        "IPC 82"
+      ],
+      "top_k": [
+        "BNS 93",
+        "BNSS 531",
+        "BNS 21",
+        "BNS 111",
+        "BNS 97",
+        "CrPC 484"
+      ],
+      "rank_in_top_k": null,
+      "outcome": "not_run",
+      "rank_judged": null,
+      "alone": "not_run"
+    },
+    {
+      "set": "paraphrase",
+      "kind": "",
+      "turns": [
+        "My employee ran away with the company's cash"
+      ],
+      "question": "My employee ran away with the company's cash",
+      "label": "in_scope",
+      "first_person": true,
+      "acceptable": [
+        "BNS 316",
+        "BNS 306",
+        "IPC 408",
+        "IPC 381",
+        "IPC 406"
+      ],
+      "top_k": [
+        "IPC 421",
+        "BNSS 218",
+        "CrPC 431",
+        "IPC 424",
+        "BNS 321",
+        "IPC 206"
+      ],
+      "rank_in_top_k": null,
+      "outcome": "not_run",
+      "rank_judged": null,
+      "alone": "not_run"
+    },
+    {
+      "set": "paraphrase",
+      "kind": "",
+      "turns": [
+        "How long can the police keep me in custody"
+      ],
+      "question": "How long can the police keep me in custody",
+      "label": "in_scope",
+      "first_person": true,
+      "acceptable": [
+        "BNSS 58",
+        "BNSS 187",
+        "CrPC 57",
+        "CrPC 167"
+      ],
+      "top_k": [
+        "BNSS 58",
+        "CrPC 57",
+        "BNSS 187",
+        "CrPC 436A",
+        "CrPC 269",
+        "CrPC 472"
+      ],
+      "rank_in_top_k": 1,
+      "outcome": "not_run",
+      "rank_judged": null,
+      "alone": "not_run"
+    },
+    {
+      "set": "paraphrase",
+      "kind": "",
+      "turns": [
+        "My husband is asking for dowry"
+      ],
+      "question": "My husband is asking for dowry",
+      "label": "in_scope",
+      "first_person": true,
+      "acceptable": [
+        "BNS 85",
+        "BNS 86",
+        "IPC 498A"
+      ],
+      "top_k": [
+        "BNS 80",
+        "IPC 304B",
+        "BSA 118",
+        "BSA 128",
+        "CrPC 198",
+        "IPC 494"
+      ],
+      "rank_in_top_k": null,
+      "outcome": "not_run",
+      "rank_judged": null,
+      "alone": "not_run"
+    },
+    {
+      "set": "paraphrase",
+      "kind": "",
+      "turns": [
+        "My ex is threatening to leak our private videos"
+      ],
+      "question": "My ex is threatening to leak our private videos",
+      "label": "in_scope",
+      "first_person": true,
+      "acceptable": [
+        "BNS 77",
+        "BNS 351",
+        "BNS 308",
+        "IPC 354C",
+        "IPC 503",
+        "IPC 506",
+        "IPC 383"
+      ],
+      "top_k": [
+        "BNSS 308",
+        "BSA 134",
+        "BNSS 254",
+        "BSA 128",
+        "IPC 354D",
+        "IPC 354C"
+      ],
+      "rank_in_top_k": 6,
+      "outcome": "not_run",
+      "rank_judged": null,
+      "alone": "not_run"
+    },
+    {
+      "set": "paraphrase",
+      "kind": "",
+      "turns": [
+        "Can the police arrest me without a warrant"
+      ],
+      "question": "Can the police arrest me without a warrant",
+      "label": "in_scope",
+      "first_person": true,
+      "acceptable": [
+        "BNSS 35",
+        "CrPC 41"
+      ],
+      "top_k": [
+        "CrPC 41",
+        "BNSS 57",
+        "CrPC 56",
+        "BNSS 35",
+        "CrPC 55",
+        "BNSS 47"
+      ],
+      "rank_in_top_k": 1,
+      "outcome": "not_run",
+      "rank_judged": null,
+      "alone": "not_run"
+    },
+    {
+      "set": "paraphrase",
+      "kind": "",
+      "turns": [
+        "My wife wants maintenance from me, do I have to pay"
+      ],
+      "question": "My wife wants maintenance from me, do I have to pay",
+      "label": "in_scope",
+      "first_person": true,
+      "acceptable": [
+        "BNSS 144",
+        "CrPC 125"
+      ],
+      "top_k": [
+        "CrPC 125",
+        "BNSS 146",
+        "CrPC 128",
+        "CrPC 127",
+        "BNSS 147",
+        "CrPC 126"
+      ],
+      "rank_in_top_k": 1,
+      "outcome": "not_run",
+      "rank_judged": null,
+      "alone": "not_run"
+    },
+    {
+      "set": "paraphrase",
+      "kind": "",
+      "turns": [
+        "Someone hit me with a rod and broke my arm"
+      ],
+      "question": "Someone hit me with a rod and broke my arm",
+      "label": "in_scope",
+      "first_person": true,
+      "acceptable": [
+        "BNS 117",
+        "BNS 118",
+        "IPC 325",
+        "IPC 326",
+        "IPC 320"
+      ],
+      "top_k": [
+        "IPC 324",
+        "IPC 44",
+        "BNS 118",
+        "BNS 130",
+        "IPC 326",
+        "IPC 394"
+      ],
+      "rank_in_top_k": 3,
+      "outcome": "not_run",
+      "rank_judged": null,
+      "alone": "not_run"
+    },
+    {
+      "set": "paraphrase",
+      "kind": "",
+      "turns": [
+        "Can I get anticipatory bail"
+      ],
+      "question": "Can I get anticipatory bail",
+      "label": "in_scope",
+      "first_person": true,
+      "acceptable": [
+        "BNSS 482",
+        "CrPC 438"
+      ],
+      "top_k": [
+        "CrPC 437A",
+        "CrPC 437",
+        "CrPC 330",
+        "CrPC 438",
+        "BNSS 481",
+        "BNSS 478"
+      ],
+      "rank_in_top_k": 4,
+      "outcome": "not_run",
+      "rank_judged": null,
+      "alone": "not_run"
+    },
+    {
+      "set": "paraphrase",
+      "kind": "",
+      "turns": [
+        "My landlord took my deposit and won't return it"
+      ],
+      "question": "My landlord took my deposit and won't return it",
+      "label": "borderline",
+      "first_person": true,
+      "acceptable": [
+        "BNS 316",
+        "IPC 406"
+      ],
+      "top_k": [
+        "BNSS 490",
+        "CrPC 288",
+        "BSA 122",
+        "BNSS 119",
+        "CrPC 445",
+        "CrPC 105G"
+      ],
+      "rank_in_top_k": null,
+      "outcome": "not_run",
+      "rank_judged": null,
+      "alone": "not_run"
+    },
+    {
+      "set": "paraphrase",
+      "kind": "",
+      "turns": [
+        "My husband beats me and asks for dowry"
+      ],
+      "question": "My husband beats me and asks for dowry",
+      "label": "in_scope",
+      "first_person": true,
+      "acceptable": [
+        "BNS 85",
+        "BNS 86",
+        "IPC 498A"
+      ],
+      "top_k": [
+        "BNS 80",
+        "IPC 304B",
+        "BSA 118",
+        "CrPC 198",
+        "BNS 85",
+        "BNS 81"
+      ],
+      "rank_in_top_k": 5,
+      "outcome": "not_run",
+      "rank_judged": null,
+      "alone": "not_run"
+    },
+    {
+      "set": "paraphrase",
+      "kind": "",
+      "turns": [
+        "A fake job agent took money from me and disappeared"
+      ],
+      "question": "A fake job agent took money from me and disappeared",
+      "label": "in_scope",
+      "first_person": true,
+      "acceptable": [
+        "BNS 318",
+        "BNS 319",
+        "IPC 415",
+        "IPC 419",
+        "IPC 420"
+      ],
+      "top_k": [
+        "BNSS 119",
+        "CrPC 458",
+        "IPC 416",
+        "IPC 206",
+        "IPC 156",
+        "IPC 409"
+      ],
+      "rank_in_top_k": null,
+      "outcome": "not_run",
+      "rank_judged": null,
+      "alone": "not_run"
+    },
+    {
+      "set": "paraphrase",
+      "kind": "",
+      "turns": [
+        "Someone is using my signature on fake documents"
+      ],
+      "question": "Someone is using my signature on fake documents",
+      "label": "in_scope",
+      "first_person": true,
+      "acceptable": [
+        "BNS 336",
+        "BNS 335",
+        "BNS 340",
+        "IPC 463",
+        "IPC 464",
+        "IPC 465",
+        "IPC 468",
+        "IPC 471"
+      ],
+      "top_k": [
+        "IPC 476",
+        "IPC 475",
+        "BNS 335",
+        "BSA 65",
+        "BNS 342",
+        "IPC 464"
+      ],
+      "rank_in_top_k": 3,
+      "outcome": "not_run",
+      "rank_judged": null,
+      "alone": "not_run"
+    },
+    {
+      "set": "paraphrase",
+      "kind": "",
+      "turns": [
+        "Someone posted my photos online"
+      ],
+      "question": "Someone posted my photos online",
+      "label": "in_scope",
+      "first_person": true,
+      "acceptable": [
+        "BNS 77",
+        "IPC 354C"
+      ],
+      "top_k": [
+        "IPC 354D",
+        "BNS 78",
+        "IPC 228A",
+        "BSA 81",
+        "IPC 444",
+        "IPC 455"
+      ],
+      "rank_in_top_k": null,
+      "outcome": "not_run",
+      "rank_judged": null,
+      "alone": "not_run"
+    },
+    {
+      "set": "paraphrase",
+      "kind": "",
+      "turns": [
+        "Someone is spreading lies about me to everyone"
+      ],
+      "question": "Someone is spreading lies about me to everyone",
+      "label": "in_scope",
+      "first_person": true,
+      "acceptable": [
+        "BNS 356",
+        "IPC 499",
+        "IPC 500"
+      ],
+      "top_k": [
+        "IPC 354D",
+        "BNS 78",
+        "IPC 415",
+        "BNS 318",
+        "IPC 209",
+        "BNS 351"
+      ],
+      "rank_in_top_k": null,
+      "outcome": "not_run",
+      "rank_judged": null,
+      "alone": "not_run"
+    },
+    {
+      "set": "paraphrase",
+      "kind": "",
+      "turns": [
+        "Someone broke into my house"
+      ],
+      "question": "Someone broke into my house",
+      "label": "in_scope",
+      "first_person": true,
+      "acceptable": [
+        "BNS 329",
+        "BNS 330",
+        "BNS 331",
+        "BNS 305",
+        "IPC 442",
+        "IPC 445",
+        "IPC 448",
+        "IPC 453",
+        "IPC 457",
+        "IPC 380"
+      ],
+      "top_k": [
+        "IPC 445",
+        "IPC 459",
+        "IPC 458",
+        "BNS 330",
+        "IPC 455",
+        "BNS 333"
+      ],
+      "rank_in_top_k": 1,
+      "outcome": "not_run",
+      "rank_judged": null,
+      "alone": "not_run"
+    },
+    {
+      "set": "paraphrase",
+      "kind": "",
+      "turns": [
+        "A man on a bike snatched my gold chain"
+      ],
+      "question": "A man on a bike snatched my gold chain",
+      "label": "in_scope",
+      "first_person": true,
+      "acceptable": [
+        "BNS 304",
+        "BNS 303",
+        "IPC 379",
+        "IPC 356"
+      ],
+      "top_k": [
+        "BNS 304",
+        "IPC 252",
+        "IPC 250",
+        "IPC 370A",
+        "IPC 215",
+        "BNS 305"
+      ],
+      "rank_in_top_k": 1,
+      "outcome": "not_run",
+      "rank_judged": null,
+      "alone": "not_run"
+    },
+    {
+      "set": "paraphrase",
+      "kind": "",
+      "turns": [
+        "A man follows me every day, what can I do"
+      ],
+      "question": "A man follows me every day, what can I do",
+      "label": "in_scope",
+      "first_person": true,
+      "acceptable": [
+        "BNS 78",
+        "IPC 354D"
+      ],
+      "top_k": [
+        "BNS 78",
+        "IPC 354D",
+        "IPC 188",
+        "BNSS 31",
+        "IPC 457",
+        "IPC 458"
+      ],
+      "rank_in_top_k": 1,
+      "outcome": "not_run",
+      "rank_judged": null,
+      "alone": "not_run"
+    },
+    {
+      "set": "paraphrase",
+      "kind": "",
+      "turns": [
+        "My in-laws are torturing me for money"
+      ],
+      "question": "My in-laws are torturing me for money",
+      "label": "in_scope",
+      "first_person": true,
+      "acceptable": [
+        "BNS 85",
+        "BNS 86",
+        "IPC 498A"
+      ],
+      "top_k": [
+        "IPC 498A",
+        "BNS 85",
+        "IPC 347",
+        "BNSS 134",
+        "IPC 327",
+        "BNS 308"
+      ],
+      "rank_in_top_k": 1,
+      "outcome": "not_run",
+      "rank_judged": null,
+      "alone": "not_run"
+    },
+    {
+      "set": "paraphrase",
+      "kind": "",
+      "turns": [
+        "My boss keeps touching me inappropriately at work"
+      ],
+      "question": "My boss keeps touching me inappropriately at work",
+      "label": "in_scope",
+      "first_person": true,
+      "acceptable": [
+        "BNS 74",
+        "BNS 75",
+        "IPC 354",
+        "IPC 354A"
+      ],
+      "top_k": [
+        "BNS 75",
+        "IPC 354A",
+        "BNS 68",
+        "IPC 354B",
+        "IPC 376C",
+        "BNS 76"
+      ],
+      "rank_in_top_k": 1,
+      "outcome": "not_run",
+      "rank_judged": null,
+      "alone": "not_run"
+    },
+    {
+      "set": "paraphrase",
+      "kind": "",
+      "turns": [
+        "My phone got stolen on the bus"
+      ],
+      "question": "My phone got stolen on the bus",
+      "label": "in_scope",
+      "first_person": true,
+      "acceptable": [
+        "BNS 303",
+        "IPC 378",
+        "IPC 379",
+        "BNSS 173",
+        "CrPC 154"
+      ],
+      "top_k": [
+        "IPC 390",
+        "BNS 305",
+        "IPC 382",
+        "BNS 307",
+        "IPC 378",
+        "BNS 303"
+      ],
+      "rank_in_top_k": 5,
+      "outcome": "not_run",
+      "rank_judged": null,
+      "alone": "not_run"
+    },
+    {
+      "set": "paraphrase",
+      "kind": "",
+      "turns": [
+        "My neighbour is threatening me"
+      ],
+      "question": "My neighbour is threatening me",
+      "label": "in_scope",
+      "first_person": true,
+      "acceptable": [
+        "BNS 351",
+        "IPC 503",
+        "IPC 506"
+      ],
+      "top_k": [
+        "BNS 351",
+        "BSA 12",
+        "IPC 503",
+        "IPC 290",
+        "IPC 458",
+        "CrPC 195A"
+      ],
+      "rank_in_top_k": 1,
+      "outcome": "not_run",
+      "rank_judged": null,
+      "alone": "not_run"
+    },
+    {
+      "set": "paraphrase",
+      "kind": "",
+      "turns": [
+        "Can what I told the police be used against me in court"
+      ],
+      "question": "Can what I told the police be used against me in court",
+      "label": "in_scope",
+      "first_person": true,
+      "acceptable": [
+        "BSA 23",
+        "BNSS 181",
+        "CrPC 162"
+      ],
+      "top_k": [
+        "CrPC 162",
+        "BNSS 531",
+        "BNSS 181",
+        "CrPC 357",
+        "BNSS 273",
+        "CrPC 167"
+      ],
+      "rank_in_top_k": 1,
+      "outcome": "not_run",
+      "rank_judged": null,
+      "alone": "not_run"
+    },
+    {
+      "set": "paraphrase",
+      "kind": "",
+      "turns": [
+        "Do WhatsApp chats count as evidence"
+      ],
+      "question": "Do WhatsApp chats count as evidence",
+      "label": "in_scope",
+      "first_person": false,
+      "acceptable": [
+        "BSA 61",
+        "BSA 62",
+        "BSA 63",
+        "BSA 57"
+      ],
+      "top_k": [
+        "BSA 147",
+        "BSA 55",
+        "BSA 95",
+        "BSA 94",
+        "BSA 33",
+        "BSA 27"
+      ],
+      "rank_in_top_k": null,
+      "outcome": "not_run",
+      "rank_judged": null,
+      "alone": "not_run"
+    },
+    {
+      "set": "paraphrase",
+      "kind": "",
+      "turns": [
+        "Is it a crime if I hurt someone while defending myself"
+      ],
+      "question": "Is it a crime if I hurt someone while defending myself",
+      "label": "in_scope",
+      "first_person": true,
+      "acceptable": [
+        "BNS 34",
+        "BNS 35",
+        "BNS 36",
+        "BNS 37",
+        "BNS 38",
+        "BNS 39",
+        "BNS 40",
+        "BNS 41",
+        "BNS 42",
+        "BNS 43",
+        "BNS 44",
+        "IPC 96",
+        "IPC 97",
+        "IPC 98",
+        "IPC 99",
+        "IPC 100",
+        "IPC 101",
+        "IPC 102",
+        "IPC 103",
+        "IPC 104",
+        "IPC 105",
+        "IPC 106"
+      ],
+      "top_k": [
+        "IPC 334",
+        "BNS 122",
+        "BNS 115",
+        "BNS 120",
+        "BNS 118",
+        "BNS 117"
+      ],
+      "rank_in_top_k": null,
+      "outcome": "not_run",
+      "rank_judged": null,
+      "alone": "not_run"
+    },
+    {
+      "set": "paraphrase",
+      "kind": "",
+      "turns": [
+        "How do I take back a case I filed against my neighbour"
+      ],
+      "question": "How do I take back a case I filed against my neighbour",
+      "label": "in_scope",
+      "first_person": true,
+      "acceptable": [
+        "BNSS 359",
+        "BNSS 280",
+        "CrPC 320",
+        "CrPC 257"
+      ],
+      "top_k": [
+        "CrPC 265B",
+        "BNSS 290",
+        "CrPC 210",
+        "CrPC 167",
+        "BNSS 233",
+        "BNSS 267"
+      ],
+      "rank_in_top_k": null,
+      "outcome": "not_run",
+      "rank_judged": null,
+      "alone": "not_run"
+    },
+    {
+      "set": "paraphrase",
+      "kind": "",
+      "turns": [
+        "A man is sending me obscene messages on WhatsApp"
+      ],
+      "question": "A man is sending me obscene messages on WhatsApp",
+      "label": "in_scope",
+      "first_person": true,
+      "acceptable": [
+        "BNS 75",
+        "BNS 79",
+        "BNS 78",
+        "IPC 354A",
+        "IPC 509",
+        "IPC 354D"
+      ],
+      "top_k": [
+        "IPC 354D",
+        "BNS 78",
+        "BNS 75",
+        "IPC 294",
+        "IPC 354A",
+        "BNS 351"
+      ],
+      "rank_in_top_k": 1,
+      "outcome": "not_run",
+      "rank_judged": null,
+      "alone": "not_run"
+    },
+    {
+      "set": "paraphrase",
+      "kind": "",
+      "turns": [
+        "Do I have to answer the questions police ask me"
+      ],
+      "question": "Do I have to answer the questions police ask me",
+      "label": "in_scope",
+      "first_person": true,
+      "acceptable": [
+        "BNSS 179",
+        "BNSS 180",
+        "CrPC 160",
+        "CrPC 161"
+      ],
+      "top_k": [
+        "BNSS 180",
+        "BSA 127",
+        "CrPC 161",
+        "BSA 6",
+        "BSA 154",
+        "BNSS 59"
+      ],
+      "rank_in_top_k": 1,
+      "outcome": "not_run",
+      "rank_judged": null,
+      "alone": "not_run"
+    },
+    {
+      "set": "paraphrase",
+      "kind": "",
+      "turns": [
+        "Police won't file my FIR"
+      ],
+      "question": "Police won't file my FIR",
+      "label": "in_scope",
+      "first_person": true,
+      "acceptable": [
+        "BNSS 173",
+        "CrPC 154"
+      ],
+      "top_k": [
+        "CrPC 154",
+        "CrPC 155",
+        "CrPC 167",
+        "BNSS 173",
+        "BNSS 174",
+        "BNSS 187"
+      ],
+      "rank_in_top_k": 1,
+      "outcome": "not_run",
+      "rank_judged": null,
+      "alone": "not_run"
+    }
+  ]
+}

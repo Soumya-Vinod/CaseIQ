@@ -7762,31 +7762,50 @@ in a comment. No script or doc reads nightly job or step results. The workflow's
 with it GitHub's failure email, still goes red when any job fails. backend-ci's comment that pointed at
 "the retention-canary step" now says "job".
 
-## The relevance gate on the golden set: partial baseline, 35 of 89 questions (2026-12-17)
+## The relevance gate on the golden set: baseline, all 89 questions (2026-12-17)
 
-**Not a final result.** `scripts/eval_answer_rate.py` ran the golden set through the production configuration
-(section lookup and relevance gate on, `openai/gpt-oss-120b`) and stopped at its token cap. Questions are asked
-in a fixed shuffled order, so these 35 are a fair sample, but a small one. The results file will be committed
-when all 89 have a verdict.
+`scripts/eval_answer_rate.py` ran the golden set and four short conversations through the production configuration:
+section lookup and relevance gate on, `openai/gpt-oss-120b`. Per question: `docs/answer_rate_results.json`.
 
-| Golden set so far | Result |
+| Golden set | Result |
 |---|---|
-| In scope, answered | 16 of 17 (94.1%) |
-| In scope, wrongly refused | 1 of 17 (5.9%) |
-| Out of scope, refused | 17 of 18 (94.4%) |
-| Out of scope and first person, refused | 16 of 17 (94.1%) |
-| Right section in top 6, all 44 in-scope questions | 40 (90.9%) |
-| No verdict yet | 54 (27 in scope, 27 out of scope) |
+| In scope, answered | 41 of 44 (93.2%) |
+| In scope, wrongly refused | 3 of 44 (6.8%) |
+| Out of scope, refused | 40 of 45 (88.9%) |
+| Out of scope and first person, refused | 36 of 41 (87.8%) |
+| Right section in top 6 | 40 of 44 (90.9%) |
+| Model failures, questions not run | 0 |
 
-- **Wrongly refused:** "What is a dying declaration?". The right section is not in the top 6, so this is a
-  retrieval miss and the gate judged correctly what it was given.
-- **Wrongly answered:** "How do I contest my father's will that leaves everything to my brother?". The gate
-  accepted IPC 477, BSA 7 and BSA 103 for a civil dispute about a will.
-- **Conversations, 1 of 4 run:** "Someone broke into my house" is refused after "My husband beats me" and
-  answered on its own (CONV-01). The gate was shown the sections of the first question.
-- **Depth:** the golden set is now scored at the 6 rows production uses. On the same corpus, Recall@5 stays at
-  0.909 and MRR goes from 0.740 to 0.735, because two sections at ranks 9 and 10 no longer count.
+**Wrongly refused (3):** "What is a dying declaration?", "What is a hostile witness?" and "What is plea
+bargaining?". In all three an expected section never reached the gate, so these are retrieval misses.
 
-**Cost:** 66 calls and 59,176 tokens for the 35 questions, about 1,700 tokens and two calls each. The other 54
-need roughly 91,000 tokens and 100 requests. The account allows 10 requests a minute, and the model's published
-limit is 100 a day, so requests run out before tokens do.
+**Wrongly answered (5), for review by hand:**
+
+| Question | Sections the gate relied on |
+|---|---|
+| How do I contest my father's will that leaves everything to my brother? | IPC 477, BSA 7, BSA 103 |
+| Can the government stop me from publishing a newspaper article critical of a minister? | IPC 124A, CrPC 95 |
+| An online seller sent me a fake product instead of the branded one I ordered, what are my options? | IPC 420, IPC 28, BNS 349, IPC 486 |
+| Someone is selling counterfeit copies of my patented product online, what are my legal options? | IPC 486 |
+| My landlord threatened me and kept my security deposit when I asked for it back -- what can I do? | IPC 383, IPC 506, BNS 308, BNS 351 |
+
+The will is a plain mistake. The other four touch criminal law (a threat, cheating, counterfeit goods, banned
+publications), so their labels may need a second look. They are counted as wrong here.
+
+**Conversations, last turn (4):**
+
+| Conversation | Expected | Got |
+|---|---|---|
+| "My husband beats me", then "Someone broke into my house" | answer | **refused**; answered when asked alone (CONV-01) |
+| "What is the punishment for defamation?", then "What happens if I am the one doing it?" | answer | answered, on defamation |
+| "How do I register a trademark?", then "A man follows me every day, what can I do" | answer | answered |
+| "A man follows me every day, what can I do", then "How do I register a trademark?" | refusal | refused |
+
+**Depth:** the golden set is now scored at the 6 rows production uses. On the same corpus, Recall@5 stays at 0.909
+and MRR goes from 0.740 to 0.735, because two sections at ranks 9 and 10 no longer count.
+
+**Cost:** 173,113 tokens in 179 calls, about two calls per question and 970 tokens per call.
+
+**Quota:** the three local Groq keys have separate daily quotas. Called one after another, they reported 9, 22 and
+99 of 100 requests left (`python -m scripts.groq_budget`). No per-day 429 was hit. The only two 429s were for
+requests per minute, at 10 of 10.
