@@ -5,7 +5,7 @@ import json
 
 import pytest
 
-from scripts.eval_sets import DOCS, load_golden, load_held_out
+from scripts.eval_sets import DOCS, load_conversations, load_golden, load_held_out
 
 
 def test_golden_set_loads():
@@ -52,3 +52,9 @@ def test_held_out_mistakes_are_named(tmp_path, change, problem):
 def test_repeated_held_out_question_is_refused(tmp_path):
     with pytest.raises(SystemExit, match="appears twice"):
         _held_out(tmp_path, GOOD, GOOD)
+
+
+def test_conversations_cover_every_kind():
+    cases = load_conversations(DOCS / "conversation_set.json")
+    assert {c.kind for c in cases} == {"topic_switch", "follow_up", "after_refusal"}
+    assert all(len(c.turns) > 1 and c.question == c.turns[-1] for c in cases)

@@ -77,3 +77,9 @@ def load_golden(path: Path) -> list[Case]:
 def load_paraphrases() -> list[Case]:
     return [_case("paraphrase", [q], "borderline" if tag == "disputed" else "in_scope", sections)
             for q, sections, tag in PARAPHRASES]
+
+
+def load_conversations(path: Path) -> list[Case]:
+    """Only the last turn is scored; the ones before it set the scene."""
+    return [_case("conversation", c["turns"], c["label"], c["acceptable_sections"], kind=c["kind"])
+            for c in json.loads(path.read_text(encoding="utf-8"))["conversations"]]

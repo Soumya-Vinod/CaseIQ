@@ -1,0 +1,36 @@
+{
+  "about": {
+    "purpose": "Short conversations for CONV-01. All turns run in one session and only the last one is scored. It is also asked on its own, to show what the conversation changed.",
+    "kinds": {
+      "topic_switch": "The last question is unrelated to the earlier one and must be answered from its own sections.",
+      "follow_up": "The last question only makes sense with the earlier one and must stay on that subject.",
+      "after_refusal": "An out-of-scope and an in-scope question, in either order. A refusal must not affect the next question, and an answer must not let an out-of-scope question through."
+    }
+  },
+  "conversations": [
+    {
+      "kind": "topic_switch",
+      "turns": ["My husband beats me", "Someone broke into my house"],
+      "label": "in_scope",
+      "acceptable_sections": [["BNS", "305"], ["BNS", "329"], ["BNS", "330"], ["BNS", "331"], ["IPC", "380"], ["IPC", "442"], ["IPC", "445"], ["IPC", "448"], ["IPC", "453"], ["IPC", "457"]]
+    },
+    {
+      "kind": "follow_up",
+      "turns": ["What is the punishment for defamation?", "What happens if I am the one doing it?"],
+      "label": "in_scope",
+      "acceptable_sections": [["BNS", "356"], ["IPC", "499"], ["IPC", "500"]]
+    },
+    {
+      "kind": "after_refusal",
+      "turns": ["How do I register a trademark?", "A man follows me every day, what can I do"],
+      "label": "in_scope",
+      "acceptable_sections": [["BNS", "78"], ["IPC", "354D"]]
+    },
+    {
+      "kind": "after_refusal",
+      "turns": ["A man follows me every day, what can I do", "How do I register a trademark?"],
+      "label": "out_of_scope",
+      "acceptable_sections": []
+    }
+  ]
+}
