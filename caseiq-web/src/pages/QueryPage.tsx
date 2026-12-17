@@ -9,6 +9,7 @@ import { IncidentDatePrompt } from "../components/IncidentDatePrompt";
 import { RelatedQuestions } from "../components/RelatedQuestions";
 import { SourcesPanel } from "../components/SourcesPanel";
 import { useAuth } from "../contexts/AuthContext";
+import { CONNECTION_ERROR, describeQueryError, type QueryError } from "../utils/queryError";
 import { getSessionId, resetSessionId } from "../utils/session";
 import styles from "./QueryPage.module.css";
 
@@ -41,7 +42,7 @@ export function QueryPage() {
   const { user } = useAuth();
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<QueryError | null>(null);
   // Per-turn thread, not a single replaced `result` (docs/evaluation.md,
   // "Defamation, first turn" entry's own follow-on UI-restructure scoping):
   // the previous single-`result` shape meant every new answer silently
@@ -82,7 +83,7 @@ export function QueryPage() {
     setError(null);
 
     try {
-      const { data, error: apiError } = await api.POST(
+      const { data, error: apiError, response } = await api.POST(
         "/api/v1/legal/query",
         {
           body: {
@@ -111,10 +112,8 @@ export function QueryPage() {
         },
       );
 
-      if (apiError) {
-        setError(
-          "Something went wrong reaching the backend. Please try again.",
-        );
+      if (!data) {
+        setError(describeQueryError(response.status, apiError));
         return;
       }
 
@@ -125,9 +124,7 @@ export function QueryPage() {
         opts?.replaceLastTurn ? [...prev.slice(0, -1), turn] : [...prev, turn],
       );
     } catch {
-      setError(
-        "Could not reach the server. Check your connection and try again.",
-      );
+      setError(CONNECTION_ERROR);
     } finally {
       setLoading(false);
     }
@@ -227,7 +224,12 @@ export function QueryPage() {
         </div>
       )}
 
-      {error && <div className={styles.errorBox}>{error}</div>}
+      {error && (
+        <div className={styles.errorBox} role="alert">
+          <p className={styles.errorTitle}>{error.title}</p>
+          <p>{error.message}</p>
+        </div>
+      )}
       {loading && <p className={styles.loading}>Searching the corpus…</p>}
 
       <div ref={threadEndRef} />

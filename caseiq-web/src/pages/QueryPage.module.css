@@ -133,6 +133,11 @@
   font-size: 0.86rem;
 }
 
+.errorTitle {
+  font-weight: 700;
+  margin-bottom: 0.2rem;
+}
+
 .examples {
   margin-top: 2.2rem;
   padding-top: 1.5rem;
