@@ -38,11 +38,17 @@ interface Turn {
   result: QueryOut;
 }
 
+interface QueryOptions {
+  incidentDate?: string;
+  replaceLastTurn?: boolean;
+}
+
 export function QueryPage() {
   const { user } = useAuth();
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<QueryError | null>(null);
+  const [failedQuery, setFailedQuery] = useState<{ text: string; opts?: QueryOptions } | null>(null);
   // Per-turn thread, not a single replaced `result` (docs/evaluation.md,
   // "Defamation, first turn" entry's own follow-on UI-restructure scoping):
   // the previous single-`result` shape meant every new answer silently
@@ -73,14 +79,19 @@ export function QueryPage() {
     if (newestTurnId) newestTurnRef.current?.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
   }, [newestTurnId]);
 
-  async function runQuery(
-    text: string,
-    opts?: { incidentDate?: string; replaceLastTurn?: boolean },
-  ) {
+  async function runQuery(text: string, opts?: QueryOptions) {
     if (!text.trim() || loading) return;
 
     setLoading(true);
     setError(null);
+
+    // Never lose what someone typed: a question from an example or suggestion
+    // goes into the box too, unless something else has been typed meanwhile.
+    function fail(reason: QueryError) {
+      setError(reason);
+      setFailedQuery({ text, opts });
+      if (!opts?.replaceLastTurn) setQuery((box) => (box.trim() ? box : text));
+    }
 
     try {
       const { data, error: apiError, response } = await api.POST(
@@ -113,7 +124,7 @@ export function QueryPage() {
       );
 
       if (!data) {
-        setError(describeQueryError(response.status, apiError));
+        fail(describeQueryError(response.status, apiError));
         return;
       }
 
@@ -123,8 +134,9 @@ export function QueryPage() {
       setTurns((prev) =>
         opts?.replaceLastTurn ? [...prev.slice(0, -1), turn] : [...prev, turn],
       );
+      setQuery((box) => (box.trim() === text.trim() ? "" : box));
     } catch {
-      setError(CONNECTION_ERROR);
+      fail(CONNECTION_ERROR);
     } finally {
       setLoading(false);
     }
@@ -132,9 +144,7 @@ export function QueryPage() {
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    const text = query;
-    setQuery("");
-    void runQuery(text);
+    void runQuery(query);
   }
 
   function handleExample(q: string) {
@@ -228,6 +238,15 @@ export function QueryPage() {
         <div className={styles.errorBox} role="alert">
           <p className={styles.errorTitle}>{error.title}</p>
           <p>{error.message}</p>
+          {error.canRetry && failedQuery && (
+            <button
+              type="button"
+              className={styles.retry}
+              onClick={() => void runQuery(failedQuery.text, failedQuery.opts)}
+            >
+              Retry
+            </button>
+          )}
         </div>
       )}
       {loading && <p className={styles.loading}>Searching the corpus…</p>}
