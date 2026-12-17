@@ -181,6 +181,9 @@ def create_app() -> FastAPI:
     register_exception_handlers(app)
     app.include_router(api_router, prefix=settings.API_V1_PREFIX)
 
+    # Uptime monitors send HEAD. Hidden from the docs, where it would only
+    # repeat GET.
+    @app.head("/health", include_in_schema=False)
     @app.get("/health", tags=["Health"])
     async def health():
         # FIXED 2026-09-06: added after several rounds of being unable to
