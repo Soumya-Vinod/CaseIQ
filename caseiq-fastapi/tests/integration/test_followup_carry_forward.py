@@ -117,7 +117,7 @@ async def test_followup_with_no_legal_vocabulary_answers_from_carried_sections(
             async with app.router.lifespan_context(app):
                 r1 = await client.post("/api/v1/legal/query", json={
                     "query": "what is the punishment for defamation",
-                    "session_id": session_id, "skip_incident_date": True,
+                    "session_id": session_id,
                 })
                 assert r1.status_code == 200, r1.text
                 first = r1.json()
@@ -129,7 +129,7 @@ async def test_followup_with_no_legal_vocabulary_answers_from_carried_sections(
 
                 r2 = await client.post("/api/v1/legal/query", json={
                     "query": "what happens if I am the one doing it",
-                    "session_id": session_id, "skip_incident_date": True,
+                    "session_id": session_id,
                 })
                 assert r2.status_code == 200, r2.text
                 second = r2.json()
@@ -196,7 +196,7 @@ async def test_genuinely_unrelated_pivot_still_answers_from_carried_sections(
             async with app.router.lifespan_context(app):
                 r1 = await client.post("/api/v1/legal/query", json={
                     "query": "what is the punishment for theft",
-                    "session_id": session_id, "skip_incident_date": True,
+                    "session_id": session_id,
                 })
                 assert r1.status_code == 200, r1.text
                 first = r1.json()
@@ -206,7 +206,7 @@ async def test_genuinely_unrelated_pivot_still_answers_from_carried_sections(
 
                 r2 = await client.post("/api/v1/legal/query", json={
                     "query": "what's the weather like today",
-                    "session_id": session_id, "skip_incident_date": True,
+                    "session_id": session_id,
                 })
                 assert r2.status_code == 200, r2.text
                 second = r2.json()

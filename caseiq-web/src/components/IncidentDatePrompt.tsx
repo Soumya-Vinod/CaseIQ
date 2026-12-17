@@ -2,33 +2,26 @@ import { useState } from "react";
 import styles from "./IncidentDatePrompt.module.css";
 
 /**
- * C8: the visible half of temporal routing. The backend recognised the
- * query as describing something that already happened
- * (app.services.retrieval.implies_past_incident) and paused before
- * generating -- this is that pause, rendered. Two ways forward, both
- * explicit: give a date (routes to the regime that actually applied) or
- * say you don't know (proceeds across both, same as today, just no longer
- * a silent default). No third way to dismiss this without choosing one --
- * unlike the section detail sheet, there's nothing to "come back to" here,
- * this IS the next step in getting an answer.
+ * An optional follow-up under an answer about something that already
+ * happened. The answer above never waits for it: a person in trouble must
+ * not be asked for a date before they get help.
  */
 export function IncidentDatePrompt({
-  message,
   onSubmitDate,
-  onSkip,
   disabled,
 }: {
-  message: string;
   onSubmitDate: (date: string) => void;
-  onSkip: () => void;
   disabled: boolean;
 }) {
   const [date, setDate] = useState("");
 
   return (
     <section className={styles.card} aria-label="When did this happen?">
-      <p className={styles.eyebrow}>Before I answer</p>
-      <p className={styles.body}>{message}</p>
+      <p className={styles.eyebrow}>Optional</p>
+      <p className={styles.body}>
+        If you know when this happened, CaseIQ can check which law applied. Criminal law
+        changed on 1 July 2024: IPC and CrPC before that date, BNS and BNSS from then on.
+      </p>
       <form
         className={styles.row}
         onSubmit={(e) => {
@@ -48,12 +41,9 @@ export function IncidentDatePrompt({
           />
         </label>
         <button type="submit" className={styles.continueButton} disabled={disabled || !date}>
-          Continue
+          Check with this date
         </button>
       </form>
-      <button type="button" className={styles.skipButton} onClick={onSkip} disabled={disabled}>
-        I don't know — check both
-      </button>
     </section>
   );
 }

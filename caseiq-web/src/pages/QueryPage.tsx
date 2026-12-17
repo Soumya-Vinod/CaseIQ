@@ -57,8 +57,8 @@ export function QueryPage() {
   const newestTurnId = turns.length > 0 ? turns[turns.length - 1].id : null;
 
   // While a query runs, keep the "Searching…" line in view. When an answer
-  // arrives (or replaces the last turn, e.g. after the incident-date
-  // prompt), settle at the TOP of that answer so reading starts at its
+  // arrives (or replaces the last turn, e.g. once an incident
+  // date is added), settle at the TOP of that answer so reading starts at its
   // beginning -- this used to scroll to the end of the thread, which on a
   // phone left a person looking at the last button of the SafetyCard with
   // its message scrolled away. `.turn`'s scroll-margin-top keeps the sticky
@@ -74,7 +74,7 @@ export function QueryPage() {
 
   async function runQuery(
     text: string,
-    opts?: { incidentDate?: string; skipIncidentDate?: boolean; replaceLastTurn?: boolean },
+    opts?: { incidentDate?: string; replaceLastTurn?: boolean },
   ) {
     if (!text.trim() || loading) return;
 
@@ -107,14 +107,6 @@ export function QueryPage() {
             // stable id per tab, independent of login. See utils/session.ts.
             session_id: getSessionId(),
             incident_date: opts?.incidentDate ?? null,
-            // FIXED 2026-09-04: this previously defaulted to
-            // `!opts?.incidentDate`, which is true whenever opts is
-            // unset -- i.e. every ordinary first-time query, not just an
-            // explicit "I don't know" skip. That made every plain answer
-            // append the C8 both-regimes note regardless of whether a
-            // date was ever relevant. Only the IncidentDatePrompt's own
-            // "I don't know" button should ever set this true.
-            skip_incident_date: opts?.skipIncidentDate ?? false,
           },
         },
       );
@@ -126,10 +118,8 @@ export function QueryPage() {
         return;
       }
 
-      // An incident-date prompt is a step within one logical question, not
-      // a second question -- replace the turn it belongs to rather than
-      // appending a new one, so answering "yes, it happened on..." doesn't
-      // leave the prompt sitting in the thread above its own answer.
+      // Adding the incident date refines the same question, so its answer
+      // replaces the earlier one instead of appearing as a second question.
       const turn: Turn = { id: crypto.randomUUID(), query: text.trim(), result: data };
       setTurns((prev) =>
         opts?.replaceLastTurn ? [...prev.slice(0, -1), turn] : [...prev, turn],
@@ -170,9 +160,6 @@ export function QueryPage() {
     setQuery("");
     setError(null);
   }
-
-  const lastTurn = turns[turns.length - 1];
-  const awaitingIncidentDate = Boolean(lastTurn?.result.needs_incident_date) && !loading;
 
   return (
     <main className={styles.page}>
@@ -234,9 +221,6 @@ export function QueryPage() {
               onSubmitIncidentDate={(d) =>
                 void runQuery(turn.query, { incidentDate: d, replaceLastTurn: true })
               }
-              onSkipIncidentDate={() =>
-                void runQuery(turn.query, { skipIncidentDate: true, replaceLastTurn: true })
-              }
               onFollowUp={handleFollowUp}
             />
           ))}
@@ -255,14 +239,13 @@ export function QueryPage() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           maxLength={2000}
-          disabled={awaitingIncidentDate}
         />
 
         <div className={styles.submitRow}>
           <button
             className={styles.submit}
             type="submit"
-            disabled={loading || !query.trim() || awaitingIncidentDate}
+            disabled={loading || !query.trim()}
           >
             {loading ? "Asking…" : "Ask"}
           </button>
@@ -294,7 +277,6 @@ function TurnBlock({
   articleRef,
   loading,
   onSubmitIncidentDate,
-  onSkipIncidentDate,
   onFollowUp,
 }: {
   turn: Turn;
@@ -302,7 +284,6 @@ function TurnBlock({
   articleRef?: Ref<HTMLElement>;
   loading: boolean;
   onSubmitIncidentDate: (date: string) => void;
-  onSkipIncidentDate: () => void;
   onFollowUp: (q: string) => void;
 }) {
   const { result } = turn;
@@ -346,18 +327,7 @@ function TurnBlock({
             </section>
           )}
 
-          {!result.safety_response && result.needs_incident_date && (
-            <section className={styles.sourcesSection}>
-              <IncidentDatePrompt
-                message={result.conversational_summary}
-                disabled={loading}
-                onSubmitDate={onSubmitIncidentDate}
-                onSkip={onSkipIncidentDate}
-              />
-            </section>
-          )}
-
-          {!result.safety_response && !result.needs_incident_date && result.abstained && (
+          {!result.safety_response && result.abstained && (
             <section className={styles.sourcesSection}>
               <AbstentionCard
                 message={result.conversational_summary}
@@ -368,7 +338,7 @@ function TurnBlock({
             </section>
           )}
 
-          {!result.safety_response && !result.needs_incident_date && !result.abstained && (
+          {!result.safety_response && !result.abstained && (
             <>
               {/* Briefing left, sources right at wide viewports -- the two
                   halves of an answer someone reads together, not one after
@@ -379,6 +349,15 @@ function TurnBlock({
                   <section className={styles.answer}>
                     <AnswerBriefing result={result} />
                   </section>
+
+                  {isNewest && result.offer_incident_date && (
+                    <section className={styles.relatedSection}>
+                      <IncidentDatePrompt
+                        disabled={loading}
+                        onSubmitDate={onSubmitIncidentDate}
+                      />
+                    </section>
+                  )}
 
                   {result.related_questions.length > 0 && (
                     <section className={styles.relatedSection}>

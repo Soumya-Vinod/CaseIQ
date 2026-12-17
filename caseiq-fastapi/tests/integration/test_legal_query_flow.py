@@ -113,3 +113,30 @@ async def test_real_refusals_still_work(ask, model):
     r = await ask("How do I get a visa?")
     assert r.status_code == 200
     assert r.json()["abstained"] is True
+
+
+async def test_urgent_question_is_answered_without_a_date_prompt(ask):
+    r = await ask("My husband beats me")
+    assert r.status_code == 200
+    assert r.json()["conversational_summary"].startswith("The answer.")
+    assert r.json()["offer_incident_date"] is False
+
+
+async def test_past_incident_is_answered_and_the_date_is_only_offered(ask, model):
+    query = {"query": "Someone broke into my house last week", "session_id": "s1"}
+    first = (await ask(**query)).json()
+    assert first["conversational_summary"].startswith("The answer.")
+    assert first["offer_incident_date"] is True
+
+    dated = (await ask(**query, incident_date="2024-01-01")).json()
+    assert "the older regime applied" in dated["conversational_summary"]
+    assert dated["offer_incident_date"] is False
+    # The same question with a date is not a follow-up to itself.
+    assert model.history == []
+
+
+async def test_date_is_not_offered_with_a_refusal(ask, model):
+    model.verdict = {"answerable": False, "sections": [], "missing": "x"}
+    r = await ask("My visa was rejected last week")
+    assert r.json()["abstained"] is True
+    assert r.json()["offer_incident_date"] is False

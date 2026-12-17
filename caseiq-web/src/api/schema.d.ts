@@ -947,11 +947,6 @@ export interface components {
             incident_date?: string | null;
             /** As Of */
             as_of?: string | null;
-            /**
-             * Skip Incident Date
-             * @default false
-             */
-            skip_incident_date: boolean;
         };
         /** QueryOut */
         QueryOut: {
@@ -989,14 +984,11 @@ export interface components {
              */
             abstained: boolean;
             /**
-             * Needs Incident Date
+             * Offer Incident Date
              * @default false
              */
-            needs_incident_date: boolean;
-            /**
-             * Safety Response
-             * @description Readiness E13: set when a fixed safety response answered the query before retrieval -- "crisis_support" (crisis helplines only) or "evasion_refused" (emergency services and legal aid only).
-             */
+            offer_incident_date: boolean;
+            /** Safety Response */
             safety_response?: ("crisis_support" | "evasion_refused") | null;
             /**
              * As Of
@@ -1855,7 +1847,9 @@ export interface operations {
     };
     download_api_v1_complaints__complaint_id__download_get: {
         parameters: {
-            query?: never;
+            query?: {
+                token?: string;
+            };
             header?: never;
             path: {
                 complaint_id: string;

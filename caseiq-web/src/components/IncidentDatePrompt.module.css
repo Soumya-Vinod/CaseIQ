@@ -73,29 +73,7 @@
 }
 
 .continueButton:focus-visible,
-.skipButton:focus-visible,
 .dateInput:focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 2px;
-}
-
-.skipButton {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--tap-min);
-  margin-top: 0.9rem;
-  background: transparent;
-  border: 1px solid var(--border-strong);
-  border-radius: 8px;
-  padding: 0 0.9rem;
-  color: var(--text-muted);
-  font-family: var(--font-ui);
-  font-size: 0.82rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.skipButton:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
 }

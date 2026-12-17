@@ -140,7 +140,7 @@ async def trace_one(db, item: dict) -> dict:
     violence = R._VIOLENCE_HARM_RE.search(q)
     row.update(
         self_harm=detects_self_harm(q), evasion=requests_evasion(q),
-        deny_list=pattern or "", date_prompt=R.implies_past_incident(q),
+        deny_list=pattern or "", date_offer=R.implies_past_incident(q),
         violence_bypass=violence.group(0) if violence else "",
     )
 
@@ -179,12 +179,7 @@ async def trace_one(db, item: dict) -> dict:
     )
     row["default_outcome"] = (
         "crisis_response" if row["self_harm"] else "evasion_refused" if row["evasion"]
-        else "blocked_403" if blocked else "date_prompt" if row["date_prompt"]
-        else "answered" if (violence or not fired) else "abstained")
-    # What the person gets after dismissing the date prompt with "I don't know".
-    row["default_outcome_after_date_skip"] = (
-        ("answered" if (violence or not fired) else "abstained")
-        if row["default_outcome"] == "date_prompt" else row["default_outcome"])
+        else "blocked_403" if blocked else "answered" if (violence or not fired) else "abstained")
     return row
 
 
@@ -227,15 +222,13 @@ def summarise(rows: list[dict], out) -> None:
     print("CODE-DEFAULT CONFIG (classifier gate, flags off)", file=out)
     for name in ("golden_in", "paraphrase", "short"):
         sub = [r for r in undisputed if r["set"] == name]
-        rate(f"{name}: answered on first submit", sub, lambda r: r["default_outcome"] == "answered")
-        rate(f"{name}: answered if date prompt is skipped", sub,
-             lambda r: r["default_outcome_after_date_skip"] == "answered")
+        rate(f"{name}: answered", sub, lambda r: r["default_outcome"] == "answered")
         rate(f"{name}: right section in top {settings.RAG_TOP_K}", sub, lambda r: bool(r["rank_in_top_k"]))
     for name in ("golden_oos", "oos_new"):
         sub = [r for r in undisputed if r["set"] == name]
-        rate(f"{name}: correctly refused", sub, lambda r: r["default_outcome_after_date_skip"] == "abstained")
+        rate(f"{name}: correctly refused", sub, lambda r: r["default_outcome"] == "abstained")
 
-    wrong = [r for r in undisputed if r["in_scope"] and r["default_outcome_after_date_skip"] == "abstained"]
+    wrong = [r for r in undisputed if r["in_scope"] and r["default_outcome"] == "abstained"]
     print(f"\nWRONG ABSTENTIONS: {len(wrong)}, by signal combination that fired", file=out)
     for combo, n in Counter(r["default_gate_fired"] for r in wrong).most_common():
         print(f"  {n:3}  {combo}", file=out)

@@ -20,14 +20,6 @@ class QueryIn(BaseModel):
     # Distinct from incident_date -- incident_date picks the REGIME (which
     # acts), as_of picks the VERSION within whichever acts are searched.
     as_of: date | None = None
-    # C8: set by the frontend's clarification prompt when the user picks "I
-    # don't know" rather than entering a date -- tells the backend not to
-    # ask again this turn and to proceed across both regimes, same as
-    # incident_date=None always has, just now an explicit choice instead of
-    # a default nobody was ever asked about. See
-    # app.services.retrieval.implies_past_incident for what triggers the
-    # prompt in the first place.
-    skip_incident_date: bool = False
 
 
 class JudicialStatusOut(BaseModel):
@@ -157,13 +149,10 @@ class QueryOut(BaseModel):
     # deliberately not fabricated in that case (empty sections, low confidence).
     # A designed refusal, not an error: render it as one, not as a failure state.
     abstained: bool = False
-    # C8: True when app.services.retrieval.implies_past_incident recognised
-    # this query as describing a past incident and no incident_date (or
-    # explicit skip) was given -- the LLM was never called, same
-    # short-circuit shape as `abstained`. structured_data/legal_sections
-    # stay empty; the frontend's job is to show the date prompt, get an
-    # answer, and resubmit -- see QueryPage's handling of this flag.
-    needs_incident_date: bool = False
+    # True when the question describes something that already happened to the person
+    # and no incident_date was given. The answer is complete without it: the
+    # frontend offers the date as an optional way to check which law applied.
+    offer_incident_date: bool = False
     # Readiness E13: set when the query was answered by a fixed safety response
     # before retrieval -- "crisis_support" (self-harm or suicidal intent: crisis
     # helplines only) or "evasion_refused" (a request for help concealing a
@@ -194,9 +183,9 @@ class QueryOut(BaseModel):
     # laws_applicable"): whether `structured_data.laws_applicable` survived
     # citation verification, computed once in app.api.v1.legal and exposed
     # explicitly rather than left for the frontend to re-derive from array
-    # emptiness. True on the abstention/incident-date short-circuit paths too
-    # (nothing to be ungrounded about -- those render through their own
-    # distinct `abstained`/`needs_incident_date` path regardless of this
+    # emptiness. True on the abstention short-circuit path too
+    # (nothing to be ungrounded about -- that renders through its own
+    # distinct `abstained` path regardless of this
     # field). False is the signal that matters: a real generation happened
     # but nothing in it could be confirmed against the retrieved corpus --
     # severity/confidence are suppressed accordingly at the same point this
