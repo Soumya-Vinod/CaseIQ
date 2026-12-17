@@ -46,11 +46,15 @@ async def client(db, monkeypatch, tmp_path):
     async def no_sections(*_args, **_kwargs):
         return []
 
+    async def names_nothing(_narrative):
+        return {"sections": []}
+
     async def draft(*_args, **_kwargs):
         return "Test draft"
 
     monkeypatch.setattr(complaints, "MEDIA_ROOT", tmp_path)
     monkeypatch.setattr(complaints, "semantic_search", no_sections)
+    monkeypatch.setattr(complaints.llm_service, "identify_sections", names_nothing)
     monkeypatch.setattr(complaints.llm_service, "generate_complaint_draft", draft)
     monkeypatch.setattr(limiter, "enabled", False)
 

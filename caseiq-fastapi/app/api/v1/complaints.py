@@ -1,3 +1,4 @@
+from datetime import date
 from pathlib import Path
 from uuid import UUID
 
@@ -7,18 +8,17 @@ from sqlalchemy import select
 
 from app.api.deps import CurrentUser, DB, OptionalUser
 from app.core.config import settings
-from app.core.exceptions import NotFoundError
+from app.core.exceptions import LLMBusyError, NotFoundError
 from app.core.logging import logger
 from app.core.ratelimit import limiter
 from app.core.security import create_complaint_download_token, is_complaint_download_token
 from app.models.complaint import Complaint, ComplaintStatus
 from app.schemas.complaint import ComplaintIn, ComplaintOut
+from app.services.answer_gate import CIVIL_SCOPE, GateDecision, decide as decide_gate
 from app.services.llm import llm_service
 from app.services.pdf import generate_complaint_pdf
-from app.services.retrieval import (
-    build_rag_context, has_ambiguous_top_hit, has_classifier_flag, is_abstention,
-    is_civil_scope_mismatch, semantic_search,
-)
+from app.services.retrieval import build_rag_context, semantic_search
+from app.services.section_lookup import lookup_sections, merge as merge_lookup, start_identification
 
 router = APIRouter(prefix="/complaints", tags=["Complaints"])
 
@@ -55,6 +55,20 @@ def _out(c: Complaint, *, download_url: str | None) -> ComplaintOut:
         download_url=download_url, disclaimer=_DISCLAIMERS.get(c.language, _DISCLAIMERS["en"]),
         legal_sections=c.retrieved_sections, grounded=bool(c.retrieved_sections),
     )
+
+
+async def find_citations(db: DB, narrative: str) -> tuple[list[dict], GateDecision]:
+    """The sections a draft may cite, found and judged as /legal/query does it
+    (COMP-01). A refusal drops the citations, not the draft. An unreachable
+    model is an error, never an uncited draft."""
+    identification = start_identification(narrative)
+    sections = await semantic_search(db, narrative)
+    lookup = await lookup_sections(db, narrative, date.today(), identification=identification)
+    sections = merge_lookup(lookup.sections, sections)
+    gate = await decide_gate(narrative, sections)
+    if gate.abstained and lookup.error and not any(s.signal == CIVIL_SCOPE for s in gate.fired):
+        raise LLMBusyError()
+    return ([] if gate.abstained else sections), gate
 
 
 @router.post("", response_model=ComplaintOut, status_code=status.HTTP_201_CREATED)
@@ -104,14 +118,10 @@ async def create_complaint(
         # by comparing retrieval with/without this field. Retrieval must run
         # on what happened, not on what the complainant is asking for.
         narrative = " ".join(filter(None, [payload.incident_description, payload.accused_details]))
-        civil_scope_mismatch = is_civil_scope_mismatch(narrative)
-        sections = await semantic_search(db, narrative) if narrative.strip() else []
-        # Options E and B (docs/evaluation.md, 2026-09-08) -- same two
-        # additional signals legal.py's abstention gate uses, mirrored
-        # here for the same grounding discipline.
-        if (is_abstention(sections) or civil_scope_mismatch
-                or has_ambiguous_top_hit(sections) or has_classifier_flag(sections)):
-            sections = []  # same rule as legal.py: no citations alongside weak/no evidence
+        sections: list[dict] = []
+        if narrative.strip():
+            sections, gate = await find_citations(db, narrative)
+            gate.log()
         c.retrieved_sections = sections
         c.applicable_sections = [f"{s['act']} {s['section']}" for s in sections]
 
