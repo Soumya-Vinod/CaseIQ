@@ -207,7 +207,7 @@ Severity: **P0** breaks core function, **P1** serious, **P2** should fix, **P3**
 | SEC-03 | P1 | `app/api/v1/auth.py` `login` | No login-specific rate limit | 25 wrong passwords, all 401, none blocked | Password guessing, worse with SEC-01 | 5 per minute per IP and per account | S | Fix |
 | SEC-04 | P1 | `requirements.txt` | Known-vulnerable packages | pip-audit: starlette 0.41.3, pyjwt 2.10.1, python-multipart 0.0.20, anyio 4.7.0, pillow 12.3.0, pdfminer-six 20231228 | Several sit on the request path | Upgrade FastAPI/Starlette together, then the rest | M | Fix |
 | SEC-05 | P1 | `app/api/v1/legal.py:365` (evasion path) | Raw query text is stored in the audit log | Code read; `LegalQuery` is redacted, the audit row is not | Breaks the privacy promise | Store the redacted text | S | Fix |
-| SEC-06 | P1 | `app/core/sentry.py` | Error reports can contain the user's question | Local test: a database error event contained the query text | Sends legal questions to a third party | `include_local_variables=False` and a `before_send` scrubber | S | Fix |
+| SEC-06 | P1 | `app/core/sentry.py` | Error reports can contain the user's question | Local tests: the query text appeared in database error messages, request bodies and local variables, and download tokens in the query string | Sends legal questions to a third party | Turn off local variables and request bodies, and use a `before_send` scrubber for query strings and database or Groq messages (PR 1) | S | Fix |
 | SEC-07 | P2 | `app/middleware/request_context.py` | The audit log hashes the proxy's IP | Uses `request.client.host`, not `client_ip` | Abuse cannot be traced | Share one helper with SEC-01 | S | Fix |
 | SEC-08 | P3 | `app/main.py` | `/health` publishes environment, origins and key count; docs are configured as public | Seen on production `/health` | Small information leak | Reduce to `status`, commit, gate mode and model (OPS-01). **Keep the exact text `"status":"ok"`**, because the uptime monitor checks for it; pin it with a test. | S | Fix |
 | SEC-09 | P2 | Render `ALLOWED_ORIGINS` setting; `app/core/config.py:72` | Production accepts browser requests from local development origins | Production `/health` lists `http://localhost:5173` and `http://localhost:3000` beside the live site | Any page served on those ports on a user's machine can call the API with credentials allowed | Production must allow only `https://caseiq-web.vercel.app`. Change the Render setting, and reject localhost origins at startup when `ENV=production`. | S | Fix |
@@ -233,6 +233,7 @@ Severity: **P0** breaks core function, **P1** serious, **P2** should fix, **P3**
 | FE-09 | P3 | `App.tsx` | No URLs for pages | Tabs are React state | Back button and links do not work | Add a small router | M | Fix |
 | FE-10 | P3 | build output | One 493 kB bundle (150 kB gzip) including Leaflet for one tab | `npm run build` | Slower on mobile | Lazy-load the stations page | S | Fix |
 | FE-11 | P3 | `api/client.ts` | Falls back to `127.0.0.1:8000` if the variable is missing | Code read | A bad build fails confusingly | Fail the build instead | S | Fix |
+| FE-12 | P2 | `caseiq-web/src/pages/` | No page lists a user's past complaints | `GET /complaints/history` exists, but no page calls it, and it returns no download links | The PDF cannot be downloaded from the website once the one-hour link expires, even by its logged-in owner | Add a page listing past complaints, and have the history endpoint return fresh links | M | Fix |
 
 The TypeScript build passes and lint gives 6 warnings. `npm audit` found no production vulnerabilities and 5 in dev tools. The 360px layout was **not** re-tested in a browser.
 
@@ -315,9 +316,9 @@ The chatbot comes first (PRs 1 to 9b), then everything else.
 | 12 | `chore/dependency-upgrades` | 1 |
 | 13 | `ci/eval-production-path` | 1 |
 | 14 | `fix/corpus-dates-and-schedules` | 1–2 |
-| 15 | `fix/web-accessibility` | 1.5–2.5 |
+| 15 | `fix/web-accessibility` | 2–3 |
 | 16 | `docs/refresh-claims` | 0.5–1 |
-| | **Total** | **20–31.5** (chatbot part, PRs 1 to 9b: 13.5–21) |
+| | **Total** | **20.5–32** (chatbot part, PRs 1 to 9b: 13.5–21) |
 
 **About the estimates:** they are rough, and cover building, testing and the owner's review. Most of the time is review, hand checks and evaluation runs held back by the free Groq quota. They do not include writing the held-out questions, or waiting for them.
 
@@ -337,12 +338,15 @@ The chatbot comes first (PRs 1 to 9b), then everything else.
 
 **Effort:** 0.5–1 working days
 
-**Goal:** COMP-02, COMP-03, and their parts of TEST-01.
+**Goal:** COMP-02, COMP-03, their parts of TEST-01, and SEC-06, because this PR puts a token in the download address.
 
-**Acceptance:** a request with only the ID gets 404, whether logged out or logged in as someone else. The owner's token works. The link returned at creation works for logged-in and anonymous users without a web change, and an expired or altered link gets 404. A complaint reloaded from the database still downloads after its PDF file is deleted. `probe_api.py` reports COMP-02 and COMP-03 as FIXED.
+**Acceptance:** a request with only the ID gets 404, whether logged out or logged in as someone else. The owner's token works. The link returned at creation works for logged-in and anonymous users without a web change, and an expired or altered link gets 404. A complaint reloaded from the database still downloads after its PDF file is deleted. The token appears in neither error reports nor the server log. The page says how long the link lasts. `probe_api.py` reports COMP-02, COMP-03 and SEC-06 as FIXED.
 
 - `fix(api): regenerate complaint pdf from stored type` (COMP-02, TEST-01)
 - `fix(api): require owner or signed link for complaint downloads` (COMP-03, TEST-01)
+- `fix(ops): keep query strings and local variables out of error reports` (SEC-06)
+- `fix(ops): stop logging full urls with tokens` (COMP-03)
+- `fix(web): tell users the download link lasts one hour` (COMP-03)
 
 ### PR 2: `fix/groq-overload`
 
@@ -608,7 +612,7 @@ An IPC or CrPC marker passes if the section appears **either as a cited section 
 
 **Effort:** 1–2 working days
 
-**Goal:** SEC-01 to SEC-03, SEC-05 to SEC-07, SEC-09, API-01 to API-03, API-06, TEST-03.
+**Goal:** SEC-01 to SEC-03, SEC-05, SEC-07, SEC-09, API-01 to API-03, API-06, TEST-03.
 
 **Before merging:** remove the localhost entries from `ALLOWED_ORIGINS` in Render. Otherwise the new startup check will stop the deploy.
 
@@ -618,7 +622,6 @@ An IPC or CrPC marker passes if the section appears **either as a cited section 
 - `fix(api): revoke tokens on password change` (SEC-02)
 - `fix(api): rate limit login attempts` (SEC-03)
 - `fix(api): redact queries in audit logs` (SEC-05)
-- `fix(ops): scrub queries from error reports` (SEC-06)
 - `fix(api): hash the real client ip in audit logs` (SEC-07)
 - `fix(ops): reject localhost origins in production` (SEC-09)
 - `fix(api): return 422 for invalid query inputs` (API-01)
@@ -677,11 +680,11 @@ An IPC or CrPC marker passes if the section appears **either as a cited section 
 
 **Title:** `fix(web): improve loading states and accessibility`
 
-**Effort:** 1.5–2.5 working days
+**Effort:** 2–3 working days
 
-**Goal:** FE-03 to FE-11, TEST-04.
+**Goal:** FE-03 to FE-12, TEST-04.
 
-**Acceptance:** AA contrast everywhere, loading and errors are announced, and a slow-start message appears after 5 s.
+**Acceptance:** AA contrast everywhere, loading and errors are announced, and a slow-start message appears after 5 s. A logged-in user can find an old complaint and download it after the first link has expired.
 
 - `fix(web): explain slow starts` (FE-03)
 - `fix(web): separate cited and retrieved sections` (FE-04)
@@ -692,6 +695,8 @@ An IPC or CrPC marker passes if the section appears **either as a cited section 
 - `feat(web): add page urls` (FE-09)
 - `perf(web): load the stations page on demand` (FE-10)
 - `fix(web): fail the build without an api url` (FE-11)
+- `feat(api): return download links in complaint history` (FE-12)
+- `feat(web): list past complaints` (FE-12)
 - `test(web): add card and query flow tests` (TEST-04)
 
 ### PR 16: `docs/refresh-claims`
