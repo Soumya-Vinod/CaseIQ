@@ -1,0 +1,113 @@
+// Checks the Ask page against a fake API: error messages, keeping the question,
+// Retry, the optional incident date and the old-law labels. Needs no backend.
+//
+//   npm run dev                         (in another window)
+//   node scripts/test-query-page.mjs [url] [screenshot folder]
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+
+const url = process.argv[2] ?? "http://localhost:5173";
+const shots = process.argv[3];
+const QUESTION = "Someone broke into my house last week";
+const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" };
+
+const section = (act, number) => ({
+  act, section: number, title: "Title", snippet: "Text of the section.", similarity: 0.6,
+  valid_from: "1860-01-01", version_no: 1, recently_amended: false, judicial_status: null,
+});
+const ANSWER = {
+  query_id: "1", original_query: QUESTION, conversational_summary: "This is the answer.",
+  structured_data: {
+    laws_applicable: [{ act: "IPC 1860", section: "445" }, { act: "CrPC 1973", section: "154" },
+      { act: "BNS 2023", section: "331" }],
+    punishments: [{ act: "IPC 1860", section: "453", offence: "House-breaking", fine: "Yes" }],
+  },
+  confidence_score: 0.6, language: "en", related_questions: [], is_followup: false,
+  legal_sections: [section("IPC", "445"), section("CrPC", "154"), section("BNSS", "173")],
+  abstained: false, abstention_signals: [], offer_incident_date: true, safety_response: null,
+  as_of: "2026-01-01", helplines: [], citations_grounded: true, sections_carried_forward: false,
+  processing_time_ms: 1,
+};
+const error = (code, message) => ({ error: { code, message } });
+
+const browser = await chromium.launch();
+
+async function askPage(replies) {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const requests = [];
+  await page.route("**/api/v1/legal/query", async (route) => {
+    if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers: CORS });
+    requests.push(route.request().postDataJSON());
+    const [status, json] = replies.shift();
+    if (status === 0) return route.abort();
+    return route.fulfill({ status, json, headers: CORS });
+  });
+  await page.goto(url, { waitUntil: "load" });
+  await page.fill("textarea", QUESTION);
+  await page.getByRole("button", { name: "Ask", exact: true }).click();
+  return { page, requests, box: page.locator("textarea") };
+}
+
+const BUSY = "CaseIQ is busy, please try again in a minute.";
+const failures = [
+  [503, error("llm_temporarily_unavailable", BUSY), "No answer yet", BUSY, true],
+  [429, error("rate_limited", "Too many requests (40 per 1 hour)"), "You've reached the question limit",
+    "Too many requests (40 per 1 hour)", true],
+  [403, error("query_blocked", "This query was flagged."), "CaseIQ can't help with this question",
+    "This query was flagged.", false],
+  [500, error("internal_error", "Something went wrong."), "Something went wrong", "Something went wrong.", true],
+  [0, null, "Could not reach the server", "Check your connection", true],
+];
+for (const [status, body, title, message, canRetry] of failures) {
+  const { page, requests, box } = await askPage([[status, body], [200, ANSWER]]);
+  const alert = page.getByRole("alert");
+  await alert.waitFor();
+  const text = await alert.innerText();
+  assert.ok(text.includes(title) && text.includes(message), `${status}: ${text}`);
+  assert.equal(await box.inputValue(), QUESTION, `${status}: question lost`);
+  const retry = page.getByRole("button", { name: "Retry" });
+  assert.equal(await retry.count(), canRetry ? 1 : 0, `${status}: Retry button`);
+  if (shots) await page.screenshot({ path: `${shots}/error-${status}.png` });
+  if (canRetry) {
+    await retry.click();
+    await page.getByText("This is the answer.").waitFor();
+    assert.equal(requests[1].query, QUESTION);
+    assert.equal(await box.inputValue(), "", `${status}: box not cleared after success`);
+    assert.equal(await alert.count(), 0);
+  }
+  await page.close();
+}
+
+// A question from an example button is kept too.
+{
+  const { page, box } = await askPage([[200, ANSWER], [503, error("x", BUSY)]]);
+  await page.getByText("This is the answer.").waitFor();
+  await page.getByRole("button", { name: "New conversation" }).click();
+  await page.getByRole("button", { name: "What is the punishment for murder?" }).click();
+  await page.getByRole("alert").waitFor();
+  assert.equal(await box.inputValue(), "What is the punishment for murder?");
+  await page.close();
+}
+
+// The answer comes first, with old-law labels; the date is an optional extra.
+{
+  const dated = { ...ANSWER, conversational_summary: "Dated answer.", offer_incident_date: false };
+  const { page, requests } = await askPage([[200, ANSWER], [503, error("x", BUSY)], [200, dated]]);
+  await page.getByText("This is the answer.").waitFor();
+  assert.ok(await page.locator("textarea").isEnabled());
+  const count = (text) => page.getByText(text).count();
+  assert.equal(await count("Replaced by BNS from 1 July 2024"), 3, "IPC law, punishment and source");
+  assert.equal(await count("Replaced by BNSS from 1 July 2024"), 2, "CrPC law and source");
+  if (shots) await page.screenshot({ path: `${shots}/answer.png`, fullPage: true });
+
+  await page.locator("input[type=date]").fill("2024-01-01");
+  await page.getByRole("button", { name: "Check with this date" }).click();
+  await page.getByRole("button", { name: "Retry" }).click();
+  await page.getByText("Dated answer.").waitFor();
+  assert.deepEqual(requests.map((r) => r.incident_date), [null, "2024-01-01", "2024-01-01"]);
+  assert.equal(await count("This is the answer."), 0, "the dated answer replaces the first one");
+  await page.close();
+}
+
+await browser.close();
+console.log("Ask page: all checks passed");
