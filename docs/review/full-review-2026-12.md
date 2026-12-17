@@ -332,9 +332,9 @@ Commit scopes: `api`, `web`, `corpus`, `eval`, `ci`, `ops`.
 
 **Goal:** EVAL-02, EVAL-05, and a baseline for the LLM gate.
 
-**Held-out set:** the PR adds an empty, documented slot at `docs/held_out_set.json`, next to the golden set. The owner supplies the questions, including first-person out-of-scope ones. They are never used for training, prompt examples or tuning.
+**Held-out set:** the PR adds an empty, documented slot at `docs/held_out_set.json`, next to the golden set. The owner supplies the questions, including first-person out-of-scope ones. Each question is labelled in scope, out of scope or borderline by the data lead, and first-person questions are marked. They are never used for training, prompt examples or tuning.
 
-**Acceptance:** the report shows answer rate, false-refusal rate and out-of-scope refusal rate for each set. An LLM failure is counted separately, never as a refusal. All 89 golden questions have been run through the LLM gate and the results recorded, good or bad.
+**Acceptance:** the report shows answer rate, false-refusal rate and out-of-scope refusal rate for each set. It gives first-person out-of-scope questions and borderline questions their own figures, leaves borderline questions out of the rates, and lists every wrongly answered out-of-scope question. An LLM failure is counted separately, never as a refusal. All 89 golden questions have been run through the LLM gate and the results recorded, good or bad.
 
 **Budget:** at two calls per question and about 1,100 tokens per call, the golden run needs roughly 200,000 tokens. That is an estimate. Cache replies, stop at the first 429, and spread the run over several days if needed.
 
@@ -364,7 +364,20 @@ Commit scopes: `api`, `web`, `corpus`, `eval`, `ci`, `ops`.
 
 **Precondition:** PR 3 is merged and the owner has supplied the held-out set.
 
-**Acceptance, on the held-out set:** at least 90% of in-scope questions answered, and at least 90% of out-of-scope questions refused, with first-person out-of-scope questions reported separately. These targets are proposed; agree them before the first run. The 29 paraphrases are a development check only and do not count towards acceptance. `/health` shows the gate mode and model.
+**Acceptance targets** (fixed on 2026-12-17, before the first held-out run):
+
+| Set | Target |
+|---|---|
+| Held-out, in scope | at least 90% answered |
+| Held-out, out of scope | at least 95% refused |
+| Golden, in scope (no regression) | at least 43 of 44 answered |
+| Golden, out of scope (no regression) | at least 42 of 45 refused |
+
+- First-person out-of-scope questions are also reported as a separate figure.
+- Every wrongly answered out-of-scope question is listed in full, for the owner to review by hand.
+- Questions the data lead marks "borderline" are reported but not counted in any target.
+- The 29 paraphrases are a development check only and do not count towards acceptance.
+- `/health` shows the gate mode and model.
 
 **If it fails:** adjust the judge prompt using the golden set and the paraphrases, then re-run. Do not delete the classifier until it passes.
 
