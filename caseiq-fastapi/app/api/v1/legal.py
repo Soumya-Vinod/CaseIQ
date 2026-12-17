@@ -25,7 +25,7 @@ from app.services.citation_verification import (
     scan_free_text_for_citations,
     verify_citations,
 )
-from app.services.answer_gate import CIVIL_SCOPE, GateDecision, decide as decide_gate
+from app.services.answer_gate import CIVIL_SCOPE, decide as decide_gate
 from app.services.directive_language import (
     detect_directive_language,
     record_stats as record_directive_language_stats,
@@ -405,18 +405,16 @@ async def process_query(
     # accept this as a parameter.
     new_topic = llm_service.is_new_topic(payload.query, history)
 
-    # Readiness E12, behind SECTION_LOOKUP_ENABLED: sections the model names for
+    # Readiness E12: sections the model names for
     # this question, fetched exactly and PREPENDED to the hybrid results -- never
     # fused into RRF. The relevance gate below still judges the combined list.
     # The model call starts first so it overlaps hybrid retrieval.
-    identification = start_identification(payload.query) if settings.SECTION_LOOKUP_ENABLED else None
+    identification = start_identification(payload.query)
     sections = await semantic_search(
         db, payload.query, as_of=as_of, incident_date=payload.incident_date
     )
-    lookup = None
-    if identification is not None:
-        lookup = await lookup_sections(db, payload.query, as_of, payload.incident_date, identification)
-        sections = merge_lookup(lookup.sections, sections)
+    lookup = await lookup_sections(db, payload.query, as_of, payload.incident_date, identification)
+    sections = merge_lookup(lookup.sections, sections)
     sims = [s["similarity"] for s in sections if s["similarity"] is not None]
     retrieval_strength = max(sims) if sims else 0.0
     # Two independent, both-imperfect signals, OR'd together: similarity alone
@@ -538,14 +536,11 @@ async def process_query(
     # signals, same thresholds, now each carrying the value it read so a refusal
     # can say which one fired. settings.RELEVANCE_GATE_ENABLED swaps in the
     # LLM-verdict gate instead; see that module.
-    if touches_violence_or_harm(payload.query):
-        gate = GateDecision(abstained=False, gate="violence_bypass")
-    else:
-        gate = await decide_gate(payload.query, sections)
+    gate = await decide_gate(payload.query, sections)
     abstained = gate.abstained
     # A failed lookup may be why the right section is missing, so "the sections
     # don't answer this" can't be trusted. A civil matter is refused either way.
-    if (abstained and lookup is not None and lookup.error
+    if (abstained and lookup.error
             and not any(sig.signal == CIVIL_SCOPE for sig in gate.fired)):
         logger.warning("refusal_withheld_lookup_failed", error=lookup.error)
         raise LLMBusyError()
@@ -566,8 +561,7 @@ async def process_query(
     db.add(q)
     await db.flush()
     gate.log(q.id)
-    if lookup is not None:
-        lookup.log(q.id)
+    lookup.log(q.id)
 
     if abstained:
         # Short-circuit BEFORE the LLM call -- letting it free-associate over

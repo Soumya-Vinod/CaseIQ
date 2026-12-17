@@ -16,6 +16,7 @@ genuinely doesn't on the second, the same way it would in production.
 from __future__ import annotations
 
 import json
+import re
 from datetime import date
 
 import pytest
@@ -75,6 +76,14 @@ async def _seed_defamation_section(db):
 
 async def _client(schema_ready, monkeypatch):
     async def _fake_call(messages, *, temperature=None, max_tokens=None, **_options):
+        rules = messages[0]["content"]
+        if rules.startswith("You map a person's question"):
+            return json.dumps({"sections": []})
+        if rules.startswith("You decide whether CaseIQ"):
+            seen = re.findall(r"IPC (?:379|499)", rules)
+            answerable = bool(seen)
+            return json.dumps({"asks_for": "x", "answerable": answerable,
+                               "sections": seen if answerable else [], "missing": ""})
         return json.dumps({
             "conversational_summary": "Test answer.",
             "structured_data": {"laws_applicable": [{"act": "IPC 1860", "section": "499"}]},

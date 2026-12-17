@@ -8,16 +8,15 @@ found all five traced refusals fired on the domain classifier alone, a number
 the UI never showed. Each signal here carries its own value and threshold so
 the response can say which one fired and why.
 
-Two gates:
-  - `classifier_gate` (default): the existing four-signal OR, unchanged in
-    behaviour -- same functions, same thresholds.
-  - `relevance_gate` (settings.RELEVANCE_GATE_ENABLED, default off): a hard
-    similarity floor as a gibberish short-circuit, the civil-phrase check,
-    then an LLM verdict: name what the person asks for, then whether the
-    retrieved sections provide it (app.services.llm._ANSWERABILITY_PROMPT).
-    The classifier and top-hit margin are computed and logged, never vetoes.
+`decide` is the only gate the app uses, for questions and complaints alike:
+text about violence or self-harm always passes, then `relevance_gate` applies a
+hard similarity floor as a gibberish short-circuit, the civil-phrase check, and
+an LLM verdict: name what the person asks for, then whether the retrieved
+sections provide it (app.services.llm._ANSWERABILITY_PROMPT). The classifier and
+top-hit margin are computed and logged, never vetoes.
 
-Both leave touches_violence_or_harm's bypass to the caller, as before.
+`classifier_gate`, the older four-signal OR, is kept for the evaluation scripts
+that compare against it. Nothing in the app calls it.
 """
 from __future__ import annotations
 
@@ -30,7 +29,7 @@ from app.services.domain_classifier import DOMAIN_GATE_THRESHOLD
 from app.services.llm import llm_service
 from app.services.retrieval import (
     AMBIGUOUS_TOP_HIT_MARGIN, has_ambiguous_top_hit, has_classifier_flag, is_abstention,
-    is_civil_scope_mismatch,
+    is_civil_scope_mismatch, touches_violence_or_harm,
 )
 
 LOW_SIMILARITY = "low_similarity"
@@ -168,6 +167,8 @@ async def relevance_gate(query: str, sections: list[dict]) -> GateDecision:
 
 
 async def decide(query: str, sections: list[dict]) -> GateDecision:
-    if settings.RELEVANCE_GATE_ENABLED:
-        return await relevance_gate(query, sections)
-    return classifier_gate(query, sections)
+    """The one answer/refuse decision, for questions and complaints alike. Text
+    about violence or self-harm is never refused here; see touches_violence_or_harm."""
+    if touches_violence_or_harm(query):
+        return GateDecision(abstained=False, gate="violence_bypass")
+    return await relevance_gate(query, sections)

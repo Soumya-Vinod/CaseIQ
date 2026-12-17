@@ -4,10 +4,10 @@ Nothing is reimplemented -- every verdict comes from the imported function the
 route itself uses. Mirrors a FIRST turn: no history, so no carry-forward.
 
 Both gate configurations are traced from one run:
-  default_*  flags off, what the code, CI and the nightly eval run:
+  default_*  the old classifier gate, which the nightly eval still scores:
              app.services.answer_gate.classifier_gate
-  llm_*      RELEVANCE_GATE_ENABLED + SECTION_LOOKUP_ENABLED, what production
-             was found running on 2026-12-17 (--llm). Two Groq calls per
+  llm_*      section lookup and relevance gate, what production
+             runs (--llm). Two Groq calls per
              query. Replies are cached on disk and calls are throttled, see
              scripts/groq_budget.py. Unmade calls are recorded as "not_run", never as refusals.
 
@@ -161,7 +161,7 @@ def summarise(rows: list[dict], out) -> None:
         print(f"  {label:58} {n}/{len(subset)}" + (f" ({n / len(subset):.0%})" if subset else ""), file=out)
 
     undisputed = [r for r in rows if r["tag"] != "disputed"]
-    print("CODE-DEFAULT CONFIG (classifier gate, flags off)", file=out)
+    print("OLD CONFIG (classifier gate, no section lookup)", file=out)
     for name in ("golden_in", "paraphrase", "short"):
         sub = [r for r in undisputed if r["set"] == name]
         rate(f"{name}: answered", sub, lambda r: r["default_outcome"] == "answered")

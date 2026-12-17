@@ -159,7 +159,7 @@ field rather than fill it from general expectation."""
 # app.services.timeline_verification afterward; this prompt's own "RULES"
 # section is what keeps the REJECTION rate low, not what makes rejection
 # safe to skip.
-# docs/retrieval-fix-brief.md step 3, behind settings.RELEVANCE_GATE_ENABLED:
+# docs/retrieval-fix-brief.md step 3:
 # the answer/refuse decision asked of the model directly, instead of read off
 # a similarity score or a classifier trained on statutory-phrased questions.
 # app.services.answer_gate validates the output -- this only asks.

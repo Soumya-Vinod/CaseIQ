@@ -71,15 +71,10 @@ def test_merge_without_lookup_is_identity():
     assert merge([], retrieved) is retrieved
 
 
-@pytest.mark.parametrize("lookup, gate, ok", [
-    (False, False, True), (True, True, True), (True, False, False), (False, True, False)])
-def test_flags_go_on_together(lookup, gate, ok):
-    kwargs = dict(SECTION_LOOKUP_ENABLED=lookup, RELEVANCE_GATE_ENABLED=gate)
-    if ok:
-        Settings(**kwargs)
-    else:
-        with pytest.raises(ValueError, match="must be set together"):
-            Settings(**kwargs)
+def test_the_removed_gate_flags_are_ignored(monkeypatch):
+    # Set together or one at a time, so they can be removed after the deploy.
+    monkeypatch.setenv("RELEVANCE_GATE_ENABLED", "true")
+    Settings()
 
 
 from app.services.section_lookup import _snippet_for, title_matches  # noqa: E402

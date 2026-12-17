@@ -69,8 +69,6 @@ async def ask(db, model, monkeypatch):
         return [dict(SECTION)]
 
     monkeypatch.setattr(legal, "semantic_search", search)
-    monkeypatch.setattr(settings, "RELEVANCE_GATE_ENABLED", True)
-    monkeypatch.setattr(settings, "SECTION_LOOKUP_ENABLED", True)
     monkeypatch.setattr(settings, "DEMO_TRIM_MODE", True)  # no language or related-question calls
     monkeypatch.setattr(limiter, "enabled", False)
 

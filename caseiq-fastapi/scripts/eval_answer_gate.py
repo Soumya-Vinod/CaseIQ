@@ -1,4 +1,4 @@
-"""Answer/refuse decision with RELEVANCE_GATE_ENABLED off vs on, side by side
+"""Answer/refuse decision of the old classifier gate ("off") vs the relevance gate ("on"), side by side
 (docs/retrieval-fix-brief.md step 3). Read-only against the database; the "on"
 column makes one Groq call per query (app.services.llm.judge_answerability).
 

@@ -167,15 +167,8 @@ async def test_unusable_verdict_is_an_outage_not_a_refusal(verdict, reply):
             await relevance_gate(CRIMINAL_Q, [_sec(prob=prob)])
 
 
-async def test_decide_follows_the_flag(verdict, monkeypatch):
-    verdict(_reply())
-    sections = [_sec(prob=0.30)]
-    monkeypatch.setattr(settings, "RELEVANCE_GATE_ENABLED", False)
-    assert (await decide(CRIMINAL_Q, sections)).abstained
-    monkeypatch.setattr(settings, "RELEVANCE_GATE_ENABLED", True)
-    assert not (await decide(CRIMINAL_Q, sections)).abstained
-
-
-def test_flag_defaults_off():
-    from app.core.config import Settings
-    assert Settings.model_fields["RELEVANCE_GATE_ENABLED"].default is False
+async def test_decide_never_refuses_violence_and_asks_no_model(verdict):
+    calls = verdict(_reply(answerable=False, sections=()))
+    assert not (await decide("My husband beats me", [_sec(sim=0.10)])).abstained
+    assert calls == []
+    assert (await decide(CRIMINAL_Q, [_sec()])).abstained
