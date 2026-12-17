@@ -10,6 +10,7 @@ from app.core.config import settings
 from app.core.exceptions import NotFoundError
 from app.core.logging import logger
 from app.core.ratelimit import limiter
+from app.core.security import create_complaint_download_token, is_complaint_download_token
 from app.models.complaint import Complaint, ComplaintStatus
 from app.schemas.complaint import ComplaintIn, ComplaintOut
 from app.services.llm import llm_service
@@ -131,16 +132,21 @@ async def create_complaint(
         logger.exception("complaint_generation_failed", error=str(exc))
         raise
 
-    return _out(c, download_url=f"{settings.API_V1_PREFIX}/complaints/{c.id}/download" if c.pdf_path else None)
+    download_url = None
+    if c.pdf_path:
+        download_url = (f"{settings.API_V1_PREFIX}/complaints/{c.id}/download"
+                        f"?token={create_complaint_download_token(c.id)}")
+    return _out(c, download_url=download_url)
 
 
 @router.get("/{complaint_id}/download")
-async def download(complaint_id: UUID, db: DB, user: OptionalUser):
-    stmt = select(Complaint).where(Complaint.id == complaint_id)
-    if user:
-        stmt = stmt.where(Complaint.user_id == user.id)
-    c = await db.scalar(stmt)
-    if not c:
+async def download(complaint_id: UUID, db: DB, user: OptionalUser, token: str = ""):
+    # Needs the owner's login or the signed link returned at creation. The web
+    # page opens that link in a new tab, which sends no login header. Every
+    # refusal is a 404, so an ID alone does not reveal that a complaint exists.
+    c = await db.get(Complaint, complaint_id)
+    is_owner = c is not None and user is not None and c.user_id == user.id
+    if c is None or not (is_owner or is_complaint_download_token(token, complaint_id)):
         raise NotFoundError("Complaint not found.")
     if not c.pdf_path or not (MEDIA_ROOT / c.pdf_path).exists():
         # Render's disk is ephemeral (docs/deployment.md) -- a container
