@@ -74,7 +74,7 @@ async def _seed_defamation_section(db):
 
 
 async def _client(schema_ready, monkeypatch):
-    async def _fake_call(messages, *, temperature=None, max_tokens=None, extra_body=None):
+    async def _fake_call(messages, *, temperature=None, max_tokens=None, **_options):
         return json.dumps({
             "conversational_summary": "Test answer.",
             "structured_data": {"laws_applicable": [{"act": "IPC 1860", "section": "499"}]},

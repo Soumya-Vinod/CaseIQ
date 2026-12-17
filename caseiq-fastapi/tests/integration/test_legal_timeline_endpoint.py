@@ -81,11 +81,11 @@ async def _truncate_all(engine) -> None:
 
 class TestGenerateTimelineEndpoint:
     async def test_grounded_stage_reaches_the_response(self, _schema_ready, monkeypatch):
-        async def fake_call(messages, *, temperature=None, max_tokens=None, extra_body=None):
-            return json.dumps([{
+        async def fake_call(messages, *, temperature=None, max_tokens=None, **_options):
+            return json.dumps({"stages": [{
                 "stage": "Production before Magistrate", "description": "Police must present you.",
                 "act": "BNSS 2023", "section": "58", "time_limit_claim": "within 24 hours",
-            }])
+            }]})
 
         async def seed(db):
             bnss = await _make_act(db, "BNSS", commenced_on=date(2024, 7, 1))
@@ -121,11 +121,11 @@ class TestGenerateTimelineEndpoint:
         # BNSS 58's real limit is 24 hours; the model claims 72 -- must be
         # dropped by verification before the HTTP response is built, not
         # just internally counted.
-        async def fake_call(messages, *, temperature=None, max_tokens=None, extra_body=None):
-            return json.dumps([{
+        async def fake_call(messages, *, temperature=None, max_tokens=None, **_options):
+            return json.dumps({"stages": [{
                 "stage": "Production before Magistrate", "description": "Police must present you.",
                 "act": "BNSS 2023", "section": "58", "time_limit_claim": "within 72 hours",
-            }])
+            }]})
 
         engine, client = await _client(_schema_ready, monkeypatch, fake_call=fake_call)
         session_factory = async_sessionmaker(engine, expire_on_commit=False, class_=AsyncSession)
@@ -154,9 +154,9 @@ class TestGenerateTimelineEndpoint:
     async def test_no_dated_sections_abstains_without_calling_the_llm(self, _schema_ready, monkeypatch):
         called = {"count": 0}
 
-        async def fake_call(messages, *, temperature=None, max_tokens=None, extra_body=None):
+        async def fake_call(messages, *, temperature=None, max_tokens=None, **_options):
             called["count"] += 1
-            return json.dumps([])
+            return json.dumps({"stages": []})
 
         engine, client = await _client(_schema_ready, monkeypatch, fake_call=fake_call)
         session_factory = async_sessionmaker(engine, expire_on_commit=False, class_=AsyncSession)

@@ -43,7 +43,7 @@ pytestmark = pytest.mark.integration
 
 
 async def _client(schema_ready, monkeypatch, *, call_log: list[str]):
-    async def _fake_call(messages, *, temperature=None, max_tokens=None, extra_body=None):
+    async def _fake_call(messages, *, temperature=None, max_tokens=None, **_options):
         # Tags which kind of call this was by a cheap prompt-content sniff --
         # good enough to count "did detect_language run", not meant as a
         # general-purpose call classifier.

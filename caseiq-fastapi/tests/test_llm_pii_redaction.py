@@ -17,7 +17,7 @@ async def test_process_query_redacts_before_egress(monkeypatch):
     svc = LLMService()
     sent_messages = []
 
-    async def fake_call(messages, *, temperature=None, max_tokens=3000):
+    async def fake_call(messages, *, temperature=None, max_tokens=3000, **_options):
         sent_messages.extend(messages)
         return json.dumps({
             "conversational_summary": "Contact [PHONE_1] for next steps.",
@@ -50,7 +50,7 @@ async def test_process_query_returns_redacted_result_and_a_separate_restore_map(
     """
     svc = LLMService()
 
-    async def fake_call(messages, *, temperature=None, max_tokens=3000):
+    async def fake_call(messages, *, temperature=None, max_tokens=3000, **_options):
         return json.dumps({
             "conversational_summary": "Contact [PHONE_1] for next steps.",
             "structured_data": {"laws_applicable": [], "your_rights": [{"explanation": "Call [PHONE_1]."}]},
@@ -82,7 +82,7 @@ async def test_process_query_returns_redacted_result_and_a_separate_restore_map(
 async def test_process_query_redaction_map_is_empty_when_nothing_redacted(monkeypatch):
     svc = LLMService()
 
-    async def fake_call(messages, *, temperature=None, max_tokens=3000):
+    async def fake_call(messages, *, temperature=None, max_tokens=3000, **_options):
         return json.dumps({"conversational_summary": "ok", "structured_data": {}})
 
     monkeypatch.setattr(svc, "_call", fake_call)
@@ -99,7 +99,7 @@ async def test_process_query_with_no_pii_sends_query_unchanged(monkeypatch):
     svc = LLMService()
     sent_messages = []
 
-    async def fake_call(messages, *, temperature=None, max_tokens=3000):
+    async def fake_call(messages, *, temperature=None, max_tokens=3000, **_options):
         sent_messages.extend(messages)
         return json.dumps({"conversational_summary": "ok", "structured_data": {}})
 
@@ -119,7 +119,7 @@ async def test_process_query_redacts_conversation_history_too(monkeypatch):
     svc = LLMService()
     sent_messages = []
 
-    async def fake_call(messages, *, temperature=None, max_tokens=3000):
+    async def fake_call(messages, *, temperature=None, max_tokens=3000, **_options):
         sent_messages.extend(messages)
         return json.dumps({"conversational_summary": "ok", "structured_data": {}})
 
@@ -145,7 +145,7 @@ async def test_generate_complaint_draft_redacts_known_fields_and_restores(monkey
     svc = LLMService()
     sent_prompts = []
 
-    async def fake_call(messages, *, temperature=None, max_tokens=3000):
+    async def fake_call(messages, *, temperature=None, max_tokens=3000, **_options):
         sent_prompts.append(messages[0]["content"])
         return "I, [NAME_1], residing at [ADDRESS_1], report the following incident."
 
@@ -176,7 +176,7 @@ async def test_generate_complaint_draft_redacts_known_fields_and_restores(monkey
 async def test_generate_complaint_draft_with_no_pii_is_unchanged(monkeypatch):
     svc = LLMService()
 
-    async def fake_call(messages, *, temperature=None, max_tokens=3000):
+    async def fake_call(messages, *, temperature=None, max_tokens=3000, **_options):
         return "A plain draft with no personal details echoed."
 
     monkeypatch.setattr(svc, "_call", fake_call)

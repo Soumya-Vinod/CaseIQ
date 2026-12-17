@@ -93,9 +93,10 @@ class PacedCache:
 
             k.client.chat.completions.create = recorded
 
-    async def __call__(self, messages, *, temperature=None, max_tokens=3000, extra_body=None):
+    async def __call__(self, messages, *, temperature=None, max_tokens=3000, extra_body=None,
+                       json_mode=False):
         key = hashlib.sha256(json.dumps(
-            [settings.GROQ_MODEL, messages, temperature, max_tokens, extra_body]).encode()).hexdigest()
+            [settings.GROQ_MODEL, messages, temperature, max_tokens, extra_body, json_mode]).encode()).hexdigest()
         if key in self.data:
             self.last_raw = self.data[key]
             return self.last_raw
@@ -113,7 +114,7 @@ class PacedCache:
         self.calls += 1
         try:
             out = await self._real(messages, temperature=temperature, max_tokens=max_tokens,
-                                   extra_body=extra_body)
+                                   extra_body=extra_body, json_mode=json_mode)
         finally:
             # _call fails over to the next key on a 429, so the exception alone
             # can't show one happened: a key on cooldown can.
