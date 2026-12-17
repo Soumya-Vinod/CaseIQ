@@ -36,6 +36,7 @@ from urllib.parse import urlsplit
 from sqlalchemy import text
 
 from app.core.config import settings
+from app.core.exceptions import LLMBusyError
 from app.db.base import SessionLocal, engine
 from app.services import retrieval as R
 from app.services.answer_gate import classifier_gate, relevance_gate
@@ -81,8 +82,6 @@ class PacedCache:
         self.usage: list[dict] = []
         self._real = llm_service._call
         for k in llm_service._groq_keys:
-            # The SDK default (2 retries, sleeping out retry-after) would hide a 429.
-            k.client = k.client.with_options(max_retries=0)
             create = k.client.chat.completions.create
 
             async def recorded(*a, _create=create, **kw):
@@ -207,13 +206,15 @@ async def trace_flagged(db, item: dict, row: dict, llm: PacedCache) -> None:
         row["llm_gate"], row["llm_outcome"] = "violence_bypass", "answered"
         return
     llm.last_raw = ""
-    d = await relevance_gate(q, merged)
+    try:
+        d = await relevance_gate(q, merged)
+    except LLMBusyError:
+        row["llm_gate"] = "relevance_unavailable"
+        row["llm_outcome"] = "not_run" if llm.stopped else "unavailable"
+        return
     row["verdict_raw"] = llm.last_raw
     row["llm_gate"] = d.gate + ("" if not d.fired else ":" + "+".join(s.signal for s in d.fired))
-    if d.gate == "relevance_unavailable":
-        row["llm_outcome"] = "not_run" if llm.stopped else "unavailable"
-    else:
-        row["llm_outcome"] = "abstained" if d.abstained else "answered"
+    row["llm_outcome"] = "abstained" if d.abstained else "answered"
 
 
 def summarise(rows: list[dict], out) -> None:

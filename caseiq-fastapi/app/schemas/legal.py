@@ -126,7 +126,7 @@ class HelplineOut(BaseModel):
 class AbstentionSignalOut(BaseModel):
     """One signal that caused a refusal (app.services.answer_gate.GateSignal).
     `signal` is one of low_similarity, civil_scope, ambiguous_top_hit,
-    domain_classifier, similarity_floor, relevance_verdict, relevance_unavailable. `value`/`threshold`
+    domain_classifier, similarity_floor, relevance_verdict. `value`/`threshold`
     are what it compared (null where it compares no number); `detail` carries
     the verdict or a note."""
     signal: str

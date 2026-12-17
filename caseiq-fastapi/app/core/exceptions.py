@@ -35,6 +35,17 @@ class PermissionError_(AppError):
     code = "forbidden"
 
 
+class LLMBusyError(AppError):
+    """The language model gave no usable reply. Always a 503, never a refusal:
+    the question may be fine, so the person should be told to try again."""
+
+    status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+    code = "llm_temporarily_unavailable"
+
+    def __init__(self) -> None:
+        super().__init__("CaseIQ is busy, please try again in a minute.")
+
+
 class BlockedQueryError(AppError):
     status_code = status.HTTP_403_FORBIDDEN
     code = "query_blocked"

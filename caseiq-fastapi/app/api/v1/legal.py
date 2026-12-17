@@ -10,7 +10,7 @@ from uuid import UUID
 from app.api.deps import DB, OptionalUser, client_ip
 from app.api.v1.conversations import _session_owner
 from app.core.config import settings
-from app.core.exceptions import BlockedQueryError
+from app.core.exceptions import BlockedQueryError, LLMBusyError
 from app.core.ratelimit import limiter
 from app.core.logging import logger
 from app.core.security import hash_ip
@@ -584,6 +584,12 @@ async def process_query(
     else:
         gate = await decide_gate(payload.query, sections)
     abstained = gate.abstained
+    # A failed lookup may be why the right section is missing, so "the sections
+    # don't answer this" can't be trusted. A civil matter is refused either way.
+    if (abstained and lookup is not None and lookup.error
+            and not any(sig.signal == CIVIL_SCOPE for sig in gate.fired)):
+        logger.warning("refusal_withheld_lookup_failed", error=lookup.error)
+        raise LLMBusyError()
     # Default True -- QueryOut's own field docstring: nothing to be
     # "ungrounded" about on the abstained/incident-date-prompt short-circuit
     # paths, which render through their own distinct UI regardless of this

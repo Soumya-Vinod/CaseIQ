@@ -15,7 +15,7 @@ import sentry_sdk
 from groq import AsyncGroq, APIError as GroqAPIError, RateLimitError as GroqRateLimitError
 
 from app.core.config import settings
-from app.core.exceptions import AppError
+from app.core.exceptions import AppError, LLMBusyError
 from app.core.logging import logger
 from app.services.pii_redaction import PIIType, RedactionSession, TOKEN_PRESERVE_NOTE, restore_deep
 
@@ -307,7 +307,9 @@ class _GroqKey:
 
     def __init__(self, label: str, api_key: str) -> None:
         self.label = label
-        self.client = AsyncGroq(api_key=api_key)
+        # The SDK's own retries sleep and then hit the same exhausted key again.
+        # _call moves to the next key instead.
+        self.client = AsyncGroq(api_key=api_key, max_retries=0)
         self.cold_until: float = 0.0
 
     @property
@@ -441,10 +443,7 @@ class LLMService:
             # just below) is normal traffic-shaping and deliberately NOT
             # captured here -- only the case where a request actually fails.
             sentry_sdk.capture_message("groq_all_keys_cold", level="warning")
-            raise AppError(
-                "The legal-assistant service is temporarily unavailable -- please try again in a moment.",
-                code="llm_temporarily_unavailable", status_code=503,
-            )
+            raise LLMBusyError()
 
         last_exc: GroqRateLimitError | None = None
         for key in warm:
@@ -507,10 +506,7 @@ class LLMService:
                     finish_reason = getattr(resp.choices[0], "finish_reason", None)
                     logger.warning("groq_empty_content", key=key.label, finish_reason=finish_reason)
                     sentry_sdk.capture_message("groq_empty_content", level="warning")
-                    raise AppError(
-                        "The legal-assistant service is temporarily unavailable -- please try again in a moment.",
-                        code="llm_temporarily_unavailable", status_code=503,
-                    )
+                    raise LLMBusyError()
                 return content.strip()
             except GroqRateLimitError as exc:
                 retry_after = _parse_retry_after(exc)
@@ -528,18 +524,12 @@ class LLMService:
                 # actual `exc`, not a message, so Sentry groups by the
                 # underlying Groq error type instead of one flat bucket.
                 sentry_sdk.capture_exception(exc)
-                raise AppError(
-                    "The legal-assistant service is temporarily unavailable -- please try again in a moment.",
-                    code="llm_temporarily_unavailable", status_code=503,
-                ) from exc
+                raise LLMBusyError() from exc
 
         # Every warm key hit a rate limit during this call (both cold now).
         logger.warning("groq_all_keys_rate_limited", keys=[k.label for k in warm])
         sentry_sdk.capture_message("groq_all_keys_rate_limited", level="warning")
-        raise AppError(
-            "The legal-assistant service is temporarily unavailable -- please try again in a moment.",
-            code="llm_temporarily_unavailable", status_code=503,
-        ) from last_exc
+        raise LLMBusyError() from last_exc
 
     @staticmethod
     def _parse_json(text: str) -> Any:
