@@ -236,6 +236,8 @@ def create_app() -> FastAPI:
             "embedding_dim": settings.EMBEDDING_DIM,
             "embedding_model": embedder.model_id,
             "allowed_origins": settings.ALLOWED_ORIGINS,
+            "answer_gate": "relevance",
+            "groq_model": settings.GROQ_MODEL,
             "groq_key_count": groq_key_count,
             "demo_trim_mode": settings.DEMO_TRIM_MODE,
             "git_commit": build.get("git_commit"),

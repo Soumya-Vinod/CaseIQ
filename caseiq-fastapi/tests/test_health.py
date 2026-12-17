@@ -52,6 +52,7 @@ using TestClient's own internally-managed loop here.
 """
 from fastapi.testclient import TestClient
 
+from app.core.config import settings
 from app.main import app
 
 
@@ -96,6 +97,8 @@ def test_health_endpoint(monkeypatch):
         r = client.get("/health")
         assert r.status_code == 200
         assert r.json()["status"] == "ok"
+        assert r.json()["answer_gate"] == "relevance"
+        assert r.json()["groq_model"] == settings.GROQ_MODEL
         assert "x-request-id" in r.headers
         # The uptime monitor searches the raw body for this exact text.
         assert '"status":"ok"' in r.text
