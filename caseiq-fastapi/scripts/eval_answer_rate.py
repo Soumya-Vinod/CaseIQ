@@ -27,7 +27,8 @@ not reached are reported as not run, never as refused. Questions are asked in a
 fixed shuffled order, so an unfinished run is a fair sample of its set.
 
 Writes its own session rows to the database and deletes them afterwards, so it
-refuses to run against one that is not local.
+calls the shared write guard first. It has no --yes: it refuses a database that
+is not local even when the guard has been confirmed.
 
 Usage (from caseiq-fastapi/):
   python -m scripts.eval_answer_rate --cache <file outside the repository>
@@ -64,6 +65,7 @@ from scripts.eval_sets import (
 )
 
 from scripts.groq_budget import PacedCache, read_log
+from scripts.lib.production_guard import confirm_writable_target
 
 SETS = ("held_out", "golden", "conversation", "paraphrase")
 
@@ -294,6 +296,8 @@ async def main() -> None:
     ap.add_argument("--max-tokens", type=int, default=60_000, help="most tokens to use in this run")
     args = ap.parse_args()
 
+    confirm_writable_target("eval_answer_rate")
+    # Stricter than the guard, which CONFIRM_PRODUCTION_WRITE=1 can satisfy.
     if urlsplit(settings.DATABASE_URL).hostname not in ("localhost", "127.0.0.1"):
         raise SystemExit("refusing: DATABASE_URL is not local")
     llm_sets = [] if args.llm_sets == "none" else args.llm_sets.split(",")

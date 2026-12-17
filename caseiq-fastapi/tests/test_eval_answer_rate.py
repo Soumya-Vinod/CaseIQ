@@ -1,7 +1,14 @@
 """The figures scripts/eval_answer_rate.py reports, without a database or model."""
 from __future__ import annotations
 
+import sys
+from types import SimpleNamespace
+
+import pytest
+
+from scripts import eval_answer_rate
 from scripts.eval_answer_rate import report, summarise
+from scripts.lib import production_guard
 
 
 def _row(label, outcome, *, first_person=False, rank=None, question="q"):
@@ -39,3 +46,26 @@ def test_an_empty_set_has_no_rates_and_still_reports():
                                                     "calls_all_runs"), 0)},
                    "summary": {"held_out": empty}, "questions": []})
     assert "held_out: 0 questions" in text
+
+
+@pytest.mark.parametrize("confirmed, message", [
+    (None, 1),  # the shared guard asks, and "no" exits with status 1
+    ("1", "refusing: DATABASE_URL is not local"),  # confirming the guard is not enough
+])
+async def test_refuses_a_database_that_is_not_local(monkeypatch, tmp_path, confirmed, message):
+    remote = SimpleNamespace(DATABASE_URL="postgresql+asyncpg://u:p@db.example.com/x", ENV="development")
+    monkeypatch.setattr(production_guard, "settings", remote)
+    monkeypatch.setattr(eval_answer_rate, "settings", remote)
+    monkeypatch.delenv("CONFIRM_PRODUCTION_WRITE", raising=False)
+    if confirmed:
+        monkeypatch.setenv("CONFIRM_PRODUCTION_WRITE", confirmed)
+    monkeypatch.setattr("builtins.input", lambda _: "no")
+
+    async def evaluate(*_args):
+        pytest.fail("went on to the write path")
+
+    monkeypatch.setattr(eval_answer_rate, "evaluate", evaluate)
+    monkeypatch.setattr(sys, "argv", ["eval_answer_rate", "--cache", str(tmp_path / "c.json"), "--llm-sets", "none"])
+    with pytest.raises(SystemExit) as stopped:
+        await eval_answer_rate.main()
+    assert stopped.value.code == message
