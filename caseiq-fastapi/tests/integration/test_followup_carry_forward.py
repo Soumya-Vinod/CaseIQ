@@ -16,6 +16,7 @@ genuinely doesn't on the second, the same way it would in production.
 from __future__ import annotations
 
 import json
+import re
 from datetime import date
 
 import pytest
@@ -75,6 +76,14 @@ async def _seed_defamation_section(db):
 
 async def _client(schema_ready, monkeypatch):
     async def _fake_call(messages, *, temperature=None, max_tokens=None, **_options):
+        rules, question = messages[0]["content"], messages[-1]["content"]
+        if rules.startswith("You map a person's question"):
+            return json.dumps({"sections": []})
+        if rules.startswith("You decide whether CaseIQ"):
+            seen = re.findall(r"IPC (?:379|499)", rules)
+            answerable = bool(seen) and "weather" not in question
+            return json.dumps({"asks_for": "x", "answerable": answerable,
+                               "sections": seen if answerable else [], "missing": ""})
         return json.dumps({
             "conversational_summary": "Test answer.",
             "structured_data": {"laws_applicable": [{"act": "IPC 1860", "section": "499"}]},
@@ -164,28 +173,11 @@ async def test_followup_with_no_legal_vocabulary_answers_from_carried_sections(
     )
 
 
-async def test_genuinely_unrelated_pivot_still_answers_from_carried_sections(
+async def test_unrelated_question_is_not_answered_from_the_earlier_sections(
     _schema_ready, monkeypatch,
 ):
-    """PINS A KNOWN, ACCEPTED TRADEOFF -- does not assert this is correct, asserts what
-    actually happens (docs/evaluation.md, follow-up-continuity entry's own carry-forward-scope
-    addendum). `is_new_topic()` only checks ABSENCE of legal vocabulary, never RELATEDNESS to
-    the prior subject -- "what's the weather like today" has no crime words either, reads as a
-    follow-up exactly like a genuine one does, finds nothing relevant of its own, and inherits
-    the theft sections from turn 1 -- a wrong answer's WORTH of citations under a real question
-    that has nothing to do with them.
-
-    Deliberately captured as a pinned test, not a bug report: this is the same underlying gap
-    that already existed via `is_abstention` alone before the trigger was widened to include
-    `has_ambiguous_top_hit`/`has_classifier_flag` (see this session's own scoping in
-    docs/evaluation.md) -- widening the trigger didn't create this exposure, it's already
-    accepted, bounded by C5's own citation-grounding (the LLM still can't fabricate a citation
-    the carried sections don't support) and by `sections_carried_forward` never being silent.
-    When `is_new_topic()` eventually gets a real relatedness signal (see docs/evaluation.md's
-    own scoping of cosine-similarity-against-the-prior-turn-embedding as the cheap candidate),
-    THIS test is what should start failing -- that's the point of pinning it here instead of
-    only describing it in a comment.
-    """
+    """The weather question has its own subject, so it is judged on its own sections.
+    It used to inherit the theft sections and be answered from them (CONV-01)."""
     engine, session_factory, client = await _client(_schema_ready, monkeypatch)
     session_id = "test-followup-carry-forward-weather"
     try:
@@ -220,13 +212,5 @@ async def test_genuinely_unrelated_pivot_still_answers_from_carried_sections(
             await conn.exec_driver_sql(f"TRUNCATE {table_names} RESTART IDENTITY CASCADE")
         await engine.dispose()
 
-    # THE PINNED, KNOWN-ACCEPTED BEHAVIOUR: a genuinely unrelated pivot still gets answered
-    # from carried-forward theft sections, visibly labelled -- not abstained, not silent.
-    assert second["abstained"] is False, second
-    assert second["sections_carried_forward"] is True
-    second_sections = {(s["act"], s["section"]) for s in second["legal_sections"]}
-    assert second_sections == first_sections, (
-        "the weather query currently inherits exactly the theft sections -- this is the known "
-        "gap, pinned deliberately; if this assertion starts failing, is_new_topic has gained "
-        "some form of relatedness check and this test (and its own docstring) should be updated"
-    )
+    assert second["sections_carried_forward"] is False
+    assert second["abstained"] is True, second

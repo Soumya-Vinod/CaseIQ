@@ -4,8 +4,7 @@ Five retrieval fixes this week (E5, E8-E11) moved no failing query into the
 top 6, because those queries need legal classification, not text
 similarity: BNS 85 never says "dowry", and CrPC 154(3) -- the remedy when
 police won't register an FIR -- doesn't say it in words a user would use.
-So, behind settings.SECTION_LOOKUP_ENABLED (default off, and only together
-with RELEVANCE_GATE_ENABLED -- config.py):
+So, for every question:
 
   1. one Groq call names the sections the question's situation falls under
      (llm_service.identify_sections);

@@ -3,34 +3,33 @@
   1. RET-03: how much of each Act's text fits inside the embedding model's
      token window, and so can be found by semantic search at all.
   2. COMP-01: whether ordinary complaint narratives keep their citations under
-     the conditions app/api/v1/complaints.py applies today. Once that route
-     uses answer_gate.decide, update _complaint_signals to match it.
+     the route's own code (app/api/v1/complaints.py find_citations). At most two
+     Groq calls per narrative; throttled and cached, see scripts/groq_budget.py.
+     Skipped without --cache.
 
 Read-only: opens a READ ONLY transaction and refuses a non-local database.
-Makes no Groq calls.
 
 Usage (from caseiq-fastapi/):
-  python -m scripts.diagnostics.measure_retrieval_gaps
+  python -m scripts.diagnostics.measure_retrieval_gaps [--cache <file outside the repository>]
 """
 from __future__ import annotations
 
+import argparse
 import asyncio
 from collections import defaultdict
+from pathlib import Path
+from unittest.mock import patch
 from urllib.parse import urlsplit
 
 from sqlalchemy import select, text
 
+from app.api.v1.complaints import find_citations
 from app.core.config import settings
 from app.db.base import SessionLocal, engine
 from app.models.corpus import Act, SectionVersion
 from app.services.embeddings import embedder
-from app.services.retrieval import (
-    has_ambiguous_top_hit,
-    has_classifier_flag,
-    is_abstention,
-    is_civil_scope_mismatch,
-    semantic_search,
-)
+from app.services.llm import llm_service
+from scripts.groq_budget import PacedCache
 
 NARRATIVES = [
     ("theft", "Yesterday at around 6 pm my motorcycle was stolen from outside the railway station. "
@@ -76,35 +75,30 @@ async def measure_window(db) -> None:
               f"{seen:.0%} of tokens embedded")
 
 
-def _complaint_signals(narrative: str, sections: list[dict]) -> list[str]:
-    checks = {
-        "low_similarity": is_abstention(sections),
-        "civil_scope": is_civil_scope_mismatch(narrative),
-        "ambiguous_top_hit": has_ambiguous_top_hit(sections),
-        "domain_classifier": has_classifier_flag(sections),
-    }
-    return [name for name, fired in checks.items() if fired]
-
-
 async def measure_complaints(db) -> None:
     print("\nCOMPLAINT CITATIONS")
     kept = 0
     for label, narrative in NARRATIVES:
-        sections = await semantic_search(db, narrative)
-        fired = _complaint_signals(narrative, sections)
-        kept += not fired
+        sections, gate = await find_citations(db, narrative)
+        kept += not gate.abstained
+        why = gate.gate if not gate.abstained else "+".join(s.signal for s in gate.fired)
         found = ", ".join(f"{s['act']} {s['section']}" for s in sections)
-        print(f"  {'DROPPED' if fired else 'kept':8} {label:16} {'+'.join(fired) or '-':36} {found}")
+        print(f"  {'DROPPED' if gate.abstained else 'kept':8} {label:16} {why:18} {found}", flush=True)
     print(f"  {kept}/{len(NARRATIVES)} narratives keep their citations")
 
 
 async def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--cache", type=Path)
+    cache = ap.parse_args().cache
     if urlsplit(settings.DATABASE_URL).hostname not in ("localhost", "127.0.0.1"):
         raise SystemExit("refusing: DATABASE_URL is not local")
     async with SessionLocal() as db:
         await db.execute(text("SET TRANSACTION READ ONLY"))
         await measure_window(db)
-        await measure_complaints(db)
+        if cache:
+            with patch.object(llm_service, "_call", PacedCache(cache, tokens_per_minute=7500)):
+                await measure_complaints(db)
         await db.rollback()
     await engine.dispose()
 

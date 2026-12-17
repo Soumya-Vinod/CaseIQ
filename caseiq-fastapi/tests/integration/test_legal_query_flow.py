@@ -31,6 +31,9 @@ class FakeModel:
     verdict: object = {"asks_for": "x", "answerable": True, "sections": ["BNS 303"], "missing": ""}
     answer: object = {"conversational_summary": "The answer.", "structured_data": {}}
 
+    def __init__(self):
+        self.judged = []
+
     async def _reply(self, value):
         if isinstance(value, Exception):
             raise value
@@ -39,8 +42,10 @@ class FakeModel:
     async def identify_sections(self, _query):
         return await self._reply(self.sections)
 
-    async def judge_answerability(self, _query, _sections):
-        return await self._reply(self.verdict)
+    async def judge_answerability(self, query, sections):
+        self.judged.append([s["section"] for s in sections])
+        verdict = self.verdict(query, sections) if callable(self.verdict) else self.verdict
+        return await self._reply(verdict)
 
     async def process_query(self, _query, *, language, history, **_kwargs):
         self.history = history
@@ -69,8 +74,6 @@ async def ask(db, model, monkeypatch):
         return [dict(SECTION)]
 
     monkeypatch.setattr(legal, "semantic_search", search)
-    monkeypatch.setattr(settings, "RELEVANCE_GATE_ENABLED", True)
-    monkeypatch.setattr(settings, "SECTION_LOOKUP_ENABLED", True)
     monkeypatch.setattr(settings, "DEMO_TRIM_MODE", True)  # no language or related-question calls
     monkeypatch.setattr(limiter, "enabled", False)
 
@@ -133,6 +136,44 @@ async def test_past_incident_is_answered_and_the_date_is_only_offered(ask, model
     assert dated["offer_incident_date"] is False
     # The same question with a date is not a follow-up to itself.
     assert model.history == []
+
+
+@pytest.fixture
+def two_topics(model, monkeypatch):
+    """Search finds BNS 85 for cruelty, BNS 331 for anything else. A question is
+    answerable only from the section it is about."""
+    async def search(_db, query, **_kwargs):
+        return [{**SECTION, "section": "85" if "dowry" in query else "331"}]
+
+    def verdict(query, sections):
+        about = "331" if "broke into" in query else "85" if "dowry" in query or "it" in query.split() else None
+        found = any(s["section"] == about for s in sections)
+        return {"answerable": found, "sections": [f"BNS {about}"] if found else [], "missing": ""}
+
+    monkeypatch.setattr(legal, "semantic_search", search)
+    model.verdict = verdict
+
+
+async def test_a_new_topic_is_judged_on_its_own_sections(ask, model, two_topics):
+    await ask("My husband asks for dowry", session_id="s")
+    r = (await ask("Someone broke into my house", session_id="s")).json()
+    assert (r["abstained"], r["sections_carried_forward"]) == (False, False)
+    assert [s["section"] for s in r["legal_sections"]] == ["331"]
+    assert model.judged == [["85"], ["331"]]
+
+
+async def test_a_follow_up_is_answered_from_the_earlier_sections(ask, model, two_topics):
+    await ask("My husband asks for dowry", session_id="s")
+    r = (await ask("What happens if I report it ?", session_id="s")).json()
+    assert (r["abstained"], r["sections_carried_forward"]) == (False, True)
+    assert [s["section"] for s in r["legal_sections"]] == ["85"]
+
+
+async def test_a_follow_up_the_earlier_sections_do_not_answer_gets_its_own(ask, model, two_topics):
+    await ask("My husband asks for dowry", session_id="s")
+    r = (await ask("Someone broke into my house, can I stop them", session_id="s")).json()
+    assert (r["abstained"], r["sections_carried_forward"]) == (False, False)
+    assert model.judged[1:] == [["85"], ["331"]]
 
 
 async def test_date_is_not_offered_with_a_refusal(ask, model):

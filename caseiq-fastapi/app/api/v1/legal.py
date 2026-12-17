@@ -25,7 +25,7 @@ from app.services.citation_verification import (
     scan_free_text_for_citations,
     verify_citations,
 )
-from app.services.answer_gate import CIVIL_SCOPE, GateDecision, decide as decide_gate
+from app.services.answer_gate import CIVIL_SCOPE, decide as decide_gate
 from app.services.directive_language import (
     detect_directive_language,
     record_stats as record_directive_language_stats,
@@ -44,10 +44,7 @@ from app.services.timeline_verification import (
 from app.services.pii_redaction import RedactionSession, restore_deep, restore_text
 from app.services.retrieval import (
     build_rag_context,
-    has_ambiguous_top_hit,
-    has_classifier_flag,
     implies_past_incident,
-    is_abstention,
     is_civil_scope_mismatch,
     regime_note,
     semantic_search,
@@ -405,147 +402,44 @@ async def process_query(
     # accept this as a parameter.
     new_topic = llm_service.is_new_topic(payload.query, history)
 
-    # Readiness E12, behind SECTION_LOOKUP_ENABLED: sections the model names for
+    # Readiness E12: sections the model names for
     # this question, fetched exactly and PREPENDED to the hybrid results -- never
     # fused into RRF. The relevance gate below still judges the combined list.
     # The model call starts first so it overlaps hybrid retrieval.
-    identification = start_identification(payload.query) if settings.SECTION_LOOKUP_ENABLED else None
+    identification = start_identification(payload.query)
     sections = await semantic_search(
         db, payload.query, as_of=as_of, incident_date=payload.incident_date
     )
-    lookup = None
-    if identification is not None:
-        lookup = await lookup_sections(db, payload.query, as_of, payload.incident_date, identification)
-        sections = merge_lookup(lookup.sections, sections)
-    sims = [s["similarity"] for s in sections if s["similarity"] is not None]
-    retrieval_strength = max(sims) if sims else 0.0
-    # Two independent, both-imperfect signals, OR'd together: similarity alone
-    # cannot separate a civil easement question (0.4768 max similarity) from
-    # "punishment for theft" (0.478) or "punishment for defamation" (0.478) on
-    # this corpus -- verified 2026-08-30, see docs/evaluation.md. No single
-    # threshold catches the former without also catching the latter two. The
-    # civil-phrase check is a second, narrower net for exactly that gap.
-    civil_scope_mismatch = is_civil_scope_mismatch(payload.query)
+    lookup = await lookup_sections(db, payload.query, as_of, payload.incident_date, identification)
+    sections = merge_lookup(lookup.sections, sections)
 
-    # Follow-up-continuity carry-forward (docs/evaluation.md, follow-up-continuity entry):
-    # found live -- "what is the punishment for defamation" followed by "what happens if I am
-    # the one doing it" abstained on the second turn, because that query carries no legal
-    # vocabulary of its own and retrieval ran on it alone, with no awareness that it continues
-    # the first turn's subject.
-    #
-    # EXTENDED (docs/evaluation.md, follow-up-continuity entry's own carry-forward-scope
-    # addendum): found live AGAIN, after shipping -- the browser test of this exact sequence
-    # still abstained. Traced, not guessed: `is_abstention` correctly did NOT fire (38%
-    # similarity, above the 35% floor) -- `has_ambiguous_top_hit` did (the top candidates for a
-    # vocabulary-free query cluster together with no clear leader, exactly what that signal
-    # exists to catch). The original trigger excluded it on the theory that it was the same
-    # kind of signal as `civil_scope_mismatch` (a real domain boundary). It isn't:
-    # `has_ambiguous_top_hit` and `has_classifier_flag` are both statements about how confident
-    # THIS TURN'S OWN, ISOLATED retrieval is (a candidate-pool margin; a classifier score over
-    # the query's own embedding) -- the same shape as `is_abstention`'s similarity floor, not
-    # the same shape as `civil_scope_mismatch`'s positive, phrase-based domain determination,
-    # which is true regardless of how confident retrieval felt and stays excluded.
-    #
-    # Trigger: is_new_topic()==False (this turn continues the prior subject -- see
-    # app.services.llm.is_new_topic's own comment for the bag-of-words bug that had to be
-    # fixed before this signal was trustworthy) AND at least one of the three "this turn's own
-    # evidence is weak in isolation" signals fired -- not civil-scope mismatch, which stays a
-    # hard exclusion regardless of conversation history.
-    #
-    # KNOWN, NAMED RISK, not fixed here: is_new_topic's own "no crime words -> follow-up"
-    # heuristic doesn't check RELATEDNESS, only vocabulary absence -- a genuinely unrelated
-    # pivot ("what's the weather like today" after a theft question) also reads as
-    # is_new_topic=False and also finds weak evidence, so carry-forward already answers it from
-    # the wrong sections. This was already true via is_abstention alone before this extension;
-    # widening to three trigger signals makes the existing gap fire more often, not a new class
-    # of exposure. Bounded by C5's own citation-grounding (the LLM still can't fabricate a
-    # citation the carried sections don't support) and by this being visible, never silent --
-    # see below. tests/integration/test_followup_carry_forward.py's own "weather" test pins
-    # this exact known-wrong behaviour deliberately, so a future fix to is_new_topic's
-    # relatedness has something to flip.
-    #
-    # Deliberately VISIBLE, not silent (per instruction -- "an answer that looks freshly
-    # retrieved but isn't is the shape this project keeps finding"): `sections` itself becomes
-    # the carried-forward set, so `rag_context`, the stored `QueryResponse.retrieved_sections`,
-    # and the `QueryOut.legal_sections` the user actually sees are ALL the carried-forward
-    # sections, not empty ones papered over by borrowed reasoning the citations don't actually
-    # match. `sections_carried_forward` is threaded through to the response so the frontend can
-    # label it as continuing the earlier question rather than presenting it as a fresh answer.
-    sections_carried_forward = False
-    weak_evidence = is_abstention(sections)
-    ambiguous_top_hit = has_ambiguous_top_hit(sections)
-    classifier_flag = has_classifier_flag(sections)
-    if (not new_topic and (weak_evidence or ambiguous_top_hit or classifier_flag)
-            and not civil_scope_mismatch and not touches_violence_or_harm(payload.query)):
+    # A follow-up that names no subject of its own ("what happens if I am the one
+    # doing it?") finds nothing useful, so it is judged on the sections of the
+    # question before it first. If those don't answer it, it is judged on its own
+    # sections, as it would be in a new conversation. A question with its own
+    # subject only ever gets its own sections (CONV-01). Carried sections are shown
+    # to the user as such, through `sections_carried_forward`.
+    prior_sections = []
+    if (not new_topic and llm_service.refers_back(payload.query)
+            and not is_civil_scope_mismatch(payload.query)
+            and not touches_violence_or_harm(payload.query)):
         prior_sections = await _last_retrieved_sections(db, payload.session_id, user.id if user else None)
-        # Counted, not just logged on success -- how often the trigger condition fires AT ALL
-        # (regardless of whether a prior turn had anything to carry) is what tells us if
-        # is_new_topic's bag-of-words check is too loose, per instruction: "if it fires on
-        # nearly every follow-up, the ... check is too loose and we'd want to know." WHICH
-        # signal fired is logged explicitly, not just that one did -- three independent signals
-        # collapsed into one boolean would mean no way to tell, if one of them turns out to
-        # dominate in real traffic, which one is actually worth looking at.
-        logger.info(
-            "followup_carry_forward_trigger", session_id=payload.session_id,
-            found_prior_sections=bool(prior_sections),
-            carried_section_count=len(prior_sections),
-            trigger_weak_evidence=weak_evidence,
-            trigger_ambiguous_top_hit=ambiguous_top_hit,
-            trigger_classifier_flag=classifier_flag,
-        )
-        if prior_sections:
-            sections = prior_sections
-            sections_carried_forward = True
-            sims = [s["similarity"] for s in sections if s["similarity"] is not None]
-            retrieval_strength = max(sims) if sims else 0.0
-
-    # FIXED 2026-09-04 (found live): a harm query came back the generic
-    # abstention refusal at 23% similarity, never reaching the LLM -- which
-    # meant it never reached the intent-aware discouragement-framing
-    # instructions either, since those live entirely in _STRUCTURED_PROMPT,
-    # not in any gate here. touches_violence_or_harm is checked on the
-    # query's own text, independent of retrieval strength, and bypasses
-    # this gate when it fires -- intent has to be checked BEFORE the
-    # similarity threshold, not patched around it one failing phrase at a
-    # time (see that function's docstring for why this is a structural fix,
-    # not another synonym-map entry). Safe: the LLM still won't fabricate a
-    # citation with weak/no evidence (_STRUCTURED_PROMPT's own GROUNDING
-    # rules), and C5 backstops anything that slips through anyway -- this
-    # only changes whether the LLM is asked, never what it's allowed to
-    # answer with.
-    # Option E, shipped 2026-09-08 (docs/evaluation.md): a third,
-    # independent signal alongside the similarity floor and the civil-
-    # phrase list -- "does the top hit stand out from its own candidate
-    # pool" catches some real out-of-scope queries neither existing check
-    # does (measured: 6/45 -> 15/45 on the golden set's out-of-scope set,
-    # 0/13 -> 3/13 on the held-out slice specifically), for exactly one
-    # identifiable in-scope false positive across all 44 in-scope
-    # queries -- see has_ambiguous_top_hit's own docstring for which one
-    # and why, before treating a report of it as a new bug.
-    #
-    # Option B, shipped 2026-09-08 (docs/evaluation.md): a fourth,
-    # independent signal -- a small classifier over the same query
-    # embedding, OR'd in alongside the other three, replacing none of
-    # them (E is free and catches cases this doesn't; kept). Measured
-    # against a held-out set none of the shipping decision was based on:
-    # 0/44 in-scope false positives (leave-one-out CV), 5/5 adversarial
-    # out-of-scope cases caught including one E and the LLM-gate option
-    # both missed. See app.services.domain_classifier's own docstring for
-    # the embedder-identity assertion this depends on -- a mismatch there
-    # crashes startup rather than silently serving wrong verdicts.
-    #
-    # Moved into app.services.answer_gate (docs/retrieval-fix-brief.md): same four
-    # signals, same thresholds, now each carrying the value it read so a refusal
-    # can say which one fired. settings.RELEVANCE_GATE_ENABLED swaps in the
-    # LLM-verdict gate instead; see that module.
-    if touches_violence_or_harm(payload.query):
-        gate = GateDecision(abstained=False, gate="violence_bypass")
+    sections_carried_forward = False
+    if prior_sections:
+        gate = await decide_gate(payload.query, prior_sections)
+        sections_carried_forward = not gate.abstained
+        logger.info("followup_judged_on_prior_sections", session_id=payload.session_id,
+                    section_count=len(prior_sections), answered=sections_carried_forward)
+    if sections_carried_forward:
+        sections = prior_sections
     else:
         gate = await decide_gate(payload.query, sections)
+    sims = [s["similarity"] for s in sections if s["similarity"] is not None]
+    retrieval_strength = max(sims) if sims else 0.0
     abstained = gate.abstained
     # A failed lookup may be why the right section is missing, so "the sections
     # don't answer this" can't be trusted. A civil matter is refused either way.
-    if (abstained and lookup is not None and lookup.error
+    if (abstained and lookup.error
             and not any(sig.signal == CIVIL_SCOPE for sig in gate.fired)):
         logger.warning("refusal_withheld_lookup_failed", error=lookup.error)
         raise LLMBusyError()
@@ -566,8 +460,7 @@ async def process_query(
     db.add(q)
     await db.flush()
     gate.log(q.id)
-    if lookup is not None:
-        lookup.log(q.id)
+    lookup.log(q.id)
 
     if abstained:
         # Short-circuit BEFORE the LLM call -- letting it free-associate over

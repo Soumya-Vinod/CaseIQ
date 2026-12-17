@@ -46,16 +46,17 @@ corpus_versions.checksum -- see K-EXP5), package / Postgres / locale
 versions, and a timestamp. stdout is unchanged: nightly-eval.yml's
 threshold check parses it.
 
-EXTENDED 2026-10-11: with settings.RELEVANCE_GATE_ENABLED on, would_abstain
+EXTENDED 2026-10-11: with --relevance-gate, would_abstain
 comes from app.services.answer_gate.decide -- the same call /legal/query
 makes. That makes one Groq call per query, and a verdict that can't be
 obtained (a 503 in production) is recorded here as "relevance_unavailable" -- so
 any such row exits non-zero: it would otherwise count as a correct
-out-of-scope refusal (or an in-scope false refusal) that no verdict made. Flag off: behaviour and stdout byte-identical to before.
-With the flag on, stdout gains a "Relevance gate in-scope refusals" line;
+out-of-scope refusal (or an in-scope false refusal) that no verdict made. Without it,
+the older classifier gate's signals are scored, as nightly-eval.yml does.
+With it, stdout gains a "Relevance gate in-scope refusals" line;
 nightly-eval.yml's false-positive check parses the Option E line, which is
-not a veto under this gate, and must move to the new line before the flag is
-turned on there.
+not a veto under this gate, and must move to the new line before the option is
+used there.
 
 CHANGED 2026-12-17: scores the settings.RAG_TOP_K (6) rows production uses.
 It scored 10 before, so MRR and "Misses" gave credit to sections at rank 7-10
@@ -185,13 +186,9 @@ def _top_k_record(sections: list[dict]) -> list[dict]:
             for i, s in enumerate(sections, 1)]
 
 
-async def _relevance_gate(question: str, sections: list[dict]) -> dict | None:
-    """None with the flag off. Otherwise production's decision, with the
-    verdict behind it, on the rows production would actually gate on."""
-    if not settings.RELEVANCE_GATE_ENABLED:
-        return None
-    if touches_violence_or_harm(question):
-        return {"abstained": False, "gate": "violence_bypass", "fired": [], "verdict": None}
+async def _relevance_gate(question: str, sections: list[dict]) -> dict:
+    """Production's decision, with the verdict behind it, on the rows
+    production would actually gate on."""
     try:
         d = await decide_gate(question, sections)
     except LLMBusyError:
@@ -200,7 +197,7 @@ async def _relevance_gate(question: str, sections: list[dict]) -> dict | None:
             "verdict": d.verdict}
 
 
-async def main(out_path: str) -> None:
+async def main(out_path: str, relevance_gate: bool = False) -> None:
     with open("../docs/golden_set.json", encoding="utf-8") as f:
         golden_set = json.load(f)
 
@@ -227,7 +224,7 @@ async def main(out_path: str) -> None:
                                            if first_scored else None),
                 "signals": _signals(question, sections),
             }
-            relevance = await _relevance_gate(question, sections)
+            relevance = await _relevance_gate(question, sections) if relevance_gate else None
             if relevance is not None:
                 record["relevance_gate"] = relevance
             if not item.get("out_of_scope"):
@@ -314,7 +311,7 @@ async def main(out_path: str) -> None:
     print(f"Option B false positives (in-training-set self-check, not the LOO number): {len(fps_b)}/{n}")
     for q in fps_b:
         print(f"  - {q['question']}")
-    if settings.RELEVANCE_GATE_ENABLED:
+    if relevance_gate:
         fps_r = [q for q in in_scope_results if q["relevance_gate_false_positive"]]
         print(f"Relevance gate in-scope refusals: {len(fps_r)}/{n}")
         for q in fps_r:
@@ -380,7 +377,7 @@ async def main(out_path: str) -> None:
                 sum(1 for q in oos_results if q["would_abstain"]) / len(oos_results) if oos_results else None
             ),
             "out_of_scope": oos_results,
-            **({"relevance_gate_enabled": True} if settings.RELEVANCE_GATE_ENABLED else {}),
+            **({"relevance_gate_enabled": True} if relevance_gate else {}),
         }, f, indent=2)
 
     if fallbacks:
@@ -397,4 +394,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", default="../docs/golden_set_results.json",
                         help="results file path (default: the tracked docs/golden_set_results.json)")
-    asyncio.run(main(parser.parse_args().out))
+    parser.add_argument("--relevance-gate", action="store_true",
+                        help="score production's gate instead; one Groq call per question")
+    args = parser.parse_args()
+    asyncio.run(main(args.out, args.relevance_gate))

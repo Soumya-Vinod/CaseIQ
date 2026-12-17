@@ -131,8 +131,7 @@ class Pipeline:
         self._patches = [
             patch.object(legal, "decide_gate", decide), patch.object(legal, "lookup_sections", lookup),
             patch.object(llm_service, "process_query", no_answer), patch.object(limiter, "enabled", False),
-            *(patch.object(settings, flag, True)
-              for flag in ("RELEVANCE_GATE_ENABLED", "SECTION_LOOKUP_ENABLED", "DEMO_TRIM_MODE")),
+            patch.object(settings, "DEMO_TRIM_MODE", True),
         ]
         for p in self._patches:
             p.start()
@@ -324,7 +323,6 @@ async def main() -> None:
     ever = read_log(args.cache.with_suffix(".usage.jsonl"))
     results = {
         "run": {**header, "model": settings.GROQ_MODEL, "llm_sets": sorted(llm_sets),
-                "flags": {"RELEVANCE_GATE_ENABLED": True, "SECTION_LOOKUP_ENABLED": True},
                 "tokens": {"this_run": used(now), "calls_this_run": len(now),
                            "all_runs": used(ever), "calls_all_runs": len(ever)},
                 "finish_reasons": dict(Counter(u["finish"] for u in ever)),

@@ -159,7 +159,7 @@ field rather than fill it from general expectation."""
 # app.services.timeline_verification afterward; this prompt's own "RULES"
 # section is what keeps the REJECTION rate low, not what makes rejection
 # safe to skip.
-# docs/retrieval-fix-brief.md step 3, behind settings.RELEVANCE_GATE_ENABLED:
+# docs/retrieval-fix-brief.md step 3:
 # the answer/refuse decision asked of the model directly, instead of read off
 # a similarity score or a classifier trained on statutory-phrased questions.
 # app.services.answer_gate validates the output -- this only asks.
@@ -280,6 +280,19 @@ _CRIME_TERM_ALIASES = {
     "robbed": "robbery", "kidnapped": "kidnapping", "harassed": "harassment",
     "stalked": "stalking", "defamed": "defamation",
 }
+
+_BACK_REFERENCES = frozenset(
+    "it its this that these those they them their he him his she her same such".split())
+_FOLLOW_ON_RE = re.compile(r"\s*(?:and|but|then|so|what about|how about|what if)\b", re.IGNORECASE)
+# A question made only of these has no subject of its own.
+_NO_SUBJECT = frozenset("""
+    a an the i me my we our you am is are was were be been do does did have has can could will
+    would should may must to of for in on at by with from if or not no any there what when where
+    which who whom why how much many long soon happens happen next now then else more again
+    please tell explain details punishment penalty sentence fine jail prison years bail bailable
+    cognizable case court police station complaint file report lawyer help options law legal
+    section sections apply applies get go need take want give make
+""".split())
 
 # Part F, F1: which ComplaintIn field is which PII type, for
 # redact_known_field's direct-tokenisation path (no pattern-matching needed
@@ -567,6 +580,15 @@ class LLMService:
         return normalised & _CRIME_TERMS
 
     @staticmethod
+    def refers_back(query: str) -> bool:
+        """Whether the question needs an earlier one to make sense: it points at
+        something ("it", "them", "what about") or names no subject of its own
+        ("what is the punishment?"). "Someone broke into my house" does neither."""
+        words = re.findall(r"[a-z]+", query.lower())
+        return bool(_BACK_REFERENCES.intersection(words) or _FOLLOW_ON_RE.match(query)
+                    or not set(words) - _NO_SUBJECT)
+
+    @staticmethod
     def is_new_topic(query: str, history: list[dict]) -> bool:
         if len(history) < 2:
             return True
@@ -574,18 +596,8 @@ class LLMService:
         prev: set[str] = set()
         for m in [h for h in history if h["role"] == "user"][-3:]:
             prev |= LLMService._crime_words(m["content"])
-        # FOUND (docs/evaluation.md, follow-up-continuity entry), not assumed safe: a query
-        # carrying NO legal vocabulary at all can't be signalling a genuinely new legal topic --
-        # it's far more likely a referential follow-up ("what happens if I am the one doing it",
-        # "what about them"). The old logic only special-cased `not cur and not prev` (both
-        # empty); when `cur` was empty but `prev` wasn't, `cur & prev` is empty regardless of
-        # what `prev` contains, so `not (cur & prev)` was unconditionally True -- every
-        # vocabulary-free follow-up read as a brand new topic. Confirmed live: "what happens if
-        # I am the one doing it" immediately after a defamation question returned True (new
-        # topic) under the old logic. `not cur` alone (dropping the `and not prev` half) covers
-        # both the old both-empty case and this one, with no separate branch needed.
         if not cur:
-            return False
+            return not LLMService.refers_back(query)
         return not (cur & prev)
 
     async def process_query(self, query: str, *, language: str, history: list[dict],
