@@ -6,9 +6,10 @@ from __future__ import annotations
 import pytest
 
 from app.core.config import settings
+from app.core.exceptions import LLMBusyError
 from app.services import answer_gate
 from app.services.answer_gate import (
-    AMBIGUOUS_TOP_HIT, CIVIL_SCOPE, DOMAIN_CLASSIFIER, LOW_SIMILARITY, RELEVANCE_UNAVAILABLE, RELEVANCE_VERDICT,
+    AMBIGUOUS_TOP_HIT, CIVIL_SCOPE, DOMAIN_CLASSIFIER, LOW_SIMILARITY, RELEVANCE_VERDICT,
     SIMILARITY_FLOOR, classifier_gate, decide, relevance_gate,
 )
 from app.services.retrieval import (
@@ -158,13 +159,12 @@ async def test_no_sections_refuses():
     {"answerable": "true", "sections": ["IPC 445"]},      # string, not bool
     ["not", "a", "dict"],
 ])
-async def test_unusable_verdict_refuses_honestly_not_via_classifier(verdict, reply):
+async def test_unusable_verdict_is_an_outage_not_a_refusal(verdict, reply):
     verdict(reply)
-    # Refuses whatever the classifier says -- it is never consulted.
+    # Whatever the classifier says -- it is never consulted.
     for prob in (0.30, 0.90):
-        d = await relevance_gate(CRIMINAL_Q, [_sec(prob=prob)])
-        assert d.abstained and d.gate == "relevance_unavailable"
-        assert [s.signal for s in d.fired] == [RELEVANCE_UNAVAILABLE]
+        with pytest.raises(LLMBusyError):
+            await relevance_gate(CRIMINAL_Q, [_sec(prob=prob)])
 
 
 async def test_decide_follows_the_flag(verdict, monkeypatch):

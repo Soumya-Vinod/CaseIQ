@@ -51,8 +51,8 @@ comes from app.services.answer_gate.decide -- the same call /legal/query
 makes -- over the first settings.RAG_TOP_K of the TOP_K rows (production gates
 on RAG_TOP_K; the first RAG_TOP_K of a TOP_K fusion are the same rows in the
 same order). That makes one Groq call per query, and a verdict that can't be
-obtained becomes a "relevance_unavailable" refusal inside answer_gate -- so
-any such refusal here exits non-zero: it would otherwise count as a correct
+obtained (a 503 in production) is recorded here as "relevance_unavailable" -- so
+any such row exits non-zero: it would otherwise count as a correct
 out-of-scope refusal (or an in-scope false refusal) that no verdict made. Flag off: behaviour and stdout byte-identical to before.
 With the flag on, stdout gains a "Relevance gate in-scope refusals" line;
 nightly-eval.yml's false-positive check parses the Option E line, which is
@@ -74,8 +74,9 @@ from datetime import UTC, datetime
 from sqlalchemy import text
 
 from app.core.config import settings
+from app.core.exceptions import LLMBusyError
 from app.db.base import SessionLocal
-from app.services.answer_gate import decide as decide_gate
+from app.services.answer_gate import GateDecision, decide as decide_gate
 from app.services.embeddings import embedder
 from app.services.retrieval import (
     _CANDIDATE_POOL, _RRF_K, has_ambiguous_top_hit, has_classifier_flag, is_abstention,
@@ -189,7 +190,10 @@ async def _relevance_gate(question: str, sections: list[dict]) -> dict | None:
         return None
     if touches_violence_or_harm(question):
         return {"abstained": False, "gate": "violence_bypass", "fired": [], "verdict": None}
-    d = await decide_gate(question, sections[:settings.RAG_TOP_K])
+    try:
+        d = await decide_gate(question, sections[:settings.RAG_TOP_K])
+    except LLMBusyError:
+        d = GateDecision(True, gate="relevance_unavailable")
     return {"abstained": d.abstained, "gate": d.gate, "fired": [sig.signal for sig in d.fired],
             "verdict": d.verdict}
 

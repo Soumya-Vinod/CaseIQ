@@ -133,6 +133,23 @@
   font-size: 0.86rem;
 }
 
+.errorTitle {
+  font-weight: 700;
+  margin-bottom: 0.2rem;
+}
+
+.retry {
+  min-height: var(--tap-min);
+  margin-top: 0.6rem;
+  padding: 0.5rem 1.1rem;
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  color: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 .examples {
   margin-top: 2.2rem;
   padding-top: 1.5rem;

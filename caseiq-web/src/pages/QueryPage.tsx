@@ -9,6 +9,7 @@ import { IncidentDatePrompt } from "../components/IncidentDatePrompt";
 import { RelatedQuestions } from "../components/RelatedQuestions";
 import { SourcesPanel } from "../components/SourcesPanel";
 import { useAuth } from "../contexts/AuthContext";
+import { CONNECTION_ERROR, describeQueryError, type QueryError } from "../utils/queryError";
 import { getSessionId, resetSessionId } from "../utils/session";
 import styles from "./QueryPage.module.css";
 
@@ -37,11 +38,17 @@ interface Turn {
   result: QueryOut;
 }
 
+interface QueryOptions {
+  incidentDate?: string;
+  replaceLastTurn?: boolean;
+}
+
 export function QueryPage() {
   const { user } = useAuth();
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<QueryError | null>(null);
+  const [failedQuery, setFailedQuery] = useState<{ text: string; opts?: QueryOptions } | null>(null);
   // Per-turn thread, not a single replaced `result` (docs/evaluation.md,
   // "Defamation, first turn" entry's own follow-on UI-restructure scoping):
   // the previous single-`result` shape meant every new answer silently
@@ -57,8 +64,8 @@ export function QueryPage() {
   const newestTurnId = turns.length > 0 ? turns[turns.length - 1].id : null;
 
   // While a query runs, keep the "Searching…" line in view. When an answer
-  // arrives (or replaces the last turn, e.g. after the incident-date
-  // prompt), settle at the TOP of that answer so reading starts at its
+  // arrives (or replaces the last turn, e.g. once an incident
+  // date is added), settle at the TOP of that answer so reading starts at its
   // beginning -- this used to scroll to the end of the thread, which on a
   // phone left a person looking at the last button of the SafetyCard with
   // its message scrolled away. `.turn`'s scroll-margin-top keeps the sticky
@@ -72,17 +79,22 @@ export function QueryPage() {
     if (newestTurnId) newestTurnRef.current?.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
   }, [newestTurnId]);
 
-  async function runQuery(
-    text: string,
-    opts?: { incidentDate?: string; skipIncidentDate?: boolean; replaceLastTurn?: boolean },
-  ) {
+  async function runQuery(text: string, opts?: QueryOptions) {
     if (!text.trim() || loading) return;
 
     setLoading(true);
     setError(null);
 
+    // Never lose what someone typed: a question from an example or suggestion
+    // goes into the box too, unless something else has been typed meanwhile.
+    function fail(reason: QueryError) {
+      setError(reason);
+      setFailedQuery({ text, opts });
+      if (!opts?.replaceLastTurn) setQuery((box) => (box.trim() ? box : text));
+    }
+
     try {
-      const { data, error: apiError } = await api.POST(
+      const { data, error: apiError, response } = await api.POST(
         "/api/v1/legal/query",
         {
           body: {
@@ -107,37 +119,24 @@ export function QueryPage() {
             // stable id per tab, independent of login. See utils/session.ts.
             session_id: getSessionId(),
             incident_date: opts?.incidentDate ?? null,
-            // FIXED 2026-09-04: this previously defaulted to
-            // `!opts?.incidentDate`, which is true whenever opts is
-            // unset -- i.e. every ordinary first-time query, not just an
-            // explicit "I don't know" skip. That made every plain answer
-            // append the C8 both-regimes note regardless of whether a
-            // date was ever relevant. Only the IncidentDatePrompt's own
-            // "I don't know" button should ever set this true.
-            skip_incident_date: opts?.skipIncidentDate ?? false,
           },
         },
       );
 
-      if (apiError) {
-        setError(
-          "Something went wrong reaching the backend. Please try again.",
-        );
+      if (!data) {
+        fail(describeQueryError(response.status, apiError));
         return;
       }
 
-      // An incident-date prompt is a step within one logical question, not
-      // a second question -- replace the turn it belongs to rather than
-      // appending a new one, so answering "yes, it happened on..." doesn't
-      // leave the prompt sitting in the thread above its own answer.
+      // Adding the incident date refines the same question, so its answer
+      // replaces the earlier one instead of appearing as a second question.
       const turn: Turn = { id: crypto.randomUUID(), query: text.trim(), result: data };
       setTurns((prev) =>
         opts?.replaceLastTurn ? [...prev.slice(0, -1), turn] : [...prev, turn],
       );
+      setQuery((box) => (box.trim() === text.trim() ? "" : box));
     } catch {
-      setError(
-        "Could not reach the server. Check your connection and try again.",
-      );
+      fail(CONNECTION_ERROR);
     } finally {
       setLoading(false);
     }
@@ -145,9 +144,7 @@ export function QueryPage() {
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    const text = query;
-    setQuery("");
-    void runQuery(text);
+    void runQuery(query);
   }
 
   function handleExample(q: string) {
@@ -170,9 +167,6 @@ export function QueryPage() {
     setQuery("");
     setError(null);
   }
-
-  const lastTurn = turns[turns.length - 1];
-  const awaitingIncidentDate = Boolean(lastTurn?.result.needs_incident_date) && !loading;
 
   return (
     <main className={styles.page}>
@@ -234,16 +228,27 @@ export function QueryPage() {
               onSubmitIncidentDate={(d) =>
                 void runQuery(turn.query, { incidentDate: d, replaceLastTurn: true })
               }
-              onSkipIncidentDate={() =>
-                void runQuery(turn.query, { skipIncidentDate: true, replaceLastTurn: true })
-              }
               onFollowUp={handleFollowUp}
             />
           ))}
         </div>
       )}
 
-      {error && <div className={styles.errorBox}>{error}</div>}
+      {error && (
+        <div className={styles.errorBox} role="alert">
+          <p className={styles.errorTitle}>{error.title}</p>
+          <p>{error.message}</p>
+          {error.canRetry && failedQuery && (
+            <button
+              type="button"
+              className={styles.retry}
+              onClick={() => void runQuery(failedQuery.text, failedQuery.opts)}
+            >
+              Retry
+            </button>
+          )}
+        </div>
+      )}
       {loading && <p className={styles.loading}>Searching the corpus…</p>}
 
       <div ref={threadEndRef} />
@@ -255,14 +260,13 @@ export function QueryPage() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           maxLength={2000}
-          disabled={awaitingIncidentDate}
         />
 
         <div className={styles.submitRow}>
           <button
             className={styles.submit}
             type="submit"
-            disabled={loading || !query.trim() || awaitingIncidentDate}
+            disabled={loading || !query.trim()}
           >
             {loading ? "Asking…" : "Ask"}
           </button>
@@ -294,7 +298,6 @@ function TurnBlock({
   articleRef,
   loading,
   onSubmitIncidentDate,
-  onSkipIncidentDate,
   onFollowUp,
 }: {
   turn: Turn;
@@ -302,7 +305,6 @@ function TurnBlock({
   articleRef?: Ref<HTMLElement>;
   loading: boolean;
   onSubmitIncidentDate: (date: string) => void;
-  onSkipIncidentDate: () => void;
   onFollowUp: (q: string) => void;
 }) {
   const { result } = turn;
@@ -346,18 +348,7 @@ function TurnBlock({
             </section>
           )}
 
-          {!result.safety_response && result.needs_incident_date && (
-            <section className={styles.sourcesSection}>
-              <IncidentDatePrompt
-                message={result.conversational_summary}
-                disabled={loading}
-                onSubmitDate={onSubmitIncidentDate}
-                onSkip={onSkipIncidentDate}
-              />
-            </section>
-          )}
-
-          {!result.safety_response && !result.needs_incident_date && result.abstained && (
+          {!result.safety_response && result.abstained && (
             <section className={styles.sourcesSection}>
               <AbstentionCard
                 message={result.conversational_summary}
@@ -368,7 +359,7 @@ function TurnBlock({
             </section>
           )}
 
-          {!result.safety_response && !result.needs_incident_date && !result.abstained && (
+          {!result.safety_response && !result.abstained && (
             <>
               {/* Briefing left, sources right at wide viewports -- the two
                   halves of an answer someone reads together, not one after
@@ -379,6 +370,15 @@ function TurnBlock({
                   <section className={styles.answer}>
                     <AnswerBriefing result={result} />
                   </section>
+
+                  {isNewest && result.offer_incident_date && (
+                    <section className={styles.relatedSection}>
+                      <IncidentDatePrompt
+                        disabled={loading}
+                        onSubmitDate={onSubmitIncidentDate}
+                      />
+                    </section>
+                  )}
 
                   {result.related_questions.length > 0 && (
                     <section className={styles.relatedSection}>

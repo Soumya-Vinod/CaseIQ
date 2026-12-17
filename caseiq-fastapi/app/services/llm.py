@@ -12,10 +12,10 @@ import time
 from typing import Any
 
 import sentry_sdk
-from groq import AsyncGroq, APIError as GroqAPIError, RateLimitError as GroqRateLimitError
+from groq import NOT_GIVEN, AsyncGroq, APIError as GroqAPIError, RateLimitError as GroqRateLimitError
 
 from app.core.config import settings
-from app.core.exceptions import AppError
+from app.core.exceptions import AppError, LLMBusyError
 from app.core.logging import logger
 from app.services.pii_redaction import PIIType, RedactionSession, TOKEN_PRESERVE_NOTE, restore_deep
 
@@ -243,16 +243,16 @@ for this task):
 
 USER'S SITUATION: {query}
 
-Return ONLY a valid JSON array, no markdown fences, no preamble, one object per stage, in \
+Return ONLY a valid JSON object, no markdown fences, no preamble, with one entry per stage, in \
 chronological order as they would actually occur:
-[{{"stage": "short stage name", "description": "1 plain-language sentence", "act": "exact act \
+{{"stages": [{{"stage": "short stage name", "description": "1 plain-language sentence", "act": "exact act \
 label as given above", "section": "exact section number as given above", "time_limit_claim": \
 "the time limit AS STATED in that excerpt, e.g. 'within 24 hours' or 'within a period of sixty \
-days'"}}]
+days'"}}]}}
 
 RULES: Include a stage ONLY when one of the excerpts above states an explicit time limit that \
 applies to this situation -- never invent a stage, a section, a time limit, or sequencing not \
-given above. If none of the excerpts fit the user's situation, return an empty array []. Every \
+given above. If none of the excerpts fit the user's situation, return {{"stages": []}}. Every \
 "section" value must be one of the section numbers given above, exactly as written -- never a \
 section number from memory."""
 
@@ -307,7 +307,9 @@ class _GroqKey:
 
     def __init__(self, label: str, api_key: str) -> None:
         self.label = label
-        self.client = AsyncGroq(api_key=api_key)
+        # The SDK's own retries sleep and then hit the same exhausted key again.
+        # _call moves to the next key instead.
+        self.client = AsyncGroq(api_key=api_key, max_retries=0)
         self.cold_until: float = 0.0
 
     @property
@@ -395,7 +397,8 @@ class LLMService:
         return self._keys
 
     async def _call(self, messages: list[dict], *, temperature: float | None = None,
-                    max_tokens: int = 3000, extra_body: dict | None = None) -> str:
+                    max_tokens: int = 3000, extra_body: dict | None = None,
+                    json_mode: bool = False) -> str:
         # FIXED 2026-09-06, found under concurrency testing: any Groq-side
         # failure (rate limit, timeout, connection, 5xx -- groq.APIError is
         # the base of that whole family) was falling through uncaught into
@@ -441,10 +444,7 @@ class LLMService:
             # just below) is normal traffic-shaping and deliberately NOT
             # captured here -- only the case where a request actually fails.
             sentry_sdk.capture_message("groq_all_keys_cold", level="warning")
-            raise AppError(
-                "The legal-assistant service is temporarily unavailable -- please try again in a moment.",
-                code="llm_temporarily_unavailable", status_code=503,
-            )
+            raise LLMBusyError()
 
         last_exc: GroqRateLimitError | None = None
         for key in warm:
@@ -487,6 +487,7 @@ class LLMService:
                     # four call sites individually so a fifth caller later
                     # can't reintroduce the exact same gap by omission.
                     extra_body={"reasoning_effort": "low", **(extra_body or {})},
+                    response_format={"type": "json_object"} if json_mode else NOT_GIVEN,
                 )
                 logger.info("groq_call_served", key=key.label)
                 content = resp.choices[0].message.content
@@ -507,10 +508,7 @@ class LLMService:
                     finish_reason = getattr(resp.choices[0], "finish_reason", None)
                     logger.warning("groq_empty_content", key=key.label, finish_reason=finish_reason)
                     sentry_sdk.capture_message("groq_empty_content", level="warning")
-                    raise AppError(
-                        "The legal-assistant service is temporarily unavailable -- please try again in a moment.",
-                        code="llm_temporarily_unavailable", status_code=503,
-                    )
+                    raise LLMBusyError()
                 return content.strip()
             except GroqRateLimitError as exc:
                 retry_after = _parse_retry_after(exc)
@@ -528,18 +526,12 @@ class LLMService:
                 # actual `exc`, not a message, so Sentry groups by the
                 # underlying Groq error type instead of one flat bucket.
                 sentry_sdk.capture_exception(exc)
-                raise AppError(
-                    "The legal-assistant service is temporarily unavailable -- please try again in a moment.",
-                    code="llm_temporarily_unavailable", status_code=503,
-                ) from exc
+                raise LLMBusyError() from exc
 
         # Every warm key hit a rate limit during this call (both cold now).
         logger.warning("groq_all_keys_rate_limited", keys=[k.label for k in warm])
         sentry_sdk.capture_message("groq_all_keys_rate_limited", level="warning")
-        raise AppError(
-            "The legal-assistant service is temporarily unavailable -- please try again in a moment.",
-            code="llm_temporarily_unavailable", status_code=503,
-        ) from last_exc
+        raise LLMBusyError() from last_exc
 
     @staticmethod
     def _parse_json(text: str) -> Any:
@@ -553,6 +545,20 @@ class LLMService:
                     text = part
                     break
         return json.loads(text)
+
+    async def _call_json(self, messages: list[dict], **kwargs) -> dict:
+        """A structured reply, or LLMBusyError -- callers never see raw text.
+        Groq's JSON mode only returns objects, so every prompt asks for one."""
+        raw = await self._call(messages, json_mode=True, **kwargs)
+        try:
+            reply = self._parse_json(raw)
+        except json.JSONDecodeError as exc:
+            logger.warning("llm_json_parse_failed", error=str(exc))
+            raise LLMBusyError() from exc
+        if not isinstance(reply, dict):
+            logger.warning("llm_json_not_an_object", type=type(reply).__name__)
+            raise LLMBusyError()
+        return reply
 
     @staticmethod
     def _crime_words(text: str) -> set[str]:
@@ -617,14 +623,12 @@ class LLMService:
         messages = [{"role": "system", "content": prompt}, *redacted_history]
         messages.append({"role": "user", "content": f"{lang_note}\n\nUser Query: {redacted_query}".strip()})
 
-        raw = await self._call(messages, max_tokens=settings.GROQ_MAX_TOKENS)
-        try:
-            parsed = self._parse_json(raw)
-            summary = parsed.get("conversational_summary", "")
-            structured = parsed.get("structured_data", {})
-        except (json.JSONDecodeError, AttributeError) as exc:
-            logger.warning("llm_json_parse_failed", error=str(exc))
-            summary, structured = raw[:800], {}
+        parsed = await self._call_json(messages, max_tokens=settings.GROQ_MAX_TOKENS)
+        summary = parsed.get("conversational_summary")
+        structured = parsed.get("structured_data") or {}
+        if not isinstance(summary, str) or not summary.strip() or not isinstance(structured, dict):
+            logger.warning("llm_answer_wrong_shape", keys=sorted(parsed))
+            raise LLMBusyError()
 
         # FIXED 2026-09-06 (checklist item 6, Phase A): this used to restore
         # here and return the RESTORED (real name/phone back in) text as the
@@ -777,13 +781,14 @@ class LLMService:
             redacted_answer = session.redact(answer[:300])
             if session.had_redactions:
                 logger.info("pii_redacted", endpoint="related_questions", counts=session.counts)
-            out = await self._call(
+            out = await self._call_json(
                 [{"role": "user", "content":
-                  f'Generate exactly 3 follow-up questions (<12 words each) as a JSON array.\n'
+                  f'Generate exactly 3 follow-up questions (<12 words each). '
+                  f'Reply with JSON only: {{"questions": ["...", "...", "..."]}}\n'
                   f'Original: {redacted_query}\nResponse: {redacted_answer}'}],
                 temperature=0.7, max_tokens=200,
             )
-            q = self._parse_json(out)
+            q = out.get("questions")
             questions = q[:3] if isinstance(q, list) else []
             return [session.restore(x) if isinstance(x, str) else x for x in questions]
         except Exception:
@@ -825,18 +830,17 @@ class LLMService:
             f'{i + 1}. {s["act"]} section {s["section"]}: "{s["text"]}"'
             for i, s in enumerate(sections)
         )
-        raw = await self._call(
+        reply = await self._call_json(
             [{"role": "user", "content": _TIMELINE_PROMPT.format(
                 sections_block=sections_block, query=redacted_query,
             )}],
             temperature=0.1, max_tokens=1200,
         )
-        try:
-            stages = self._parse_json(raw)
-        except (json.JSONDecodeError, AttributeError) as exc:
-            logger.warning("timeline_json_parse_failed", error=str(exc))
-            return [], session.mapping
-        return (stages if isinstance(stages, list) else []), session.mapping
+        stages = reply.get("stages")
+        if not isinstance(stages, list):
+            logger.warning("timeline_wrong_shape", keys=sorted(reply))
+            raise LLMBusyError()
+        return stages, session.mapping
 
     async def judge_answerability(self, query: str, sections: list[dict]) -> dict:
         """Raw verdict JSON for app.services.answer_gate.relevance_gate -- that
@@ -848,13 +852,12 @@ class LLMService:
         sections_block = "\n\n".join(
             f"{s['act']} {s['section']} -- {s['title']}:\n{s['snippet']}" for s in sections
         )
-        raw = await self._call(
+        return await self._call_json(
             [{"role": "user", "content": _ANSWERABILITY_PROMPT.format(
                 sections_block=sections_block, query=redacted_query,
             )}],
             temperature=0.0, max_tokens=600,
         )
-        return self._parse_json(raw)
 
     async def identify_sections(self, query: str) -> Any:
         """Raw JSON for app.services.section_lookup -- that caller parses and
@@ -863,11 +866,10 @@ class LLMService:
         redacted_query = session.redact(query)
         if session.had_redactions:
             logger.info("pii_redacted", endpoint="section_lookup", counts=session.counts)
-        raw = await self._call(
+        return await self._call_json(
             [{"role": "user", "content": _SECTION_LOOKUP_PROMPT.format(query=redacted_query)}],
             # Room for _call's low-effort reasoning (~450 tokens measured) plus the JSON.
             temperature=0.0, max_tokens=1200,
         )
-        return self._parse_json(raw)
 
 llm_service = LLMService()

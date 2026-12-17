@@ -97,3 +97,6 @@ def test_health_endpoint(monkeypatch):
         assert r.status_code == 200
         assert r.json()["status"] == "ok"
         assert "x-request-id" in r.headers
+        # The uptime monitor searches the raw body for this exact text.
+        assert '"status":"ok"' in r.text
+        assert client.head("/health").status_code == 200

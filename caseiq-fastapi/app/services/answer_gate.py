@@ -24,6 +24,7 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass, field
 
 from app.core.config import settings
+from app.core.exceptions import LLMBusyError
 from app.core.logging import logger
 from app.services.domain_classifier import DOMAIN_GATE_THRESHOLD
 from app.services.llm import llm_service
@@ -38,7 +39,6 @@ AMBIGUOUS_TOP_HIT = "ambiguous_top_hit"
 DOMAIN_CLASSIFIER = "domain_classifier"
 SIMILARITY_FLOOR = "similarity_floor"
 RELEVANCE_VERDICT = "relevance_verdict"
-RELEVANCE_UNAVAILABLE = "relevance_unavailable"
 
 
 @dataclass(frozen=True)
@@ -110,11 +110,8 @@ def _normalise_label(label: str) -> str:
 
 
 async def relevance_gate(query: str, sections: list[dict]) -> GateDecision:
-    """Floor -> civil phrase -> LLM verdict. If the verdict can't be obtained
-    (Groq rate limit or error) or is unusable, this REFUSES and says so
-    (RELEVANCE_UNAVAILABLE). It used to fall back to `classifier_gate`, which
-    meant production under load silently restored the classifier's
-    first-person refusals this gate exists to remove."""
+    """Floor -> civil phrase -> LLM verdict. Raises LLMBusyError when no usable
+    verdict can be obtained: that is an outage, not a judgment on the question."""
     signals = _observed_signals(query, sections)
     observed = [sig for _, sig in signals.values()]
 
@@ -134,16 +131,16 @@ async def relevance_gate(query: str, sections: list[dict]) -> GateDecision:
 
     try:
         raw = await llm_service.judge_answerability(query, sections)
-    except Exception as exc:  # noqa: BLE001 -- any failure falls back, logged
+    except Exception as exc:
         logger.warning("relevance_gate_unavailable", reason="call_failed", error=str(exc))
-        return _unavailable(observed)
+        raise LLMBusyError() from exc
 
     # answerable must be a real JSON boolean -- a string "true"/"false" or a
     # missing key is unusable, not a guess either way.
     answerable = raw.get("answerable") if isinstance(raw, dict) else None
     if not isinstance(answerable, bool):
         logger.warning("relevance_gate_unavailable", reason="bad_verdict", raw=raw)
-        return _unavailable(observed)
+        raise LLMBusyError()
 
     retrieved = {_normalise_label(_section_label(s)): _section_label(s) for s in sections}
     named = raw.get("sections") or []
@@ -168,11 +165,6 @@ async def relevance_gate(query: str, sections: list[dict]) -> GateDecision:
     if not answerable:
         return GateDecision(True, [sig], observed, gate="relevance", verdict=record)
     return GateDecision(False, [], observed, gate="relevance", verdict=record)
-
-
-def _unavailable(observed: list[GateSignal]) -> GateDecision:
-    sig = GateSignal(RELEVANCE_UNAVAILABLE)
-    return GateDecision(True, [sig], [*observed, sig], gate="relevance_unavailable")
 
 
 async def decide(query: str, sections: list[dict]) -> GateDecision:

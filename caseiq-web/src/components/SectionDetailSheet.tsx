@@ -4,6 +4,7 @@ import type { SectionDetailOut } from "../api/types";
 import { ACT_LABELS } from "../utils/acts";
 import { JudicialStatusBadge } from "./JudicialStatusBadge";
 import { OFFENCE_ATTR_ACTS, OffenceAttributesBlock } from "./OffenceAttributesBlock";
+import { ReplacedLawNote } from "./ReplacedLawNote";
 import styles from "./SectionDetailSheet.module.css";
 
 const DISMISS_DRAG_PX = 80;
@@ -189,6 +190,7 @@ export function SectionDetailSheet({
           {detail && (
             <>
               <p className={styles.actFullName}>{ACT_LABELS[detail.act] ?? detail.act}</p>
+              <ReplacedLawNote act={detail.act} />
               {detail.title && <h2 className={styles.title}>{detail.title}</h2>}
 
               {detail.judicial_status && (

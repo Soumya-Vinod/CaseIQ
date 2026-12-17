@@ -184,28 +184,19 @@ def regime_note(incident_date: date) -> str:
     )
 
 
-# C8: a first-person marker AND a past-tense/completed-action or relative-
-# time marker, together -- either alone is too loose ("my rights" has no
-# incident; "someone was arrested yesterday" [no first person] isn't this
-# user's situation). Same heuristic-pair pattern as is_civil_scope_mismatch
-# and helplines.select_helplines: a keyword net, not a classifier, and
-# false negatives are expected -- a past incident described without any of
-# these words won't trigger the prompt, and that's an accepted cost, not a
-# bug, per the same tradeoff made everywhere else in this file.
-_FIRST_PERSON_MARKERS = (
-    " my ", "my ", " me", "i was", "i've", "i had", "i am", "i'm", "against me", "to me",
-)
-_PAST_INCIDENT_MARKERS = (
-    "stole", "stolen", "took", "hit", "beat", "beaten", "assaulted", "attacked", "threatened",
-    "cheated", "harassed", "kidnapped", "raped", "murdered", "killed", "robbed", "happened",
-    "occurred", "broke into", "broken into", "yesterday", "last night", "last week",
-    "last month", "last year", "days ago", "week ago", "weeks ago", "months ago",
-)
+# The person's own situation AND something already over. Whole words only:
+# "my" must not match "army", nor "beat" match "beats", which is happening now.
+# This only decides whether an answer also offers to take the incident date, so
+# a miss costs little and the lists stay short.
+_FIRST_PERSON_RE = re.compile(r"\b(?:i|me|my|mine|we|us|our)\b", re.IGNORECASE)
+_PAST_INCIDENT_RE = re.compile(
+    r"\b(?:stole|stolen|took|hit|beat|beaten|assaulted|attacked|threatened|cheated|harassed|"
+    r"kidnapped|raped|murdered|killed|robbed|happened|occurred|broke into|broken into|yesterday|"
+    r"last (?:night|week|month|year)|(?:days?|weeks?|months?|years?) ago)\b", re.IGNORECASE)
 
 
 def implies_past_incident(query: str) -> bool:
-    q = f" {query.lower()} "
-    return any(m in q for m in _FIRST_PERSON_MARKERS) and any(m in q for m in _PAST_INCIDENT_MARKERS)
+    return bool(_FIRST_PERSON_RE.search(query) and _PAST_INCIDENT_RE.search(query))
 
 
 # FIXED 2026-09-04 (real bug, found live): a harm query ("what happens if I

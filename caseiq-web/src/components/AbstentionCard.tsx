@@ -44,8 +44,6 @@ function reasonText(s: AbstentionSignalOut): string {
       return s.detail
         ? `On reading the sections it found, CaseIQ judged they don't answer this question. Missing: ${s.detail}.`
         : "On reading the sections it found, CaseIQ judged they don't answer this question.";
-    case "relevance_unavailable":
-      return "CaseIQ couldn't check this question against the statutes just now, so it won't guess. Please try again in a moment.";
     default:
       return `Refused by the ${s.signal} check.`;
   }

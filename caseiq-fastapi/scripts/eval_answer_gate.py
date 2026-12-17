@@ -22,8 +22,9 @@ import json
 from dataclasses import asdict
 from pathlib import Path
 
+from app.core.exceptions import LLMBusyError
 from app.db.base import SessionLocal
-from app.services.answer_gate import classifier_gate, relevance_gate
+from app.services.answer_gate import GateDecision, classifier_gate, relevance_gate
 from app.services.retrieval import semantic_search, touches_violence_or_harm
 
 _GOLDEN = Path(__file__).resolve().parent.parent.parent / "docs" / "golden_set.json"
@@ -59,7 +60,10 @@ async def _one(db, entry: dict) -> dict:
     sections = await semantic_search(db, q)
     bypass = touches_violence_or_harm(q)
     off = classifier_gate(q, sections)
-    on = None if bypass else await relevance_gate(q, sections)
+    try:
+        on = None if bypass else await relevance_gate(q, sections)
+    except LLMBusyError:
+        on = GateDecision(True, gate="relevance_unavailable")
     return {
         "question": q,
         "split": entry.get("split"), "domain": entry.get("domain"),

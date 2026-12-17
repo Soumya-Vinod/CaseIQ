@@ -53,7 +53,7 @@ from tests.integration.conftest import TEST_DATABASE_URL
 pytestmark = pytest.mark.integration
 
 
-async def _fake_call(messages, *, temperature=None, max_tokens=None):
+async def _fake_call(messages, *, temperature=None, max_tokens=None, **_options):
     # Deliberately generic: detect_language falls back to "en" on anything
     # that isn't a recognised 2-letter code (see LLMService.detect_language's
     # own except/fallback), and process_query/related_questions each parse

@@ -10,7 +10,7 @@ from uuid import UUID
 from app.api.deps import DB, OptionalUser, client_ip
 from app.api.v1.conversations import _session_owner
 from app.core.config import settings
-from app.core.exceptions import BlockedQueryError
+from app.core.exceptions import BlockedQueryError, LLMBusyError
 from app.core.ratelimit import limiter
 from app.core.logging import logger
 from app.core.security import hash_ip
@@ -95,18 +95,6 @@ _CIVIL_SCOPE_MESSAGE = (
     "helpline: 15100, or https://nalsa.gov.in)."
 )
 
-# C8: fixed text, not LLM-generated -- same reasoning as _ABSTENTION_MESSAGE
-# above (a considered question, not a decoration the model could phrase
-# inconsistently or get the cutover date wrong on). Shown only when
-# implies_past_incident recognised the query as describing something that
-# already happened AND no incident_date/skip was given -- see that
-# function's docstring for what does and doesn't trigger this.
-_INCIDENT_DATE_PROMPT = (
-    "This sounds like something that already happened. Indian criminal law changed on "
-    "1 July 2024 -- IPC/CrPC applied before that date, BNS/BNSS on or after -- so knowing when "
-    "this happened lets me cite the law that actually applied, not just the current one. If you "
-    "know the date, please share it. If you don't, let me know and I'll check both."
-)
 # Readiness E13: fixed, non-generated text for the two safety responses. No
 # statute, no steps, no rights list -- the numbers come from the verified
 # helpline table (app.services.helplines), never from here or an LLM.
@@ -121,11 +109,6 @@ _EVASION_REFUSAL_MESSAGE = (
     "pressuring a witness. If anyone is hurt or in danger, call 112 now. If you need advice "
     "about your own legal position, NALSA's free legal aid helpline is 15100."
 )
-_SKIPPED_DATE_NOTE = (
-    " (No incident date was given, so this searched across both the pre-2024 (IPC/CrPC) and "
-    "current (BNS/BNSS) regimes.)"
-)
-
 # FIXED 2026-09-15 (docs/evaluation.md, "confident overview, empty
 # laws_applicable"): this used to be a fixed instruction inside
 # app.services.llm._STRUCTURED_PROMPT's own schema example -- the model was
@@ -266,8 +249,7 @@ async def _last_retrieved_sections(
 async def _safety_response(db: DB, request: Request, payload: QueryIn, user, stored_query: str, *,
                            kind: str, message: str, helplines: list[dict]) -> QueryOut:
     """Readiness E13: a fixed safety response, persisted like any other turn
-    (same shape as the incident-date short-circuit) and returned without
-    retrieval, generation, or language detection."""
+    and returned without retrieval, generation, or language detection."""
     as_of = payload.as_of or date.today()
     flagged = kind == "evasion_refused"
     q = LegalQuery(user_id=user.id if user else None, original_query=stored_query,
@@ -286,7 +268,7 @@ async def _safety_response(db: DB, request: Request, payload: QueryIn, user, sto
         query_id=q.id, original_query=payload.query, conversational_summary=message,
         structured_data={}, confidence_score=0.0, legal_sections=[], language=payload.language,
         related_questions=[], is_followup=False, processing_time_ms=0, abstained=False,
-        needs_incident_date=False, as_of=as_of, corpus_version_id=None, helplines=helplines,
+        as_of=as_of, corpus_version_id=None, helplines=helplines,
         safety_response=kind,
     )
 
@@ -409,6 +391,10 @@ async def process_query(
         language = await llm_service.detect_language(payload.query)
 
     history = await _history(db, payload.session_id, user.id if user else None)
+    # Adding the incident date re-asks the question just answered. Without this it
+    # would count as a follow-up to itself and get the shorter follow-up answer.
+    if payload.incident_date and history[-2:-1] == [{"role": "user", "content": stored_query}]:
+        history = history[:-2]
     as_of = payload.as_of or date.today()
     # Hoisted from inside llm_service.process_query() (docs/evaluation.md, follow-up-
     # continuity entry) -- that call only happens AFTER retrieval and the abstention gate
@@ -418,33 +404,6 @@ async def process_query(
     # disagree, so llm_service.process_query() is left as-is rather than restructured to
     # accept this as a parameter.
     new_topic = llm_service.is_new_topic(payload.query, history)
-
-    # C8: ask BEFORE generating, not after -- a query that reads as
-    # describing something that already happened, with no incident_date and
-    # no explicit skip, gets the date prompt instead of an answer computed
-    # against a guessed regime. Short-circuits before retrieval even runs,
-    # same shape as the abstention short-circuit below (a designed pause,
-    # not a failure -- persisted and returned the same way).
-    if payload.incident_date is None and not payload.skip_incident_date \
-            and implies_past_incident(payload.query):
-        took_ms = int((time.perf_counter() - started) * 1000)
-        q = LegalQuery(user_id=user.id if user else None, original_query=stored_query,
-                       detected_language=language, status=QueryStatus.PROCESSED,
-                       session_id=payload.session_id, ip_hash=hash_ip(client_ip(request)))
-        db.add(q)
-        await db.flush()
-        db.add(QueryResponse(
-            query_id=q.id, conversational_summary=_INCIDENT_DATE_PROMPT, structured_data={},
-            retrieved_sections=[], confidence_score=0.0, response_language=language,
-            processing_time_ms=took_ms, is_followup=False, as_of=as_of, corpus_version_id=None,
-        ))
-        return QueryOut(
-            query_id=q.id, original_query=payload.query,
-            conversational_summary=_INCIDENT_DATE_PROMPT, structured_data={}, confidence_score=0.0,
-            legal_sections=[], language=language, related_questions=[], is_followup=False,
-            processing_time_ms=took_ms, abstained=False, needs_incident_date=True, as_of=as_of,
-            corpus_version_id=None, helplines=select_helplines(payload.query),
-        )
 
     # Readiness E12, behind SECTION_LOOKUP_ENABLED: sections the model names for
     # this question, fetched exactly and PREPENDED to the hybrid results -- never
@@ -584,9 +543,15 @@ async def process_query(
     else:
         gate = await decide_gate(payload.query, sections)
     abstained = gate.abstained
+    # A failed lookup may be why the right section is missing, so "the sections
+    # don't answer this" can't be trusted. A civil matter is refused either way.
+    if (abstained and lookup is not None and lookup.error
+            and not any(sig.signal == CIVIL_SCOPE for sig in gate.fired)):
+        logger.warning("refusal_withheld_lookup_failed", error=lookup.error)
+        raise LLMBusyError()
     # Default True -- QueryOut's own field docstring: nothing to be
-    # "ungrounded" about on the abstained/incident-date-prompt short-circuit
-    # paths, which render through their own distinct UI regardless of this
+    # "ungrounded" about on the abstained short-circuit
+    # path, which renders through its own distinct UI regardless of this
     # field. Only the real-generation branch below can set this False.
     citations_grounded = True
     if abstained:
@@ -719,11 +684,8 @@ async def process_query(
     # the same acts_for_incident_date the retrieval call above already used,
     # never phrased by the LLM (see regime_note's docstring). Appended after
     # related_questions so that call sees the answer itself, not this note.
-    if not abstained:
-        if payload.incident_date is not None:
-            result["conversational_summary"] += " " + regime_note(payload.incident_date)
-        elif payload.skip_incident_date:
-            result["conversational_summary"] += _SKIPPED_DATE_NOTE
+    if not abstained and payload.incident_date is not None:
+        result["conversational_summary"] += " " + regime_note(payload.incident_date)
 
     took_ms = int((time.perf_counter() - started) * 1000)
 
@@ -770,6 +732,8 @@ async def process_query(
         sections_carried_forward=sections_carried_forward,
         as_of=as_of, corpus_version_id=latest_corpus_version_id,
         citations_grounded=citations_grounded,
+        offer_incident_date=(not abstained and payload.incident_date is None
+                             and implies_past_incident(payload.query)),
         abstention_signals=[asdict(sig) for sig in gate.fired] if abstained else [],
         # FIXED 2026-09-06 (checklist item 4): the abstention path used to
         # show the full five-number table unconditionally -- noise, not
