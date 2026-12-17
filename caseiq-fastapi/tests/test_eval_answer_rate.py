@@ -42,6 +42,7 @@ def test_an_empty_set_has_no_rates_and_still_reports():
     empty = summarise([])
     assert empty["answer_rate"] == {"count": 0, "of": 0, "rate": None}
     text = report({"run": {"model": "m", "retrieval": {"top_k": 6}, "stopped_early": None, "rate_limits_hit": [],
+                           "groq_keys": [],
                            "tokens": dict.fromkeys(("this_run", "calls_this_run", "all_runs",
                                                     "calls_all_runs"), 0)},
                    "summary": {"held_out": empty}, "questions": []})

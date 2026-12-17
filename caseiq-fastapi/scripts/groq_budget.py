@@ -5,15 +5,23 @@ Wraps llm_service._call so a run can be stopped and continued at no extra cost:
   Cache       every reply is saved as it arrives and never paid for twice
   Throttle    waits, using the x-ratelimit-* headers of the last reply, until
               the next call fits in the per-minute token limit
-  Budget      stops before a call that could pass max_tokens for this run, or
-              that would use the last of the day's requests
-  429s        recorded with their type and retry-after. Per minute: wait for
-              the reset and continue. Per day, or not recognised: stop.
+  Budget      stops before a call that could pass max_tokens for this run
+  Keys        one at a time. Moves to the next at a per-day 429, or when only
+              KEEP_REQUESTS_PER_KEY of the day's requests are left, and stops
+              when no key is left
+  429s        recorded with their key, type and retry-after. Per minute: wait
+              for the reset and continue. Not recognised: stop.
 
-Limits belong to the Groq organization, so production shares them. A second key
-may be in the same organization, so nothing here moves to another key.
+Limits belong to the Groq organization, so production shares them, and keys in
+one organization share them too. To tell, `keys` keeps each key's count of
+requests left at its first and last reply: a new key that starts where the last
+one ended has the same quota.
 
-Next to the cache: <name>.usage.jsonl (tokens per call) and <name>.429.jsonl.
+Next to the cache: <name>.usage.jsonl (one line per call) and <name>.429.jsonl.
+Keys are named by their setting, never by value.
+
+Usage, one small call on every key to see which of them share a quota:
+  python -m scripts.groq_budget
 """
 from __future__ import annotations
 
@@ -21,7 +29,9 @@ import asyncio
 import hashlib
 import json
 import re
+import tempfile
 import time
+from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -33,8 +43,7 @@ from app.services.llm import llm_service
 
 # Groq's published limit for this model. No header reports it.
 REQUESTS_PER_MINUTE = 10
-# Left for production users, as a share of the day's requests.
-KEEP_DAILY_REQUESTS = 0.3
+KEEP_REQUESTS_PER_KEY = 10  # of the day's requests, left for production users
 MAX_WAITS_IN_A_ROW = 5
 MAX_CONNECT_TRIES = 12
 
@@ -43,6 +52,21 @@ _LIMIT_RE = re.compile(r"on ([a-z ]+ per (minute|day)) \(\w+\): Limit (\d+), Use
 
 class Stopped(RuntimeError):
     """No more calls will be made in this run."""
+
+
+class KeySpent(RuntimeError):
+    """This key must not be used again in this run. llm_service._call lets it through."""
+
+
+@dataclass
+class KeyUse:
+    key: str
+    requests: int = 0
+    tokens: int = 0
+    requests_a_day: int | None = None
+    left_at_first_reply: int | None = None
+    left_at_last_reply: int | None = None
+    ended: str | None = None
 
 
 def describe_429(exc: RateLimitError) -> dict:
@@ -78,22 +102,30 @@ class PacedCache:
         self.last_raw = ""
         self.usage: list[dict] = []
         self.limits_hit: list[dict] = []
-        self.requests_left_today: str | None = None
-        # What the token limit allowed when last heard from; it refills steadily.
-        self._cap = self._per_minute = self._left = tokens_per_minute
-        self._heard_at = time.monotonic()
-        self._last_call = -60.0
+        self._tokens_per_minute = tokens_per_minute
+        self._last_call = -60.0  # across keys, in case they share a quota
         self._need = 0
         self._real = llm_service._call
-        for key in llm_service._groq_keys:
+        self._keys = list(llm_service._groq_keys)
+        self.keys = [KeyUse(key.label) for key in self._keys]
+        for key, use in zip(self._keys, self.keys, strict=True):
             key.client.chat.completions.create = self._throttled(
-                key.client.chat.completions.with_raw_response.create)
+                key.client.chat.completions.with_raw_response.create, use)
+        self._new_key()
+
+    def _new_key(self) -> None:
+        # What the token limit allowed when last heard from; it refills steadily.
+        self._cap = self._per_minute = self._left = self._tokens_per_minute
+        self._heard_at = time.monotonic()
+
+    def key_report(self) -> list[dict]:
+        return [asdict(use) for use in self.keys]
 
     @property
     def tokens_used(self) -> int:
         return sum(u["prompt"] + u["completion"] for u in self.usage)
 
-    def _throttled(self, send):
+    def _throttled(self, send, use: KeyUse):
         async def create(**request):
             for _ in range(MAX_WAITS_IN_A_ROW):
                 await self._wait_for_room()
@@ -101,11 +133,15 @@ class PacedCache:
                 try:
                     raw = await self._connect(send, request)
                 except RateLimitError as exc:
-                    await self._handle_429(describe_429(exc))
+                    await self._handle_429({"key": use.key, **describe_429(exc)}, use)
                     continue
-                self._read_headers(raw.headers)
+                self._read_headers(raw.headers, use)
                 reply = await raw.parse()
-                self.usage.append({"prompt": reply.usage.prompt_tokens,
+                use.requests += 1
+                use.tokens += reply.usage.prompt_tokens + reply.usage.completion_tokens
+                self.usage.append({"at": datetime.now(UTC).isoformat(timespec="seconds"), "key": use.key,
+                                   "requests_left": use.left_at_last_reply,
+                                   "prompt": reply.usage.prompt_tokens,
                                    "completion": reply.usage.completion_tokens,
                                    "finish": reply.choices[0].finish_reason})
                 _append(self.usage_path, self.usage[-1])
@@ -132,14 +168,21 @@ class PacedCache:
         print(f"STOPPED: {reason}", flush=True)
         return Stopped(f"not_run: {reason}")
 
-    async def _handle_429(self, limit: dict) -> None:
+    async def _handle_429(self, limit: dict, use: KeyUse) -> None:
         self.limits_hit.append(limit)
         _append(self.limits_path, limit)
         print(f"429: {limit}", flush=True)
+        if limit["per"] == "day":
+            self._end(use, f"429, {limit['limit']}, {limit['used']} of {limit['of']} used")
+            raise KeySpent(use.ended)
         if limit["per"] != "minute":
             raise self._stop(f"429 from Groq, {limit['limit']}, {limit['used']} of {limit['of']} used, "
                              f"retry after {limit['retry_after_s']} s")
         await asyncio.sleep((limit["retry_after_s"] or 60) + 1)
+
+    def _end(self, use: KeyUse, reason: str) -> None:
+        use.ended = reason
+        print(f"{use.key} ended: {reason}", flush=True)
 
     async def _wait_for_room(self) -> None:
         now = time.monotonic()
@@ -150,7 +193,7 @@ class PacedCache:
         if (wait := max(for_tokens, for_requests)) > 0:
             await asyncio.sleep(wait)
 
-    def _read_headers(self, headers) -> None:
+    def _read_headers(self, headers, use: KeyUse) -> None:
         self._heard_at = time.monotonic()
         limit, left = headers.get("x-ratelimit-limit-tokens"), headers.get("x-ratelimit-remaining-tokens")
         if limit and left:
@@ -159,9 +202,26 @@ class PacedCache:
             self._left = int(left) - (int(limit) - self._per_minute)
         day, left = headers.get("x-ratelimit-limit-requests"), headers.get("x-ratelimit-remaining-requests")
         if day and left:
-            self.requests_left_today = f"{left} of {day}"
-            if int(left) < int(day) * KEEP_DAILY_REQUESTS:
-                self._stop(f"{left} of {day} requests left today, kept for production")
+            use.requests_a_day, use.left_at_last_reply = int(day), int(left)
+            if use.left_at_first_reply is None:
+                use.left_at_first_reply = int(left)
+                print(f"{use.key}: {left} of {day} requests left after its first call", flush=True)
+            if int(left) <= KEEP_REQUESTS_PER_KEY:
+                self._end(use, f"{left} of {day} requests left today, kept for production")
+
+    async def _on_next_free_key(self, messages, **options) -> str:
+        for key, use in zip(self._keys, self.keys, strict=True):
+            if use.ended:
+                continue
+            if llm_service._keys != [key]:
+                llm_service._keys = [key]  # the only one _call can choose
+                self._new_key()
+            try:
+                return await self._real(messages, **options)
+            except KeySpent:
+                continue
+        raise self._stop("every key has used its requests for today: "
+                         + "; ".join(f"{use.key}: {use.ended}" for use in self.keys))
 
     async def __call__(self, messages, *, temperature=None, max_tokens=3000, extra_body=None,
                        json_mode=False):
@@ -176,11 +236,26 @@ class PacedCache:
         self._need = sum(len(m["content"]) for m in messages) // 4 + max_tokens
         if self.max_tokens is not None and self.tokens_used + self._need > self.max_tokens:
             raise self._stop(f"token cap for this run, {self.tokens_used} of {self.max_tokens} used")
-        out = await self._real(messages, temperature=temperature, max_tokens=max_tokens,
-                               extra_body=extra_body, json_mode=json_mode)
+        out = await self._on_next_free_key(messages, temperature=temperature, max_tokens=max_tokens,
+                                           extra_body=extra_body, json_mode=json_mode)
         self.data[key] = self.last_raw = out
         # Replace, not overwrite: an interrupted write must not lose the cache.
         tmp = self.path.with_suffix(".tmp")
         tmp.write_text(json.dumps(self.data), encoding="utf-8")
         tmp.replace(self.path)
         return out
+
+
+async def main() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        cache = PacedCache(Path(tmp) / "cache.json", tokens_per_minute=7500)
+        for key in cache._keys:
+            try:
+                await key.client.chat.completions.create(
+                    model=settings.GROQ_MODEL, max_tokens=50, messages=[{"role": "user", "content": "Say ok."}])
+            except KeySpent:
+                continue
+
+
+if __name__ == "__main__":
+    asyncio.run(main())

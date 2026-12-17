@@ -64,6 +64,8 @@ def groq(monkeypatch, tmp_path):
     monkeypatch.setattr(groq_budget.time, "monotonic", lambda: clock[0])
     monkeypatch.setattr(settings, "GROQ_API_KEY", "one")
     monkeypatch.setattr(settings, "GROQ_API_KEY_2", "two")
+    for n in range(3, 10):  # a local .env may hold more
+        monkeypatch.setattr(settings, f"GROQ_API_KEY_{n}", None)
     return fake
 
 
@@ -94,18 +96,28 @@ async def test_a_per_minute_429_waits_and_continues_on_the_same_key(groq):
     assert (hit["limit"], hit["retry_after_s"]) == ("tokens per minute", 20.0)
 
 
-@pytest.mark.parametrize("reply, reason", [
-    (limited("day"), "tokens per day, 199500 of 200000 used, retry after 20.0 s"),
-    (httpx.Response(429, json={"error": {"message": "slow down"}}), "unknown"),
-])
-async def test_other_429s_stop_without_trying_the_second_key(groq, reply, reason):
-    cache = groq(reply)
+async def test_a_per_day_429_moves_to_the_next_key_until_none_is_left(groq):
+    cache = groq(limited("day"), ok(requests_left=70), limited("day"))
+    assert await ask(cache, "a") == "reply"
+    with pytest.raises(Stopped, match="GROQ_API_KEY: 429, tokens per day.*GROQ_API_KEY_2: 429"):
+        await ask(cache, "b")
+    with pytest.raises(Stopped):
+        await ask(cache, "c")
+    assert groq.keys == ["Bearer one", "Bearer two", "Bearer two"]
+    assert [hit["key"] for hit in read_log(groq.dir / "cache.429.jsonl")] == ["GROQ_API_KEY", "GROQ_API_KEY_2"]
+    [call] = read_log(groq.dir / "cache.usage.jsonl")
+    assert (call["key"], call["requests_left"]) == ("GROQ_API_KEY_2", 70)
+    logs = "".join(p.read_text() for p in groq.dir.glob("*.jsonl"))
+    assert "org_secret" not in logs
+
+
+async def test_an_unknown_429_stops_without_trying_the_second_key(groq):
+    cache = groq(httpx.Response(429, json={"error": {"message": "slow down"}}))
     with pytest.raises(Stopped):
         await ask(cache, "a")
     with pytest.raises(Stopped):
         await ask(cache, "b")
-    assert groq.keys == ["Bearer one"] and reason in cache.stopped
-    assert "org_secret" not in (groq.dir / "cache.429.jsonl").read_text()
+    assert groq.keys == ["Bearer one"] and "unknown" in cache.stopped
 
 
 async def test_tries_again_only_when_no_connection_was_made(groq):
@@ -138,8 +150,12 @@ async def test_stops_before_the_token_cap_and_resumes_from_the_cache(groq):
     assert len(groq.keys) == 2 and len(read_log(groq.dir / "cache.usage.jsonl")) == 2
 
 
-async def test_leaves_requests_for_production(groq):
-    cache = groq(ok(requests_left=29))
-    assert await ask(cache, "a") == "reply"
-    with pytest.raises(Stopped, match="29 of 100 requests left today"):
-        await ask(cache, "b")
+async def test_leaves_ten_requests_on_each_key_for_production(groq):
+    cache = groq(ok(requests_left=11), ok(requests_left=10), ok(requests_left=9))
+    for text in "abc":
+        assert await ask(cache, text) == "reply"
+    with pytest.raises(Stopped, match="10 of 100 requests left.*9 of 100 requests left"):
+        await ask(cache, "d")
+    assert groq.keys == ["Bearer one", "Bearer one", "Bearer two"]
+    # The second key starts where the first ended, so they share a quota.
+    assert [(k["left_at_first_reply"], k["left_at_last_reply"]) for k in cache.key_report()] == [(11, 10), (9, 9)]

@@ -21,7 +21,8 @@ Rates, per set. Borderline questions and LLM failures are in none of them:
 
 Costs two Groq calls per question, from the same daily quota as production if
 the keys share an organization. Replies are cached as they arrive, calls are
-throttled, and the run stops at --max-tokens or a per-day limit (groq_budget.py).
+throttled, and the run stops at --max-tokens or when every Groq key has reached
+its daily limit (groq_budget.py).
 Run the same command again to continue: cached questions cost nothing. Questions
 not reached are reported as not run, never as refused. Questions are asked in a
 fixed shuffled order, so an unfinished run is a fair sample of its set.
@@ -250,6 +251,10 @@ def report(results: dict) -> str:
     lines.append(f"Tokens: {t['this_run']} in {t['calls_this_run']} calls this run; "
                  f"{t['all_runs']} in {t['calls_all_runs']} calls for every run with this cache. "
                  f"Stopped early: {results['run']['stopped_early'] or 'no'}")
+    for key in results["run"]["groq_keys"]:
+        lines.append(f"{key['key']}: {key['requests']} requests, {key['tokens']} tokens this run; requests left "
+                     f"today {key['left_at_first_reply']} at first reply, {key['left_at_last_reply']} at last, "
+                     f"of {key['requests_a_day']}; {key['ended'] or 'not ended'}")
     lines += [f"429: {hit}" for hit in results["run"]["rate_limits_hit"]]
     return "\n".join(lines) + "\n"
 
@@ -293,7 +298,8 @@ async def main() -> None:
                     help="sets to run through the gate, in this order, or none; "
                          "retrieval is scored for all of them")
     ap.add_argument("--tpm", type=int, default=7500, help="most tokens to use per minute")
-    ap.add_argument("--max-tokens", type=int, default=60_000, help="most tokens to use in this run")
+    ap.add_argument("--max-tokens", type=int, default=60_000,
+                    help="most tokens to use in this run; 0 for no limit")
     args = ap.parse_args()
 
     confirm_writable_target("eval_answer_rate")
@@ -306,7 +312,7 @@ async def main() -> None:
     engine.sync_engine.echo = False
 
     cases = load_cases()
-    llm = PacedCache(args.cache, args.tpm, args.max_tokens) if llm_sets else None  # needs a Groq key
+    llm = PacedCache(args.cache, args.tpm, args.max_tokens or None) if llm_sets else None  # needs a Groq key
     with patch.object(llm_service, "_call", llm or llm_service._call):
         rows = await evaluate(cases, llm, llm_sets)
     async with SessionLocal() as db:
@@ -324,7 +330,7 @@ async def main() -> None:
                 "finish_reasons": dict(Counter(u["finish"] for u in ever)),
                 "stopped_early": stopped,
                 "connection_retries": llm.connect_retries if llm else 0,
-                "requests_left_today": llm.requests_left_today if llm else None,
+                "groq_keys": llm.key_report() if llm else [],
                 "rate_limits_hit": read_log(args.cache.with_suffix(".429.jsonl"))},
         "summary": {name: summarise([r for r in rows if r["set"] == name]) for name in SETS},
         "questions": rows,
