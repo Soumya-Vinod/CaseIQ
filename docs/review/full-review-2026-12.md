@@ -145,7 +145,7 @@ Severity: **P0** breaks core function, **P1** serious, **P2** should fix, **P3**
 | RET-01 | P0 | `app/services/section_lookup.py`; `app/services/llm.py:859` | Section lookup names only repealed codes, and its results rank first | 32 lookups named 46 sections: IPC 26, CrPC 18, BSA 2, **BNS 0, BNSS 0** | Production answers on maintenance, bail and FIRs cited only CrPC. Live, 2026-12-17: the answer to "Someone broke into my house" led with IPC 445, 458 and 459, although BNS 330 and 331 are in the corpus. | Change the lookup prompt as well as adding the mapping (RET-02). The prompt already asks for both codes, but tells the model to name a new-code section only if it knows the number, so it leaves them out. Ask for the old section and offence name, map it to current law in code, and show old law as a labelled equivalent. | M | Fix |
 | RET-02 | P1 | missing | There is no IPC→BNS, CrPC→BNSS or Evidence Act→BSA mapping anywhere | `grep` for mapping terms finds no such table | Needed for RET-01; a core promise of the product | Add a reviewed mapping table with provenance | M | Build new |
 | RET-03 | P1 | `app/legal_corpus/ingest.py`; `app/services/embeddings.py` | Long sections are cut at 128 tokens when embedded | 1,241 of 2,155 sections exceed the limit; 48% of tokens embedded (BNSS 39%) | Later sub-sections are invisible to semantic search | Compare three embedding models, each with and without chunking, offline first, then build only the winner (PR 8). Earlier partial tests in the readiness doc favoured neither chunking nor a new model, so neither is assumed to be the answer. | M | Fix or rebuild, decided by the comparison |
-| RET-04 | P1 | `app/services/retrieval.py:442` | Short queries are ANDed and long ones ORed | 20 of 30 paraphrases got 0 hits; "Police won't file my FIR" got 915 | Hybrid search is mostly vector-only for real questions | Always OR with `ts_rank_cd`, drop filler words | S | Fix |
+| RET-04 | P1 | `app/services/retrieval.py:442` | Short queries are ANDed and long ones ORed | 20 of 30 paraphrases got 0 hits; "Police won't file my FIR" got 915 | Hybrid search is mostly vector-only for real questions | OR with `ts_rank_cd` was tried in PR 4 and rejected. Retry after PR 6 with a ranking that favours rare words, judged on the held-out set too. Options are listed under PR 4 | S | Fix |
 | RET-05 | P2 | `app/services/retrieval.py:831` | Any lexical hit switches the similarity floor off | Switched off for 41 of 45 golden out-of-scope questions | The floor rarely protects anything | Remove with GATE-01, keep the 0.20 floor | S | Fix |
 | RET-06 | P2 | `app/services/section_lookup.py` | Title match rejects correct sections | CrPC 438 "Anticipatory bail" scores 0.50 and is dropped | Wasted lookups | Accept common-name aliases, or drop the check when retrieval agrees | S | Fix |
 | RET-07 | P2 | `app/services/retrieval.py` synonym map | Nine hand-written entries cover the terminology gap | 9 of 29 paraphrases miss the top 6 without the LLM lookup | Does not scale | Retire once RET-01 and RET-03 land | S | Rebuild |
@@ -441,7 +441,21 @@ PR 3 records the baseline and does not change the behaviour, so the topic switch
 
 If either fails, close the PR without merging and record the numbers.
 
-- `fix(api): use or semantics for lexical search` (RET-04)
+**Result (2026-12-17): failed, not adopted.** Golden Recall@5 fell from 0.909 to 0.841, and paraphrases with the right section in the top 6 rose only from 20 to 22 of 29. None of the 15 versions tried kept Recall@5 above 0.886. Production search is unchanged. Details are in `docs/evaluation.md`.
+
+**RET-04 stays open.** PostgreSQL's built-in ranking has no rare-word weighting: its functions use no information about the whole corpus, so OR lets common words win. Try again only after PR 6 has filled the section titles that full-text search reads.
+
+**Judge any retry on the held-out set too.** The 15 versions were compared on the golden set and the paraphrases, so the best of them may only suit those questions. Choose one version before the held-out run and run it once. Golden Recall@5 must still be at least 0.909.
+
+Options for a retry:
+
+1. **Weigh rare words in the app (IDF).** It needs no extension and works the same locally, in CI and in production. Word counts must be rebuilt whenever the corpus changes.
+2. **A BM25 extension.** Neon's documentation (checked on 2026-12-17) lists `lakebase_text` for PostgreSQL 16 and later, with a BM25 index over existing `tsvector` columns. Production runs PostgreSQL 18, so it should be available, but it has not been installed or tested. `pg_search` is listed as unavailable. The PostgreSQL image used locally and in CI does not include `lakebase_text`, so tests could not cover production's ranking without a Neon test branch.
+3. **No retry.** Rely on PR 8's retrieval improvements, and close RET-04 if they make lexical search matter less.
+
+**Suggested order:** wait for PR 8's results, then try option 1 if everyday questions still miss the right section.
+
+- `docs(eval): record why or lexical search was rejected` (RET-04)
 
 ### PR 5: `refactor/single-answer-gate`
 
