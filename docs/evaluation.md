@@ -7844,3 +7844,31 @@ The last column takes the best value of each row, so no single version reaches a
   even the best figures are optimistic.
 - **Not run:** the relevance gate, because the change had already failed on retrieval, and the held-out set, which is
   not supplied yet.
+
+## One answer gate in every path (2026-12-17)
+
+PR 5a: questions, complaint drafts and follow-ups now share one decision (`answer_gate.decide`), and the two gate
+flags are gone. The judge and lookup prompts did not change.
+
+| | Before | After |
+|---|---|---|
+| Golden, in scope answered | 41 of 44 | 41 of 44 |
+| Golden, out of scope refused | 40 of 45 | 40 of 45 |
+| Conversations with the expected outcome | 3 of 4 | 4 of 4 |
+| Complaint narratives that keep their citations | 3 of 8 | 8 of 8 |
+
+- **Golden set:** replayed from the cached replies of the previous run, with Groq calls blocked. No reply was missing,
+  and all 89 questions had the same sections, verdict and outcome.
+- **Conversations:** "Someone broke into my house" after "My husband beats me" is now answered, from house-breaking
+  sections. The defamation follow-up still uses the defamation sections. The trademark question after stalking is
+  still refused, now on its own sections. All replies were already cached.
+- **Complaints:** the shared gate alone kept 5 of 8. It refused theft, cheating and breach of trust correctly, because
+  search had not found a section for those offences. Adding section lookup, as for questions, found IPC 379, 420 and
+  406, and kept all 8.
+- **Cost:** 20 Groq requests and 25,022 tokens, all for the narratives. A complaint now takes up to three calls
+  instead of one. A follow-up takes one more verdict when the earlier sections do not answer it.
+
+```
+python -m scripts.eval_answer_rate --cache <file> --llm-sets golden,conversation --max-tokens 1   # cached replies only
+python -m scripts.diagnostics.measure_retrieval_gaps --cache <file>
+```
