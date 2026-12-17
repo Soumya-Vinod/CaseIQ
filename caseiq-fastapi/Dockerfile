@@ -25,4 +25,6 @@ EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s \
   CMD curl -fsS http://localhost:${PORT:-8000}/health || exit 1
 
-CMD uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}
+# The access log would print full URLs, including complaint download tokens.
+# API requests are still recorded, by path only, in the audit_logs table.
+CMD uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --no-access-log
