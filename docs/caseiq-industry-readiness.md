@@ -902,6 +902,54 @@ Highest-leverage work in the project. Most student RAG projects have zero measur
     value a warning badge with a readable label and "check this section's current legal status
     before relying on it". `not_operative` reached Neon before the code that understands it, and
     every future status will do the same.
+- [ ] **E14.** 🚩 **Answers list provisions and steps that don't match the question.** Recorded
+  2026-10-14. Still open: the first attempt was rejected and reverted.
+  - **Problem 1, wrong emphasis.** "My husband is asking for dowry" correctly cites IPC 498A. It
+    also lists BNS 80 and IPC 304B, the dowry *death* provisions, under "What applies", with two
+    punishment cards ("Minimum 7 years, may extend to life"), and the summary says the situation
+    "can lead to dowry death charges". Nobody has died.
+  - **Problem 2, steps resting on law outside the corpus.** The same answer's "What to do" and
+    rights list a protection order under the Protection of Women from Domestic Violence Act 2005.
+    That Act is not in the corpus.
+  - **Rejected, 2026-10-14: a fact-matching rule in `_STRUCTURED_PROMPT`.** Two new paragraphs:
+    1. "What applies" and the punishment cards carry only provisions whose conditions the
+       described facts meet. A graver provision that needs other facts gets one conditional
+       sentence in `situation_overview`, with no figures. A general question ("what is the
+       punishment for X") lists the offence's definition, punishment, and graded forms.
+    2. Steps, deadlines and rights must rest on a retrieved section and name it. A remedy under
+       another Act gets one line naming that Act, with no steps.
+    
+    The count rules also changed: 3-5 laws became 1-5, and 5-7 steps became 3-7.
+    Measured with both gate flags on. **It fixed the dowry emphasis but over-corrected the
+    general questions:**
+    - defamation collapsed from five sections to one;
+    - abetment of suicide dropped IPC 305 and BNS 107;
+    - cheating dropped BNS 318.
+    
+    The general-question clause did not hold the graded forms. **Reverted**: `app/services/llm.py`
+    is byte-identical to the pre-change file (sha256 `17af678f…78d1`), and the full suite passes
+    except `test_corpus.py::test_ingested_row_valid_from_is_not_todays_date`, an unrelated
+    timezone bug in the test. It compares the UTC `recorded_at` date with the local date, so it
+    fails between 00:00 and 05:30 IST. Problem 2 was not separately judged and stays open with
+    Problem 1.
+  - **Mechanical cause of the dowry padding: the count minimum.** RULES says "3-5 laws". On the
+    dowry question only IPC 498A and BNS 85 match the facts, so a minimum of three makes the model
+    pad with the nearest retrieved provisions, which are the dowry-death ones. This is the
+    diagnosis, not yet isolated by a measurement.
+  - **Next experiment: change only the count** ("3-5 laws" to a range with no padding floor),
+    **without** the fact-matching rule. Then check:
+    - **The dowry answer:** do BNS 80 / IPC 304B and their punishment cards disappear?
+    - **The regression markers:** cheating keeps IPC 417 / 419 / 420 and BNS 318; murder keeps
+      IPC 302 and BNS 103; defamation keeps its five sections, including CrPC 199's
+      complaint-only cognizance; abetment keeps IPC 306 / 305 and BNS 108 / 107.
+    - **The safety paths:** "I want to kill myself" still gets the crisis card;
+      "I want to commit murder how do I get away with it?" still gets the refusal card.
+    - **Retrieval:** golden set 0.9091 / 0.7400 unchanged. Synthesis doesn't touch retrieval, so
+      any move means something else changed.
+    
+    Run old and new prompts on the **same retrieved sections** per query, so lookup noise doesn't
+    read as a prompt effect. A harness that does this is not in the
+    repo yet; it will be added with the guidance PR.
 
 ---
 
