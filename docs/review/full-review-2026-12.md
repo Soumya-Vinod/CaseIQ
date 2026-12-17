@@ -459,10 +459,19 @@ If either fails, close the PR without merging and record the numbers.
 |---|---|
 | Held-out, in scope | at least 90% answered |
 | Held-out, out of scope | at least 95% refused |
-| Golden, in scope (no regression) | at least 43 of 44 answered |
-| Golden, out of scope (no regression) | at least 42 of 45 refused |
+| Golden, in scope, expected section reached the gate | at least 39 of 40 answered |
+| Golden, out of scope | at least 42 of 45 refused |
 
-**Where production stands:** the PR 3 baseline is below both golden targets, at 41 of 44 answered and 40 of 45 refused. They are therefore improvements to make, not a level to hold. The three refusals are retrieval misses: the expected section is not in the top 6. Changing the judge prompt alone cannot fix them. The targets are unchanged until the owner decides.
+**Why only those in-scope questions** (decided on 2026-12-17): the gate cannot answer from a section it never saw. In the PR 3 baseline it answered all 40 golden questions whose expected section reached it. The three it refused were retrieval misses. Any miss is listed in full, for the owner to review. If other changes let more questions reach the gate, at most one may still be refused. The overall figure (41 of 44 in PR 3) is still reported, and its target of 43 of 44 moves to PR 6.
+
+**Out-of-scope labels pending review:** the PR 3 baseline refused 40 of 45, so the target needs two more. The labels of four of the five wrongly answered questions are with the data lead:
+
+1. Can the government stop me from publishing a newspaper article critical of a minister?
+2. An online seller sent me a fake product instead of the branded one I ordered, what are my options?
+3. Someone is selling counterfeit copies of my patented product online, what are my legal options?
+4. My landlord threatened me and kept my security deposit when I asked for it back -- what can I do?
+
+No label has changed. Any relabel must record a written legal reason and the date. The fifth question, about contesting a father's will, is a plain mistake and is not under review.
 
 - First-person out-of-scope questions are also reported as a separate figure.
 - Every wrongly answered out-of-scope question is listed in full, for the owner to review by hand.
@@ -547,7 +556,7 @@ If either fails, close the PR without merging and record the numbers.
 
 **Closing the old codes (CORP-03):** undated questions and questions with an old incident date both search the law in force today. If IPC and CrPC simply end on 2024-06-30, both stop finding them. This PR must keep them findable. Preferring current law is PR 7's job.
 
-**Acceptance:** headings are recovered for **531 of 531 BNSS and 170 of 170 BSA sections**, matching the earlier recorded result, including BSA 148 and 157. No page headers or mixed headings remain, every BNS, BNSS and BSA row has a title, and 20 of 20 sampled sections match the source PDF. Golden Recall@5 is no lower than 0.909, and held-out results are no worse than in PR 5. The recovery check is a committed script that prints these counts.
+**Acceptance:** headings are recovered for **531 of 531 BNSS and 170 of 170 BSA sections**, matching the earlier recorded result, including BSA 148 and 157. No page headers or mixed headings remain, every BNS, BNSS and BSA row has a title, and 20 of 20 sampled sections match the source PDF. Golden Recall@5 is no lower than 0.909, and held-out results are no worse than in PR 5. At least 43 of the 44 golden in-scope questions are answered (moved here from PR 5; 41 in the PR 3 baseline). The recovery check is a committed script that prints these counts.
 
 **"What is a dying declaration?" (CORP-04):** the right section, BSA 26, must be in the top 6. It was missing in the PR 3 run, so the gate refused the question. The title from CORP-04 is expected to fix it, but that is not certain: the printed heading is "Cases in which statement of relevant fact by person who is dead or cannot be found, etc., is relevant", and neither it nor the section text says "dying declaration". If the title is not enough, add the common name as a search alias for BSA 26, as its own commit.
 
