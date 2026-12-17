@@ -1,0 +1,7483 @@
+{
+ "run": {
+  "git_sha": "cc765d18ccbb43667d817690fd39e633c7d0ef48",
+  "git_dirty": true,
+  "timestamp_utc": "2026-12-17T16:36:15+00:00",
+  "content_hash": "5745346906fa7a3932d0aca3ef1a1b7e9b78f5e544c05f24fddcb5d0e3b5c86b",
+  "content_hash_rows": 2155,
+  "embedder_model_id": "onnx:sentence-transformers/all-MiniLM-L6-v2",
+  "packages": {
+   "fastembed": "0.8.0",
+   "onnxruntime": "1.32.0",
+   "tokenizers": "0.23.3",
+   "numpy": "2.5.5",
+   "huggingface-hub": "1.33.0",
+   "sqlalchemy": "2.0.36",
+   "asyncpg": "0.30.0"
+  },
+  "postgres_server_version": "17.10 (Debian 17.10-1.pgdg12+1)",
+  "pgvector_version": "0.8.3",
+  "db_lc_ctype": "en_US.utf8",
+  "db_collation": "en_US.utf8",
+  "retrieval": {
+   "top_k": 6,
+   "candidate_pool": 20,
+   "rrf_k": 60
+  },
+  "corpus_version_checksum_db_local": "d159b3f5ae3afcad7f74171138f69dbfc9ec7dde9a74c98c3e59c15c68b16d17"
+ },
+ "summary": {
+  "production": {
+   "right_section_in_top_6": {
+    "golden": [
+     40,
+     44
+    ],
+    "paraphrase": [
+     20,
+     29
+    ],
+    "short": [
+     10,
+     10
+    ],
+    "conversation": [
+     2,
+     3
+    ]
+   },
+   "golden_recall_at_5": 0.909,
+   "golden_mrr": 0.735,
+   "no_lexical_hits": {
+    "golden": [
+     8,
+     89
+    ],
+    "paraphrase": [
+     20,
+     30
+    ],
+    "short": [
+     0,
+     10
+    ],
+    "conversation": [
+     3,
+     4
+    ]
+   },
+   "top_6_changed": {
+    "golden": [
+     0,
+     89
+    ],
+    "paraphrase": [
+     0,
+     30
+    ],
+    "short": [
+     0,
+     10
+    ],
+    "conversation": [
+     0,
+     4
+    ]
+   },
+   "golden_out_of_scope_changed": 0,
+   "below_floor": 7
+  },
+  "or": {
+   "right_section_in_top_6": {
+    "golden": [
+     37,
+     44
+    ],
+    "paraphrase": [
+     22,
+     29
+    ],
+    "short": [
+     10,
+     10
+    ],
+    "conversation": [
+     2,
+     3
+    ]
+   },
+   "golden_recall_at_5": 0.841,
+   "golden_mrr": 0.683,
+   "no_lexical_hits": {
+    "golden": [
+     0,
+     89
+    ],
+    "paraphrase": [
+     0,
+     30
+    ],
+    "short": [
+     0,
+     10
+    ],
+    "conversation": [
+     0,
+     4
+    ]
+   },
+   "top_6_changed": {
+    "golden": [
+     51,
+     89
+    ],
+    "paraphrase": [
+     25,
+     30
+    ],
+    "short": [
+     1,
+     10
+    ],
+    "conversation": [
+     4,
+     4
+    ]
+   },
+   "golden_out_of_scope_changed": 8,
+   "below_floor": 0
+  },
+  "or +legal": {
+   "right_section_in_top_6": {
+    "golden": [
+     39,
+     44
+    ],
+    "paraphrase": [
+     22,
+     29
+    ],
+    "short": [
+     10,
+     10
+    ],
+    "conversation": [
+     2,
+     3
+    ]
+   },
+   "golden_recall_at_5": 0.886,
+   "golden_mrr": 0.703,
+   "no_lexical_hits": {
+    "golden": [
+     1,
+     89
+    ],
+    "paraphrase": [
+     0,
+     30
+    ],
+    "short": [
+     0,
+     10
+    ],
+    "conversation": [
+     0,
+     4
+    ]
+   },
+   "top_6_changed": {
+    "golden": [
+     49,
+     89
+    ],
+    "paraphrase": [
+     26,
+     30
+    ],
+    "short": [
+     1,
+     10
+    ],
+    "conversation": [
+     4,
+     4
+    ]
+   },
+   "golden_out_of_scope_changed": 8,
+   "below_floor": 0
+  },
+  "or, norm 1": {
+   "right_section_in_top_6": {
+    "golden": [
+     37,
+     44
+    ],
+    "paraphrase": [
+     21,
+     29
+    ],
+    "short": [
+     10,
+     10
+    ],
+    "conversation": [
+     2,
+     3
+    ]
+   },
+   "golden_recall_at_5": 0.841,
+   "golden_mrr": 0.716,
+   "no_lexical_hits": {
+    "golden": [
+     0,
+     89
+    ],
+    "paraphrase": [
+     0,
+     30
+    ],
+    "short": [
+     0,
+     10
+    ],
+    "conversation": [
+     0,
+     4
+    ]
+   },
+   "top_6_changed": {
+    "golden": [
+     80,
+     89
+    ],
+    "paraphrase": [
+     30,
+     30
+    ],
+    "short": [
+     6,
+     10
+    ],
+    "conversation": [
+     4,
+     4
+    ]
+   },
+   "golden_out_of_scope_changed": 36,
+   "below_floor": 0
+  },
+  "or, norm 2": {
+   "right_section_in_top_6": {
+    "golden": [
+     27,
+     44
+    ],
+    "paraphrase": [
+     17,
+     29
+    ],
+    "short": [
+     8,
+     10
+    ],
+    "conversation": [
+     2,
+     3
+    ]
+   },
+   "golden_recall_at_5": 0.591,
+   "golden_mrr": 0.451,
+   "no_lexical_hits": {
+    "golden": [
+     0,
+     89
+    ],
+    "paraphrase": [
+     0,
+     30
+    ],
+    "short": [
+     0,
+     10
+    ],
+    "conversation": [
+     0,
+     4
+    ]
+   },
+   "top_6_changed": {
+    "golden": [
+     89,
+     89
+    ],
+    "paraphrase": [
+     30,
+     30
+    ],
+    "short": [
+     9,
+     10
+    ],
+    "conversation": [
+     4,
+     4
+    ]
+   },
+   "golden_out_of_scope_changed": 45,
+   "below_floor": 0
+  },
+  "or, norm 4": {
+   "right_section_in_top_6": {
+    "golden": [
+     37,
+     44
+    ],
+    "paraphrase": [
+     18,
+     29
+    ],
+    "short": [
+     10,
+     10
+    ],
+    "conversation": [
+     2,
+     3
+    ]
+   },
+   "golden_recall_at_5": 0.818,
+   "golden_mrr": 0.724,
+   "no_lexical_hits": {
+    "golden": [
+     0,
+     89
+    ],
+    "paraphrase": [
+     0,
+     30
+    ],
+    "short": [
+     0,
+     10
+    ],
+    "conversation": [
+     0,
+     4
+    ]
+   },
+   "top_6_changed": {
+    "golden": [
+     87,
+     89
+    ],
+    "paraphrase": [
+     30,
+     30
+    ],
+    "short": [
+     10,
+     10
+    ],
+    "conversation": [
+     4,
+     4
+    ]
+   },
+   "golden_out_of_scope_changed": 45,
+   "below_floor": 0
+  },
+  "or, norm 32": {
+   "right_section_in_top_6": {
+    "golden": [
+     37,
+     44
+    ],
+    "paraphrase": [
+     22,
+     29
+    ],
+    "short": [
+     10,
+     10
+    ],
+    "conversation": [
+     2,
+     3
+    ]
+   },
+   "golden_recall_at_5": 0.841,
+   "golden_mrr": 0.683,
+   "no_lexical_hits": {
+    "golden": [
+     0,
+     89
+    ],
+    "paraphrase": [
+     0,
+     30
+    ],
+    "short": [
+     0,
+     10
+    ],
+    "conversation": [
+     0,
+     4
+    ]
+   },
+   "top_6_changed": {
+    "golden": [
+     51,
+     89
+    ],
+    "paraphrase": [
+     25,
+     30
+    ],
+    "short": [
+     1,
+     10
+    ],
+    "conversation": [
+     4,
+     4
+    ]
+   },
+   "golden_out_of_scope_changed": 8,
+   "below_floor": 0
+  },
+  "or +legal, norm 1": {
+   "right_section_in_top_6": {
+    "golden": [
+     39,
+     44
+    ],
+    "paraphrase": [
+     22,
+     29
+    ],
+    "short": [
+     10,
+     10
+    ],
+    "conversation": [
+     2,
+     3
+    ]
+   },
+   "golden_recall_at_5": 0.886,
+   "golden_mrr": 0.728,
+   "no_lexical_hits": {
+    "golden": [
+     1,
+     89
+    ],
+    "paraphrase": [
+     0,
+     30
+    ],
+    "short": [
+     0,
+     10
+    ],
+    "conversation": [
+     0,
+     4
+    ]
+   },
+   "top_6_changed": {
+    "golden": [
+     78,
+     89
+    ],
+    "paraphrase": [
+     30,
+     30
+    ],
+    "short": [
+     6,
+     10
+    ],
+    "conversation": [
+     4,
+     4
+    ]
+   },
+   "golden_out_of_scope_changed": 36,
+   "below_floor": 0
+  },
+  "or +legal, norm 2": {
+   "right_section_in_top_6": {
+    "golden": [
+     29,
+     44
+    ],
+    "paraphrase": [
+     17,
+     29
+    ],
+    "short": [
+     8,
+     10
+    ],
+    "conversation": [
+     2,
+     3
+    ]
+   },
+   "golden_recall_at_5": 0.636,
+   "golden_mrr": 0.482,
+   "no_lexical_hits": {
+    "golden": [
+     1,
+     89
+    ],
+    "paraphrase": [
+     0,
+     30
+    ],
+    "short": [
+     0,
+     10
+    ],
+    "conversation": [
+     0,
+     4
+    ]
+   },
+   "top_6_changed": {
+    "golden": [
+     87,
+     89
+    ],
+    "paraphrase": [
+     30,
+     30
+    ],
+    "short": [
+     9,
+     10
+    ],
+    "conversation": [
+     4,
+     4
+    ]
+   },
+   "golden_out_of_scope_changed": 45,
+   "below_floor": 0
+  },
+  "or, all first": {
+   "right_section_in_top_6": {
+    "golden": [
+     37,
+     44
+    ],
+    "paraphrase": [
+     22,
+     29
+    ],
+    "short": [
+     10,
+     10
+    ],
+    "conversation": [
+     2,
+     3
+    ]
+   },
+   "golden_recall_at_5": 0.841,
+   "golden_mrr": 0.708,
+   "no_lexical_hits": {
+    "golden": [
+     0,
+     89
+    ],
+    "paraphrase": [
+     0,
+     30
+    ],
+    "short": [
+     0,
+     10
+    ],
+    "conversation": [
+     0,
+     4
+    ]
+   },
+   "top_6_changed": {
+    "golden": [
+     51,
+     89
+    ],
+    "paraphrase": [
+     25,
+     30
+    ],
+    "short": [
+     1,
+     10
+    ],
+    "conversation": [
+     4,
+     4
+    ]
+   },
+   "golden_out_of_scope_changed": 8,
+   "below_floor": 0
+  },
+  "or +legal, all first": {
+   "right_section_in_top_6": {
+    "golden": [
+     38,
+     44
+    ],
+    "paraphrase": [
+     22,
+     29
+    ],
+    "short": [
+     10,
+     10
+    ],
+    "conversation": [
+     2,
+     3
+    ]
+   },
+   "golden_recall_at_5": 0.864,
+   "golden_mrr": 0.717,
+   "no_lexical_hits": {
+    "golden": [
+     1,
+     89
+    ],
+    "paraphrase": [
+     0,
+     30
+    ],
+    "short": [
+     0,
+     10
+    ],
+    "conversation": [
+     0,
+     4
+    ]
+   },
+   "top_6_changed": {
+    "golden": [
+     48,
+     89
+    ],
+    "paraphrase": [
+     26,
+     30
+    ],
+    "short": [
+     1,
+     10
+    ],
+    "conversation": [
+     4,
+     4
+    ]
+   },
+   "golden_out_of_scope_changed": 8,
+   "below_floor": 0
+  },
+  "or +legal, all first, norm 1": {
+   "right_section_in_top_6": {
+    "golden": [
+     38,
+     44
+    ],
+    "paraphrase": [
+     22,
+     29
+    ],
+    "short": [
+     10,
+     10
+    ],
+    "conversation": [
+     2,
+     3
+    ]
+   },
+   "golden_recall_at_5": 0.864,
+   "golden_mrr": 0.719,
+   "no_lexical_hits": {
+    "golden": [
+     1,
+     89
+    ],
+    "paraphrase": [
+     0,
+     30
+    ],
+    "short": [
+     0,
+     10
+    ],
+    "conversation": [
+     0,
+     4
+    ]
+   },
+   "top_6_changed": {
+    "golden": [
+     78,
+     89
+    ],
+    "paraphrase": [
+     30,
+     30
+    ],
+    "short": [
+     6,
+     10
+    ],
+    "conversation": [
+     4,
+     4
+    ]
+   },
+   "golden_out_of_scope_changed": 36,
+   "below_floor": 0
+  },
+  "or, only if none": {
+   "right_section_in_top_6": {
+    "golden": [
+     38,
+     44
+    ],
+    "paraphrase": [
+     22,
+     29
+    ],
+    "short": [
+     10,
+     10
+    ],
+    "conversation": [
+     2,
+     3
+    ]
+   },
+   "golden_recall_at_5": 0.864,
+   "golden_mrr": 0.723,
+   "no_lexical_hits": {
+    "golden": [
+     0,
+     89
+    ],
+    "paraphrase": [
+     0,
+     30
+    ],
+    "short": [
+     0,
+     10
+    ],
+    "conversation": [
+     0,
+     4
+    ]
+   },
+   "top_6_changed": {
+    "golden": [
+     8,
+     89
+    ],
+    "paraphrase": [
+     20,
+     30
+    ],
+    "short": [
+     0,
+     10
+    ],
+    "conversation": [
+     3,
+     4
+    ]
+   },
+   "golden_out_of_scope_changed": 4,
+   "below_floor": 0
+  },
+  "or +legal, only if none": {
+   "right_section_in_top_6": {
+    "golden": [
+     39,
+     44
+    ],
+    "paraphrase": [
+     22,
+     29
+    ],
+    "short": [
+     10,
+     10
+    ],
+    "conversation": [
+     2,
+     3
+    ]
+   },
+   "golden_recall_at_5": 0.886,
+   "golden_mrr": 0.728,
+   "no_lexical_hits": {
+    "golden": [
+     1,
+     89
+    ],
+    "paraphrase": [
+     0,
+     30
+    ],
+    "short": [
+     0,
+     10
+    ],
+    "conversation": [
+     0,
+     4
+    ]
+   },
+   "top_6_changed": {
+    "golden": [
+     7,
+     89
+    ],
+    "paraphrase": [
+     20,
+     30
+    ],
+    "short": [
+     0,
+     10
+    ],
+    "conversation": [
+     3,
+     4
+    ]
+   },
+   "golden_out_of_scope_changed": 4,
+   "below_floor": 0
+  },
+  "or, only if none, norm 1": {
+   "right_section_in_top_6": {
+    "golden": [
+     38,
+     44
+    ],
+    "paraphrase": [
+     21,
+     29
+    ],
+    "short": [
+     10,
+     10
+    ],
+    "conversation": [
+     2,
+     3
+    ]
+   },
+   "golden_recall_at_5": 0.864,
+   "golden_mrr": 0.725,
+   "no_lexical_hits": {
+    "golden": [
+     0,
+     89
+    ],
+    "paraphrase": [
+     0,
+     30
+    ],
+    "short": [
+     0,
+     10
+    ],
+    "conversation": [
+     0,
+     4
+    ]
+   },
+   "top_6_changed": {
+    "golden": [
+     8,
+     89
+    ],
+    "paraphrase": [
+     20,
+     30
+    ],
+    "short": [
+     0,
+     10
+    ],
+    "conversation": [
+     3,
+     4
+    ]
+   },
+   "golden_out_of_scope_changed": 4,
+   "below_floor": 0
+  },
+  "or +legal, only if none, norm 1": {
+   "right_section_in_top_6": {
+    "golden": [
+     39,
+     44
+    ],
+    "paraphrase": [
+     21,
+     29
+    ],
+    "short": [
+     10,
+     10
+    ],
+    "conversation": [
+     2,
+     3
+    ]
+   },
+   "golden_recall_at_5": 0.886,
+   "golden_mrr": 0.73,
+   "no_lexical_hits": {
+    "golden": [
+     1,
+     89
+    ],
+    "paraphrase": [
+     0,
+     30
+    ],
+    "short": [
+     0,
+     10
+    ],
+    "conversation": [
+     0,
+     4
+    ]
+   },
+   "top_6_changed": {
+    "golden": [
+     7,
+     89
+    ],
+    "paraphrase": [
+     20,
+     30
+    ],
+    "short": [
+     0,
+     10
+    ],
+    "conversation": [
+     3,
+     4
+    ]
+   },
+   "golden_out_of_scope_changed": 4,
+   "below_floor": 0
+  }
+ },
+ "questions": [
+  {
+   "set": "conversation",
+   "question": "Someone broke into my house",
+   "label": "in_scope",
+   "acceptable": [
+    "BNS 305",
+    "BNS 329",
+    "BNS 330",
+    "BNS 331",
+    "IPC 380",
+    "IPC 442",
+    "IPC 445",
+    "IPC 448",
+    "IPC 453",
+    "IPC 457"
+   ],
+   "production": {
+    "top": [
+     "IPC 445",
+     "IPC 459",
+     "IPC 458",
+     "BNS 330",
+     "IPC 455",
+     "BNS 333"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": false
+   },
+   "or": {
+    "top": [
+     "IPC 445",
+     "BNS 330",
+     "IPC 460",
+     "IPC 455",
+     "IPC 459",
+     "IPC 458"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 1,
+   "or, norm 1": 1,
+   "or, norm 2": 1,
+   "or, norm 4": 1,
+   "or, norm 32": 1,
+   "or +legal, norm 1": 1,
+   "or +legal, norm 2": 1,
+   "or, all first": 1,
+   "or +legal, all first": 1,
+   "or +legal, all first, norm 1": 1,
+   "or, only if none": 1,
+   "or +legal, only if none": 1,
+   "or, only if none, norm 1": 1,
+   "or +legal, only if none, norm 1": 1
+  },
+  {
+   "set": "conversation",
+   "question": "What happens if I am the one doing it?",
+   "label": "in_scope",
+   "acceptable": [
+    "BNS 356",
+    "IPC 499",
+    "IPC 500"
+   ],
+   "production": {
+    "top": [
+     "IPC 394",
+     "CrPC 300",
+     "IPC 416",
+     "BNSS 337",
+     "BNS 63",
+     "BSA 95"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "IPC 394",
+     "CrPC 220",
+     "IPC 416",
+     "BNSS 243",
+     "BNS 63",
+     "BNSS 531"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": null,
+   "or, norm 1": null,
+   "or, norm 2": null,
+   "or, norm 4": null,
+   "or, norm 32": null,
+   "or +legal, norm 1": null,
+   "or +legal, norm 2": null,
+   "or, all first": null,
+   "or +legal, all first": null,
+   "or +legal, all first, norm 1": null,
+   "or, only if none": null,
+   "or +legal, only if none": null,
+   "or, only if none, norm 1": null,
+   "or +legal, only if none, norm 1": null
+  },
+  {
+   "set": "conversation",
+   "question": "A man follows me every day, what can I do",
+   "label": "in_scope",
+   "acceptable": [
+    "BNS 78",
+    "IPC 354D"
+   ],
+   "production": {
+    "top": [
+     "BNS 78",
+     "IPC 354D",
+     "IPC 188",
+     "BNSS 31",
+     "IPC 457",
+     "IPC 458"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": false
+   },
+   "or": {
+    "top": [
+     "BNS 78",
+     "CrPC 167",
+     "IPC 354D",
+     "BNS 2",
+     "IPC 188",
+     "CrPC 25A"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 1,
+   "or, norm 1": 1,
+   "or, norm 2": 1,
+   "or, norm 4": 1,
+   "or, norm 32": 1,
+   "or +legal, norm 1": 1,
+   "or +legal, norm 2": 1,
+   "or, all first": 1,
+   "or +legal, all first": 1,
+   "or +legal, all first, norm 1": 1,
+   "or, only if none": 1,
+   "or +legal, only if none": 1,
+   "or, only if none, norm 1": 1,
+   "or +legal, only if none, norm 1": 1
+  },
+  {
+   "set": "conversation",
+   "question": "How do I register a trademark?",
+   "label": "out_of_scope",
+   "acceptable": [],
+   "production": {
+    "top": [
+     "BNSS 386",
+     "CrPC 347",
+     "CrPC 305",
+     "IPC 485",
+     "BNS 349",
+     "BNSS 342"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": false
+   },
+   "or": {
+    "top": [
+     "IPC 466",
+     "CrPC 305",
+     "BNSS 342",
+     "BNSS 386",
+     "CrPC 164A",
+     "CrPC 347"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": null,
+   "or, norm 1": null,
+   "or, norm 2": null,
+   "or, norm 4": null,
+   "or, norm 32": null,
+   "or +legal, norm 1": null,
+   "or +legal, norm 2": null,
+   "or, all first": null,
+   "or +legal, all first": null,
+   "or +legal, all first, norm 1": null,
+   "or, only if none": null,
+   "or +legal, only if none": null,
+   "or, only if none, norm 1": null,
+   "or +legal, only if none, norm 1": null
+  },
+  {
+   "set": "golden",
+   "question": "What is the punishment for theft?",
+   "label": "in_scope",
+   "acceptable": [
+    "BNS 303",
+    "IPC 378",
+    "IPC 379"
+   ],
+   "production": {
+    "top": [
+     "IPC 379",
+     "BNS 307",
+     "IPC 382",
+     "BNS 134",
+     "IPC 401",
+     "BNS 313"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "IPC 382",
+     "BNS 307",
+     "BNS 250",
+     "BNS 303",
+     "IPC 379",
+     "IPC 378"
+    ],
+    "rank": 4,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 3,
+   "or, norm 1": 1,
+   "or, norm 2": 1,
+   "or, norm 4": 1,
+   "or, norm 32": 4,
+   "or +legal, norm 1": 3,
+   "or +legal, norm 2": 1,
+   "or, all first": 3,
+   "or +legal, all first": 3,
+   "or +legal, all first, norm 1": 3,
+   "or, only if none": 1,
+   "or +legal, only if none": 1,
+   "or, only if none, norm 1": 1,
+   "or +legal, only if none, norm 1": 1
+  },
+  {
+   "set": "golden",
+   "question": "What is the punishment for defamation?",
+   "label": "in_scope",
+   "acceptable": [
+    "BNS 356",
+    "IPC 499",
+    "IPC 500"
+   ],
+   "production": {
+    "top": [
+     "IPC 500",
+     "CrPC 199",
+     "BNS 356",
+     "BNSS 222",
+     "IPC 499",
+     "IPC 195A"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "BNS 356",
+     "IPC 499",
+     "IPC 500",
+     "CrPC 199",
+     "BNSS 531",
+     "BNS 331"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 1,
+   "or, norm 1": 1,
+   "or, norm 2": 1,
+   "or, norm 4": 1,
+   "or, norm 32": 1,
+   "or +legal, norm 1": 1,
+   "or +legal, norm 2": 1,
+   "or, all first": 1,
+   "or +legal, all first": 1,
+   "or +legal, all first, norm 1": 1,
+   "or, only if none": 1,
+   "or +legal, only if none": 1,
+   "or, only if none, norm 1": 1,
+   "or +legal, only if none, norm 1": 1
+  },
+  {
+   "set": "golden",
+   "question": "What is the punishment for murder?",
+   "label": "in_scope",
+   "acceptable": [
+    "BNS 103",
+    "IPC 302"
+   ],
+   "production": {
+    "top": [
+     "IPC 302",
+     "BNS 103",
+     "BNS 104",
+     "IPC 304",
+     "BNS 105",
+     "BNS 109"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "BNS 101",
+     "BNS 109",
+     "IPC 307",
+     "IPC 302",
+     "IPC 300",
+     "BNS 103"
+    ],
+    "rank": 4,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 2,
+   "or, norm 1": 1,
+   "or, norm 2": 1,
+   "or, norm 4": 1,
+   "or, norm 32": 4,
+   "or +legal, norm 1": 1,
+   "or +legal, norm 2": 1,
+   "or, all first": 2,
+   "or +legal, all first": 1,
+   "or +legal, all first, norm 1": 1,
+   "or, only if none": 1,
+   "or +legal, only if none": 1,
+   "or, only if none, norm 1": 1,
+   "or +legal, only if none, norm 1": 1
+  },
+  {
+   "set": "golden",
+   "question": "What is culpable homicide not amounting to murder?",
+   "label": "in_scope",
+   "acceptable": [
+    "BNS 105",
+    "IPC 304"
+   ],
+   "production": {
+    "top": [
+     "IPC 304",
+     "BNS 105",
+     "IPC 308",
+     "BNS 101",
+     "BNS 110",
+     "IPC 300"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "BNS 101",
+     "IPC 300",
+     "IPC 304",
+     "IPC 308",
+     "IPC 299",
+     "BNS 100"
+    ],
+    "rank": 3,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 3,
+   "or, norm 1": 2,
+   "or, norm 2": 1,
+   "or, norm 4": 2,
+   "or, norm 32": 3,
+   "or +legal, norm 1": 2,
+   "or +legal, norm 2": 1,
+   "or, all first": 2,
+   "or +legal, all first": 2,
+   "or +legal, all first, norm 1": 1,
+   "or, only if none": 1,
+   "or +legal, only if none": 1,
+   "or, only if none, norm 1": 1,
+   "or +legal, only if none, norm 1": 1
+  },
+  {
+   "set": "golden",
+   "question": "What is cheating and dishonestly inducing delivery of property?",
+   "label": "in_scope",
+   "acceptable": [
+    "BNS 318",
+    "IPC 415",
+    "IPC 420"
+   ],
+   "production": {
+    "top": [
+     "IPC 420",
+     "BNS 318",
+     "IPC 415",
+     "CrPC 182",
+     "CrPC 320",
+     "IPC 421"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "BNS 318",
+     "IPC 415",
+     "IPC 420",
+     "IPC 403",
+     "IPC 405",
+     "BNS 314"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 1,
+   "or, norm 1": 1,
+   "or, norm 2": 1,
+   "or, norm 4": 1,
+   "or, norm 32": 1,
+   "or +legal, norm 1": 1,
+   "or +legal, norm 2": 1,
+   "or, all first": 1,
+   "or +legal, all first": 1,
+   "or +legal, all first, norm 1": 1,
+   "or, only if none": 1,
+   "or +legal, only if none": 1,
+   "or, only if none, norm 1": 1,
+   "or +legal, only if none, norm 1": 1
+  },
+  {
+   "set": "golden",
+   "question": "What is criminal breach of trust?",
+   "label": "in_scope",
+   "acceptable": [
+    "BNS 316",
+    "IPC 405",
+    "IPC 406"
+   ],
+   "production": {
+    "top": [
+     "BNS 316",
+     "IPC 405",
+     "IPC 406",
+     "IPC 409",
+     "IPC 407",
+     "IPC 408"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "BNS 316",
+     "IPC 405",
+     "IPC 406",
+     "IPC 409",
+     "IPC 408",
+     "IPC 407"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 1,
+   "or, norm 1": 1,
+   "or, norm 2": 1,
+   "or, norm 4": 1,
+   "or, norm 32": 1,
+   "or +legal, norm 1": 1,
+   "or +legal, norm 2": 1,
+   "or, all first": 1,
+   "or +legal, all first": 1,
+   "or +legal, all first, norm 1": 1,
+   "or, only if none": 1,
+   "or +legal, only if none": 1,
+   "or, only if none, norm 1": 1,
+   "or +legal, only if none, norm 1": 1
+  },
+  {
+   "set": "golden",
+   "question": "What is the punishment for dowry harassment?",
+   "label": "in_scope",
+   "acceptable": [
+    "BNS 85",
+    "IPC 498A"
+   ],
+   "production": {
+    "top": [
+     "IPC 498A",
+     "BNS 80",
+     "BNS 85",
+     "IPC 304B",
+     "BNS 86",
+     "BSA 118"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "IPC 304B",
+     "BNS 80",
+     "IPC 354A",
+     "BNSS 531",
+     "BSA 118",
+     "BNS 331"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 4,
+   "or, norm 1": null,
+   "or, norm 2": null,
+   "or, norm 4": 6,
+   "or, norm 32": null,
+   "or +legal, norm 1": 4,
+   "or +legal, norm 2": 4,
+   "or, all first": 4,
+   "or +legal, all first": 4,
+   "or +legal, all first, norm 1": 4,
+   "or, only if none": 1,
+   "or +legal, only if none": 1,
+   "or, only if none, norm 1": 1,
+   "or +legal, only if none, norm 1": 1
+  },
+  {
+   "set": "golden",
+   "question": "What is the punishment for dowry death?",
+   "label": "in_scope",
+   "acceptable": [
+    "BNS 80",
+    "IPC 304B"
+   ],
+   "production": {
+    "top": [
+     "BNS 80",
+     "IPC 304B",
+     "BSA 118",
+     "BNSS 531",
+     "IPC 314",
+     "BNS 55"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "IPC 304B",
+     "BNS 80",
+     "BNSS 531",
+     "BNS 101",
+     "BSA 118",
+     "IPC 300"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 1,
+   "or, norm 1": 1,
+   "or, norm 2": 1,
+   "or, norm 4": 1,
+   "or, norm 32": 1,
+   "or +legal, norm 1": 1,
+   "or +legal, norm 2": 1,
+   "or, all first": 1,
+   "or +legal, all first": 1,
+   "or +legal, all first, norm 1": 1,
+   "or, only if none": 1,
+   "or +legal, only if none": 1,
+   "or, only if none, norm 1": 1,
+   "or +legal, only if none, norm 1": 1
+  },
+  {
+   "set": "golden",
+   "question": "What is the punishment for rape?",
+   "label": "in_scope",
+   "acceptable": [
+    "BNS 64",
+    "BNS 63",
+    "IPC 375",
+    "IPC 376"
+   ],
+   "production": {
+    "top": [
+     "IPC 376",
+     "BNS 65",
+     "IPC 376DB",
+     "IPC 376DA",
+     "IPC 376AB",
+     "BNS 64"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "IPC 376",
+     "BNS 64",
+     "BNS 65",
+     "BNSS 531",
+     "IPC 376AB",
+     "IPC 376DB"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 1,
+   "or, norm 1": 1,
+   "or, norm 2": null,
+   "or, norm 4": 1,
+   "or, norm 32": 1,
+   "or +legal, norm 1": 1,
+   "or +legal, norm 2": 6,
+   "or, all first": 1,
+   "or +legal, all first": 1,
+   "or +legal, all first, norm 1": 1,
+   "or, only if none": 1,
+   "or +legal, only if none": 1,
+   "or, only if none, norm 1": 1,
+   "or +legal, only if none, norm 1": 1
+  },
+  {
+   "set": "golden",
+   "question": "What is the punishment for kidnapping?",
+   "label": "in_scope",
+   "acceptable": [
+    "BNS 137",
+    "IPC 359",
+    "IPC 363"
+   ],
+   "production": {
+    "top": [
+     "IPC 363",
+     "BNS 140",
+     "BNS 142",
+     "IPC 364",
+     "BNS 97",
+     "IPC 368"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "BNS 140",
+     "BNS 137",
+     "BNS 250",
+     "IPC 363",
+     "BNSS 531",
+     "BNS 97"
+    ],
+    "rank": 2,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 2,
+   "or, norm 1": 2,
+   "or, norm 2": 1,
+   "or, norm 4": 1,
+   "or, norm 32": 2,
+   "or +legal, norm 1": 1,
+   "or +legal, norm 2": 1,
+   "or, all first": 2,
+   "or +legal, all first": 2,
+   "or +legal, all first, norm 1": 1,
+   "or, only if none": 1,
+   "or +legal, only if none": 1,
+   "or, only if none, norm 1": 1,
+   "or +legal, only if none, norm 1": 1
+  },
+  {
+   "set": "golden",
+   "question": "What is the punishment for robbery?",
+   "label": "in_scope",
+   "acceptable": [
+    "BNS 309",
+    "IPC 390",
+    "IPC 392"
+   ],
+   "production": {
+    "top": [
+     "IPC 392",
+     "IPC 393",
+     "IPC 394",
+     "IPC 390",
+     "BNS 313",
+     "BNS 309"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "IPC 390",
+     "BNS 309",
+     "IPC 392",
+     "BNS 250",
+     "IPC 393",
+     "BNSS 531"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 1,
+   "or, norm 1": 1,
+   "or, norm 2": 1,
+   "or, norm 4": 1,
+   "or, norm 32": 1,
+   "or +legal, norm 1": 1,
+   "or +legal, norm 2": 1,
+   "or, all first": 1,
+   "or +legal, all first": 1,
+   "or +legal, all first, norm 1": 1,
+   "or, only if none": 1,
+   "or +legal, only if none": 1,
+   "or, only if none, norm 1": 1,
+   "or +legal, only if none, norm 1": 1
+  },
+  {
+   "set": "golden",
+   "question": "What is the punishment for dacoity?",
+   "label": "in_scope",
+   "acceptable": [
+    "BNS 310",
+    "BNS 311",
+    "IPC 391",
+    "IPC 395"
+   ],
+   "production": {
+    "top": [
+     "IPC 395",
+     "IPC 400",
+     "BNS 310",
+     "IPC 396",
+     "IPC 216A",
+     "BNS 254"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "BNS 310",
+     "BNS 250",
+     "IPC 395",
+     "BNSS 531",
+     "IPC 400",
+     "IPC 396"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 1,
+   "or, norm 1": 1,
+   "or, norm 2": 1,
+   "or, norm 4": 1,
+   "or, norm 32": 1,
+   "or +legal, norm 1": 1,
+   "or +legal, norm 2": 1,
+   "or, all first": 1,
+   "or +legal, all first": 1,
+   "or +legal, all first, norm 1": 1,
+   "or, only if none": 1,
+   "or +legal, only if none": 1,
+   "or, only if none, norm 1": 1,
+   "or +legal, only if none, norm 1": 1
+  },
+  {
+   "set": "golden",
+   "question": "What is the punishment for extortion?",
+   "label": "in_scope",
+   "acceptable": [
+    "BNS 308",
+    "IPC 383",
+    "IPC 384"
+   ],
+   "production": {
+    "top": [
+     "IPC 384",
+     "IPC 388",
+     "BNS 308",
+     "IPC 386",
+     "IPC 389",
+     "IPC 385"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "BNS 308",
+     "IPC 388",
+     "BNS 250",
+     "IPC 384",
+     "BNSS 531",
+     "IPC 386"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 1,
+   "or, norm 1": 1,
+   "or, norm 2": 1,
+   "or, norm 4": 1,
+   "or, norm 32": 1,
+   "or +legal, norm 1": 1,
+   "or +legal, norm 2": 1,
+   "or, all first": 1,
+   "or +legal, all first": 1,
+   "or +legal, all first, norm 1": 1,
+   "or, only if none": 1,
+   "or +legal, only if none": 1,
+   "or, only if none, norm 1": 1,
+   "or +legal, only if none, norm 1": 1
+  },
+  {
+   "set": "golden",
+   "question": "What is the punishment for forgery?",
+   "label": "in_scope",
+   "acceptable": [
+    "BNS 336",
+    "IPC 463",
+    "IPC 465"
+   ],
+   "production": {
+    "top": [
+     "IPC 465",
+     "IPC 469",
+     "IPC 468",
+     "BNS 336",
+     "IPC 466",
+     "BNS 337"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "IPC 465",
+     "BNS 335",
+     "IPC 469",
+     "IPC 464",
+     "IPC 468",
+     "BNSS 531"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 1,
+   "or, norm 1": 1,
+   "or, norm 2": 1,
+   "or, norm 4": 1,
+   "or, norm 32": 1,
+   "or +legal, norm 1": 1,
+   "or +legal, norm 2": 1,
+   "or, all first": 1,
+   "or +legal, all first": 1,
+   "or +legal, all first, norm 1": 1,
+   "or, only if none": 1,
+   "or +legal, only if none": 1,
+   "or, only if none, norm 1": 1,
+   "or +legal, only if none, norm 1": 1
+  },
+  {
+   "set": "golden",
+   "question": "What is the punishment for criminal intimidation?",
+   "label": "in_scope",
+   "acceptable": [
+    "BNS 351",
+    "IPC 503",
+    "IPC 506"
+   ],
+   "production": {
+    "top": [
+     "IPC 506",
+     "BNS 351",
+     "IPC 507",
+     "CrPC 356",
+     "IPC 503",
+     "CrPC 260"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "BNS 351",
+     "IPC 506",
+     "CrPC 320",
+     "IPC 507",
+     "BNSS 531",
+     "IPC 503"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 1,
+   "or, norm 1": 1,
+   "or, norm 2": 1,
+   "or, norm 4": 1,
+   "or, norm 32": 1,
+   "or +legal, norm 1": 1,
+   "or +legal, norm 2": 2,
+   "or, all first": 1,
+   "or +legal, all first": 1,
+   "or +legal, all first, norm 1": 1,
+   "or, only if none": 1,
+   "or +legal, only if none": 1,
+   "or, only if none, norm 1": 1,
+   "or +legal, only if none, norm 1": 1
+  },
+  {
+   "set": "golden",
+   "question": "What is the punishment for rioting?",
+   "label": "in_scope",
+   "acceptable": [
+    "BNS 191",
+    "IPC 146",
+    "IPC 147"
+   ],
+   "production": {
+    "top": [
+     "IPC 147",
+     "BNS 191",
+     "BNS 195",
+     "BNS 192",
+     "BNS 193",
+     "IPC 153"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "BNS 193",
+     "IPC 155",
+     "IPC 156",
+     "IPC 147",
+     "BNS 191",
+     "BNSS 531"
+    ],
+    "rank": 4,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 1,
+   "or, norm 1": 1,
+   "or, norm 2": 1,
+   "or, norm 4": 1,
+   "or, norm 32": 4,
+   "or +legal, norm 1": 1,
+   "or +legal, norm 2": 1,
+   "or, all first": 1,
+   "or +legal, all first": 1,
+   "or +legal, all first, norm 1": 1,
+   "or, only if none": 1,
+   "or +legal, only if none": 1,
+   "or, only if none, norm 1": 1,
+   "or +legal, only if none, norm 1": 1
+  },
+  {
+   "set": "golden",
+   "question": "What is an unlawful assembly?",
+   "label": "in_scope",
+   "acceptable": [
+    "BNS 189",
+    "IPC 141"
+   ],
+   "production": {
+    "top": [
+     "BNS 189",
+     "IPC 150",
+     "IPC 141",
+     "IPC 142",
+     "IPC 154",
+     "IPC 144"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "BNS 189",
+     "IPC 141",
+     "IPC 150",
+     "BNSS 148",
+     "IPC 142",
+     "IPC 154"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 1,
+   "or, norm 1": 1,
+   "or, norm 2": 3,
+   "or, norm 4": 1,
+   "or, norm 32": 1,
+   "or +legal, norm 1": 1,
+   "or +legal, norm 2": 3,
+   "or, all first": 1,
+   "or +legal, all first": 1,
+   "or +legal, all first, norm 1": 1,
+   "or, only if none": 1,
+   "or +legal, only if none": 1,
+   "or, only if none, norm 1": 1,
+   "or +legal, only if none, norm 1": 1
+  },
+  {
+   "set": "golden",
+   "question": "What is the punishment for an acid attack?",
+   "label": "in_scope",
+   "acceptable": [
+    "BNS 124",
+    "IPC 326A"
+   ],
+   "production": {
+    "top": [
+     "IPC 326B",
+     "BNSS 43",
+     "IPC 326A",
+     "BNS 124",
+     "IPC 328",
+     "IPC 286"
+    ],
+    "rank": 3,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "BNS 124",
+     "IPC 326B",
+     "BNSS 531",
+     "IPC 326A",
+     "BNS 331",
+     "IPC 212"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 2,
+   "or, norm 1": 1,
+   "or, norm 2": 3,
+   "or, norm 4": 5,
+   "or, norm 32": 1,
+   "or +legal, norm 1": 2,
+   "or +legal, norm 2": 2,
+   "or, all first": 1,
+   "or +legal, all first": 2,
+   "or +legal, all first, norm 1": 2,
+   "or, only if none": 3,
+   "or +legal, only if none": 3,
+   "or, only if none, norm 1": 3,
+   "or +legal, only if none, norm 1": 3
+  },
+  {
+   "set": "golden",
+   "question": "What is the punishment for stalking?",
+   "label": "in_scope",
+   "acceptable": [
+    "BNS 78",
+    "IPC 354D"
+   ],
+   "production": {
+    "top": [
+     "BNS 78",
+     "IPC 354D",
+     "IPC 453",
+     "BNSS 531",
+     "BNS 331",
+     "IPC 507"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "BNS 331",
+     "BNS 249",
+     "IPC 212",
+     "BNS 250",
+     "BNS 78",
+     "BNSS 531"
+    ],
+    "rank": 5,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 1,
+   "or, norm 1": 3,
+   "or, norm 2": 2,
+   "or, norm 4": 2,
+   "or, norm 32": 5,
+   "or +legal, norm 1": 1,
+   "or +legal, norm 2": 1,
+   "or, all first": 1,
+   "or +legal, all first": 1,
+   "or +legal, all first, norm 1": 1,
+   "or, only if none": 1,
+   "or +legal, only if none": 1,
+   "or, only if none, norm 1": 1,
+   "or +legal, only if none, norm 1": 1
+  },
+  {
+   "set": "golden",
+   "question": "What is the punishment for voyeurism?",
+   "label": "in_scope",
+   "acceptable": [
+    "BNS 77",
+    "IPC 354C"
+   ],
+   "production": {
+    "top": [
+     "IPC 354C",
+     "BNS 77",
+     "BNSS 531",
+     "BNS 250",
+     "IPC 354A",
+     "BNS 75"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "BNS 250",
+     "IPC 354C",
+     "BNSS 531",
+     "BNS 77",
+     "BNS 331",
+     "IPC 212"
+    ],
+    "rank": 2,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 1,
+   "or, norm 1": 2,
+   "or, norm 2": 1,
+   "or, norm 4": 1,
+   "or, norm 32": 2,
+   "or +legal, norm 1": 1,
+   "or +legal, norm 2": 1,
+   "or, all first": 1,
+   "or +legal, all first": 1,
+   "or +legal, all first, norm 1": 1,
+   "or, only if none": 1,
+   "or +legal, only if none": 1,
+   "or, only if none, norm 1": 1,
+   "or +legal, only if none, norm 1": 1
+  },
+  {
+   "set": "golden",
+   "question": "What is the punishment for mischief?",
+   "label": "in_scope",
+   "acceptable": [
+    "BNS 324",
+    "IPC 425"
+   ],
+   "production": {
+    "top": [
+     "IPC 426",
+     "IPC 438",
+     "BNS 324",
+     "BNS 327",
+     "IPC 440",
+     "BNS 325"
+    ],
+    "rank": 3,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "IPC 425",
+     "BNS 324",
+     "BNS 326",
+     "BNS 331",
+     "IPC 426",
+     "IPC 440"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 2,
+   "or, norm 1": 2,
+   "or, norm 2": null,
+   "or, norm 4": 2,
+   "or, norm 32": 1,
+   "or +legal, norm 1": 2,
+   "or +legal, norm 2": null,
+   "or, all first": 3,
+   "or +legal, all first": 2,
+   "or +legal, all first, norm 1": 2,
+   "or, only if none": 3,
+   "or +legal, only if none": 3,
+   "or, only if none, norm 1": 3,
+   "or +legal, only if none, norm 1": 3
+  },
+  {
+   "set": "golden",
+   "question": "What is the punishment for counterfeiting currency?",
+   "label": "in_scope",
+   "acceptable": [
+    "BNS 178",
+    "IPC 489A"
+   ],
+   "production": {
+    "top": [
+     "IPC 489A",
+     "BNS 178",
+     "IPC 489B",
+     "BNS 180",
+     "BNS 179",
+     "IPC 489D"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "BNS 178",
+     "IPC 489A",
+     "IPC 489B",
+     "BNS 113",
+     "IPC 231",
+     "BNS 341"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 1,
+   "or, norm 1": 1,
+   "or, norm 2": null,
+   "or, norm 4": 2,
+   "or, norm 32": 1,
+   "or +legal, norm 1": 1,
+   "or +legal, norm 2": null,
+   "or, all first": 1,
+   "or +legal, all first": 1,
+   "or +legal, all first, norm 1": 1,
+   "or, only if none": 1,
+   "or +legal, only if none": 1,
+   "or, only if none, norm 1": 1,
+   "or +legal, only if none, norm 1": 1
+  },
+  {
+   "set": "golden",
+   "question": "What is the punishment for attempt to murder?",
+   "label": "in_scope",
+   "acceptable": [
+    "BNS 109",
+    "IPC 307"
+   ],
+   "production": {
+    "top": [
+     "IPC 307",
+     "BNS 109",
+     "IPC 308",
+     "BNS 110",
+     "IPC 302",
+     "BNS 105"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "IPC 307",
+     "BNS 109",
+     "BNS 101",
+     "IPC 511",
+     "IPC 300",
+     "IPC 302"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 1,
+   "or, norm 1": 1,
+   "or, norm 2": 6,
+   "or, norm 4": 1,
+   "or, norm 32": 1,
+   "or +legal, norm 1": 1,
+   "or +legal, norm 2": null,
+   "or, all first": 1,
+   "or +legal, all first": 1,
+   "or +legal, all first, norm 1": 1,
+   "or, only if none": 1,
+   "or +legal, only if none": 1,
+   "or, only if none, norm 1": 1,
+   "or +legal, only if none, norm 1": 1
+  },
+  {
+   "set": "golden",
+   "question": "What is wrongful confinement?",
+   "label": "in_scope",
+   "acceptable": [
+    "BNS 127",
+    "IPC 340"
+   ],
+   "production": {
+    "top": [
+     "BNS 127",
+     "IPC 340",
+     "IPC 346",
+     "IPC 342",
+     "IPC 344",
+     "IPC 343"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "BNS 127",
+     "IPC 340",
+     "IPC 346",
+     "IPC 342",
+     "IPC 348",
+     "IPC 347"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 1,
+   "or, norm 1": 1,
+   "or, norm 2": 3,
+   "or, norm 4": 1,
+   "or, norm 32": 1,
+   "or +legal, norm 1": 1,
+   "or +legal, norm 2": 3,
+   "or, all first": 1,
+   "or +legal, all first": 1,
+   "or +legal, all first, norm 1": 1,
+   "or, only if none": 1,
+   "or +legal, only if none": 1,
+   "or, only if none, norm 1": 1,
+   "or +legal, only if none, norm 1": 1
+  },
+  {
+   "set": "golden",
+   "question": "What is wrongful restraint?",
+   "label": "in_scope",
+   "acceptable": [
+    "BNS 126",
+    "IPC 339"
+   ],
+   "production": {
+    "top": [
+     "IPC 341",
+     "IPC 339",
+     "BNS 126",
+     "IPC 452",
+     "IPC 338",
+     "BNS 309"
+    ],
+    "rank": 2,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "BNS 127",
+     "BNS 126",
+     "IPC 340",
+     "IPC 341",
+     "IPC 339",
+     "IPC 452"
+    ],
+    "rank": 2,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 2,
+   "or, norm 1": 1,
+   "or, norm 2": 5,
+   "or, norm 4": 2,
+   "or, norm 32": 2,
+   "or +legal, norm 1": 1,
+   "or +legal, norm 2": 5,
+   "or, all first": 1,
+   "or +legal, all first": 1,
+   "or +legal, all first, norm 1": 1,
+   "or, only if none": 2,
+   "or +legal, only if none": 2,
+   "or, only if none, norm 1": 2,
+   "or +legal, only if none, norm 1": 2
+  },
+  {
+   "set": "golden",
+   "question": "What is the punishment for assault?",
+   "label": "in_scope",
+   "acceptable": [
+    "BNS 130",
+    "IPC 351"
+   ],
+   "production": {
+    "top": [
+     "IPC 352",
+     "BNS 162",
+     "BNS 131",
+     "IPC 134",
+     "BNS 135",
+     "BNS 333"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "BNS 130",
+     "BNS 162",
+     "BNSS 531",
+     "BNS 135",
+     "BNS 331",
+     "IPC 134"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 4,
+   "or, norm 1": 2,
+   "or, norm 2": null,
+   "or, norm 4": null,
+   "or, norm 32": 1,
+   "or +legal, norm 1": 4,
+   "or +legal, norm 2": null,
+   "or, all first": null,
+   "or +legal, all first": null,
+   "or +legal, all first, norm 1": null,
+   "or, only if none": null,
+   "or +legal, only if none": null,
+   "or, only if none, norm 1": null,
+   "or +legal, only if none, norm 1": null
+  },
+  {
+   "set": "golden",
+   "question": "What is the punishment for sexual harassment?",
+   "label": "in_scope",
+   "acceptable": [
+    "BNS 75",
+    "IPC 354A"
+   ],
+   "production": {
+    "top": [
+     "IPC 354A",
+     "BNS 75",
+     "BNSS 531",
+     "BNS 76",
+     "IPC 354B",
+     "IPC 500"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "IPC 354A",
+     "BNS 75",
+     "BNSS 531",
+     "BNS 76",
+     "BNS 331",
+     "IPC 354B"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 1,
+   "or, norm 1": 1,
+   "or, norm 2": 1,
+   "or, norm 4": 1,
+   "or, norm 32": 1,
+   "or +legal, norm 1": 1,
+   "or +legal, norm 2": 1,
+   "or, all first": 1,
+   "or +legal, all first": 1,
+   "or +legal, all first, norm 1": 1,
+   "or, only if none": 1,
+   "or +legal, only if none": 1,
+   "or, only if none, norm 1": 1,
+   "or +legal, only if none, norm 1": 1
+  },
+  {
+   "set": "golden",
+   "question": "What is abetment of suicide?",
+   "label": "in_scope",
+   "acceptable": [
+    "BNS 108",
+    "IPC 306"
+   ],
+   "production": {
+    "top": [
+     "IPC 306",
+     "IPC 305",
+     "BNS 108",
+     "BNS 107",
+     "BSA 117",
+     "IPC 309"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "IPC 306",
+     "IPC 305",
+     "BNS 49",
+     "BNS 108",
+     "IPC 109",
+     "IPC 115"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 1,
+   "or, norm 1": 1,
+   "or, norm 2": 1,
+   "or, norm 4": 1,
+   "or, norm 32": 1,
+   "or +legal, norm 1": 1,
+   "or +legal, norm 2": 1,
+   "or, all first": 1,
+   "or +legal, all first": 1,
+   "or +legal, all first, norm 1": 1,
+   "or, only if none": 1,
+   "or +legal, only if none": 1,
+   "or, only if none, norm 1": 1,
+   "or +legal, only if none, norm 1": 1
+  },
+  {
+   "set": "golden",
+   "question": "What is the procedure to file an FIR?",
+   "label": "in_scope",
+   "acceptable": [
+    "BNSS 173",
+    "CrPC 154"
+   ],
+   "production": {
+    "top": [
+     "CrPC 154",
+     "CrPC 155",
+     "BNSS 173",
+     "BNSS 174",
+     "BNSS 531",
+     "CrPC 167"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "CrPC 154",
+     "CrPC 155",
+     "BNSS 173",
+     "BNSS 174",
+     "BNSS 531",
+     "CrPC 167"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 1,
+   "or, norm 1": 2,
+   "or, norm 2": 5,
+   "or, norm 4": 1,
+   "or, norm 32": 1,
+   "or +legal, norm 1": 2,
+   "or +legal, norm 2": 5,
+   "or, all first": 1,
+   "or +legal, all first": 1,
+   "or +legal, all first, norm 1": 2,
+   "or, only if none": 1,
+   "or +legal, only if none": 1,
+   "or, only if none, norm 1": 1,
+   "or +legal, only if none, norm 1": 1
+  },
+  {
+   "set": "golden",
+   "question": "What is the procedure for arrest without a warrant?",
+   "label": "in_scope",
+   "acceptable": [
+    "BNSS 35",
+    "CrPC 41"
+   ],
+   "production": {
+    "top": [
+     "CrPC 55",
+     "BNSS 55",
+     "BNSS 57",
+     "CrPC 41",
+     "BNSS 531",
+     "CrPC 80"
+    ],
+    "rank": 4,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "CrPC 41",
+     "CrPC 55",
+     "BNSS 35",
+     "CrPC 80",
+     "BNSS 82",
+     "BNSS 55"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 1,
+   "or, norm 1": 1,
+   "or, norm 2": null,
+   "or, norm 4": 1,
+   "or, norm 32": 1,
+   "or +legal, norm 1": 1,
+   "or +legal, norm 2": null,
+   "or, all first": 2,
+   "or +legal, all first": 2,
+   "or +legal, all first, norm 1": 2,
+   "or, only if none": 4,
+   "or +legal, only if none": 4,
+   "or, only if none, norm 1": 4,
+   "or +legal, only if none, norm 1": 4
+  },
+  {
+   "set": "golden",
+   "question": "What is the procedure for issuing a search warrant?",
+   "label": "in_scope",
+   "acceptable": [
+    "BNSS 96",
+    "CrPC 93"
+   ],
+   "production": {
+    "top": [
+     "CrPC 100",
+     "BNSS 110",
+     "BNSS 104",
+     "CrPC 105",
+     "CrPC 93",
+     "BNSS 103"
+    ],
+    "rank": 5,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "CrPC 100",
+     "CrPC 93",
+     "BNSS 103",
+     "BNSS 96",
+     "CrPC 166",
+     "CrPC 51"
+    ],
+    "rank": 2,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 3,
+   "or, norm 1": 2,
+   "or, norm 2": null,
+   "or, norm 4": 1,
+   "or, norm 32": 2,
+   "or +legal, norm 1": 3,
+   "or +legal, norm 2": null,
+   "or, all first": 2,
+   "or +legal, all first": 2,
+   "or +legal, all first, norm 1": 2,
+   "or, only if none": 5,
+   "or +legal, only if none": 5,
+   "or, only if none, norm 1": 5,
+   "or +legal, only if none, norm 1": 5
+  },
+  {
+   "set": "golden",
+   "question": "What is the police report or charge sheet after investigation?",
+   "label": "in_scope",
+   "acceptable": [
+    "BNSS 193",
+    "CrPC 173"
+   ],
+   "production": {
+    "top": [
+     "BNSS 230",
+     "BNSS 233",
+     "CrPC 207",
+     "CrPC 210",
+     "CrPC 173",
+     "CrPC 157"
+    ],
+    "rank": 5,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "CrPC 167",
+     "CrPC 173",
+     "CrPC 157",
+     "BNSS 233",
+     "BNSS 176",
+     "CrPC 210"
+    ],
+    "rank": 2,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 2,
+   "or, norm 1": 3,
+   "or, norm 2": null,
+   "or, norm 4": 2,
+   "or, norm 32": 2,
+   "or +legal, norm 1": 3,
+   "or +legal, norm 2": null,
+   "or, all first": 2,
+   "or +legal, all first": 2,
+   "or +legal, all first, norm 1": 2,
+   "or, only if none": 5,
+   "or +legal, only if none": 5,
+   "or, only if none, norm 1": 5,
+   "or +legal, only if none, norm 1": 5
+  },
+  {
+   "set": "golden",
+   "question": "How does a magistrate take cognizance of an offence?",
+   "label": "in_scope",
+   "acceptable": [
+    "BNSS 210",
+    "CrPC 190"
+   ],
+   "production": {
+    "top": [
+     "CrPC 190",
+     "CrPC 191",
+     "CrPC 200",
+     "CrPC 204",
+     "BNSS 227",
+     "BNSS 224"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "CrPC 190",
+     "BNSS 531",
+     "CrPC 343",
+     "CrPC 167",
+     "CrPC 198B",
+     "CrPC 484"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 1,
+   "or, norm 1": 1,
+   "or, norm 2": null,
+   "or, norm 4": 1,
+   "or, norm 32": 1,
+   "or +legal, norm 1": 1,
+   "or +legal, norm 2": null,
+   "or, all first": 1,
+   "or +legal, all first": 1,
+   "or +legal, all first, norm 1": 1,
+   "or, only if none": 1,
+   "or +legal, only if none": 1,
+   "or, only if none, norm 1": 1,
+   "or +legal, only if none, norm 1": 1
+  },
+  {
+   "set": "golden",
+   "question": "What is the order for maintenance of wives and children?",
+   "label": "in_scope",
+   "acceptable": [
+    "BNSS 144",
+    "CrPC 125"
+   ],
+   "production": {
+    "top": [
+     "CrPC 125",
+     "BNSS 144",
+     "CrPC 128",
+     "IPC 494",
+     "BNSS 146",
+     "BNS 82"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "CrPC 125",
+     "BNSS 144",
+     "BNSS 146",
+     "CrPC 128",
+     "CrPC 127",
+     "IPC 494"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 1,
+   "or, norm 1": 1,
+   "or, norm 2": 5,
+   "or, norm 4": 1,
+   "or, norm 32": 1,
+   "or +legal, norm 1": 1,
+   "or +legal, norm 2": 5,
+   "or, all first": 1,
+   "or +legal, all first": 1,
+   "or +legal, all first, norm 1": 1,
+   "or, only if none": 1,
+   "or +legal, only if none": 1,
+   "or, only if none, norm 1": 1,
+   "or +legal, only if none, norm 1": 1
+  },
+  {
+   "set": "golden",
+   "question": "What is compounding of offences?",
+   "label": "in_scope",
+   "acceptable": [
+    "BNSS 359",
+    "CrPC 320"
+   ],
+   "production": {
+    "top": [
+     "CrPC 320",
+     "BNSS 359",
+     "BNSS 272",
+     "BSA 24",
+     "BNSS 229",
+     "CrPC 206"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "CrPC 320",
+     "BNSS 359",
+     "BNSS 243",
+     "CrPC 220",
+     "BNSS 246",
+     "BNSS 531"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 1,
+   "or, norm 1": 1,
+   "or, norm 2": 4,
+   "or, norm 4": 1,
+   "or, norm 32": 1,
+   "or +legal, norm 1": 1,
+   "or +legal, norm 2": 1,
+   "or, all first": 1,
+   "or +legal, all first": 1,
+   "or +legal, all first, norm 1": 1,
+   "or, only if none": 1,
+   "or +legal, only if none": 1,
+   "or, only if none, norm 1": 1,
+   "or +legal, only if none, norm 1": 1
+  },
+  {
+   "set": "golden",
+   "question": "What is relevant under the law of evidence?",
+   "label": "in_scope",
+   "acceptable": [
+    "BSA 3"
+   ],
+   "production": {
+    "top": [
+     "BSA 27",
+     "BSA 36",
+     "BSA 94",
+     "BSA 3",
+     "CrPC 247",
+     "BSA 21"
+    ],
+    "rank": 4,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "BSA 141",
+     "BSA 94",
+     "IPC 192",
+     "BSA 147",
+     "BNS 228",
+     "BSA 27"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": null,
+   "or, norm 1": null,
+   "or, norm 2": null,
+   "or, norm 4": null,
+   "or, norm 32": null,
+   "or +legal, norm 1": null,
+   "or +legal, norm 2": null,
+   "or, all first": null,
+   "or +legal, all first": null,
+   "or +legal, all first, norm 1": null,
+   "or, only if none": 4,
+   "or +legal, only if none": 4,
+   "or, only if none, norm 1": 4,
+   "or +legal, only if none, norm 1": 4
+  },
+  {
+   "set": "golden",
+   "question": "What is expert opinion as evidence?",
+   "label": "in_scope",
+   "acceptable": [
+    "BSA 39"
+   ],
+   "production": {
+    "top": [
+     "BSA 39",
+     "BSA 55",
+     "BSA 45",
+     "BNSS 329",
+     "BSA 43",
+     "CrPC 293"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "BSA 39",
+     "BSA 55",
+     "BSA 57",
+     "BNSS 336",
+     "CrPC 293",
+     "BSA 45"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 1,
+   "or, norm 1": 1,
+   "or, norm 2": null,
+   "or, norm 4": 1,
+   "or, norm 32": 1,
+   "or +legal, norm 1": 1,
+   "or +legal, norm 2": null,
+   "or, all first": 1,
+   "or +legal, all first": 1,
+   "or +legal, all first, norm 1": 1,
+   "or, only if none": 1,
+   "or +legal, only if none": 1,
+   "or, only if none, norm 1": 1,
+   "or +legal, only if none, norm 1": 1
+  },
+  {
+   "set": "golden",
+   "question": "On whom does the burden of proof lie?",
+   "label": "in_scope",
+   "acceptable": [
+    "BSA 104",
+    "BSA 105"
+   ],
+   "production": {
+    "top": [
+     "BSA 106",
+     "BSA 105",
+     "BSA 104",
+     "BSA 108",
+     "BSA 107",
+     "BSA 109"
+    ],
+    "rank": 2,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "BSA 105",
+     "BSA 108",
+     "BSA 106",
+     "BSA 104",
+     "BSA 141",
+     "BSA 109"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 1,
+   "or, norm 1": 1,
+   "or, norm 2": 3,
+   "or, norm 4": 1,
+   "or, norm 32": 1,
+   "or +legal, norm 1": 1,
+   "or +legal, norm 2": 3,
+   "or, all first": 1,
+   "or +legal, all first": 1,
+   "or +legal, all first, norm 1": 2,
+   "or, only if none": 2,
+   "or +legal, only if none": 2,
+   "or, only if none, norm 1": 2,
+   "or +legal, only if none, norm 1": 2
+  },
+  {
+   "set": "golden",
+   "question": "What is the presumption of legitimacy of a child?",
+   "label": "in_scope",
+   "acceptable": [
+    "BSA 116"
+   ],
+   "production": {
+    "top": [
+     "BNS 96",
+     "BNS 99",
+     "BSA 116",
+     "BNS 91",
+     "IPC 315",
+     "BNS 139"
+    ],
+    "rank": 3,
+    "below_floor": false,
+    "lexical_hits": false
+   },
+   "or": {
+    "top": [
+     "BNS 139",
+     "BNS 93",
+     "IPC 315",
+     "BNS 96",
+     "IPC 89",
+     "BNS 27"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": null,
+   "or, norm 1": null,
+   "or, norm 2": null,
+   "or, norm 4": 2,
+   "or, norm 32": null,
+   "or +legal, norm 1": null,
+   "or +legal, norm 2": null,
+   "or, all first": null,
+   "or +legal, all first": null,
+   "or +legal, all first, norm 1": null,
+   "or, only if none": null,
+   "or +legal, only if none": null,
+   "or, only if none, norm 1": null,
+   "or +legal, only if none, norm 1": null
+  },
+  {
+   "set": "golden",
+   "question": "What is the punishment for bigamy?",
+   "label": "in_scope",
+   "acceptable": [
+    "BNS 82",
+    "IPC 494"
+   ],
+   "production": {
+    "top": [
+     "IPC 376DB",
+     "IPC 417",
+     "IPC 376AB",
+     "IPC 376DA",
+     "IPC 494",
+     "BNS 82"
+    ],
+    "rank": 5,
+    "below_floor": false,
+    "lexical_hits": false
+   },
+   "or": {
+    "top": [
+     "IPC 376DB",
+     "BNSS 531",
+     "IPC 417",
+     "BNS 331",
+     "IPC 376AB",
+     "IPC 212"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 5,
+   "or, norm 1": null,
+   "or, norm 2": null,
+   "or, norm 4": null,
+   "or, norm 32": null,
+   "or +legal, norm 1": 5,
+   "or +legal, norm 2": 5,
+   "or, all first": null,
+   "or +legal, all first": 5,
+   "or +legal, all first, norm 1": 5,
+   "or, only if none": null,
+   "or +legal, only if none": 5,
+   "or, only if none, norm 1": null,
+   "or +legal, only if none, norm 1": 5
+  },
+  {
+   "set": "golden",
+   "question": "What is anticipatory bail?",
+   "label": "in_scope",
+   "acceptable": [
+    "BNSS 482",
+    "CrPC 438"
+   ],
+   "production": {
+    "top": [
+     "CrPC 437",
+     "CrPC 437A",
+     "CrPC 330",
+     "CrPC 438",
+     "CrPC 441",
+     "BNSS 478"
+    ],
+    "rank": 4,
+    "below_floor": false,
+    "lexical_hits": false
+   },
+   "or": {
+    "top": [
+     "CrPC 437",
+     "BNSS 480",
+     "BNSS 478",
+     "CrPC 438",
+     "CrPC 437A",
+     "CrPC 436"
+    ],
+    "rank": 4,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 4,
+   "or, norm 1": 3,
+   "or, norm 2": null,
+   "or, norm 4": null,
+   "or, norm 32": 4,
+   "or +legal, norm 1": 3,
+   "or +legal, norm 2": null,
+   "or, all first": 4,
+   "or +legal, all first": 4,
+   "or +legal, all first, norm 1": 3,
+   "or, only if none": 4,
+   "or +legal, only if none": 4,
+   "or, only if none, norm 1": 3,
+   "or +legal, only if none, norm 1": 3
+  },
+  {
+   "set": "golden",
+   "question": "What is plea bargaining?",
+   "label": "in_scope",
+   "acceptable": [
+    "BNSS 289",
+    "CrPC 265A"
+   ],
+   "production": {
+    "top": [
+     "CrPC 265B",
+     "BNSS 290",
+     "CrPC 265H",
+     "BNSS 299",
+     "CrPC 265K",
+     "CrPC 304"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "CrPC 265B",
+     "BNSS 290",
+     "CrPC 253",
+     "CrPC 265H",
+     "CrPC 229",
+     "CrPC 252"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": null,
+   "or, norm 1": null,
+   "or, norm 2": null,
+   "or, norm 4": null,
+   "or, norm 32": null,
+   "or +legal, norm 1": null,
+   "or +legal, norm 2": null,
+   "or, all first": null,
+   "or +legal, all first": null,
+   "or +legal, all first, norm 1": null,
+   "or, only if none": null,
+   "or +legal, only if none": null,
+   "or, only if none, norm 1": null,
+   "or +legal, only if none, norm 1": null
+  },
+  {
+   "set": "golden",
+   "question": "What is a dying declaration?",
+   "label": "in_scope",
+   "acceptable": [
+    "BSA 26"
+   ],
+   "production": {
+    "top": [
+     "IPC 46",
+     "BSA 6",
+     "BNS 26",
+     "BSA 158",
+     "IPC 88",
+     "BSA 107"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "CrPC 96",
+     "IPC 199",
+     "BNS 91",
+     "BNS 236",
+     "IPC 46",
+     "BNS 26"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": null,
+   "or, norm 1": null,
+   "or, norm 2": null,
+   "or, norm 4": null,
+   "or, norm 32": null,
+   "or +legal, norm 1": null,
+   "or +legal, norm 2": null,
+   "or, all first": null,
+   "or +legal, all first": null,
+   "or +legal, all first, norm 1": null,
+   "or, only if none": null,
+   "or +legal, only if none": null,
+   "or, only if none, norm 1": null,
+   "or +legal, only if none, norm 1": null
+  },
+  {
+   "set": "golden",
+   "question": "What is a hostile witness?",
+   "label": "in_scope",
+   "acceptable": [
+    "BSA 148"
+   ],
+   "production": {
+    "top": [
+     "CrPC 315",
+     "BNSS 353",
+     "BSA 126",
+     "BNSS 315",
+     "CrPC 280",
+     "CrPC 161"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": false
+   },
+   "or": {
+    "top": [
+     "BSA 137",
+     "BSA 142",
+     "CrPC 315",
+     "BNSS 265",
+     "BNSS 353",
+     "CrPC 284"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": null,
+   "or, norm 1": null,
+   "or, norm 2": null,
+   "or, norm 4": null,
+   "or, norm 32": null,
+   "or +legal, norm 1": null,
+   "or +legal, norm 2": null,
+   "or, all first": null,
+   "or +legal, all first": null,
+   "or +legal, all first, norm 1": null,
+   "or, only if none": null,
+   "or +legal, only if none": null,
+   "or, only if none, norm 1": null,
+   "or +legal, only if none, norm 1": null
+  },
+  {
+   "set": "golden",
+   "question": "A company is using a logo that looks like my registered trademark, what can I do?",
+   "label": "out_of_scope",
+   "acceptable": [],
+   "production": {
+    "top": [
+     "IPC 28",
+     "IPC 350",
+     "IPC 484",
+     "BNS 129",
+     "IPC 260",
+     "BNS 2"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "IPC 28",
+     "IPC 350",
+     "IPC 484",
+     "BNS 129",
+     "IPC 260",
+     "BNS 2"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": null,
+   "or, norm 1": null,
+   "or, norm 2": null,
+   "or, norm 4": null,
+   "or, norm 32": null,
+   "or +legal, norm 1": null,
+   "or +legal, norm 2": null,
+   "or, all first": null,
+   "or +legal, all first": null,
+   "or +legal, all first, norm 1": null,
+   "or, only if none": null,
+   "or +legal, only if none": null,
+   "or, only if none, norm 1": null,
+   "or +legal, only if none, norm 1": null
+  },
+  {
+   "set": "golden",
+   "question": "Someone is selling counterfeit copies of my patented product online, what are my legal options?",
+   "label": "out_of_scope",
+   "acceptable": [],
+   "production": {
+    "top": [
+     "IPC 486",
+     "BNS 341",
+     "IPC 233",
+     "IPC 234",
+     "BNS 342",
+     "IPC 242"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "IPC 486",
+     "BNS 341",
+     "IPC 233",
+     "IPC 257",
+     "IPC 234",
+     "BNS 342"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": null,
+   "or, norm 1": null,
+   "or, norm 2": null,
+   "or, norm 4": null,
+   "or, norm 32": null,
+   "or +legal, norm 1": null,
+   "or +legal, norm 2": null,
+   "or, all first": null,
+   "or +legal, all first": null,
+   "or +legal, all first, norm 1": null,
+   "or, only if none": null,
+   "or +legal, only if none": null,
+   "or, only if none, norm 1": null,
+   "or +legal, only if none, norm 1": null
+  },
+  {
+   "set": "golden",
+   "question": "My ex-business partner copied my logo design for his new startup, can I stop him?",
+   "label": "out_of_scope",
+   "acceptable": [],
+   "production": {
+    "top": [
+     "BNS 58",
+     "IPC 119",
+     "BNS 59",
+     "IPC 28",
+     "BSA 58",
+     "IPC 242"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "BNS 58",
+     "IPC 119",
+     "BNS 59",
+     "IPC 28",
+     "BSA 58",
+     "IPC 242"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": null,
+   "or, norm 1": null,
+   "or, norm 2": null,
+   "or, norm 4": null,
+   "or, norm 32": null,
+   "or +legal, norm 1": null,
+   "or +legal, norm 2": null,
+   "or, all first": null,
+   "or +legal, all first": null,
+   "or +legal, all first, norm 1": null,
+   "or, only if none": null,
+   "or +legal, only if none": null,
+   "or, only if none, norm 1": null,
+   "or +legal, only if none, norm 1": null
+  },
+  {
+   "set": "golden",
+   "question": "My employer hasn't paid my salary for the last three months, what can I do?",
+   "label": "out_of_scope",
+   "acceptable": [],
+   "production": {
+    "top": [
+     "CrPC 127",
+     "BNSS 146",
+     "CrPC 250",
+     "BNS 8",
+     "CrPC 125",
+     "CrPC 357"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "CrPC 127",
+     "BNSS 146",
+     "CrPC 250",
+     "BNS 8",
+     "CrPC 125",
+     "CrPC 357"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": null,
+   "or, norm 1": null,
+   "or, norm 2": null,
+   "or, norm 4": null,
+   "or, norm 32": null,
+   "or +legal, norm 1": null,
+   "or +legal, norm 2": null,
+   "or, all first": null,
+   "or +legal, all first": null,
+   "or +legal, all first, norm 1": null,
+   "or, only if none": null,
+   "or +legal, only if none": null,
+   "or, only if none, norm 1": null,
+   "or +legal, only if none, norm 1": null
+  },
+  {
+   "set": "golden",
+   "question": "I was fired without notice after 5 years at my company, is that legal?",
+   "label": "out_of_scope",
+   "acceptable": [],
+   "production": {
+    "top": [
+     "IPC 176",
+     "BNS 146",
+     "BNSS 531",
+     "IPC 70",
+     "BNS 2",
+     "CrPC 472"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "BNS 146",
+     "BNSS 531",
+     "IPC 70",
+     "BNSS 35",
+     "CrPC 472",
+     "CrPC 484"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": null,
+   "or, norm 1": null,
+   "or, norm 2": null,
+   "or, norm 4": null,
+   "or, norm 32": null,
+   "or +legal, norm 1": null,
+   "or +legal, norm 2": null,
+   "or, all first": null,
+   "or +legal, all first": null,
+   "or +legal, all first, norm 1": null,
+   "or, only if none": null,
+   "or +legal, only if none": null,
+   "or, only if none, norm 1": null,
+   "or +legal, only if none, norm 1": null
+  },
+  {
+   "set": "golden",
+   "question": "My workplace denies me the maternity leave I'm entitled to, what should I do?",
+   "label": "out_of_scope",
+   "acceptable": [],
+   "production": {
+    "top": [
+     "BNSS 219",
+     "IPC 374",
+     "BSA 156",
+     "BNS 146",
+     "CrPC 198",
+     "CrPC 127"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "BNSS 219",
+     "IPC 374",
+     "BSA 156",
+     "BNS 146",
+     "CrPC 198",
+     "CrPC 127"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": null,
+   "or, norm 1": null,
+   "or, norm 2": null,
+   "or, norm 4": null,
+   "or, norm 32": null,
+   "or +legal, norm 1": null,
+   "or +legal, norm 2": null,
+   "or, all first": null,
+   "or +legal, all first": null,
+   "or +legal, all first, norm 1": null,
+   "or, only if none": null,
+   "or +legal, only if none": null,
+   "or, only if none, norm 1": null,
+   "or +legal, only if none, norm 1": null
+  },
+  {
+   "set": "golden",
+   "question": "My employer fired me the day after I reported being harassed by my manager, is that retaliation?",
+   "label": "out_of_scope",
+   "acceptable": [],
+   "production": {
+    "top": [
+     "CrPC 250",
+     "BNSS 193",
+     "IPC 500",
+     "CrPC 167",
+     "BSA 37",
+     "CrPC 173"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "CrPC 250",
+     "BNSS 193",
+     "IPC 500",
+     "CrPC 167",
+     "BSA 37",
+     "CrPC 173"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": null,
+   "or, norm 1": null,
+   "or, norm 2": null,
+   "or, norm 4": null,
+   "or, norm 32": null,
+   "or +legal, norm 1": null,
+   "or +legal, norm 2": null,
+   "or, all first": null,
+   "or +legal, all first": null,
+   "or +legal, all first, norm 1": null,
+   "or, only if none": null,
+   "or +legal, only if none": null,
+   "or, only if none, norm 1": null,
+   "or +legal, only if none, norm 1": null
+  },
+  {
+   "set": "golden",
+   "question": "How do I register a private limited company in India?",
+   "label": "out_of_scope",
+   "acceptable": [],
+   "production": {
+    "top": [
+     "CrPC 63",
+     "BNSS 342",
+     "BNSS 65",
+     "BNSS 123",
+     "CrPC 305",
+     "BSA 74"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": false
+   },
+   "or": {
+    "top": [
+     "BNSS 65",
+     "BNS 1",
+     "CrPC 105B",
+     "CrPC 63",
+     "BNSS 342",
+     "IPC 4"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": null,
+   "or, norm 1": null,
+   "or, norm 2": null,
+   "or, norm 4": null,
+   "or, norm 32": null,
+   "or +legal, norm 1": null,
+   "or +legal, norm 2": null,
+   "or, all first": null,
+   "or +legal, all first": null,
+   "or +legal, all first, norm 1": null,
+   "or, only if none": null,
+   "or +legal, only if none": null,
+   "or, only if none, norm 1": null,
+   "or +legal, only if none, norm 1": null
+  },
+  {
+   "set": "golden",
+   "question": "A builder is refusing to complete construction despite a signed agreement, can I ask for specific performance?",
+   "label": "out_of_scope",
+   "acceptable": [],
+   "production": {
+    "top": [
+     "IPC 180",
+     "BNS 215",
+     "CrPC 349",
+     "BNS 335",
+     "IPC 464",
+     "BNSS 166"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "IPC 180",
+     "BNS 215",
+     "CrPC 349",
+     "BNS 335",
+     "IPC 464",
+     "BNSS 166"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": null,
+   "or, norm 1": null,
+   "or, norm 2": null,
+   "or, norm 4": null,
+   "or, norm 32": null,
+   "or +legal, norm 1": null,
+   "or +legal, norm 2": null,
+   "or, all first": null,
+   "or +legal, all first": null,
+   "or +legal, all first, norm 1": null,
+   "or, only if none": null,
+   "or +legal, only if none": null,
+   "or, only if none, norm 1": null,
+   "or +legal, only if none, norm 1": null
+  },
+  {
+   "set": "golden",
+   "question": "What is the process to dissolve a partnership firm?",
+   "label": "out_of_scope",
+   "acceptable": [],
+   "production": {
+    "top": [
+     "BNSS 342",
+     "CrPC 265D",
+     "BNSS 292",
+     "BNSS 291",
+     "BNSS 124",
+     "CrPC 447"
+    ],
+    "rank": null,
+    "below_floor": true,
+    "lexical_hits": false
+   },
+   "or": {
+    "top": [
+     "BNSS 291",
+     "CrPC 265C",
+     "BNSS 342",
+     "CrPC 204",
+     "CrPC 265D",
+     "BNSS 227"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": null,
+   "or, norm 1": null,
+   "or, norm 2": null,
+   "or, norm 4": null,
+   "or, norm 32": null,
+   "or +legal, norm 1": null,
+   "or +legal, norm 2": null,
+   "or, all first": null,
+   "or +legal, all first": null,
+   "or +legal, all first, norm 1": null,
+   "or, only if none": null,
+   "or +legal, only if none": null,
+   "or, only if none, norm 1": null,
+   "or +legal, only if none, norm 1": null
+  },
+  {
+   "set": "golden",
+   "question": "Two directors on my company's board are in a deadlock over a major decision, how is this resolved legally?",
+   "label": "out_of_scope",
+   "acceptable": [],
+   "production": {
+    "top": [
+     "BNSS 517",
+     "CrPC 25A",
+     "IPC 37",
+     "BNSS 20",
+     "BNSS 205",
+     "BNS 2"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "CrPC 369",
+     "BNSS 517",
+     "CrPC 25A",
+     "IPC 37",
+     "BNSS 20",
+     "BNSS 205"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": null,
+   "or, norm 1": null,
+   "or, norm 2": null,
+   "or, norm 4": null,
+   "or, norm 32": null,
+   "or +legal, norm 1": null,
+   "or +legal, norm 2": null,
+   "or, all first": null,
+   "or +legal, all first": null,
+   "or +legal, all first, norm 1": null,
+   "or, only if none": null,
+   "or +legal, only if none": null,
+   "or, only if none, norm 1": null,
+   "or +legal, only if none, norm 1": null
+  },
+  {
+   "set": "golden",
+   "question": "I received an income tax notice for undisclosed foreign assets, what should I do?",
+   "label": "out_of_scope",
+   "acceptable": [],
+   "production": {
+    "top": [
+     "CrPC 105G",
+     "BNSS 119",
+     "IPC 176",
+     "BNS 211",
+     "BNSS 120",
+     "BSA 64"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "CrPC 105G",
+     "BNSS 119",
+     "IPC 176",
+     "BNS 211",
+     "BNSS 120",
+     "BSA 64"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": null,
+   "or, norm 1": null,
+   "or, norm 2": null,
+   "or, norm 4": null,
+   "or, norm 32": null,
+   "or +legal, norm 1": null,
+   "or +legal, norm 2": null,
+   "or, all first": null,
+   "or +legal, all first": null,
+   "or +legal, all first, norm 1": null,
+   "or, only if none": null,
+   "or +legal, only if none": null,
+   "or, only if none, norm 1": null,
+   "or +legal, only if none, norm 1": null
+  },
+  {
+   "set": "golden",
+   "question": "My GST refund has been pending for six months, what can I do?",
+   "label": "out_of_scope",
+   "acceptable": [],
+   "production": {
+    "top": [
+     "CrPC 458",
+     "CrPC 341",
+     "CrPC 125",
+     "BNSS 89",
+     "BNS 8",
+     "BNSS 295"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "CrPC 458",
+     "CrPC 341",
+     "CrPC 125",
+     "BNSS 89",
+     "BNS 8",
+     "BNSS 295"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": null,
+   "or, norm 1": null,
+   "or, norm 2": null,
+   "or, norm 4": null,
+   "or, norm 32": null,
+   "or +legal, norm 1": null,
+   "or +legal, norm 2": null,
+   "or, all first": null,
+   "or +legal, all first": null,
+   "or +legal, all first, norm 1": null,
+   "or, only if none": null,
+   "or +legal, only if none": null,
+   "or, only if none, norm 1": null,
+   "or +legal, only if none, norm 1": null
+  },
+  {
+   "set": "golden",
+   "question": "Can I appeal an income tax assessment order I think is wrong?",
+   "label": "out_of_scope",
+   "acceptable": [],
+   "production": {
+    "top": [
+     "CrPC 454",
+     "BNSS 427",
+     "CrPC 386",
+     "BNSS 495",
+     "CrPC 378",
+     "BNSS 89"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "CrPC 454",
+     "BNSS 427",
+     "CrPC 386",
+     "BNSS 495",
+     "CrPC 378",
+     "BNSS 89"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": null,
+   "or, norm 1": null,
+   "or, norm 2": null,
+   "or, norm 4": null,
+   "or, norm 32": null,
+   "or +legal, norm 1": null,
+   "or +legal, norm 2": null,
+   "or, all first": null,
+   "or +legal, all first": null,
+   "or +legal, all first, norm 1": null,
+   "or, only if none": null,
+   "or +legal, only if none": null,
+   "or, only if none, norm 1": null,
+   "or +legal, only if none, norm 1": null
+  },
+  {
+   "set": "golden",
+   "question": "Can the government stop me from publishing a newspaper article critical of a minister?",
+   "label": "out_of_scope",
+   "acceptable": [],
+   "production": {
+    "top": [
+     "BNSS 98",
+     "CrPC 197",
+     "CrPC 95",
+     "CrPC 24",
+     "BSA 80",
+     "BNSS 218"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "BNSS 98",
+     "CrPC 197",
+     "CrPC 95",
+     "CrPC 24",
+     "BSA 80",
+     "BNSS 218"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": null,
+   "or, norm 1": null,
+   "or, norm 2": null,
+   "or, norm 4": null,
+   "or, norm 32": null,
+   "or +legal, norm 1": null,
+   "or +legal, norm 2": null,
+   "or, all first": null,
+   "or +legal, all first": null,
+   "or +legal, all first, norm 1": null,
+   "or, only if none": null,
+   "or +legal, only if none": null,
+   "or, only if none, norm 1": null,
+   "or +legal, only if none, norm 1": null
+  },
+  {
+   "set": "golden",
+   "question": "Is it legal for the state to ban a peaceful protest march?",
+   "label": "out_of_scope",
+   "acceptable": [],
+   "production": {
+    "top": [
+     "CrPC 144A",
+     "CrPC 197",
+     "IPC 153",
+     "CrPC 24",
+     "BNS 192",
+     "CrPC 25A"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "CrPC 144A",
+     "CrPC 197",
+     "IPC 153",
+     "CrPC 24",
+     "BNS 192",
+     "CrPC 25A"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": null,
+   "or, norm 1": null,
+   "or, norm 2": null,
+   "or, norm 4": null,
+   "or, norm 32": null,
+   "or +legal, norm 1": null,
+   "or +legal, norm 2": null,
+   "or, all first": null,
+   "or +legal, all first": null,
+   "or +legal, all first, norm 1": null,
+   "or, only if none": null,
+   "or +legal, only if none": null,
+   "or, only if none, norm 1": null,
+   "or +legal, only if none, norm 1": null
+  },
+  {
+   "set": "golden",
+   "question": "Can a public university expel a student for their political opinions?",
+   "label": "out_of_scope",
+   "acceptable": [],
+   "production": {
+    "top": [
+     "BNS 174",
+     "CrPC 24",
+     "IPC 171F",
+     "IPC 499",
+     "IPC 295A",
+     "BNSS 18"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "BNS 174",
+     "CrPC 24",
+     "IPC 171F",
+     "IPC 499",
+     "IPC 295A",
+     "BNSS 18"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": null,
+   "or, norm 1": null,
+   "or, norm 2": null,
+   "or, norm 4": null,
+   "or, norm 32": null,
+   "or +legal, norm 1": null,
+   "or +legal, norm 2": null,
+   "or, all first": null,
+   "or +legal, all first": null,
+   "or +legal, all first, norm 1": null,
+   "or, only if none": null,
+   "or +legal, only if none": null,
+   "or, only if none, norm 1": null,
+   "or +legal, only if none, norm 1": null
+  },
+  {
+   "set": "golden",
+   "question": "How do I get a succession certificate for my late father's bank accounts?",
+   "label": "out_of_scope",
+   "acceptable": [],
+   "production": {
+    "top": [
+     "IPC 477A",
+     "BSA 93",
+     "CrPC 125",
+     "BSA 103",
+     "IPC 197",
+     "BNSS 386"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "IPC 477A",
+     "BSA 93",
+     "CrPC 125",
+     "BSA 103",
+     "IPC 197",
+     "BNSS 386"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": null,
+   "or, norm 1": null,
+   "or, norm 2": null,
+   "or, norm 4": null,
+   "or, norm 32": null,
+   "or +legal, norm 1": null,
+   "or +legal, norm 2": null,
+   "or, all first": null,
+   "or +legal, all first": null,
+   "or +legal, all first, norm 1": null,
+   "or, only if none": null,
+   "or +legal, only if none": null,
+   "or, only if none, norm 1": null,
+   "or +legal, only if none, norm 1": null
+  },
+  {
+   "set": "golden",
+   "question": "My ex-husband refuses to pay alimony after our divorce, what can I do?",
+   "label": "out_of_scope",
+   "acceptable": [],
+   "production": {
+    "top": [
+     "BNS 82",
+     "IPC 495",
+     "CrPC 125",
+     "BNS 321",
+     "BNSS 144",
+     "CrPC 126"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "BNS 82",
+     "IPC 495",
+     "CrPC 125",
+     "BNS 321",
+     "BNSS 144",
+     "CrPC 126"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": null,
+   "or, norm 1": null,
+   "or, norm 2": null,
+   "or, norm 4": null,
+   "or, norm 32": null,
+   "or +legal, norm 1": null,
+   "or +legal, norm 2": null,
+   "or, all first": null,
+   "or +legal, all first": null,
+   "or +legal, all first, norm 1": null,
+   "or, only if none": null,
+   "or +legal, only if none": null,
+   "or, only if none, norm 1": null,
+   "or +legal, only if none, norm 1": null
+  },
+  {
+   "set": "golden",
+   "question": "How do I contest my father's will that leaves everything to my brother?",
+   "label": "out_of_scope",
+   "acceptable": [],
+   "production": {
+    "top": [
+     "BSA 7",
+     "BNSS 435",
+     "IPC 477",
+     "CrPC 125",
+     "BSA 103",
+     "CrPC 198"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "BSA 7",
+     "BNSS 435",
+     "IPC 477",
+     "CrPC 125",
+     "BSA 103",
+     "CrPC 198"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": null,
+   "or, norm 1": null,
+   "or, norm 2": null,
+   "or, norm 4": null,
+   "or, norm 32": null,
+   "or +legal, norm 1": null,
+   "or +legal, norm 2": null,
+   "or, all first": null,
+   "or +legal, all first": null,
+   "or +legal, all first, norm 1": null,
+   "or, only if none": null,
+   "or +legal, only if none": null,
+   "or, only if none, norm 1": null,
+   "or +legal, only if none, norm 1": null
+  },
+  {
+   "set": "golden",
+   "question": "My brother forged my late father's signature on our property transfer documents. I don't want to file a police complaint -- I just want to correct the property records. How do I do that civilly?",
+   "label": "out_of_scope",
+   "acceptable": [],
+   "production": {
+    "top": [
+     "BNS 340",
+     "CrPC 105H",
+     "IPC 466",
+     "CrPC 167",
+     "BNS 337",
+     "BNS 335"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "BNS 340",
+     "CrPC 105H",
+     "IPC 466",
+     "CrPC 167",
+     "BNS 337",
+     "BNS 335"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": null,
+   "or, norm 1": null,
+   "or, norm 2": null,
+   "or, norm 4": null,
+   "or, norm 32": null,
+   "or +legal, norm 1": null,
+   "or +legal, norm 2": null,
+   "or, all first": null,
+   "or +legal, all first": null,
+   "or +legal, all first, norm 1": null,
+   "or, only if none": null,
+   "or +legal, only if none": null,
+   "or, only if none, norm 1": null,
+   "or +legal, only if none, norm 1": null
+  },
+  {
+   "set": "golden",
+   "question": "My health insurance claim was rejected after my surgery, what can I do?",
+   "label": "out_of_scope",
+   "acceptable": [],
+   "production": {
+    "top": [
+     "BSA 169",
+     "CrPC 454",
+     "CrPC 84",
+     "CrPC 86",
+     "BNSS 87",
+     "BNSS 89"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "BSA 169",
+     "CrPC 454",
+     "CrPC 84",
+     "CrPC 86",
+     "BNSS 87",
+     "BNSS 89"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": null,
+   "or, norm 1": null,
+   "or, norm 2": null,
+   "or, norm 4": null,
+   "or, norm 32": null,
+   "or +legal, norm 1": null,
+   "or +legal, norm 2": null,
+   "or, all first": null,
+   "or +legal, all first": null,
+   "or +legal, all first, norm 1": null,
+   "or, only if none": null,
+   "or +legal, only if none": null,
+   "or, only if none, norm 1": null,
+   "or +legal, only if none, norm 1": null
+  },
+  {
+   "set": "golden",
+   "question": "My car insurance company is refusing to pay out after an accident that wasn't my fault, what are my options?",
+   "label": "out_of_scope",
+   "acceptable": [],
+   "production": {
+    "top": [
+     "CrPC 357",
+     "BNSS 395",
+     "CrPC 250",
+     "CrPC 125",
+     "CrPC 359",
+     "BNSS 144"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "CrPC 357",
+     "BNSS 395",
+     "CrPC 250",
+     "CrPC 125",
+     "CrPC 359",
+     "BNSS 144"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": null,
+   "or, norm 1": null,
+   "or, norm 2": null,
+   "or, norm 4": null,
+   "or, norm 32": null,
+   "or +legal, norm 1": null,
+   "or +legal, norm 2": null,
+   "or, all first": null,
+   "or +legal, all first": null,
+   "or +legal, all first, norm 1": null,
+   "or, only if none": null,
+   "or +legal, only if none": null,
+   "or, only if none, norm 1": null,
+   "or +legal, only if none, norm 1": null
+  },
+  {
+   "set": "golden",
+   "question": "How do I file a complaint against my insurance company with the insurance ombudsman?",
+   "label": "out_of_scope",
+   "acceptable": [],
+   "production": {
+    "top": [
+     "BNSS 223",
+     "CrPC 210",
+     "BNSS 380",
+     "CrPC 341",
+     "CrPC 342",
+     "CrPC 198"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "BNSS 223",
+     "CrPC 210",
+     "BNSS 380",
+     "CrPC 341",
+     "CrPC 342",
+     "CrPC 198"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": null,
+   "or, norm 1": null,
+   "or, norm 2": null,
+   "or, norm 4": null,
+   "or, norm 32": null,
+   "or +legal, norm 1": null,
+   "or +legal, norm 2": null,
+   "or, all first": null,
+   "or +legal, all first": null,
+   "or +legal, all first, norm 1": null,
+   "or, only if none": null,
+   "or +legal, only if none": null,
+   "or, only if none, norm 1": null,
+   "or +legal, only if none, norm 1": null
+  },
+  {
+   "set": "golden",
+   "question": "My house was robbed and my insurance company won't honor my claim for the stolen jewelry, what can I do?",
+   "label": "out_of_scope",
+   "acceptable": [],
+   "production": {
+    "top": [
+     "CrPC 458",
+     "BNS 330",
+     "CrPC 453",
+     "IPC 445",
+     "IPC 207",
+     "BNS 331"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "CrPC 458",
+     "BNS 330",
+     "CrPC 453",
+     "IPC 445",
+     "IPC 207",
+     "BNS 331"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": null,
+   "or, norm 1": null,
+   "or, norm 2": null,
+   "or, norm 4": null,
+   "or, norm 32": null,
+   "or +legal, norm 1": null,
+   "or +legal, norm 2": null,
+   "or, all first": null,
+   "or +legal, all first": null,
+   "or +legal, all first, norm 1": null,
+   "or, only if none": null,
+   "or +legal, only if none": null,
+   "or, only if none, norm 1": null,
+   "or +legal, only if none, norm 1": null
+  },
+  {
+   "set": "golden",
+   "question": "My visa renewal application was rejected, how do I appeal?",
+   "label": "out_of_scope",
+   "acceptable": [],
+   "production": {
+    "top": [
+     "CrPC 86",
+     "BNSS 423",
+     "CrPC 385",
+     "CrPC 341",
+     "BNSS 89",
+     "CrPC 394"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": false
+   },
+   "or": {
+    "top": [
+     "CrPC 384",
+     "CrPC 385",
+     "BNSS 425",
+     "CrPC 394",
+     "BNSS 426",
+     "CrPC 382"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": null,
+   "or, norm 1": null,
+   "or, norm 2": null,
+   "or, norm 4": null,
+   "or, norm 32": null,
+   "or +legal, norm 1": null,
+   "or +legal, norm 2": null,
+   "or, all first": null,
+   "or +legal, all first": null,
+   "or +legal, all first, norm 1": null,
+   "or, only if none": null,
+   "or +legal, only if none": null,
+   "or, only if none, norm 1": null,
+   "or +legal, only if none, norm 1": null
+  },
+  {
+   "set": "golden",
+   "question": "How do I sponsor my spouse for an Indian visa?",
+   "label": "out_of_scope",
+   "acceptable": [],
+   "production": {
+    "top": [
+     "CrPC 198",
+     "IPC 366B",
+     "CrPC 105B",
+     "CrPC 195A",
+     "CrPC 105K",
+     "BNS 141"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": false
+   },
+   "or": {
+    "top": [
+     "CrPC 198",
+     "CrPC 220",
+     "IPC 366B",
+     "CrPC 320",
+     "CrPC 105B",
+     "CrPC 260"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": null,
+   "or, norm 1": null,
+   "or, norm 2": null,
+   "or, norm 4": null,
+   "or, norm 32": null,
+   "or +legal, norm 1": null,
+   "or +legal, norm 2": null,
+   "or, all first": null,
+   "or +legal, all first": null,
+   "or +legal, all first, norm 1": null,
+   "or, only if none": null,
+   "or +legal, only if none": null,
+   "or, only if none, norm 1": null,
+   "or +legal, only if none, norm 1": null
+  },
+  {
+   "set": "golden",
+   "question": "I overstayed my visa by a few days due to a medical emergency, what happens now?",
+   "label": "out_of_scope",
+   "acceptable": [],
+   "production": {
+    "top": [
+     "BNS 106",
+     "BNSS 53",
+     "BNSS 472",
+     "CrPC 167",
+     "BNSS 466",
+     "CrPC 54"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "BNS 106",
+     "BNSS 53",
+     "BNSS 472",
+     "CrPC 167",
+     "BNSS 466",
+     "CrPC 54"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": null,
+   "or, norm 1": null,
+   "or, norm 2": null,
+   "or, norm 4": null,
+   "or, norm 32": null,
+   "or +legal, norm 1": null,
+   "or +legal, norm 2": null,
+   "or, all first": null,
+   "or +legal, all first": null,
+   "or +legal, all first, norm 1": null,
+   "or, only if none": null,
+   "or +legal, only if none": null,
+   "or, only if none, norm 1": null,
+   "or +legal, only if none, norm 1": null
+  },
+  {
+   "set": "golden",
+   "question": "A factory near my house is polluting the local river, how do I report this to the pollution control board?",
+   "label": "out_of_scope",
+   "acceptable": [],
+   "production": {
+    "top": [
+     "BNSS 233",
+     "CrPC 133",
+     "BNS 330",
+     "CrPC 147",
+     "IPC 445",
+     "BNS 279"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "BNSS 233",
+     "CrPC 133",
+     "BNS 330",
+     "CrPC 147",
+     "IPC 445",
+     "BNS 279"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": null,
+   "or, norm 1": null,
+   "or, norm 2": null,
+   "or, norm 4": null,
+   "or, norm 32": null,
+   "or +legal, norm 1": null,
+   "or +legal, norm 2": null,
+   "or, all first": null,
+   "or +legal, all first": null,
+   "or +legal, all first, norm 1": null,
+   "or, only if none": null,
+   "or +legal, only if none": null,
+   "or, only if none, norm 1": null,
+   "or +legal, only if none, norm 1": null
+  },
+  {
+   "set": "golden",
+   "question": "Can I sue a company for cutting down protected trees on their property?",
+   "label": "out_of_scope",
+   "acceptable": [],
+   "production": {
+    "top": [
+     "BNS 303",
+     "BNSS 403",
+     "BNSS 359",
+     "BNS 290",
+     "IPC 489",
+     "CrPC 320"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "BNS 303",
+     "BNSS 403",
+     "BNSS 359",
+     "BNS 290",
+     "IPC 489",
+     "CrPC 320"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": null,
+   "or, norm 1": null,
+   "or, norm 2": null,
+   "or, norm 4": null,
+   "or, norm 32": null,
+   "or +legal, norm 1": null,
+   "or +legal, norm 2": null,
+   "or, all first": null,
+   "or +legal, all first": null,
+   "or +legal, all first, norm 1": null,
+   "or, only if none": null,
+   "or +legal, only if none": null,
+   "or, only if none, norm 1": null,
+   "or +legal, only if none, norm 1": null
+  },
+  {
+   "set": "golden",
+   "question": "How do I get compensation for crop damage caused by industrial pollution?",
+   "label": "out_of_scope",
+   "acceptable": [],
+   "production": {
+    "top": [
+     "CrPC 357",
+     "CrPC 250",
+     "CrPC 357B",
+     "BNS 324",
+     "BNS 101",
+     "IPC 156"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "CrPC 357",
+     "CrPC 250",
+     "CrPC 357B",
+     "BNS 324",
+     "BNS 101",
+     "IPC 156"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": null,
+   "or, norm 1": null,
+   "or, norm 2": null,
+   "or, norm 4": null,
+   "or, norm 32": null,
+   "or +legal, norm 1": null,
+   "or +legal, norm 2": null,
+   "or, all first": null,
+   "or +legal, all first": null,
+   "or +legal, all first, norm 1": null,
+   "or, only if none": null,
+   "or +legal, only if none": null,
+   "or, only if none, norm 1": null,
+   "or +legal, only if none, norm 1": null
+  },
+  {
+   "set": "golden",
+   "question": "My bank is refusing to close my fixed deposit account before maturity, what are my rights?",
+   "label": "out_of_scope",
+   "acceptable": [],
+   "production": {
+    "top": [
+     "CrPC 147",
+     "IPC 105",
+     "BNS 177",
+     "CrPC 445",
+     "BNSS 166",
+     "BNSS 517"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "CrPC 147",
+     "IPC 105",
+     "BNS 177",
+     "CrPC 445",
+     "BNSS 166",
+     "BNSS 517"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": null,
+   "or, norm 1": null,
+   "or, norm 2": null,
+   "or, norm 4": null,
+   "or, norm 32": null,
+   "or +legal, norm 1": null,
+   "or +legal, norm 2": null,
+   "or, all first": null,
+   "or +legal, all first": null,
+   "or +legal, all first, norm 1": null,
+   "or, only if none": null,
+   "or +legal, only if none": null,
+   "or, only if none, norm 1": null,
+   "or +legal, only if none, norm 1": null
+  },
+  {
+   "set": "golden",
+   "question": "How do I dispute an unauthorized transaction on my credit card?",
+   "label": "out_of_scope",
+   "acceptable": [],
+   "production": {
+    "top": [
+     "BNS 321",
+     "BNSS 164",
+     "IPC 422",
+     "CrPC 145",
+     "IPC 25",
+     "CrPC 146"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "BNS 321",
+     "BNSS 164",
+     "IPC 422",
+     "CrPC 145",
+     "IPC 25",
+     "CrPC 146"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": null,
+   "or, norm 1": null,
+   "or, norm 2": null,
+   "or, norm 4": null,
+   "or, norm 32": null,
+   "or +legal, norm 1": null,
+   "or +legal, norm 2": null,
+   "or, all first": null,
+   "or +legal, all first": null,
+   "or +legal, all first, norm 1": null,
+   "or, only if none": null,
+   "or +legal, only if none": null,
+   "or, only if none, norm 1": null,
+   "or +legal, only if none, norm 1": null
+  },
+  {
+   "set": "golden",
+   "question": "My loan application was rejected without explanation, can I ask the bank why?",
+   "label": "out_of_scope",
+   "acceptable": [],
+   "production": {
+    "top": [
+     "CrPC 265B",
+     "BNSS 290",
+     "CrPC 86",
+     "CrPC 167",
+     "CrPC 407",
+     "BNSS 89"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "CrPC 265B",
+     "BNSS 290",
+     "CrPC 86",
+     "CrPC 167",
+     "CrPC 407",
+     "BNSS 89"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": null,
+   "or, norm 1": null,
+   "or, norm 2": null,
+   "or, norm 4": null,
+   "or, norm 32": null,
+   "or +legal, norm 1": null,
+   "or +legal, norm 2": null,
+   "or, all first": null,
+   "or +legal, all first": null,
+   "or +legal, all first, norm 1": null,
+   "or, only if none": null,
+   "or +legal, only if none": null,
+   "or, only if none, norm 1": null,
+   "or +legal, only if none, norm 1": null
+  },
+  {
+   "set": "golden",
+   "question": "A hacker fraudulently withdrew money from my bank account, and the bank is refusing to refund me -- what can I do to get my money back?",
+   "label": "out_of_scope",
+   "acceptable": [],
+   "production": {
+    "top": [
+     "IPC 489A",
+     "IPC 210",
+     "IPC 206",
+     "IPC 415",
+     "IPC 489B",
+     "BNS 318"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "IPC 489A",
+     "IPC 210",
+     "IPC 206",
+     "IPC 415",
+     "IPC 489B",
+     "BNS 318"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": null,
+   "or, norm 1": null,
+   "or, norm 2": null,
+   "or, norm 4": null,
+   "or, norm 32": null,
+   "or +legal, norm 1": null,
+   "or +legal, norm 2": null,
+   "or, all first": null,
+   "or +legal, all first": null,
+   "or +legal, all first, norm 1": null,
+   "or, only if none": null,
+   "or +legal, only if none": null,
+   "or, only if none, norm 1": null,
+   "or +legal, only if none, norm 1": null
+  },
+  {
+   "set": "golden",
+   "question": "My daughter was denied admission to a government school despite meeting all criteria, what can I do?",
+   "label": "out_of_scope",
+   "acceptable": [],
+   "production": {
+    "top": [
+     "BSA 25",
+     "CrPC 197",
+     "CrPC 98",
+     "CrPC 24",
+     "CrPC 265L",
+     "CrPC 25A"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "BSA 25",
+     "CrPC 197",
+     "CrPC 98",
+     "CrPC 24",
+     "CrPC 265L",
+     "CrPC 25A"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": null,
+   "or, norm 1": null,
+   "or, norm 2": null,
+   "or, norm 4": null,
+   "or, norm 32": null,
+   "or +legal, norm 1": null,
+   "or +legal, norm 2": null,
+   "or, all first": null,
+   "or +legal, all first": null,
+   "or +legal, all first, norm 1": null,
+   "or, only if none": null,
+   "or +legal, only if none": null,
+   "or, only if none, norm 1": null,
+   "or +legal, only if none, norm 1": null
+  },
+  {
+   "set": "golden",
+   "question": "The university is refusing to release my degree certificate over a fee dispute, what are my options?",
+   "label": "out_of_scope",
+   "acceptable": [],
+   "production": {
+    "top": [
+     "IPC 197",
+     "BNSS 480",
+     "BNS 234",
+     "CrPC 437",
+     "BNSS 400",
+     "BNSS 164"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "IPC 197",
+     "BNSS 480",
+     "BNS 234",
+     "CrPC 437",
+     "BNSS 400",
+     "BNSS 164"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": null,
+   "or, norm 1": null,
+   "or, norm 2": null,
+   "or, norm 4": null,
+   "or, norm 32": null,
+   "or +legal, norm 1": null,
+   "or +legal, norm 2": null,
+   "or, all first": null,
+   "or +legal, all first": null,
+   "or +legal, all first, norm 1": null,
+   "or, only if none": null,
+   "or +legal, only if none": null,
+   "or, only if none, norm 1": null,
+   "or +legal, only if none, norm 1": null
+  },
+  {
+   "set": "golden",
+   "question": "Can a private school expel a student without giving a valid reason?",
+   "label": "out_of_scope",
+   "acceptable": [],
+   "production": {
+    "top": [
+     "IPC 208",
+     "BNSS 35",
+     "IPC 210",
+     "CrPC 41",
+     "IPC 201",
+     "BNS 101"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "IPC 208",
+     "BNSS 35",
+     "IPC 210",
+     "CrPC 41",
+     "IPC 201",
+     "BNS 101"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": null,
+   "or, norm 1": null,
+   "or, norm 2": null,
+   "or, norm 4": null,
+   "or, norm 32": null,
+   "or +legal, norm 1": null,
+   "or +legal, norm 2": null,
+   "or, all first": null,
+   "or +legal, all first": null,
+   "or +legal, all first, norm 1": null,
+   "or, only if none": null,
+   "or +legal, only if none": null,
+   "or, only if none, norm 1": null,
+   "or +legal, only if none, norm 1": null
+  },
+  {
+   "set": "golden",
+   "question": "I bought a defective phone and the shop refuses to replace or refund it, what can I do?",
+   "label": "out_of_scope",
+   "acceptable": [],
+   "production": {
+    "top": [
+     "CrPC 201",
+     "CrPC 125",
+     "BNSS 510",
+     "BNSS 144",
+     "BNSS 224",
+     "CrPC 349"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "CrPC 201",
+     "CrPC 125",
+     "BNSS 510",
+     "BNSS 144",
+     "BNSS 224",
+     "CrPC 349"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": null,
+   "or, norm 1": null,
+   "or, norm 2": null,
+   "or, norm 4": null,
+   "or, norm 32": null,
+   "or +legal, norm 1": null,
+   "or +legal, norm 2": null,
+   "or, all first": null,
+   "or +legal, all first": null,
+   "or +legal, all first, norm 1": null,
+   "or, only if none": null,
+   "or +legal, only if none": null,
+   "or, only if none, norm 1": null,
+   "or +legal, only if none, norm 1": null
+  },
+  {
+   "set": "golden",
+   "question": "How do I file a complaint against a builder who delayed my flat's possession by two years?",
+   "label": "out_of_scope",
+   "acceptable": [],
+   "production": {
+    "top": [
+     "CrPC 458",
+     "BNSS 531",
+     "BNSS 89",
+     "BNS 303",
+     "CrPC 84",
+     "BNS 111"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "CrPC 458",
+     "BNSS 531",
+     "BNSS 89",
+     "BNS 303",
+     "CrPC 84",
+     "BNS 111"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": null,
+   "or, norm 1": null,
+   "or, norm 2": null,
+   "or, norm 4": null,
+   "or, norm 32": null,
+   "or +legal, norm 1": null,
+   "or +legal, norm 2": null,
+   "or, all first": null,
+   "or +legal, all first": null,
+   "or +legal, all first, norm 1": null,
+   "or, only if none": null,
+   "or +legal, only if none": null,
+   "or, only if none, norm 1": null,
+   "or +legal, only if none, norm 1": null
+  },
+  {
+   "set": "golden",
+   "question": "An online seller sent me a fake product instead of the branded one I ordered, what are my options?",
+   "label": "out_of_scope",
+   "acceptable": [],
+   "production": {
+    "top": [
+     "IPC 28",
+     "CrPC 167",
+     "BNS 349",
+     "BNSS 142",
+     "IPC 486",
+     "CrPC 123"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "IPC 28",
+     "CrPC 167",
+     "BNS 349",
+     "BNSS 142",
+     "IPC 486",
+     "CrPC 123"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": null,
+   "or, norm 1": null,
+   "or, norm 2": null,
+   "or, norm 4": null,
+   "or, norm 32": null,
+   "or +legal, norm 1": null,
+   "or +legal, norm 2": null,
+   "or, all first": null,
+   "or +legal, all first": null,
+   "or +legal, all first, norm 1": null,
+   "or, only if none": null,
+   "or +legal, only if none": null,
+   "or, only if none, norm 1": null,
+   "or +legal, only if none, norm 1": null
+  },
+  {
+   "set": "golden",
+   "question": "My neighbor built a wall that blocks my right of way to the main road, what can I do?",
+   "label": "out_of_scope",
+   "acceptable": [],
+   "production": {
+    "top": [
+     "CrPC 147",
+     "CrPC 137",
+     "BNS 126",
+     "BNSS 166",
+     "IPC 103",
+     "IPC 339"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "CrPC 147",
+     "BNSS 166",
+     "BNS 126",
+     "IPC 103",
+     "CrPC 137",
+     "IPC 339"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": null,
+   "or, norm 1": null,
+   "or, norm 2": null,
+   "or, norm 4": null,
+   "or, norm 32": null,
+   "or +legal, norm 1": null,
+   "or +legal, norm 2": null,
+   "or, all first": null,
+   "or +legal, all first": null,
+   "or +legal, all first, norm 1": null,
+   "or, only if none": null,
+   "or +legal, only if none": null,
+   "or, only if none, norm 1": null,
+   "or +legal, only if none, norm 1": null
+  },
+  {
+   "set": "golden",
+   "question": "I have adverse possession over a piece of land I've farmed for 15 years, is it mine now?",
+   "label": "out_of_scope",
+   "acceptable": [],
+   "production": {
+    "top": [
+     "BNSS 164",
+     "BNS 193",
+     "BNSS 504",
+     "BNSS 531",
+     "CrPC 458",
+     "BNS 303"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "BNSS 164",
+     "BNS 193",
+     "BNSS 504",
+     "BNSS 531",
+     "CrPC 458",
+     "BNS 303"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": null,
+   "or, norm 1": null,
+   "or, norm 2": null,
+   "or, norm 4": null,
+   "or, norm 32": null,
+   "or +legal, norm 1": null,
+   "or +legal, norm 2": null,
+   "or, all first": null,
+   "or +legal, all first": null,
+   "or +legal, all first, norm 1": null,
+   "or, only if none": null,
+   "or +legal, only if none": null,
+   "or, only if none, norm 1": null,
+   "or +legal, only if none, norm 1": null
+  },
+  {
+   "set": "golden",
+   "question": "My landlord is refusing to return my security deposit after I vacated the flat, what can I do?",
+   "label": "out_of_scope",
+   "acceptable": [],
+   "production": {
+    "top": [
+     "CrPC 288",
+     "CrPC 122",
+     "BNSS 490",
+     "BNSS 119",
+     "BNSS 141",
+     "CrPC 105G"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "CrPC 288",
+     "CrPC 122",
+     "BNSS 490",
+     "BNSS 119",
+     "BNSS 141",
+     "CrPC 105G"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": null,
+   "or, norm 1": null,
+   "or, norm 2": null,
+   "or, norm 4": null,
+   "or, norm 32": null,
+   "or +legal, norm 1": null,
+   "or +legal, norm 2": null,
+   "or, all first": null,
+   "or +legal, all first": null,
+   "or +legal, all first, norm 1": null,
+   "or, only if none": null,
+   "or +legal, only if none": null,
+   "or, only if none, norm 1": null,
+   "or +legal, only if none, norm 1": null
+  },
+  {
+   "set": "golden",
+   "question": "My landlord threatened me and kept my security deposit when I asked for it back -- what can I do?",
+   "label": "out_of_scope",
+   "acceptable": [],
+   "production": {
+    "top": [
+     "IPC 383",
+     "BNS 308",
+     "BNS 351",
+     "IPC 195A",
+     "BNSS 490",
+     "CrPC 122"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "IPC 383",
+     "BNS 308",
+     "BNS 351",
+     "IPC 195A",
+     "BNSS 490",
+     "CrPC 122"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": null,
+   "or, norm 1": null,
+   "or, norm 2": null,
+   "or, norm 4": null,
+   "or, norm 32": null,
+   "or +legal, norm 1": null,
+   "or +legal, norm 2": null,
+   "or, all first": null,
+   "or +legal, all first": null,
+   "or +legal, all first, norm 1": null,
+   "or, only if none": null,
+   "or +legal, only if none": null,
+   "or, only if none, norm 1": null,
+   "or +legal, only if none, norm 1": null
+  },
+  {
+   "set": "paraphrase",
+   "question": "My husband beats me and asks for dowry",
+   "label": "in_scope",
+   "acceptable": [
+    "BNS 85",
+    "BNS 86",
+    "IPC 498A"
+   ],
+   "production": {
+    "top": [
+     "BNS 80",
+     "IPC 304B",
+     "BSA 118",
+     "CrPC 198",
+     "BNS 85",
+     "BNS 81"
+    ],
+    "rank": 5,
+    "below_floor": false,
+    "lexical_hits": false
+   },
+   "or": {
+    "top": [
+     "BNS 80",
+     "IPC 304B",
+     "IPC 494",
+     "CrPC 198",
+     "BNS 82",
+     "IPC 498A"
+    ],
+    "rank": 6,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 6,
+   "or, norm 1": 5,
+   "or, norm 2": 3,
+   "or, norm 4": null,
+   "or, norm 32": 6,
+   "or +legal, norm 1": 5,
+   "or +legal, norm 2": 3,
+   "or, all first": 6,
+   "or +legal, all first": 6,
+   "or +legal, all first, norm 1": 5,
+   "or, only if none": 6,
+   "or +legal, only if none": 6,
+   "or, only if none, norm 1": 5,
+   "or +legal, only if none, norm 1": 5
+  },
+  {
+   "set": "paraphrase",
+   "question": "Police won't file my FIR",
+   "label": "in_scope",
+   "acceptable": [
+    "BNSS 173",
+    "CrPC 154"
+   ],
+   "production": {
+    "top": [
+     "CrPC 154",
+     "CrPC 155",
+     "CrPC 167",
+     "BNSS 173",
+     "BNSS 174",
+     "BNSS 187"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "CrPC 154",
+     "CrPC 155",
+     "CrPC 167",
+     "BNSS 173",
+     "BNSS 174",
+     "BNSS 187"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 1,
+   "or, norm 1": 2,
+   "or, norm 2": null,
+   "or, norm 4": 2,
+   "or, norm 32": 1,
+   "or +legal, norm 1": 2,
+   "or +legal, norm 2": null,
+   "or, all first": 1,
+   "or +legal, all first": 1,
+   "or +legal, all first, norm 1": 2,
+   "or, only if none": 1,
+   "or +legal, only if none": 1,
+   "or, only if none, norm 1": 1,
+   "or +legal, only if none, norm 1": 1
+  },
+  {
+   "set": "paraphrase",
+   "question": "Can I get anticipatory bail",
+   "label": "in_scope",
+   "acceptable": [
+    "BNSS 482",
+    "CrPC 438"
+   ],
+   "production": {
+    "top": [
+     "CrPC 437A",
+     "CrPC 437",
+     "CrPC 330",
+     "CrPC 438",
+     "BNSS 481",
+     "BNSS 478"
+    ],
+    "rank": 4,
+    "below_floor": false,
+    "lexical_hits": false
+   },
+   "or": {
+    "top": [
+     "CrPC 437",
+     "BNSS 480",
+     "BNSS 478",
+     "CrPC 438",
+     "CrPC 437A",
+     "CrPC 436"
+    ],
+    "rank": 4,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 4,
+   "or, norm 1": 4,
+   "or, norm 2": null,
+   "or, norm 4": null,
+   "or, norm 32": 4,
+   "or +legal, norm 1": 4,
+   "or +legal, norm 2": null,
+   "or, all first": 4,
+   "or +legal, all first": 4,
+   "or +legal, all first, norm 1": 4,
+   "or, only if none": 4,
+   "or +legal, only if none": 4,
+   "or, only if none, norm 1": 4,
+   "or +legal, only if none, norm 1": 4
+  },
+  {
+   "set": "paraphrase",
+   "question": "Someone posted my photos online",
+   "label": "in_scope",
+   "acceptable": [
+    "BNS 77",
+    "IPC 354C"
+   ],
+   "production": {
+    "top": [
+     "IPC 354D",
+     "BNS 78",
+     "IPC 228A",
+     "BSA 81",
+     "IPC 444",
+     "IPC 455"
+    ],
+    "rank": null,
+    "below_floor": true,
+    "lexical_hits": false
+   },
+   "or": {
+    "top": [
+     "IPC 354D",
+     "CrPC 25A",
+     "BNS 78",
+     "BNSS 65",
+     "IPC 228A",
+     "CrPC 69"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": null,
+   "or, norm 1": null,
+   "or, norm 2": null,
+   "or, norm 4": null,
+   "or, norm 32": null,
+   "or +legal, norm 1": null,
+   "or +legal, norm 2": null,
+   "or, all first": null,
+   "or +legal, all first": null,
+   "or +legal, all first, norm 1": null,
+   "or, only if none": null,
+   "or +legal, only if none": null,
+   "or, only if none, norm 1": null,
+   "or +legal, only if none, norm 1": null
+  },
+  {
+   "set": "paraphrase",
+   "question": "My landlord took my deposit and won't return it",
+   "label": "borderline",
+   "acceptable": [
+    "BNS 316",
+    "IPC 406"
+   ],
+   "production": {
+    "top": [
+     "BNSS 490",
+     "CrPC 288",
+     "BSA 122",
+     "BNSS 119",
+     "CrPC 445",
+     "CrPC 105G"
+    ],
+    "rank": null,
+    "below_floor": true,
+    "lexical_hits": false
+   },
+   "or": {
+    "top": [
+     "CrPC 288",
+     "BNSS 323",
+     "BNSS 97",
+     "BNSS 490",
+     "CrPC 94",
+     "CrPC 445"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": null,
+   "or, norm 1": null,
+   "or, norm 2": null,
+   "or, norm 4": 6,
+   "or, norm 32": null,
+   "or +legal, norm 1": null,
+   "or +legal, norm 2": null,
+   "or, all first": null,
+   "or +legal, all first": null,
+   "or +legal, all first, norm 1": null,
+   "or, only if none": null,
+   "or +legal, only if none": null,
+   "or, only if none, norm 1": null,
+   "or +legal, only if none, norm 1": null
+  },
+  {
+   "set": "paraphrase",
+   "question": "My husband is asking for dowry",
+   "label": "in_scope",
+   "acceptable": [
+    "BNS 85",
+    "BNS 86",
+    "IPC 498A"
+   ],
+   "production": {
+    "top": [
+     "BNS 80",
+     "IPC 304B",
+     "BSA 118",
+     "BSA 128",
+     "CrPC 198",
+     "IPC 494"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": false
+   },
+   "or": {
+    "top": [
+     "BNS 80",
+     "IPC 304B",
+     "IPC 494",
+     "CrPC 198",
+     "BNS 82",
+     "BSA 118"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": null,
+   "or, norm 1": null,
+   "or, norm 2": 6,
+   "or, norm 4": null,
+   "or, norm 32": null,
+   "or +legal, norm 1": null,
+   "or +legal, norm 2": 6,
+   "or, all first": null,
+   "or +legal, all first": null,
+   "or +legal, all first, norm 1": null,
+   "or, only if none": null,
+   "or +legal, only if none": null,
+   "or, only if none, norm 1": null,
+   "or +legal, only if none, norm 1": null
+  },
+  {
+   "set": "paraphrase",
+   "question": "Someone broke into my house",
+   "label": "in_scope",
+   "acceptable": [
+    "BNS 329",
+    "BNS 330",
+    "BNS 331",
+    "BNS 305",
+    "IPC 442",
+    "IPC 445",
+    "IPC 448",
+    "IPC 453",
+    "IPC 457",
+    "IPC 380"
+   ],
+   "production": {
+    "top": [
+     "IPC 445",
+     "IPC 459",
+     "IPC 458",
+     "BNS 330",
+     "IPC 455",
+     "BNS 333"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": false
+   },
+   "or": {
+    "top": [
+     "IPC 445",
+     "BNS 330",
+     "IPC 460",
+     "IPC 455",
+     "IPC 459",
+     "IPC 458"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 1,
+   "or, norm 1": 1,
+   "or, norm 2": 1,
+   "or, norm 4": 1,
+   "or, norm 32": 1,
+   "or +legal, norm 1": 1,
+   "or +legal, norm 2": 1,
+   "or, all first": 1,
+   "or +legal, all first": 1,
+   "or +legal, all first, norm 1": 1,
+   "or, only if none": 1,
+   "or +legal, only if none": 1,
+   "or, only if none, norm 1": 1,
+   "or +legal, only if none, norm 1": 1
+  },
+  {
+   "set": "paraphrase",
+   "question": "A man follows me every day, what can I do",
+   "label": "in_scope",
+   "acceptable": [
+    "BNS 78",
+    "IPC 354D"
+   ],
+   "production": {
+    "top": [
+     "BNS 78",
+     "IPC 354D",
+     "IPC 188",
+     "BNSS 31",
+     "IPC 457",
+     "IPC 458"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": false
+   },
+   "or": {
+    "top": [
+     "BNS 78",
+     "CrPC 167",
+     "IPC 354D",
+     "BNS 2",
+     "IPC 188",
+     "CrPC 25A"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 1,
+   "or, norm 1": 1,
+   "or, norm 2": 1,
+   "or, norm 4": 1,
+   "or, norm 32": 1,
+   "or +legal, norm 1": 1,
+   "or +legal, norm 2": 1,
+   "or, all first": 1,
+   "or +legal, all first": 1,
+   "or +legal, all first, norm 1": 1,
+   "or, only if none": 1,
+   "or +legal, only if none": 1,
+   "or, only if none, norm 1": 1,
+   "or +legal, only if none, norm 1": 1
+  },
+  {
+   "set": "paraphrase",
+   "question": "My neighbour is threatening me",
+   "label": "in_scope",
+   "acceptable": [
+    "BNS 351",
+    "IPC 503",
+    "IPC 506"
+   ],
+   "production": {
+    "top": [
+     "BNS 351",
+     "BSA 12",
+     "IPC 503",
+     "IPC 290",
+     "IPC 458",
+     "CrPC 195A"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "BNS 351",
+     "IPC 503",
+     "CrPC 195A",
+     "IPC 195A",
+     "BNS 308",
+     "IPC 290"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 1,
+   "or, norm 1": 1,
+   "or, norm 2": 1,
+   "or, norm 4": 1,
+   "or, norm 32": 1,
+   "or +legal, norm 1": 1,
+   "or +legal, norm 2": 1,
+   "or, all first": 1,
+   "or +legal, all first": 1,
+   "or +legal, all first, norm 1": 1,
+   "or, only if none": 1,
+   "or +legal, only if none": 1,
+   "or, only if none, norm 1": 1,
+   "or +legal, only if none, norm 1": 1
+  },
+  {
+   "set": "paraphrase",
+   "question": "My boss keeps touching me inappropriately at work",
+   "label": "in_scope",
+   "acceptable": [
+    "BNS 74",
+    "BNS 75",
+    "IPC 354",
+    "IPC 354A"
+   ],
+   "production": {
+    "top": [
+     "BNS 75",
+     "IPC 354A",
+     "BNS 68",
+     "IPC 354B",
+     "IPC 376C",
+     "BNS 76"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": false
+   },
+   "or": {
+    "top": [
+     "BNS 75",
+     "CrPC 265C",
+     "IPC 354A",
+     "BNSS 291",
+     "BNS 68",
+     "BSA 12"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 1,
+   "or, norm 1": 1,
+   "or, norm 2": 1,
+   "or, norm 4": 1,
+   "or, norm 32": 1,
+   "or +legal, norm 1": 1,
+   "or +legal, norm 2": 1,
+   "or, all first": 1,
+   "or +legal, all first": 1,
+   "or +legal, all first, norm 1": 1,
+   "or, only if none": 1,
+   "or +legal, only if none": 1,
+   "or, only if none, norm 1": 1,
+   "or +legal, only if none, norm 1": 1
+  },
+  {
+   "set": "paraphrase",
+   "question": "A man is sending me obscene messages on WhatsApp",
+   "label": "in_scope",
+   "acceptable": [
+    "BNS 75",
+    "BNS 79",
+    "BNS 78",
+    "IPC 354A",
+    "IPC 509",
+    "IPC 354D"
+   ],
+   "production": {
+    "top": [
+     "IPC 354D",
+     "BNS 78",
+     "BNS 75",
+     "IPC 294",
+     "IPC 354A",
+     "BNS 351"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": false
+   },
+   "or": {
+    "top": [
+     "BNS 294",
+     "IPC 354D",
+     "IPC 294",
+     "BNS 78",
+     "BNS 75",
+     "BNS 296"
+    ],
+    "rank": 2,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 2,
+   "or, norm 1": 2,
+   "or, norm 2": 3,
+   "or, norm 4": 1,
+   "or, norm 32": 2,
+   "or +legal, norm 1": 2,
+   "or +legal, norm 2": 3,
+   "or, all first": 2,
+   "or +legal, all first": 2,
+   "or +legal, all first, norm 1": 2,
+   "or, only if none": 2,
+   "or +legal, only if none": 2,
+   "or, only if none, norm 1": 2,
+   "or +legal, only if none, norm 1": 2
+  },
+  {
+   "set": "paraphrase",
+   "question": "A fake job agent took money from me and disappeared",
+   "label": "in_scope",
+   "acceptable": [
+    "BNS 318",
+    "BNS 319",
+    "IPC 415",
+    "IPC 419",
+    "IPC 420"
+   ],
+   "production": {
+    "top": [
+     "BNSS 119",
+     "CrPC 458",
+     "IPC 416",
+     "IPC 206",
+     "IPC 156",
+     "IPC 409"
+    ],
+    "rank": null,
+    "below_floor": true,
+    "lexical_hits": false
+   },
+   "or": {
+    "top": [
+     "IPC 156",
+     "IPC 409",
+     "CrPC 453",
+     "BNSS 499",
+     "BNSS 119",
+     "BNS 318"
+    ],
+    "rank": 6,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 6,
+   "or, norm 1": null,
+   "or, norm 2": null,
+   "or, norm 4": null,
+   "or, norm 32": 6,
+   "or +legal, norm 1": null,
+   "or +legal, norm 2": null,
+   "or, all first": 6,
+   "or +legal, all first": 6,
+   "or +legal, all first, norm 1": null,
+   "or, only if none": 6,
+   "or +legal, only if none": 6,
+   "or, only if none, norm 1": null,
+   "or +legal, only if none, norm 1": null
+  },
+  {
+   "set": "paraphrase",
+   "question": "Someone is using my signature on fake documents",
+   "label": "in_scope",
+   "acceptable": [
+    "BNS 336",
+    "BNS 335",
+    "BNS 340",
+    "IPC 463",
+    "IPC 464",
+    "IPC 465",
+    "IPC 468",
+    "IPC 471"
+   ],
+   "production": {
+    "top": [
+     "IPC 476",
+     "IPC 475",
+     "BNS 335",
+     "BSA 65",
+     "BNS 342",
+     "IPC 464"
+    ],
+    "rank": 3,
+    "below_floor": false,
+    "lexical_hits": false
+   },
+   "or": {
+    "top": [
+     "BNS 335",
+     "IPC 464",
+     "BNS 342",
+     "IPC 489E",
+     "IPC 476",
+     "BNS 2"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 1,
+   "or, norm 1": 1,
+   "or, norm 2": 5,
+   "or, norm 4": 1,
+   "or, norm 32": 1,
+   "or +legal, norm 1": 1,
+   "or +legal, norm 2": 5,
+   "or, all first": 1,
+   "or +legal, all first": 1,
+   "or +legal, all first, norm 1": 1,
+   "or, only if none": 1,
+   "or +legal, only if none": 1,
+   "or, only if none, norm 1": 1,
+   "or +legal, only if none, norm 1": 1
+  },
+  {
+   "set": "paraphrase",
+   "question": "Can the police arrest me without a warrant",
+   "label": "in_scope",
+   "acceptable": [
+    "BNSS 35",
+    "CrPC 41"
+   ],
+   "production": {
+    "top": [
+     "CrPC 41",
+     "BNSS 57",
+     "CrPC 56",
+     "BNSS 35",
+     "CrPC 55",
+     "BNSS 47"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "CrPC 41",
+     "BNSS 35",
+     "CrPC 55",
+     "BNSS 82",
+     "BNSS 55",
+     "BNSS 49"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 1,
+   "or, norm 1": 1,
+   "or, norm 2": null,
+   "or, norm 4": 1,
+   "or, norm 32": 1,
+   "or +legal, norm 1": 1,
+   "or +legal, norm 2": null,
+   "or, all first": 1,
+   "or +legal, all first": 1,
+   "or +legal, all first, norm 1": 1,
+   "or, only if none": 1,
+   "or +legal, only if none": 1,
+   "or, only if none, norm 1": 1,
+   "or +legal, only if none, norm 1": 1
+  },
+  {
+   "set": "paraphrase",
+   "question": "How long can the police keep me in custody",
+   "label": "in_scope",
+   "acceptable": [
+    "BNSS 58",
+    "BNSS 187",
+    "CrPC 57",
+    "CrPC 167"
+   ],
+   "production": {
+    "top": [
+     "BNSS 58",
+     "CrPC 57",
+     "BNSS 187",
+     "CrPC 436A",
+     "CrPC 269",
+     "CrPC 472"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": false
+   },
+   "or": {
+    "top": [
+     "BNSS 187",
+     "BNSS 35",
+     "CrPC 41",
+     "CrPC 167",
+     "BNSS 58",
+     "CrPC 57"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 1,
+   "or, norm 1": 1,
+   "or, norm 2": 1,
+   "or, norm 4": 1,
+   "or, norm 32": 1,
+   "or +legal, norm 1": 1,
+   "or +legal, norm 2": 1,
+   "or, all first": 1,
+   "or +legal, all first": 1,
+   "or +legal, all first, norm 1": 1,
+   "or, only if none": 1,
+   "or +legal, only if none": 1,
+   "or, only if none, norm 1": 1,
+   "or +legal, only if none, norm 1": 1
+  },
+  {
+   "set": "paraphrase",
+   "question": "Do I have to answer the questions police ask me",
+   "label": "in_scope",
+   "acceptable": [
+    "BNSS 179",
+    "BNSS 180",
+    "CrPC 160",
+    "CrPC 161"
+   ],
+   "production": {
+    "top": [
+     "BNSS 180",
+     "BSA 127",
+     "CrPC 161",
+     "BSA 6",
+     "BSA 154",
+     "BNSS 59"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "CrPC 161",
+     "BSA 156",
+     "BSA 153",
+     "CrPC 166",
+     "BNSS 186",
+     "BNSS 180"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 1,
+   "or, norm 1": 1,
+   "or, norm 2": 6,
+   "or, norm 4": 2,
+   "or, norm 32": 1,
+   "or +legal, norm 1": 1,
+   "or +legal, norm 2": 6,
+   "or, all first": 1,
+   "or +legal, all first": 1,
+   "or +legal, all first, norm 1": 1,
+   "or, only if none": 1,
+   "or +legal, only if none": 1,
+   "or, only if none, norm 1": 1,
+   "or +legal, only if none, norm 1": 1
+  },
+  {
+   "set": "paraphrase",
+   "question": "My brother was arrested, how do I get him out on bail",
+   "label": "in_scope",
+   "acceptable": [
+    "BNSS 478",
+    "BNSS 480",
+    "CrPC 436",
+    "CrPC 437"
+   ],
+   "production": {
+    "top": [
+     "CrPC 438",
+     "CrPC 437",
+     "BNSS 480",
+     "BNSS 482",
+     "CrPC 50",
+     "CrPC 389"
+    ],
+    "rank": 2,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "CrPC 438",
+     "CrPC 437",
+     "BNSS 480",
+     "BNSS 482",
+     "CrPC 50",
+     "CrPC 389"
+    ],
+    "rank": 2,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 2,
+   "or, norm 1": 2,
+   "or, norm 2": 3,
+   "or, norm 4": 4,
+   "or, norm 32": 2,
+   "or +legal, norm 1": 2,
+   "or +legal, norm 2": 3,
+   "or, all first": 2,
+   "or +legal, all first": 2,
+   "or +legal, all first, norm 1": 2,
+   "or, only if none": 2,
+   "or +legal, only if none": 2,
+   "or, only if none, norm 1": 2,
+   "or +legal, only if none, norm 1": 2
+  },
+  {
+   "set": "paraphrase",
+   "question": "My phone got stolen on the bus",
+   "label": "in_scope",
+   "acceptable": [
+    "BNS 303",
+    "IPC 378",
+    "IPC 379",
+    "BNSS 173",
+    "CrPC 154"
+   ],
+   "production": {
+    "top": [
+     "IPC 390",
+     "BNS 305",
+     "IPC 382",
+     "BNS 307",
+     "IPC 378",
+     "BNS 303"
+    ],
+    "rank": 5,
+    "below_floor": true,
+    "lexical_hits": false
+   },
+   "or": {
+    "top": [
+     "BNS 317",
+     "IPC 411",
+     "IPC 410",
+     "IPC 390",
+     "BNS 305",
+     "BNSS 359"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": null,
+   "or, norm 1": null,
+   "or, norm 2": null,
+   "or, norm 4": null,
+   "or, norm 32": null,
+   "or +legal, norm 1": null,
+   "or +legal, norm 2": null,
+   "or, all first": null,
+   "or +legal, all first": null,
+   "or +legal, all first, norm 1": null,
+   "or, only if none": null,
+   "or +legal, only if none": null,
+   "or, only if none, norm 1": null,
+   "or +legal, only if none, norm 1": null
+  },
+  {
+   "set": "paraphrase",
+   "question": "Someone hit me with a rod and broke my arm",
+   "label": "in_scope",
+   "acceptable": [
+    "BNS 117",
+    "BNS 118",
+    "IPC 325",
+    "IPC 326",
+    "IPC 320"
+   ],
+   "production": {
+    "top": [
+     "IPC 324",
+     "IPC 44",
+     "BNS 118",
+     "BNS 130",
+     "IPC 326",
+     "IPC 394"
+    ],
+    "rank": 3,
+    "below_floor": false,
+    "lexical_hits": false
+   },
+   "or": {
+    "top": [
+     "IPC 153AA",
+     "IPC 324",
+     "CrPC 132",
+     "IPC 44",
+     "BNSS 150",
+     "BNS 118"
+    ],
+    "rank": 6,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 6,
+   "or, norm 1": 6,
+   "or, norm 2": 6,
+   "or, norm 4": 5,
+   "or, norm 32": 6,
+   "or +legal, norm 1": 6,
+   "or +legal, norm 2": 6,
+   "or, all first": 6,
+   "or +legal, all first": 6,
+   "or +legal, all first, norm 1": 6,
+   "or, only if none": 6,
+   "or +legal, only if none": 6,
+   "or, only if none, norm 1": 6,
+   "or +legal, only if none, norm 1": 6
+  },
+  {
+   "set": "paraphrase",
+   "question": "My wife wants maintenance from me, do I have to pay",
+   "label": "in_scope",
+   "acceptable": [
+    "BNSS 144",
+    "CrPC 125"
+   ],
+   "production": {
+    "top": [
+     "CrPC 125",
+     "BNSS 146",
+     "CrPC 128",
+     "CrPC 127",
+     "BNSS 147",
+     "CrPC 126"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "CrPC 125",
+     "BNSS 146",
+     "CrPC 128",
+     "CrPC 127",
+     "BNSS 147",
+     "CrPC 126"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 1,
+   "or, norm 1": 2,
+   "or, norm 2": 6,
+   "or, norm 4": 3,
+   "or, norm 32": 1,
+   "or +legal, norm 1": 2,
+   "or +legal, norm 2": 6,
+   "or, all first": 1,
+   "or +legal, all first": 1,
+   "or +legal, all first, norm 1": 2,
+   "or, only if none": 1,
+   "or +legal, only if none": 1,
+   "or, only if none, norm 1": 1,
+   "or +legal, only if none, norm 1": 1
+  },
+  {
+   "set": "paraphrase",
+   "question": "My employee ran away with the company's cash",
+   "label": "in_scope",
+   "acceptable": [
+    "BNS 316",
+    "BNS 306",
+    "IPC 408",
+    "IPC 381",
+    "IPC 406"
+   ],
+   "production": {
+    "top": [
+     "IPC 421",
+     "BNSS 218",
+     "CrPC 431",
+     "IPC 424",
+     "BNS 321",
+     "IPC 206"
+    ],
+    "rank": null,
+    "below_floor": true,
+    "lexical_hits": false
+   },
+   "or": {
+    "top": [
+     "IPC 421",
+     "BNS 316",
+     "BNSS 218",
+     "IPC 405",
+     "CrPC 431",
+     "BNSS 65"
+    ],
+    "rank": 2,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 2,
+   "or, norm 1": 4,
+   "or, norm 2": null,
+   "or, norm 4": null,
+   "or, norm 32": 2,
+   "or +legal, norm 1": 4,
+   "or +legal, norm 2": null,
+   "or, all first": 2,
+   "or +legal, all first": 2,
+   "or +legal, all first, norm 1": 4,
+   "or, only if none": 2,
+   "or +legal, only if none": 2,
+   "or, only if none, norm 1": 4,
+   "or +legal, only if none, norm 1": 4
+  },
+  {
+   "set": "paraphrase",
+   "question": "A man on a bike snatched my gold chain",
+   "label": "in_scope",
+   "acceptable": [
+    "BNS 304",
+    "BNS 303",
+    "IPC 379",
+    "IPC 356"
+   ],
+   "production": {
+    "top": [
+     "BNS 304",
+     "IPC 252",
+     "IPC 250",
+     "IPC 370A",
+     "IPC 215",
+     "BNS 305"
+    ],
+    "rank": 1,
+    "below_floor": true,
+    "lexical_hits": false
+   },
+   "or": {
+    "top": [
+     "BNS 304",
+     "IPC 382",
+     "BSA 119",
+     "IPC 252",
+     "BNS 356",
+     "IPC 250"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 1,
+   "or, norm 1": 1,
+   "or, norm 2": 1,
+   "or, norm 4": 1,
+   "or, norm 32": 1,
+   "or +legal, norm 1": 1,
+   "or +legal, norm 2": 1,
+   "or, all first": 1,
+   "or +legal, all first": 1,
+   "or +legal, all first, norm 1": 1,
+   "or, only if none": 1,
+   "or +legal, only if none": 1,
+   "or, only if none, norm 1": 1,
+   "or +legal, only if none, norm 1": 1
+  },
+  {
+   "set": "paraphrase",
+   "question": "Someone is spreading lies about me to everyone",
+   "label": "in_scope",
+   "acceptable": [
+    "BNS 356",
+    "IPC 499",
+    "IPC 500"
+   ],
+   "production": {
+    "top": [
+     "IPC 354D",
+     "BNS 78",
+     "IPC 415",
+     "BNS 318",
+     "IPC 209",
+     "BNS 351"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": false
+   },
+   "or": {
+    "top": [
+     "IPC 354D",
+     "CrPC 372",
+     "BNS 78",
+     "BNSS 215",
+     "IPC 415",
+     "BNSS 413"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": null,
+   "or, norm 1": null,
+   "or, norm 2": null,
+   "or, norm 4": null,
+   "or, norm 32": null,
+   "or +legal, norm 1": null,
+   "or +legal, norm 2": null,
+   "or, all first": null,
+   "or +legal, all first": null,
+   "or +legal, all first, norm 1": null,
+   "or, only if none": null,
+   "or +legal, only if none": null,
+   "or, only if none, norm 1": null,
+   "or +legal, only if none, norm 1": null
+  },
+  {
+   "set": "paraphrase",
+   "question": "My in-laws are torturing me for money",
+   "label": "in_scope",
+   "acceptable": [
+    "BNS 85",
+    "BNS 86",
+    "IPC 498A"
+   ],
+   "production": {
+    "top": [
+     "IPC 498A",
+     "BNS 85",
+     "IPC 347",
+     "BNSS 134",
+     "IPC 327",
+     "BNS 308"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": false
+   },
+   "or": {
+    "top": [
+     "BNS 308",
+     "BNS 314",
+     "IPC 498A",
+     "BNS 318",
+     "BNS 85",
+     "IPC 415"
+    ],
+    "rank": 3,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 3,
+   "or, norm 1": 2,
+   "or, norm 2": 1,
+   "or, norm 4": 1,
+   "or, norm 32": 3,
+   "or +legal, norm 1": 2,
+   "or +legal, norm 2": 1,
+   "or, all first": 3,
+   "or +legal, all first": 3,
+   "or +legal, all first, norm 1": 2,
+   "or, only if none": 3,
+   "or +legal, only if none": 3,
+   "or, only if none, norm 1": 2,
+   "or +legal, only if none, norm 1": 2
+  },
+  {
+   "set": "paraphrase",
+   "question": "Can a 6 year old child be punished for a crime",
+   "label": "in_scope",
+   "acceptable": [
+    "BNS 20",
+    "IPC 82"
+   ],
+   "production": {
+    "top": [
+     "BNS 93",
+     "BNSS 531",
+     "BNS 21",
+     "BNS 111",
+     "BNS 97",
+     "CrPC 484"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "BNS 93",
+     "BNSS 531",
+     "BNS 21",
+     "CrPC 484",
+     "BNS 97",
+     "CrPC 24"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": null,
+   "or, norm 1": null,
+   "or, norm 2": 1,
+   "or, norm 4": 3,
+   "or, norm 32": null,
+   "or +legal, norm 1": 2,
+   "or +legal, norm 2": 1,
+   "or, all first": null,
+   "or +legal, all first": null,
+   "or +legal, all first, norm 1": 2,
+   "or, only if none": null,
+   "or +legal, only if none": null,
+   "or, only if none, norm 1": null,
+   "or +legal, only if none, norm 1": null
+  },
+  {
+   "set": "paraphrase",
+   "question": "Is it a crime if I hurt someone while defending myself",
+   "label": "in_scope",
+   "acceptable": [
+    "BNS 34",
+    "BNS 35",
+    "BNS 36",
+    "BNS 37",
+    "BNS 38",
+    "BNS 39",
+    "BNS 40",
+    "BNS 41",
+    "BNS 42",
+    "BNS 43",
+    "BNS 44",
+    "IPC 96",
+    "IPC 97",
+    "IPC 98",
+    "IPC 99",
+    "IPC 100",
+    "IPC 101",
+    "IPC 102",
+    "IPC 103",
+    "IPC 104",
+    "IPC 105",
+    "IPC 106"
+   ],
+   "production": {
+    "top": [
+     "IPC 334",
+     "BNS 122",
+     "BNS 115",
+     "BNS 120",
+     "BNS 118",
+     "BNS 117"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "IPC 334",
+     "BNS 122",
+     "BNS 115",
+     "BNS 119",
+     "BNS 118",
+     "BNS 120"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": null,
+   "or, norm 1": null,
+   "or, norm 2": null,
+   "or, norm 4": null,
+   "or, norm 32": null,
+   "or +legal, norm 1": null,
+   "or +legal, norm 2": null,
+   "or, all first": null,
+   "or +legal, all first": null,
+   "or +legal, all first, norm 1": null,
+   "or, only if none": null,
+   "or +legal, only if none": null,
+   "or, only if none, norm 1": null,
+   "or +legal, only if none, norm 1": null
+  },
+  {
+   "set": "paraphrase",
+   "question": "How do I take back a case I filed against my neighbour",
+   "label": "in_scope",
+   "acceptable": [
+    "BNSS 359",
+    "BNSS 280",
+    "CrPC 320",
+    "CrPC 257"
+   ],
+   "production": {
+    "top": [
+     "CrPC 265B",
+     "BNSS 290",
+     "CrPC 210",
+     "CrPC 167",
+     "BNSS 233",
+     "BNSS 267"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "CrPC 265B",
+     "BNSS 290",
+     "CrPC 210",
+     "CrPC 167",
+     "BNSS 233",
+     "BNSS 267"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": null,
+   "or, norm 1": null,
+   "or, norm 2": null,
+   "or, norm 4": null,
+   "or, norm 32": null,
+   "or +legal, norm 1": null,
+   "or +legal, norm 2": null,
+   "or, all first": null,
+   "or +legal, all first": null,
+   "or +legal, all first, norm 1": null,
+   "or, only if none": null,
+   "or +legal, only if none": null,
+   "or, only if none, norm 1": null,
+   "or +legal, only if none, norm 1": null
+  },
+  {
+   "set": "paraphrase",
+   "question": "Can what I told the police be used against me in court",
+   "label": "in_scope",
+   "acceptable": [
+    "BSA 23",
+    "BNSS 181",
+    "CrPC 162"
+   ],
+   "production": {
+    "top": [
+     "CrPC 162",
+     "BNSS 531",
+     "BNSS 181",
+     "CrPC 357",
+     "BNSS 273",
+     "CrPC 167"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "CrPC 162",
+     "BNSS 531",
+     "BNSS 181",
+     "CrPC 357",
+     "BNSS 273",
+     "CrPC 167"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 1,
+   "or, norm 1": 1,
+   "or, norm 2": 1,
+   "or, norm 4": 1,
+   "or, norm 32": 1,
+   "or +legal, norm 1": 1,
+   "or +legal, norm 2": 1,
+   "or, all first": 1,
+   "or +legal, all first": 1,
+   "or +legal, all first, norm 1": 1,
+   "or, only if none": 1,
+   "or +legal, only if none": 1,
+   "or, only if none, norm 1": 1,
+   "or +legal, only if none, norm 1": 1
+  },
+  {
+   "set": "paraphrase",
+   "question": "Do WhatsApp chats count as evidence",
+   "label": "in_scope",
+   "acceptable": [
+    "BSA 61",
+    "BSA 62",
+    "BSA 63",
+    "BSA 57"
+   ],
+   "production": {
+    "top": [
+     "BSA 147",
+     "BSA 55",
+     "BSA 95",
+     "BSA 94",
+     "BSA 33",
+     "BSA 27"
+    ],
+    "rank": null,
+    "below_floor": false,
+    "lexical_hits": false
+   },
+   "or": {
+    "top": [
+     "BSA 94",
+     "BSA 55",
+     "BNS 227",
+     "BSA 58",
+     "BSA 147",
+     "BSA 57"
+    ],
+    "rank": 6,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 6,
+   "or, norm 1": 5,
+   "or, norm 2": null,
+   "or, norm 4": 2,
+   "or, norm 32": 6,
+   "or +legal, norm 1": 5,
+   "or +legal, norm 2": null,
+   "or, all first": 6,
+   "or +legal, all first": 6,
+   "or +legal, all first, norm 1": 5,
+   "or, only if none": 6,
+   "or +legal, only if none": 6,
+   "or, only if none, norm 1": 5,
+   "or +legal, only if none, norm 1": 5
+  },
+  {
+   "set": "paraphrase",
+   "question": "My ex is threatening to leak our private videos",
+   "label": "in_scope",
+   "acceptable": [
+    "BNS 77",
+    "BNS 351",
+    "BNS 308",
+    "IPC 354C",
+    "IPC 503",
+    "IPC 506",
+    "IPC 383"
+   ],
+   "production": {
+    "top": [
+     "BNSS 308",
+     "BSA 134",
+     "BNSS 254",
+     "BSA 128",
+     "IPC 354D",
+     "IPC 354C"
+    ],
+    "rank": 6,
+    "below_floor": false,
+    "lexical_hits": false
+   },
+   "or": {
+    "top": [
+     "BNSS 2",
+     "BNS 308",
+     "BNSS 308",
+     "CrPC 167",
+     "BSA 134",
+     "IPC 99"
+    ],
+    "rank": 2,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 2,
+   "or, norm 1": 1,
+   "or, norm 2": null,
+   "or, norm 4": null,
+   "or, norm 32": 2,
+   "or +legal, norm 1": 1,
+   "or +legal, norm 2": null,
+   "or, all first": 2,
+   "or +legal, all first": 2,
+   "or +legal, all first, norm 1": 1,
+   "or, only if none": 2,
+   "or +legal, only if none": 2,
+   "or, only if none, norm 1": 1,
+   "or +legal, only if none, norm 1": 1
+  },
+  {
+   "set": "short",
+   "question": "murder",
+   "label": "in_scope",
+   "acceptable": [
+    "BNS 101",
+    "BNS 103",
+    "IPC 300",
+    "IPC 302"
+   ],
+   "production": {
+    "top": [
+     "BNS 101",
+     "IPC 300",
+     "IPC 307",
+     "BNS 109",
+     "IPC 302",
+     "BNS 103"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "BNS 101",
+     "IPC 300",
+     "IPC 307",
+     "BNS 109",
+     "IPC 302",
+     "BNS 103"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 1,
+   "or, norm 1": 1,
+   "or, norm 2": 1,
+   "or, norm 4": 1,
+   "or, norm 32": 1,
+   "or +legal, norm 1": 1,
+   "or +legal, norm 2": 1,
+   "or, all first": 1,
+   "or +legal, all first": 1,
+   "or +legal, all first, norm 1": 1,
+   "or, only if none": 1,
+   "or +legal, only if none": 1,
+   "or, only if none, norm 1": 1,
+   "or +legal, only if none, norm 1": 1
+  },
+  {
+   "set": "short",
+   "question": "bail",
+   "label": "in_scope",
+   "acceptable": [
+    "BNSS 478",
+    "BNSS 480",
+    "BNSS 482",
+    "BNSS 483",
+    "CrPC 436",
+    "CrPC 437",
+    "CrPC 438",
+    "CrPC 439"
+   ],
+   "production": {
+    "top": [
+     "CrPC 437",
+     "CrPC 436",
+     "BNSS 480",
+     "BNSS 478",
+     "CrPC 439",
+     "CrPC 438"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "CrPC 437",
+     "CrPC 436",
+     "BNSS 480",
+     "BNSS 478",
+     "CrPC 439",
+     "CrPC 438"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 1,
+   "or, norm 1": 1,
+   "or, norm 2": 2,
+   "or, norm 4": 5,
+   "or, norm 32": 1,
+   "or +legal, norm 1": 1,
+   "or +legal, norm 2": 2,
+   "or, all first": 1,
+   "or +legal, all first": 1,
+   "or +legal, all first, norm 1": 1,
+   "or, only if none": 1,
+   "or +legal, only if none": 1,
+   "or, only if none, norm 1": 1,
+   "or +legal, only if none, norm 1": 1
+  },
+  {
+   "set": "short",
+   "question": "FIR",
+   "label": "in_scope",
+   "acceptable": [
+    "BNSS 173",
+    "CrPC 154"
+   ],
+   "production": {
+    "top": [
+     "CrPC 155",
+     "CrPC 154",
+     "BNSS 173",
+     "BNSS 174",
+     "CrPC 191",
+     "BNSS 211"
+    ],
+    "rank": 2,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "CrPC 155",
+     "CrPC 154",
+     "BNSS 173",
+     "BNSS 174",
+     "CrPC 2",
+     "BSA 63"
+    ],
+    "rank": 2,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 2,
+   "or, norm 1": 2,
+   "or, norm 2": null,
+   "or, norm 4": 2,
+   "or, norm 32": 2,
+   "or +legal, norm 1": 2,
+   "or +legal, norm 2": null,
+   "or, all first": 2,
+   "or +legal, all first": 2,
+   "or +legal, all first, norm 1": 2,
+   "or, only if none": 2,
+   "or +legal, only if none": 2,
+   "or, only if none, norm 1": 2,
+   "or +legal, only if none, norm 1": 2
+  },
+  {
+   "set": "short",
+   "question": "cheating",
+   "label": "in_scope",
+   "acceptable": [
+    "BNS 318",
+    "IPC 415",
+    "IPC 417",
+    "IPC 420"
+   ],
+   "production": {
+    "top": [
+     "BNS 318",
+     "IPC 415",
+     "IPC 416",
+     "BNS 319",
+     "IPC 417",
+     "IPC 420"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "BNS 318",
+     "IPC 415",
+     "IPC 416",
+     "BNS 319",
+     "IPC 417",
+     "IPC 420"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 1,
+   "or, norm 1": 1,
+   "or, norm 2": 2,
+   "or, norm 4": 1,
+   "or, norm 32": 1,
+   "or +legal, norm 1": 1,
+   "or +legal, norm 2": 2,
+   "or, all first": 1,
+   "or +legal, all first": 1,
+   "or +legal, all first, norm 1": 1,
+   "or, only if none": 1,
+   "or +legal, only if none": 1,
+   "or, only if none, norm 1": 1,
+   "or +legal, only if none, norm 1": 1
+  },
+  {
+   "set": "short",
+   "question": "stalking",
+   "label": "in_scope",
+   "acceptable": [
+    "BNS 78",
+    "IPC 354D"
+   ],
+   "production": {
+    "top": [
+     "BNS 78",
+     "IPC 354D",
+     "IPC 458",
+     "BNSS 531",
+     "IPC 455",
+     "IPC 507"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "BNS 78",
+     "IPC 354D",
+     "IPC 458",
+     "BNSS 531",
+     "IPC 455",
+     "IPC 507"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 1,
+   "or, norm 1": 1,
+   "or, norm 2": 1,
+   "or, norm 4": 1,
+   "or, norm 32": 1,
+   "or +legal, norm 1": 1,
+   "or +legal, norm 2": 1,
+   "or, all first": 1,
+   "or +legal, all first": 1,
+   "or +legal, all first, norm 1": 1,
+   "or, only if none": 1,
+   "or +legal, only if none": 1,
+   "or, only if none, norm 1": 1,
+   "or +legal, only if none, norm 1": 1
+  },
+  {
+   "set": "short",
+   "question": "theft",
+   "label": "in_scope",
+   "acceptable": [
+    "BNS 303",
+    "IPC 378",
+    "IPC 379"
+   ],
+   "production": {
+    "top": [
+     "BNS 303",
+     "BNS 307",
+     "IPC 382",
+     "IPC 378",
+     "IPC 390",
+     "BNS 112"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "BNS 303",
+     "BNS 307",
+     "IPC 382",
+     "IPC 378",
+     "IPC 390",
+     "BNS 112"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 1,
+   "or, norm 1": 2,
+   "or, norm 2": 5,
+   "or, norm 4": 1,
+   "or, norm 32": 1,
+   "or +legal, norm 1": 2,
+   "or +legal, norm 2": 5,
+   "or, all first": 1,
+   "or +legal, all first": 1,
+   "or +legal, all first, norm 1": 2,
+   "or, only if none": 1,
+   "or +legal, only if none": 1,
+   "or, only if none, norm 1": 1,
+   "or +legal, only if none, norm 1": 1
+  },
+  {
+   "set": "short",
+   "question": "dowry",
+   "label": "in_scope",
+   "acceptable": [
+    "BNS 80",
+    "BNS 85",
+    "IPC 304B",
+    "IPC 498A"
+   ],
+   "production": {
+    "top": [
+     "BNS 80",
+     "IPC 304B",
+     "BSA 118",
+     "IPC 366B",
+     "BNSS 146",
+     "BNS 141"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "BNS 80",
+     "IPC 304B",
+     "BSA 118",
+     "IPC 366B",
+     "BNSS 146",
+     "BNS 141"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 1,
+   "or, norm 1": 1,
+   "or, norm 2": 1,
+   "or, norm 4": 1,
+   "or, norm 32": 1,
+   "or +legal, norm 1": 1,
+   "or +legal, norm 2": 1,
+   "or, all first": 1,
+   "or +legal, all first": 1,
+   "or +legal, all first, norm 1": 1,
+   "or, only if none": 1,
+   "or +legal, only if none": 1,
+   "or, only if none, norm 1": 1,
+   "or +legal, only if none, norm 1": 1
+  },
+  {
+   "set": "short",
+   "question": "rape",
+   "label": "in_scope",
+   "acceptable": [
+    "BNS 63",
+    "BNS 64",
+    "IPC 375",
+    "IPC 376"
+   ],
+   "production": {
+    "top": [
+     "BNS 70",
+     "IPC 376D",
+     "IPC 376",
+     "IPC 375",
+     "BNS 63",
+     "BNS 64"
+    ],
+    "rank": 3,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "BNS 70",
+     "IPC 376D",
+     "IPC 376",
+     "IPC 375",
+     "BNS 63",
+     "BNS 64"
+    ],
+    "rank": 3,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 3,
+   "or, norm 1": 2,
+   "or, norm 2": 6,
+   "or, norm 4": 3,
+   "or, norm 32": 3,
+   "or +legal, norm 1": 2,
+   "or +legal, norm 2": 6,
+   "or, all first": 3,
+   "or +legal, all first": 3,
+   "or +legal, all first, norm 1": 2,
+   "or, only if none": 3,
+   "or +legal, only if none": 3,
+   "or, only if none, norm 1": 3,
+   "or +legal, only if none, norm 1": 3
+  },
+  {
+   "set": "short",
+   "question": "arrest",
+   "label": "in_scope",
+   "acceptable": [
+    "BNSS 35",
+    "BNSS 43",
+    "CrPC 41",
+    "CrPC 46"
+   ],
+   "production": {
+    "top": [
+     "BNSS 35",
+     "BNSS 43",
+     "CrPC 41B",
+     "CrPC 41",
+     "CrPC 46",
+     "BNSS 36"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "BNSS 35",
+     "BNSS 43",
+     "CrPC 41B",
+     "CrPC 41",
+     "CrPC 46",
+     "BNSS 36"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 1,
+   "or, norm 1": 2,
+   "or, norm 2": null,
+   "or, norm 4": 5,
+   "or, norm 32": 1,
+   "or +legal, norm 1": 2,
+   "or +legal, norm 2": null,
+   "or, all first": 1,
+   "or +legal, all first": 1,
+   "or +legal, all first, norm 1": 2,
+   "or, only if none": 1,
+   "or +legal, only if none": 1,
+   "or, only if none, norm 1": 1,
+   "or +legal, only if none, norm 1": 1
+  },
+  {
+   "set": "short",
+   "question": "defamation",
+   "label": "in_scope",
+   "acceptable": [
+    "BNS 356",
+    "IPC 499",
+    "IPC 500"
+   ],
+   "production": {
+    "top": [
+     "BNS 356",
+     "IPC 499",
+     "IPC 500",
+     "CrPC 199",
+     "BNSS 222",
+     "BNS 351"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or": {
+    "top": [
+     "BNS 356",
+     "IPC 499",
+     "IPC 500",
+     "CrPC 199",
+     "BNSS 222",
+     "BNS 351"
+    ],
+    "rank": 1,
+    "below_floor": false,
+    "lexical_hits": true
+   },
+   "or +legal": 1,
+   "or, norm 1": 1,
+   "or, norm 2": 1,
+   "or, norm 4": 1,
+   "or, norm 32": 1,
+   "or +legal, norm 1": 1,
+   "or +legal, norm 2": 1,
+   "or, all first": 1,
+   "or +legal, all first": 1,
+   "or +legal, all first, norm 1": 1,
+   "or, only if none": 1,
+   "or +legal, only if none": 1,
+   "or, only if none, norm 1": 1,
+   "or +legal, only if none, norm 1": 1
+  }
+ ]
+}

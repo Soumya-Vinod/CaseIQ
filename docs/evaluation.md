@@ -7809,3 +7809,38 @@ and MRR goes from 0.740 to 0.735, because two sections at ranks 9 and 10 no long
 **Quota:** the three local Groq keys have separate daily quotas. Called one after another, they reported 9, 22 and
 99 of 100 requests left (`python -m scripts.groq_budget`). No per-day 429 was hit. The only two 429s were for
 requests per minute, at 10 of 10.
+
+## OR semantics for lexical search: rejected (2026-12-17)
+
+RET-04 proposed letting any word of a question match in full-text search, ranked by `ts_rank_cd`, with filler words
+dropped. It was measured against production search and **not adopted**. Script:
+`scripts/diagnostics/compare_lexical_search.py`. Results: `docs/lexical_search_results.json`.
+
+| | Production | OR, as planned | Best of 15 OR versions |
+|---|---|---|---|
+| Golden Recall@5 (must stay at 0.909) | 0.909 | **0.841** | **0.886** |
+| Golden MRR | 0.735 | 0.683 | 0.730 |
+| Golden, right section in top 6 | 40 of 44 | 37 of 44 | 39 of 44 |
+| Paraphrases, right section in top 6 | 20 of 29 | 22 of 29 | 22 of 29 |
+| Short queries, right section in top 6 | 10 of 10 | 10 of 10 | 10 of 10 |
+| Last question of each conversation | 2 of 3 | 2 of 3 | 2 of 3 |
+| Paraphrases with no lexical hits | 20 of 30 | 0 of 30 | 0 of 30 |
+
+The last column takes the best value of each row, so no single version reaches all of them.
+
+- **Lost (golden):** the punishment for dowry harassment, the punishment for bigamy, what is relevant under the law of
+  evidence, and the presumption of legitimacy of a child. **Gained (golden):** the punishment for assault.
+- **Lost (paraphrases):** "My phone got stolen on the bus". **Gained:** the fake job agent, the employee who ran away
+  with the company's cash, and WhatsApp chats as evidence.
+- **Out of scope:** the top 6 changed for 8 of 45 golden questions, and sections moved up in all 8. For example, the
+  visa appeal question now finds sections on criminal appeals.
+- **Similarity floor:** `is_abstention` skips its floor when any section has a lexical hit. With OR almost every
+  question has one, so the questions below the floor fall from 7 to 0. Production's relevance gate has its own floor,
+  but the complaint drafter relies on this one.
+- **Likely cause:** `ts_rank_cd` does not weigh rare words above common ones. Once any word can match, sections that
+  repeat a common word outrank the one section with the word that matters.
+- **Versions tried:** dropping common legal words, four length normalisations, putting sections with every word first,
+  and using OR only when nothing matches every word. These were compared on the golden set and the paraphrases, so
+  even the best figures are optimistic.
+- **Not run:** the relevance gate, because the change had already failed on retrieval, and the held-out set, which is
+  not supplied yet.
