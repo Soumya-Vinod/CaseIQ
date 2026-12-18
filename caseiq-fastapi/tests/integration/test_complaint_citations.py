@@ -1,4 +1,5 @@
-"""Complaint drafts use the same answer gate as questions (COMP-01)."""
+"""Complaint drafts use the same answer gate as questions (COMP-01), and the
+letter is built from the form (COMP-06, COMP-07)."""
 from __future__ import annotations
 
 import pytest
@@ -67,3 +68,53 @@ async def test_an_unreachable_model_is_an_error_not_an_uncited_draft(client, jud
     r = await client.post("/api/v1/complaints", json=PAYLOAD)
     assert r.status_code == 503
     assert (await db.execute(select(Complaint))).first() is None
+
+
+@pytest.fixture
+def parts(client, judge, monkeypatch):  # noqa: F811
+    """parts(reply) -> what the drafting model returns; .offered: the sections it was offered."""
+    offered: list[list[str]] = []
+
+    def reply_with(reply):
+        async def letter_parts(_form, allowed):
+            offered.append([f"{s['act']} {s['section']}" for s in allowed])
+            if isinstance(reply, Exception):
+                raise reply
+            return reply
+        monkeypatch.setattr(complaints.llm_service, "complaint_letter_parts", letter_parts)
+
+    reply_with.offered = offered
+    return reply_with
+
+
+async def test_the_draft_is_a_letter_citing_only_matching_current_law(client, judge, parts, db,  # noqa: F811
+                                                                     monkeypatch):
+    async def search(*_args, **_kwargs):
+        return [dict(SECTION), {**SECTION, "section": "137", "title": "Kidnapping"},
+                {**SECTION, "act": "IPC", "section": "379", "title": "Theft"},
+                {**SECTION, "act": "BNSS", "section": "51", "title": "Medical examination"}]
+
+    monkeypatch.setattr(complaints, "semantic_search", search)
+    judge({"answerable": True, "sections": ["BNS 303"], "missing": ""})
+    # The model picks the section that matches; kidnapping was offered but not picked.
+    parts({"what_happened": "Test description.", "offence": "theft", "sections": ["BNS 303"]})
+    r = await client.post("/api/v1/complaints", json=PAYLOAD)
+    assert r.status_code == 201, r.text
+    draft = r.json()["generated_draft"]
+    assert draft.startswith("To,\nThe Station House Officer,")
+    assert "Section 303 of the Bharatiya Nyaya Sanhita, 2023" in draft
+    for absent in ("137", "379", "Indian Penal Code", "Section 51"):
+        assert absent not in draft
+    # Only the incident date's offence Act is offered to the model.
+    assert parts.offered == [["BNS 303", "BNS 137"]]
+    saved = (await db.execute(select(Complaint))).scalar_one()
+    assert saved.applicable_sections == ["BNS 303"]
+
+
+async def test_the_letter_is_written_when_the_drafting_model_is_busy(client, judge, parts):  # noqa: F811
+    judge({"answerable": True, "sections": ["BNS 303"], "missing": ""})
+    parts(LLMBusyError())
+    r = await client.post("/api/v1/complaints", json=PAYLOAD)
+    assert r.status_code == 201, r.text
+    assert "Test description." in r.json()["generated_draft"]
+    assert "[fill in: BNS section" in r.json()["generated_draft"]

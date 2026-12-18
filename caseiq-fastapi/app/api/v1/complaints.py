@@ -14,10 +14,11 @@ from app.core.ratelimit import limiter
 from app.core.security import create_complaint_download_token, is_complaint_download_token
 from app.models.complaint import Complaint, ComplaintStatus
 from app.schemas.complaint import ComplaintIn, ComplaintOut
+from app.services import complaint_letter
 from app.services.answer_gate import CIVIL_SCOPE, GateDecision, decide as decide_gate
 from app.services.llm import llm_service
 from app.services.pdf import generate_complaint_pdf
-from app.services.retrieval import build_rag_context, semantic_search
+from app.services.retrieval import semantic_search
 from app.services.section_lookup import lookup_sections, merge as merge_lookup, start_identification
 
 router = APIRouter(prefix="/complaints", tags=["Complaints"])
@@ -119,18 +120,31 @@ async def create_complaint(
         # on what happened, not on what the complainant is asking for.
         narrative = " ".join(filter(None, [payload.incident_description, payload.accused_details]))
         sections: list[dict] = []
+        confirmed = None
         if narrative.strip():
             sections, gate = await find_citations(db, narrative)
             gate.log()
+            confirmed = complaint_letter.confirmed_by(gate.verdict, sections)
         c.retrieved_sections = sections
-        c.applicable_sections = [f"{s['act']} {s['section']}" for s in sections]
 
-        rag_context = build_rag_context(sections)
-        draft = await llm_service.generate_complaint_draft(
-            {k: v for k, v in payload.model_dump(mode="json").items() if k != "language"},
-            rag_context=rag_context, language=payload.language,
-        )
-        c.generated_draft = draft
+        # COMP-06/07: the letter is built from the form; the model only
+        # supplies parts, each checked against the form (complaint_letter).
+        # It may name only offence sections of the Act in force on the
+        # incident date, and only the ones that match the offence.
+        form = payload.model_dump()
+        allowed = complaint_letter.citable(sections, payload.incident_date)
+        try:
+            parts = await llm_service.complaint_letter_parts(
+                form, [{**s, "title_plain": complaint_letter.plain_title(s)} for s in allowed])
+        except LLMBusyError:
+            parts = None  # the user's own words, and the law left to confirm
+        letter = complaint_letter.build(form, parts, allowed, complaint_letter.today_in_india(),
+                                        confirmed)
+        if letter.replaced:
+            # Which parts said something the user did not; never the words themselves.
+            logger.info("complaint_letter_part_replaced", parts=sorted(letter.replaced))
+        c.generated_draft = letter.text
+        c.applicable_sections = [complaint_letter.label(s) for s in letter.cited]
         c.status = ComplaintStatus.GENERATED
 
         pdf_rel = f"complaints/complaint_{c.id}.pdf"

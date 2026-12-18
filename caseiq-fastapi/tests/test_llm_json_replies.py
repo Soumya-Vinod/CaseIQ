@@ -23,6 +23,9 @@ STRUCTURED_CALLS = {
     "verdict": lambda s: s.judge_answerability("What is theft?", [SECTION]),
     "lookup": lambda s: s.identify_sections("What is theft?"),
     "timeline": lambda s: s.generate_timeline("What is theft?", [SECTION]),
+    "letter": lambda s: s.complaint_letter_parts(
+        {"incident_date": "2026-12-10", "incident_description": "My purse was stolen."},
+        [{"act": "BNS", "section": "303", "title_plain": "theft"}]),
 }
 
 
@@ -80,7 +83,8 @@ async def test_related_questions(service):
     assert await service("broken").related_questions("q", "a") == []
 
 
-async def test_complaint_letters_stay_plain_text(service):
-    s = service("Dear Sir")
-    assert await s.generate_complaint_draft({"x": "y"}, rag_context="") == "Dear Sir"
-    assert s.sent[0][1] is False
+async def test_complaint_letter_parts_are_a_json_reply(service):
+    s = service('{"what_happened": "My purse was stolen.", "sections": ["BNS 303"]}')
+    parts = await STRUCTURED_CALLS["letter"](s)
+    assert parts == {"what_happened": "My purse was stolen.", "sections": ["BNS 303"]}
+    assert s.sent[0][1] is True

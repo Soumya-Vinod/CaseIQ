@@ -17,7 +17,7 @@ from groq import NOT_GIVEN, AsyncGroq, APIError as GroqAPIError, RateLimitError 
 from app.core.config import settings
 from app.core.exceptions import AppError, LLMBusyError
 from app.core.logging import logger
-from app.services.pii_redaction import PIIType, RedactionSession, TOKEN_PRESERVE_NOTE, restore_deep
+from app.services.pii_redaction import RedactionSession, TOKEN_PRESERVE_NOTE, restore_deep
 
 # FIXED 2026-09-02: this schema used to ask for three fields with no possible
 # grounding, shipping as fact in every live answer: `ipc_equivalent` (a
@@ -34,9 +34,10 @@ from app.services.pii_redaction import PIIType, RedactionSession, TOKEN_PRESERVE
 # prompt's own first paragraph says constitutional law is out of scope; a
 # citation this schema could never possibly ground). All three removed from
 # the schema entirely rather than left in "only fill if grounded" -- see
-# generate_complaint_draft's identical no-value-if-ungrounded contract for a
-# case where that softer instruction is appropriate: there, the alternative
-# is a plain sentence saying so; here, an empty field is that "say so".
+# the complaint letter's no-value-if-ungrounded contract
+# (app.services.complaint_letter) for a case where a softer form is right:
+# there, the alternative is a placeholder saying the section is to be
+# confirmed; here, an empty field is that "say so".
 _STRUCTURED_PROMPT = """You are CaseIQ — India's AI legal-awareness assistant. Your ONLY source of \
 statutory law is BNS 2023, BNSS 2023, BSA 2023, IPC 1860 and CrPC 1973 (criminal law and \
 procedure). Not in scope: constitutional law, or purely civil matters (property, contract, \
@@ -293,21 +294,6 @@ _NO_SUBJECT = frozenset("""
     cognizable case court police station complaint file report lawyer help options law legal
     section sections apply applies get go need take want give make
 """.split())
-
-# Part F, F1: which ComplaintIn field is which PII type, for
-# redact_known_field's direct-tokenisation path (no pattern-matching needed
-# -- the schema already tells us the type). Every OTHER string field in the
-# dict handed to generate_complaint_draft (incident_description,
-# accused_details, witnesses, evidence_description, incident_location,
-# police_station_name/address, relief_sought) goes through the free-text
-# pattern battery instead, since an accused's name, phone, or address is
-# just as likely to be embedded in prose there as in the query text
-# /legal/query redacts. See app.services.pii_redaction's module docstring.
-_COMPLAINT_FIELD_TYPES: dict[str, PIIType] = {
-    "complainant_name": PIIType.NAME,
-    "complainant_address": PIIType.ADDRESS,
-    "complainant_phone": PIIType.PHONE,
-}
 
 
 class _GroqKey:
@@ -708,79 +694,62 @@ class LLMService:
         except Exception:
             return "en"
 
-    async def generate_complaint_draft(self, data: dict, *, rag_context: str, language: str = "en") -> str:
-        """FIXED 2026-09-01: this used to ask the LLM to write "applicable
-        sections" itself as free narrative text, with no retrieved sections
-        passed in at all -- the same ungrounded-citation failure mode
-        /legal/query's _STRUCTURED_PROMPT already guards against, just never
-        applied here. Same contract now: the ONLY sections this may cite are
-        the ones in rag_context (built by retrieval.build_rag_context from a
-        real semantic_search() call against the incident narrative, in
-        app/api/v1/complaints.py). A complaint a user might actually file is a
-        worse place for an invented section number than a wrong search
-        result -- see docs/evaluation.md.
+    async def complaint_letter_parts(self, form: dict, allowed: list[dict]) -> dict:
+        """The model's parts of a complaint letter (COMP-06): what happened in
+        the first person, the offence in plain words, the request, and which
+        of `allowed` match the offence. app.services.complaint_letter builds
+        the letter around them and checks every part against the form, so a
+        part that adds a fact is replaced, never printed.
+
+        Part F, F1: only the incident fields are sent, never the name,
+        address or phone, and free text is redacted before it leaves; the
+        tokens are restored in the reply.
         """
-        rag_block = (
-            f"\n{rag_context}\n"
-            if rag_context
-            else "\nNo retrieved sections were found relevant to this incident.\n"
-        )
-        lang_note = {
-            "hi": "Write the letter body in Hindi. Keep section/act names (e.g. 'BNS Section 85') in English.",
-            "mr": "Write the letter body in Marathi. Keep section/act names (e.g. 'BNS Section 85') in English.",
-            "ta": "Write the letter body in Tamil. Keep section/act names (e.g. 'BNS Section 85') in English.",
-        }.get(language, "")
-
-        # Part F, F1: the higher-risk path -- this form collects a real name
-        # and address by design, and the narrative fields (incident_description,
-        # accused_details, witnesses) are exactly where an accused's or a
-        # witness's own name/phone/address tends to show up in prose. Fields
-        # the schema already labels (complainant_name/_address/_phone) are
-        # tokenised directly; everything else runs the free-text pattern
-        # battery. See _COMPLAINT_FIELD_TYPES and
-        # app.services.pii_redaction's module docstring.
         session = RedactionSession()
-        redacted_data = {}
-        for k, v in data.items():
-            if not isinstance(v, str):
-                redacted_data[k] = v
-                continue
-            pii_type = _COMPLAINT_FIELD_TYPES.get(k)
-            redacted_data[k] = (
-                session.redact_known_field(v, pii_type) if pii_type else session.redact(v)
-            )
-
+        fields = {
+            "incident date": str(form["incident_date"]),
+            "incident location": form.get("incident_location") or "",
+            "what happened": form.get("incident_description") or "",
+            "people involved": form.get("accused_details") or "",
+            "witnesses": form.get("witnesses") or "",
+            "evidence": form.get("evidence_description") or "",
+            "relief sought": form.get("relief_sought") or "",
+        }
+        redacted = {k: session.redact(v) for k, v in fields.items()}
+        choices = "\n".join(f"- {label}: {title}" for label, title in
+                             ((f"{s['act'].split()[0]} {s['section'].strip()}", s["title_plain"]) for s in allowed)
+                             ) or "(none)"
         prompt = (
-            "You are an expert Indian legal document writer. Generate a formal complaint letter "
-            "narrative with: subject line, detailed factual narrative, evidence summary, relief "
-            "sought. Formal legal language, no commentary. Do NOT include a header, letterhead, "
-            "salutation, complainant/accused/police-station address block, declaration, or "
-            "signature block -- the PDF renderer already lays those out from structured fields "
-            "elsewhere in the document; repeating them here duplicates the letter. Do NOT use "
-            "markdown formatting (no **bold**, no '---' rules, no headings) -- plain prose only, "
-            "the PDF renderer is not a markdown engine.\n"
-            f"{rag_block}"
-            "GROUNDING: the sections above (if any) are the ONLY statutory sections, acts, or "
-            "punishments you may name anywhere in this letter. Do not invent a section number, "
-            "act, or citation that was not given to you above. If no sections were retrieved, "
-            "write the factual narrative and relief sought WITHOUT naming any specific section or "
-            "act -- say plainly that the applicable provisions could not be confidently matched "
-            "and should be identified by the reviewing officer or advocate. An unsupported "
-            "citation in a document someone might actually file is worse than no citation.\n"
-            f"{lang_note}"
+            "You help a person write a short complaint letter to the police in their own words. "
+            "Reply with a JSON object only, with the keys below.\n\n"
+            "Use ONLY the facts in the person's input. Do not add any detail they did not give: no "
+            "times, places, objects, amounts, people, documents, actions or circumstances. Do not "
+            "guess, infer or embellish. Where a complaint letter normally needs a detail they did "
+            "not give, such as the time, the items taken, their value, or a description of the "
+            "place or person, write a placeholder in square brackets, for example "
+            "[fill in: items that were in the purse].\n\n"
+            '"what_happened": two to five sentences in the first person ("I", "my") saying what '
+            "happened, using only the person's facts and words, with placeholders where needed. No "
+            'legal terms, no section numbers, never "the complainant".\n'
+            '"offence": the offence in a few plain words for the subject line, such as "theft of my '
+            'purse", using only words from the input or from the title of a section you choose.\n'
+            '"request": one sentence in the first person asking the police for what the person asked '
+            "for under relief sought; if nothing, ask them to register the complaint and investigate.\n"
+            '"sections": the labels, from the list below, of at most two sections whose offence is '
+            "what the person describes. Leave out any section whose offence did not happen as "
+            "described, for example kidnapping or abduction, or the medical examination of an "
+            "arrested person, for a theft. An empty list is fine.\n\n"
+            f"Sections you may choose from:\n{choices}\n"
             + (TOKEN_PRESERVE_NOTE if session.had_redactions else "")
-            + "\n\n"
-            + "\n".join(f"{k}: {v}" for k, v in redacted_data.items())
+            + "\n\nThe person's input:\n"
+            + "\n".join(f"{k}: {v}" for k, v in redacted.items())
         )
         if session.had_redactions:
             logger.info("pii_redacted", endpoint="complaint_draft", counts=session.counts)
-
-        draft = await self._call([{"role": "user", "content": prompt}], temperature=0.05, max_tokens=2000)
-        # Restore: a complaint letter with [NAME_1] in place of the
-        # complainant's actual name is useless to file -- the user needs to
-        # see their own (and the accused's/witnesses') real details in the
-        # final draft. See this module's docstring.
-        return session.restore(draft) if session.had_redactions else draft
+        reply = await self._call_json([{"role": "user", "content": prompt}], temperature=0.0, max_tokens=1200)
+        if not session.had_redactions:
+            return reply
+        return {k: (session.restore(v) if isinstance(v, str) else v) for k, v in reply.items()}
 
     async def related_questions(self, query: str, answer: str) -> list[str]:
         try:
