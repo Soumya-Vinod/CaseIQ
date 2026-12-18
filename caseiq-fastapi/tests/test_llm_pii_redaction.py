@@ -141,46 +141,42 @@ async def test_process_query_redacts_conversation_history_too(monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_generate_complaint_draft_redacts_known_fields_and_restores(monkeypatch):
+async def test_complaint_letter_parts_send_no_name_address_or_phone_and_restore(monkeypatch):
     svc = LLMService()
     sent_prompts = []
 
     async def fake_call(messages, *, temperature=None, max_tokens=3000, **_options):
         sent_prompts.append(messages[0]["content"])
-        return "I, [NAME_1], residing at [ADDRESS_1], report the following incident."
+        return json.dumps({"what_happened": "He threatened me on [PHONE_1].", "sections": []})
 
     monkeypatch.setattr(svc, "_call", fake_call)
 
-    data = {
+    form = {
         "complainant_name": "Priya Sharma",
         "complainant_address": "12 Gandhi Road, Nagpur",
         "complainant_phone": "9876543210",
+        "incident_date": "2026-12-10",
         "incident_description": "The accused threatened me on 9123456789.",
     }
-    draft = await svc.generate_complaint_draft(data, rag_context="", language="en")
+    parts = await svc.complaint_letter_parts(form, [])
 
     prompt_sent = sent_prompts[0]
-    assert "Priya Sharma" not in prompt_sent
-    assert "12 Gandhi Road, Nagpur" not in prompt_sent
-    assert "9876543210" not in prompt_sent
-    assert "9123456789" not in prompt_sent
-
-    # Restored in the final draft the user actually sees.
-    assert "Priya Sharma" in draft
-    assert "12 Gandhi Road, Nagpur" in draft
-    assert "[NAME_1]" not in draft
-    assert "[ADDRESS_1]" not in draft
+    # The letter's name and address lines are filled in by the server, so they are never sent.
+    for detail in ("Priya Sharma", "12 Gandhi Road, Nagpur", "9876543210", "9123456789"):
+        assert detail not in prompt_sent
+    # Restored in the part the user sees.
+    assert parts["what_happened"] == "He threatened me on 9123456789."
 
 
 @pytest.mark.asyncio
-async def test_generate_complaint_draft_with_no_pii_is_unchanged(monkeypatch):
+async def test_complaint_letter_parts_with_no_pii_are_unchanged(monkeypatch):
     svc = LLMService()
+    reply = {"what_happened": "My purse was stolen.", "request": "Please register it.",
+             "sections": []}
 
     async def fake_call(messages, *, temperature=None, max_tokens=3000, **_options):
-        return "A plain draft with no personal details echoed."
+        return json.dumps(reply)
 
     monkeypatch.setattr(svc, "_call", fake_call)
-
-    data = {"relief_sought": "Registration of an FIR"}
-    draft = await svc.generate_complaint_draft(data, rag_context="", language="en")
-    assert draft == "A plain draft with no personal details echoed."
+    form = {"incident_date": "2026-12-10", "incident_description": "My purse was stolen."}
+    assert await svc.complaint_letter_parts(form, []) == reply

@@ -129,6 +129,20 @@ for (const file of readdirSync(FIXTURES).filter((f) => /^production-(?!complaint
   const id = file.replace(/\.json$/, "");
   SAVED[id] = { ...JSON.parse(readFileSync(new URL(file, FIXTURES), "utf8")), query_id: id };
 }
+// Many cited sections, some of them twice: every section of both saved
+// answers is cited, and each also comes back as a second version, with the
+// Act written as "IPC 1860" style. Only one card per section may show, and no
+// more than the limit before "+ N more sources".
+{
+  const [a, b] = [SAVED["fixture-1"], SAVED["fixture-2"]];
+  const rows = [...a.legal_sections, ...b.legal_sections];
+  const repeats = rows.map((s, i) => ({ ...s, act: i % 2 ? `${s.act} 1860` : s.act, version_no: 2 }));
+  SAVED["many-cited"] = {
+    ...b, query_id: "many-cited",
+    structured_data: { ...b.structured_data, laws_applicable: rows.map((s) => ({ act: s.act, section: s.section, title: s.title })) },
+    legal_sections: [...rows, ...repeats],
+  };
+}
 
 async function savedAnswerPage(answer, viewport) {
   const page = await browser.newPage({ viewport });
@@ -208,10 +222,12 @@ for (const [name, viewport] of Object.entries(VIEWPORTS)) {
     // The first 4 cited sources (3 on narrow screens), one line of text each.
     const inline = inlineCount(viewport);
     const cited = new Set([...(sd.laws_applicable ?? []), ...(sd.punishments ?? [])].map((c) => keyOf(c.act, c.section)));
-    const found = answer.legal_sections.map((s) => keyOf(s.act, s.section));
+    const found = [...new Set(answer.legal_sections.map((s) => keyOf(s.act, s.section)))];
     const sources = found.filter((s) => cited.has(s));
     const rows = panel.locator("article");
-    assert.equal(await rows.count(), Math.min(inline, sources.length), `inline sources, ${label}`);
+    const visible = await rows.count();
+    assert.ok(visible <= inline, `${visible} source cards before "+ N more sources", limit ${inline}, ${label}`);
+    assert.equal(visible, Math.min(inline, sources.length), `inline sources, ${label}`);
     for (let i = 0; i < await rows.count(); i++) {
       assert.equal(await lineCount(rows.nth(i).locator("p").last()), 1, `more than one line, ${label}`);
     }
@@ -223,7 +239,9 @@ for (const [name, viewport] of Object.entries(VIEWPORTS)) {
     // "+ N more sources" opens the rest, at most two lines each; "Also found" stays closed.
     if (sources.length > inline) {
       const more = sources.length - inline;
-      await panel.getByRole("button", { name: `+ ${more} more source${more === 1 ? "" : "s"}` }).click();
+      const button = panel.getByRole("button", { name: /^\+ \d+ more sources?$/ });
+      assert.equal(await button.innerText(), `+ ${more} more source${more === 1 ? "" : "s"}`, `more button, ${label}`);
+      await button.click();
     }
     assert.equal(await rows.count(), sources.length, `only cited sections, ${label}`);
     const others = found.length - sources.length;
@@ -240,6 +258,8 @@ for (const [name, viewport] of Object.entries(VIEWPORTS)) {
     // Current law first, among the sources and among the rest.
     const isOld = (head) => /^(IPC|CrPC)/.test(head.trim());
     const heads = await rows.locator("header").allInnerTexts();
+    const shown = heads.map((h) => h.split("\n").slice(0, 2).join(" ").replace(/\s*§\s*/, " "));
+    assert.equal(new Set(shown).size, shown.length, `a section shown twice: ${shown}, ${label}`);
     for (const group of [heads.slice(0, sources.length), heads.slice(sources.length)]) {
       const firstOld = group.findIndex(isOld);
       assert.ok(firstOld === -1 || group.slice(firstOld).every(isOld), `old law before new law: ${group}, ${label}`);

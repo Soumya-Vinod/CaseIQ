@@ -55,7 +55,16 @@ export function SourcesPanel({
     );
   }
 
-  const ordered = newCodesFirst(sections, (s) => s.act);
+  // One card per section. A response can hold the same section twice: two
+  // versions of it, or its Act written two ways ("IPC" and "IPC 1860"). Each
+  // copy used to count as its own source, so the same section filled two of
+  // the visible places and padded "+ N more sources".
+  const seen = new Set<string>();
+  const unique = sections.filter((s) => {
+    const k = key(s.act, s.section);
+    return !seen.has(k) && seen.add(k);
+  });
+  const ordered = newCodesFirst(unique, (s) => s.act);
   const cited = new Set(citations.map((c) => key(c.act, c.section)));
   const isCited = (s: RetrievedSection) => cited.has(key(s.act, s.section));
   const sources = ordered.filter(isCited);
