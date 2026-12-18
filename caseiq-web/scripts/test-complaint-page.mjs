@@ -1,5 +1,5 @@
-// Checks the complaint page against a fake API: the incident date limit,
-// and the draft's sources at 360 px and desktop widths. The draft
+// Checks the complaint page against a fake API: the type list, the incident
+// date limit, and the draft's sources at 360 px and desktop widths. The draft
 // is written over real corpus sections from scripts/fixtures/saved-answers.json;
 // any scripts/fixtures/production-complaint-*.json file, one response saved
 // from the live site, is checked the same way. Needs no backend.
@@ -64,9 +64,13 @@ async function complaintPage(viewport, reply) {
   return page;
 }
 
-// The incident date cannot be in the future.
+// The type list has no FIR, and the incident date cannot be in the future.
 {
   const page = await complaintPage(VIEWPORTS["360"], COMPLAINTS.written);
+  const types = await page.locator("select option").allInnerTexts();
+  assert.ok(!types.some((t) => /FIR/.test(t)), `FIR offered: ${types}`);
+  assert.ok(types.includes("Written Complaint"), `types: ${types}`);
+
   const date = page.locator('input[type="date"]');
   assert.equal(await date.getAttribute("max"), today(), "date picker max is today");
   await page.locator("select").first().selectOption("written_complaint");

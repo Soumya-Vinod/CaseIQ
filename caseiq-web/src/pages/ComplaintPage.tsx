@@ -5,6 +5,9 @@ import { SourcesPanel } from "../components/SourcesPanel";
 import { citationsInText } from "../utils/citations";
 import styles from "./ComplaintPage.module.css";
 
+// "fir" stays readable so stored complaints still load, but it is not offered:
+// a citizen gives information or makes a complaint, and the police register
+// the FIR.
 const TYPE_LABELS: Record<ComplaintType, string> = {
   fir: "First Information Report (FIR)",
   written_complaint: "Written Complaint",
@@ -12,6 +15,8 @@ const TYPE_LABELS: Record<ComplaintType, string> = {
   consumer_complaint: "Consumer Complaint",
   cyber_complaint: "Cyber Complaint",
 };
+
+const OFFERED_TYPES = (Object.keys(TYPE_LABELS) as ComplaintType[]).filter((t) => t !== "fir");
 
 /** Today in the browser's own time zone, as YYYY-MM-DD. */
 function today(): string {
@@ -141,9 +146,9 @@ export function ComplaintPage() {
                 <option value="" disabled>
                   Select a type…
                 </option>
-                {Object.entries(TYPE_LABELS).map(([v, label]) => (
+                {OFFERED_TYPES.map((v) => (
                   <option key={v} value={v}>
-                    {label}
+                    {TYPE_LABELS[v]}
                   </option>
                 ))}
               </select>
