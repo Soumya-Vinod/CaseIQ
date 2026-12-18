@@ -216,7 +216,7 @@ export function AccountPage({
   }
 
   return (
-    <main className={styles.page}>
+    <section className={styles.page}>
       <button type="button" className={styles.backLink} onClick={onBack}>
         ← Back
       </button>
@@ -552,6 +552,6 @@ export function AccountPage({
           </p>
         </>
       )}
-    </main>
+    </section>
   );
 }

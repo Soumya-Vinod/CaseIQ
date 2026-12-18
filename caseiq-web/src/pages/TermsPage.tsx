@@ -2,7 +2,7 @@ import styles from "./LegalPage.module.css";
 
 export function TermsPage({ onBack }: { onBack: () => void }) {
   return (
-    <main className={styles.page}>
+    <section className={styles.page}>
       <button type="button" className={styles.backLink} onClick={onBack}>
         ← Back
       </button>
@@ -92,6 +92,6 @@ export function TermsPage({ onBack }: { onBack: () => void }) {
           </p>
         </div>
       </section>
-    </main>
+    </section>
   );
 }

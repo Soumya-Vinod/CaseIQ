@@ -203,7 +203,7 @@ export function QueryPage() {
   }
 
   return (
-    <main ref={pageRef} className={styles.page}>
+    <section ref={pageRef} className={styles.page}>
       <header className={styles.header}>
         <div className={styles.headerRow}>
           <div>
@@ -323,7 +323,7 @@ export function QueryPage() {
           AI model. This detection isn't perfect, especially for names and addresses —
           please avoid including a full name or address you don't need to share.
       </p>
-    </main>
+    </section>
   );
 }
 

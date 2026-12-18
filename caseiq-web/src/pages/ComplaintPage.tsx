@@ -105,7 +105,7 @@ export function ComplaintPage() {
   }
 
   return (
-    <main className={styles.page}>
+    <section className={styles.page}>
       <header className={styles.header}>
         <p className={styles.eyebrow}>Draft a Complaint</p>
         <h1 className={styles.title}>File a complaint</h1>
@@ -322,7 +322,7 @@ export function ComplaintPage() {
           <p className={styles.hint}>Fill in the required fields above to continue.</p>
         )}
       </form>
-    </main>
+    </section>
   );
 }
 
@@ -434,7 +434,7 @@ function ComplaintResult({
   }
 
   return (
-    <main className={styles.page}>
+    <section className={styles.page}>
       <header className={styles.header}>
         <p className={styles.eyebrow}>Draft Ready</p>
         <h1 className={styles.title}>Your complaint draft</h1>
@@ -537,6 +537,6 @@ function ComplaintResult({
           <SourcesPanel sections={result.legal_sections} citations={citations} inline={inline} />
         </aside>
       </div>
-    </main>
+    </section>
   );
 }

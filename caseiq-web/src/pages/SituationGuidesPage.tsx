@@ -29,7 +29,7 @@ export function SituationGuidesPage() {
   }
 
   return (
-    <main className={styles.page}>
+    <section className={styles.page}>
       <header className={styles.header}>
         <p className={styles.eyebrow}>Situation guides</p>
         <h1 className={styles.title}>What you're entitled to, step by step</h1>
@@ -55,6 +55,6 @@ export function SituationGuidesPage() {
           </li>
         ))}
       </ul>
-    </main>
+    </section>
   );
 }

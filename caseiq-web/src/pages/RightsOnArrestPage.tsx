@@ -73,7 +73,7 @@ export function RightsOnArrestPage() {
   const [triggerEl, setTriggerEl] = useState<HTMLElement | null>(null);
 
   return (
-    <main className={styles.page}>
+    <section className={styles.page}>
       <header className={styles.header}>
         <p className={styles.eyebrow}>Your rights</p>
         <h1 className={styles.title}>Your rights on arrest</h1>
@@ -119,6 +119,6 @@ export function RightsOnArrestPage() {
           onClose={() => setDetail(null)}
         />
       )}
-    </main>
+    </section>
   );
 }
