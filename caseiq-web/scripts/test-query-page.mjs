@@ -1,9 +1,12 @@
 // Checks the Ask page against a fake API: error messages, keeping the question,
-// Retry, the optional incident date and the old-law labels. Needs no backend.
+// Retry, the optional incident date, the old-law labels, and the answer layout
+// at 360 px and desktop widths with saved answers (scripts/fixtures). Needs no
+// backend.
 //
 //   npm run dev                         (in another window)
 //   node scripts/test-query-page.mjs [url] [screenshot folder]
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { chromium } from "playwright";
 
 const url = process.argv[2] ?? "http://localhost:5173";
@@ -96,8 +99,11 @@ for (const [status, body, title, message, canRetry] of failures) {
   await page.getByText("This is the answer.").waitFor();
   assert.ok(await page.locator("textarea").isEnabled());
   const count = (text) => page.getByText(text).count();
-  assert.equal(await count("Replaced by BNS from 1 July 2024"), 3, "IPC law, punishment and source");
-  assert.equal(await count("Replaced by BNSS from 1 July 2024"), 2, "CrPC law and source");
+  assert.equal(await count("Replaced by BNS from 1 July 2024"), 2, "IPC law and punishment");
+  assert.equal(await count("Replaced by BNSS from 1 July 2024"), 1, "CrPC law");
+  await page.getByRole("button", { name: "2 sources" }).click();
+  assert.equal(await count("Replaced by BNS from 1 July 2024"), 3, "and the IPC source");
+  assert.equal(await count("Replaced by BNSS from 1 July 2024"), 2, "and the CrPC source");
   if (shots) await page.screenshot({ path: `${shots}/answer.png`, fullPage: true });
 
   await page.locator("input[type=date]").fill("2024-01-01");
@@ -107,6 +113,112 @@ for (const [status, body, title, message, canRetry] of failures) {
   assert.deepEqual(requests.map((r) => r.incident_date), [null, "2024-01-01", "2024-01-01"]);
   assert.equal(await count("This is the answer."), 0, "the dated answer replaces the first one");
   await page.close();
+}
+
+// The answer layout, with saved answers, on a phone and a desktop screen.
+const SAVED = JSON.parse(readFileSync(new URL("./fixtures/saved-answers.json", import.meta.url), "utf8")).answers;
+const VIEWPORTS = { "360": { width: 360, height: 740 }, desktop: { width: 1366, height: 800 } };
+
+async function savedAnswerPage(question, viewport) {
+  const page = await browser.newPage({ viewport });
+  await page.route("**/api/v1/legal/query", async (route) => {
+    if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers: CORS });
+    return route.fulfill({ status: 200, json: SAVED[route.request().postDataJSON().query], headers: CORS });
+  });
+  await page.goto(url, { waitUntil: "load" });
+  await page.fill("textarea", question);
+  await page.locator("form").getByRole("button", { name: "Ask" }).click();
+  await page.getByText(SAVED[question].conversational_summary).waitFor();
+  await page.waitForTimeout(800); // the smooth scroll to the answer
+  return page;
+}
+
+async function boxIsOnScreen(page, where) {
+  const box = await page.locator("textarea").boundingBox();
+  const height = page.viewportSize().height;
+  assert.ok(box && box.y >= 0 && box.y + box.height <= height, `question box off screen ${where}: ${JSON.stringify(box)}`);
+}
+
+for (const [name, viewport] of Object.entries(VIEWPORTS)) {
+  for (const question of Object.keys(SAVED)) {
+    const page = await savedAnswerPage(question, viewport);
+    const label = `${name}, "${question}"`;
+    const answer = SAVED[question];
+    const sd = answer.structured_data;
+    const text = () => page.locator("main").first().innerText();
+
+    // The question box stays on screen, wherever the page is scrolled.
+    await boxIsOnScreen(page, `after the answer, ${label}`);
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight / 2));
+    await boxIsOnScreen(page, `half way down, ${label}`);
+    const wide = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+    assert.ok(!wide, `sideways scrolling, ${label}`);
+    if (shots) await page.screenshot({ path: `${shots}/${name}-${answer.query_id}-answer.png` });
+
+    // Current law first in "What applies"; the old codes are labelled.
+    const firstLaw = page.locator("ul li", { has: page.getByText("§") }).first();
+    assert.ok((await firstLaw.innerText()).includes("BNS"), `first law is not BNS, ${label}`);
+    assert.ok(await page.getByText("Old law equivalent").count() >= 2, `no old-law label, ${label}`);
+
+    // No match strength and no deadlines, but steps, rights and do and don't stay.
+    const briefing = await text();
+    assert.ok(!briefing.includes("Match strength"), `match strength shown, ${label}`);
+    const deadline = sd.critical_deadlines[0];
+    assert.ok(!briefing.includes(deadline.what) && !briefing.includes(deadline.consequence), `deadline shown, ${label}`);
+    for (const shown of [sd.immediate_steps[0].action, sd.your_rights[0].right, sd.dos_and_donts.dos[0]]) {
+      assert.ok(briefing.includes(shown), `missing "${shown}", ${label}`);
+    }
+
+    // Sources collapsed to "N sources", only cited sections, the rest under "Also found".
+    const cited = new Set([...sd.laws_applicable, ...sd.punishments].map((c) => `${c.act.split(" ")[0]} ${c.section}`));
+    const found = answer.legal_sections.map((s) => `${s.act} ${s.section}`);
+    const sources = found.filter((s) => cited.has(s));
+    const cards = page.locator(`section[aria-label="Sources"] article`);
+    const toggle = page.getByRole("button", { name: `${sources.length} sources` });
+    assert.equal(await toggle.getAttribute("aria-expanded"), "false", `sources open by default, ${label}`);
+    assert.equal(await cards.count(), 0, `cards shown, ${label}`);
+    await toggle.click();
+    assert.equal(await cards.count(), sources.length, `only cited sections, ${label}`);
+    await page.getByRole("button", { name: `Also found (${found.length - sources.length})` }).click();
+    assert.equal(await cards.count(), found.length, `also found, ${label}`);
+
+    // Current law first, among the sources and among the rest.
+    const isOld = (head) => /^(IPC|CrPC)/.test(head.trim());
+    const heads = await cards.locator("header").allInnerTexts();
+    for (const group of [heads.slice(0, sources.length), heads.slice(sources.length)]) {
+      const firstOld = group.findIndex(isOld);
+      assert.ok(firstOld === -1 || group.slice(firstOld).every(isOld), `old law before new law: ${group}, ${label}`);
+    }
+
+    // Long text is a preview with "Show full text".
+    const more = page.getByRole("button", { name: "Show full text" }).first();
+    if (await more.count()) {
+      const card = cards.filter({ has: more }).first();
+      const before = (await card.innerText()).length;
+      await more.click();
+      assert.ok((await card.innerText()).length > before, `full text not shown, ${label}`);
+    }
+
+    // Current-law cards say 1 July 2024, never the stored document date.
+    const dates = await text();
+    assert.ok(!dates.includes("2025-10-06"), `stored BNS date shown, ${label}`);
+    assert.ok(dates.includes("In force from 1 July 2024"), `no commencement date, ${label}`);
+
+    // Short cognizable, bail and court values only; no schedule text.
+    const shown = await text();
+    for (const attrs of answer.legal_sections.flatMap((s) => s.offence_attributes ?? [])) {
+      for (const raw of [attrs.cognizable_raw, attrs.bailable_raw].filter((r) => r.length > 30)) {
+        assert.ok(!shown.includes(raw.slice(0, 30)), `schedule text shown: ${raw.slice(0, 40)}, ${label}`);
+      }
+    }
+    const pills = await page.locator("span", { hasText: /^(Cognizable|Bail): / }).allInnerTexts();
+    assert.ok(pills.length > 0, `no cognizable or bail values, ${label}`);
+    for (const p of pills) assert.match(p, /^(Cognizable|Bail): (Yes|No|Conditional, see section)$/, label);
+
+    await boxIsOnScreen(page, `at the end, ${label}`);
+    if (shots) await page.screenshot({ path: `${shots}/${name}-${answer.query_id}-full.png`, fullPage: true });
+    await page.close();
+  }
 }
 
 await browser.close();
