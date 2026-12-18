@@ -24,3 +24,8 @@ dist-ssr
 *.sw?
 
 .vercel
+
+# Screenshots written by the scripts/ checks. Keep them out of the repository;
+# README images live in docs/assets/screenshots/.
+/*.png
+/$SDIR/
