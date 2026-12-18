@@ -361,23 +361,6 @@ The chatbot comes first (PRs 1 to 9a), then everything else. PR numbers are name
 
 **Experiment scripts:** every measurement or experiment script is committed under `caseiq-fastapi/scripts/`. Nothing is kept in scratch folders outside the repository. A result counts only if its script is in the repository.
 
-### Display fixes before the demo (2026-12-18)
-
-`fix/answer-layout` changed only how the Ask page shows an answer, so it reads well in a demo. No backend, prompt or retrieval code changed. Some of these changes are permanent. Others hide or relabel data that is still wrong, and the PR listed for each replaces them.
-
-| Change | Kind | Replaced or finished by |
-|---|---|---|
-| Question box pinned to the bottom of the screen | Permanent | Checked again in PR 15 |
-| Sources collapsed to "N sources", previews with "Show full text" | Permanent | Checked again in PR 15 |
-| Only cited sections under "Sources", the rest under "Also found" | Fixes FE-04 | Removed from PR 15 |
-| BNS, BNSS and BSA listed first, IPC and CrPC labelled "Old law equivalent" | Temporary | PR 7 (RET-01), which ranks current law first |
-| BNS, BNSS and BSA cards say "In force from 1 July 2024" | Temporary | PR 6 (CORP-03), which stores commencement dates |
-| Deadlines hidden; steps, rights and do and don't lists stay | Temporary | PR 9a (LLM-02), which requires a cited section for each deadline |
-| "Match strength" hidden | Temporary | No finding yet; show a figure again only once it is calibrated |
-| Cognizable, bail and court show short values, "see section" for the rest | Temporary | PR 6 (CORP-11) and PR 14 (CORP-05), which fix the schedule text |
-
-When a replacing PR lands, it removes the matching display fix in the same PR.
-
 ### PR 1: `fix/complaint-download-access`
 
 **Title:** `fix(api): repair and protect complaint downloads`

@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type Ref } from "react";
 import { api } from "../api/client";
 import type { QueryOut } from "../api/types";
-import type { StructuredData } from "../api/structuredData";
 import { AbstentionCard } from "../components/AbstentionCard";
 import { SafetyCard } from "../components/SafetyCard";
 import { AnswerBriefing } from "../components/AnswerBriefing";
@@ -252,21 +251,18 @@ export function QueryPage() {
       )}
       {loading && <p className={styles.loading}>Searching the corpus…</p>}
 
-      <div ref={threadEndRef} className={styles.threadEnd} />
+      <div ref={threadEndRef} />
 
-      {/* Pinned to the bottom of the screen, so a new question never needs
-          scrolling, however long the answer above it is. */}
       <form className={styles.form} onSubmit={handleSubmit}>
-        <div className={styles.inputRow}>
-          <textarea
-            className={styles.textarea}
-            placeholder="e.g. What is the punishment for theft?"
-            aria-label="Your question"
-            rows={2}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            maxLength={2000}
-          />
+        <textarea
+          className={styles.textarea}
+          placeholder="e.g. What is the punishment for theft?"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          maxLength={2000}
+        />
+
+        <div className={styles.submitRow}>
           <button
             className={styles.submit}
             type="submit"
@@ -275,22 +271,16 @@ export function QueryPage() {
             {loading ? "Asking…" : "Ask"}
           </button>
         </div>
-      </form>
 
-      <p className={styles.privacyNote}>
+        <p className={styles.privacyNote}>
           CaseIQ detects and removes common personal details (phone numbers, email
           addresses, Aadhaar/PAN numbers, and similar) before your question reaches our
           AI model. This detection isn't perfect, especially for names and addresses —
           please avoid including a full name or address you don't need to share.
-      </p>
+        </p>
+      </form>
     </main>
   );
-}
-
-/** The sections an answer cites: what applies, and the punishment cards. */
-function citationsOf(result: QueryOut) {
-  const sd = (result.structured_data ?? {}) as StructuredData;
-  return [...(sd.laws_applicable ?? []), ...(sd.punishments ?? [])];
 }
 
 // REVERTED (per instruction, 2026-09-24): sources collapsing into each turn
@@ -405,7 +395,6 @@ function TurnBlock({
                   <section className={styles.sourcesSection}>
                     <SourcesPanel
                       sections={result.legal_sections}
-                      citations={citationsOf(result)}
                       carriedForward={result.sections_carried_forward}
                     />
                   </section>

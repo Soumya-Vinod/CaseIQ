@@ -4,8 +4,8 @@ import styles from "./OffenceAttributesBlock.module.css";
 /**
  * C1: three states, never allowed to look alike (see docs/evaluation.md):
  *   1. resolved value -- a clean "Cognizable" / "Non-cognizable" pill
- *   2. conditional -- labelled "Conditional, see section" rather than
- *      flattened into a guess
+ *   2. conditional -- the schedule's own wording shown verbatim, labelled
+ *      as conditional rather than flattened into a guess
  *   3. no row in our data -- stated explicitly. A blank field here would
  *      read as "checked, nothing special" -- worse than the LLM guess this
  *      replaced, since it looks like an answer instead of an admitted gap.
@@ -27,12 +27,6 @@ import styles from "./OffenceAttributesBlock.module.css";
  * backend sends no single value for those, because any one would be wrong for
  * some case. That's the correct answer for the section, so it's worded as an
  * answer, not as missing data.
- */
-/*
- * Display fix, 2026-12-18: only the short value of each field is shown. The
- * schedule text behind conditional values is garbled for many BNS rows
- * (CORP-11), so it is no longer printed: "see section" points to the section
- * text instead. Court names are shown only when they read like one.
  */
 export const OFFENCE_ATTR_ACTS = new Set(["IPC", "BNS"]);
 
@@ -59,11 +53,9 @@ export function OffenceAttributesBlock({
       ) : (
         <>
           <div className={styles.offenceAttrsPills}>
-            <AttrPill label="Cognizable" value={attrs.cognizable} />
-            <AttrPill label="Bail" value={attrs.bailable} />
-            <span className={styles.offenceAttrsCourt}>
-              Court: {courtName(attrs.triable_by) ?? "see section"}
-            </span>
+            <AttrPill label="Cognizable" value={attrs.cognizable} raw={attrs.cognizable_raw} />
+            <AttrPill label="Bail" value={attrs.bailable} raw={attrs.bailable_raw} />
+            <span className={styles.offenceAttrsCourt}>{attrs.triable_by}</span>
           </div>
           <p className={styles.offenceAttrsSource}>Source: {attrs.source}</p>
         </>
@@ -72,18 +64,11 @@ export function OffenceAttributesBlock({
   );
 }
 
-/** A short court name such as "Any Magistrate", or null for schedule text that
- * is long or mixed with other columns. */
-function courtName(triableBy: string): string | null {
-  const name = triableBy.trim().replace(/\.$/, "");
-  return /^[A-Za-z][A-Za-z ,'()-]{2,45}$/.test(name) ? name : null;
-}
-
-function AttrPill({ label, value }: { label: string; value: boolean | null | undefined }) {
+function AttrPill({ label, value, raw }: { label: string; value: boolean | null | undefined; raw: string }) {
   if (value == null) {
     return (
-      <span className={styles.offenceAttrsConditional}>
-        {label}: Conditional, see section
+      <span className={styles.offenceAttrsConditional} title={raw}>
+        {label}: conditional — {raw}
       </span>
     );
   }
