@@ -1,8 +1,10 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { api } from "../api/client";
 import type { ComplaintIn, ComplaintOut, ComplaintType } from "../api/types";
+import { LetterEditor } from "../components/LetterEditor";
 import { SourcesPanel } from "../components/SourcesPanel";
 import { citationsInText } from "../utils/citations";
+import { toFillIn } from "../utils/placeholders";
 import { useInlineSources } from "../utils/useWideLayout";
 import styles from "./ComplaintPage.module.css";
 
@@ -324,6 +326,15 @@ export function ComplaintPage() {
   );
 }
 
+// The server's limit on a saved letter (DRAFT_MAX_CHARS in app/schemas/complaint.py).
+const LETTER_MAX_CHARS = 10_000;
+
+/** The signed link's token, which lets this page save without a login. */
+function linkToken(downloadUrl: string | null | undefined): string {
+  if (!downloadUrl) return "";
+  return new URL(downloadUrl, "http://link").searchParams.get("token") ?? "";
+}
+
 function ComplaintResult({
   result,
   onStartOver,
@@ -333,14 +344,103 @@ function ComplaintResult({
 }) {
   const baseUrl = import.meta.env.VITE_API_BASE_URL ?? "http://127.0.0.1:8000";
   const inline = useInlineSources();
+  const [complaint, setComplaint] = useState(result);
+  const [letter, setLetter] = useState(result.generated_draft ?? "");
+  const [saved, setSaved] = useState(result.generated_draft ?? "");
+  const [busy, setBusy] = useState<"saving" | "downloading" | null>(null);
+  const [message, setMessage] = useState<{ error: boolean; text: string } | null>(null);
+  // The sources are those of the letter as drafted, and stay as they are
+  // while the user edits it.
+  const citations = useMemo(
+    () => citationsInText(result.generated_draft ?? "", result.legal_sections),
+    [result],
+  );
+  const left = toFillIn(letter);
+  const unsaved = letter !== saved;
+
+  // Leaving the page would lose edits that are not saved.
+  useEffect(() => {
+    if (!unsaved) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [unsaved]);
+
+  /** Saves the letter as it stands; the PDF is rebuilt from it. */
+  async function save(): Promise<ComplaintOut | null> {
+    const text = letter;
+    const { data, response } = await api.PUT("/api/v1/complaints/{complaint_id}/draft", {
+      params: { path: { complaint_id: complaint.id } },
+      body: { text, token: linkToken(complaint.download_url) },
+    });
+    if (!data) {
+      setMessage({
+        error: true,
+        text:
+          response.status === 404
+            ? "Your changes could not be saved: the link to this draft lasts one hour. Copy your letter before leaving the page."
+            : response.status === 422
+              ? "Your changes could not be saved: the letter is empty, too long, or holds characters that cannot be printed."
+              : "Your changes could not be saved. Please try again.",
+      });
+      return null;
+    }
+    setComplaint(data);
+    setSaved(text);
+    return data;
+  }
+
+  async function saveOnly() {
+    setBusy("saving");
+    setMessage(null);
+    try {
+      if (await save()) setMessage({ error: false, text: "Changes saved." });
+    } catch {
+      setMessage({ error: true, text: "Could not reach the server. Check your connection and try again." });
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  // The PDF is always built from the letter on screen: unsaved edits are
+  // saved first, then the PDF is fetched and handed to the browser.
+  async function download() {
+    setBusy("downloading");
+    setMessage(null);
+    try {
+      const current = unsaved ? await save() : complaint;
+      if (!current?.download_url) return;
+      const res = await fetch(`${baseUrl}${current.download_url}`);
+      if (!res.ok) {
+        setMessage({
+          error: true,
+          text: "The PDF could not be downloaded: the link lasts one hour. Copy your letter instead.",
+        });
+        return;
+      }
+      const file = URL.createObjectURL(await res.blob());
+      const link = document.createElement("a");
+      link.href = file;
+      link.download = `CaseIQ_Complaint_${current.id}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(file), 60_000);
+    } catch {
+      setMessage({ error: true, text: "Could not reach the server. Check your connection and try again." });
+    } finally {
+      setBusy(null);
+    }
+  }
+
   return (
     <main className={styles.page}>
       <header className={styles.header}>
         <p className={styles.eyebrow}>Draft Ready</p>
         <h1 className={styles.title}>Your complaint draft</h1>
         <p className={styles.subtitle}>
-          Preview before downloading. This is a template for reference, not legal advice — have
-          it reviewed by a qualified advocate before you file it.
+          Read and edit the letter before downloading. This is a template for reference, not legal
+          advice — have it reviewed by a qualified advocate before you file it.
         </p>
       </header>
       <div className={styles.rule} aria-hidden="true" />
@@ -352,15 +452,31 @@ function ComplaintResult({
           <div className={styles.disclaimer}>{result.disclaimer}</div>
 
           <section className={styles.draftSection}>
-            <h2 className={styles.sectionHeading}>Preview</h2>
+            <h2 className={styles.sectionHeading} id="letter-heading">
+              Your letter
+            </h2>
             {result.generated_draft ? (
-              <div className={styles.draftPaper}>
-                {result.generated_draft.split("\n").map((line, i) => (
-                  <p key={i} className={styles.draftLine}>
-                    {line || " "}
-                  </p>
-                ))}
-              </div>
+              <>
+                <p className={styles.editHint} id="letter-hint">
+                  You can change any part of it. Replace each highlighted [fill in: …] with your own
+                  details, or delete it.
+                </p>
+                <p className={styles.fillInCount} id="letter-count" aria-live="polite">
+                  {left.all > 0
+                    ? `${left.all} detail${left.all === 1 ? "" : "s"} still to fill in`
+                    : ""}
+                </p>
+                <LetterEditor
+                  value={letter}
+                  onChange={(v) => {
+                    setLetter(v);
+                    setMessage(null);
+                  }}
+                  maxLength={LETTER_MAX_CHARS}
+                  labelledBy="letter-heading"
+                  describedBy="letter-hint letter-count"
+                />
+              </>
             ) : (
               <div className={styles.draftEmpty}>
                 The draft could not be generated. Nothing was downloaded or saved — try again, or
@@ -370,16 +486,31 @@ function ComplaintResult({
           </section>
 
           <div className={styles.actions}>
-            {result.pdf_available && result.download_url ? (
+            {result.generated_draft && (
+              <button
+                type="button"
+                className={styles.saveButton}
+                onClick={saveOnly}
+                disabled={!unsaved || busy !== null || !letter.trim()}
+              >
+                {busy === "saving" ? "Saving…" : unsaved ? "Save changes" : "Saved"}
+              </button>
+            )}
+            {complaint.pdf_available && complaint.download_url ? (
               <>
-                <a
+                {left.needed > 0 && (
+                  <p className={styles.blankNote}>
+                    Some details are blank in the PDF, fill them in by hand before submitting.
+                  </p>
+                )}
+                <button
+                  type="button"
                   className={styles.downloadButton}
-                  href={`${baseUrl}${result.download_url}`}
-                  target="_blank"
-                  rel="noreferrer"
+                  onClick={download}
+                  disabled={busy !== null || !letter.trim()}
                 >
-                  Download PDF
-                </a>
+                  {busy === "downloading" ? "Preparing PDF…" : "Download PDF"}
+                </button>
                 <p className={styles.downloadNote}>
                   This download link works for 1 hour. Save the PDF now.
                 </p>
@@ -389,6 +520,12 @@ function ComplaintResult({
                 PDF generation failed for this draft — the text above is still yours to copy.
               </p>
             )}
+            <p
+              className={message?.error ? styles.saveError : styles.saveStatus}
+              role={message?.error ? "alert" : "status"}
+            >
+              {message?.text ?? ""}
+            </p>
             <button type="button" className={styles.startOverButton} onClick={onStartOver}>
               Start a new complaint
             </button>
@@ -397,11 +534,7 @@ function ComplaintResult({
 
         <aside className={styles.sourcesColumn}>
           {/* Sources are the sections the draft cites; the rest are under "Also found". */}
-          <SourcesPanel
-            sections={result.legal_sections}
-            citations={citationsInText(result.generated_draft ?? "", result.legal_sections)}
-            inline={inline}
-          />
+          <SourcesPanel sections={result.legal_sections} citations={citations} inline={inline} />
         </aside>
       </div>
     </main>
