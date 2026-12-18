@@ -291,6 +291,16 @@ for (const [name, viewport] of Object.entries(VIEWPORTS)) {
     const pills = await page.locator("span", { hasText: /^(Cognizable|Bail): / }).allInnerTexts();
     for (const p of pills) assert.match(p, /^(Cognizable|Bail): (Yes|No|Conditional, see section)$/, label);
 
+    // Open cards show no relevance figure and no version number, and each
+    // still has "View full details".
+    const cards = await panel.innerText();
+    assert.doesNotMatch(cards, /Relevance|Version \d/, `relevance or version shown, ${label}`);
+    assert.equal(
+      await panel.getByRole("button", { name: /View full details/ }).count(),
+      await panel.getByRole("button", { name: "Show less" }).count(),
+      `a card lost View full details, ${label}`,
+    );
+
     // With every source and its full text open, the column still ends above
     // the question box, and nothing covers the box.
     await scrollChecks(page, column, `everything open, ${label}`, { form });
