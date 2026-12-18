@@ -1,7 +1,9 @@
+import re
 from datetime import date
 from uuid import UUID
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
+from pydantic_core import PydanticCustomError
 
 from app.models.complaint import ComplaintType
 from app.schemas.common import ORMModel
@@ -53,3 +55,31 @@ class ComplaintOut(ORMModel):
     # complaint form isn't a yes/no legal question), but cites no sections and
     # says so plainly, rather than the LLM inventing a plausible one.
     grounded: bool = True
+
+
+# About five pages of letter: room for a long account, not for a document dump.
+DRAFT_MAX_CHARS = 10_000
+_CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
+
+
+class DraftEdit(BaseModel):
+    """The whole letter as the user edited it on the complaint page. It is
+    stored and printed, and never sent to the language model."""
+    text: str = Field(max_length=DRAFT_MAX_CHARS)
+    # The signed link's token, for someone who is not logged in. Same rule as
+    # the download: the owner's login or this token.
+    token: str = Field(default="", max_length=2000)
+
+    @field_validator("text")
+    @classmethod
+    def _letter(cls, v: str) -> str:
+        v = v.replace("\r\n", "\n").replace("\r", "\n")
+        # PydanticCustomError, not ValueError: the error reply is JSON, and a
+        # ValueError inside it cannot be written as JSON.
+        if _CONTROL.search(v):
+            raise PydanticCustomError("letter_unprintable",
+                                      "The letter contains characters that cannot be printed.")
+        if not v.strip():
+            raise PydanticCustomError("letter_empty", "The letter is empty.")
+        return v
+

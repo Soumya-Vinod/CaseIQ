@@ -1,5 +1,7 @@
 // Checks the complaint page against a fake API: the type list, the incident
-// date limit, and the draft's sources at 360 px and desktop widths. The draft
+// date limit, the draft's sources at 360 px and desktop widths, and editing
+// the letter: its placeholders, the count of details left, and that the
+// download saves the edit first. The draft
 // is written over real corpus sections from scripts/fixtures/saved-answers.json;
 // any scripts/fixtures/production-complaint-*.json file, one response saved
 // from the live site, is checked the same way. Needs no backend.
@@ -65,6 +67,22 @@ COMPLAINTS.longLetter = {
 for (const file of readdirSync(FIXTURES).filter((f) => /^production-complaint-.*\.json$/.test(f))) {
   COMPLAINTS[file.replace(/\.json$/, "")] = JSON.parse(readFileSync(new URL(file, FIXTURES), "utf8"));
 }
+// A letter as the server writes it with no model reply: the user's own
+// words, and placeholders for what it still needs.
+const SNATCHING = [
+  "To,", "The Station House Officer,", "[fill in: police station name],", "Pune.", "",
+  "Date: 18 December 2026", "",
+  "Subject: Complaint regarding an incident on 10 December 2026 at Pune", "",
+  "Respected Sir/Madam,", "",
+  "I, Test Complainant, residing at 123 Test Street, Pune, wish to report the following.", "",
+  "Two men on a motorcycle snatched my purse near the bus stand.",
+  "[fill in: any other details, such as the time and what was taken or damaged, if any]", "",
+  "This may amount to an offence under [fill in: BNS section, to be confirmed with the police or an advocate].", "",
+  "I request you to register my complaint and take action as per law.", "",
+  "Thanking you,", "Yours faithfully,", "Test Complainant", "[Signature]", "",
+  "Address: 123 Test Street, Pune", "Enclosures: [fill in: documents attached, if any]",
+].join("\n");
+const snatching = { ...COMPLAINTS.written, id: "fixture-snatching", generated_draft: SNATCHING };
 const browser = await chromium.launch();
 
 function today() {
@@ -134,7 +152,7 @@ for (const [name, viewport] of Object.entries(VIEWPORTS)) {
     // The letter first; sources beside it from 1024 px, after it below that.
     const column = page.locator("aside", { has: panel });
     const letter = column.locator("xpath=preceding-sibling::*[1]");
-    await answerFirst(letter.getByRole("heading", { name: "Preview" }), panel, label);
+    await answerFirst(letter.getByRole("heading", { name: "Your letter" }), panel, label);
     await sourcesPlaced(letter, column, viewport, label);
     await noSidewaysScroll(page, label);
     const stuck = await scrollChecks(page, column, label);
@@ -196,6 +214,93 @@ for (const [name, viewport] of Object.entries(VIEWPORTS)) {
     if (shots) await page.screenshot({ path: `${shots}/complaint-${name}-${id}-full.png`, fullPage: true });
     await page.close();
   }
+}
+
+// Editing the letter: the whole letter in a text area, each placeholder
+// highlighted under its own words, a count of the details left, a note when
+// the PDF will have blanks, and a download that saves the edit first.
+for (const [name, viewport] of Object.entries(VIEWPORTS)) {
+  const label = `${name}, edit`;
+  const page = await complaintPage(viewport, snatching);
+  const calls = [];
+  await page.route("**/api/v1/complaints/*/draft", async (route) => {
+    const req = route.request();
+    if (req.method() === "OPTIONS") return route.fulfill({ status: 204, headers: CORS });
+    const body = req.postDataJSON();
+    calls.push({ method: req.method(), body });
+    return route.fulfill({ json: { ...snatching, generated_draft: body.text }, headers: CORS });
+  });
+  await page.route("**/api/v1/complaints/x/pdf", (route) => {
+    calls.push({ method: "GET" });
+    return route.fulfill({ body: "%PDF-1.4\n", contentType: "application/pdf", headers: CORS });
+  });
+  await fillForm(page);
+
+  const box = page.getByRole("textbox", { name: "Your letter" });
+  const marks = page.getByTestId("letter-highlights").locator("mark");
+  const count = page.locator("#letter-count");
+  const blankNote = page.getByText("Some details are blank in the PDF, fill them in by hand before submitting.");
+  const cards = page.locator(`section[aria-label="Sources"]`).locator("article, button");
+  const cardsBefore = await cards.allInnerTexts();
+  assert.equal(await box.inputValue(), SNATCHING, `prefilled with the letter, ${label}`);
+  assert.deepEqual(await marks.allInnerTexts(), SNATCHING.match(/\[fill in:[^\]]*\]/g), `highlights, ${label}`);
+  assert.equal(await count.innerText(), "4 details still to fill in", `count, ${label}`);
+  assert.ok(await blankNote.isVisible(), `blank note with details missing, ${label}`);
+
+  // The highlights sit under the text: the copy under the text area is laid
+  // out the same way, and the text area shows all of its text.
+  const layout = await page.evaluate(() => {
+    const area = document.querySelector("textarea[aria-labelledby='letter-heading']");
+    const under = document.querySelector("[data-testid='letter-highlights']");
+    const keys = ["fontFamily", "fontSize", "lineHeight", "paddingTop", "paddingLeft", "paddingRight", "whiteSpace", "overflowWrap", "letterSpacing", "borderLeftWidth"];
+    const style = (el) => Object.fromEntries(keys.map((k) => [k, getComputedStyle(el)[k]]));
+    const a = area.getBoundingClientRect(), u = under.getBoundingClientRect();
+    return { area: style(area), under: style(under), width: [a.width, u.width], height: [a.height, u.height], hidden: area.scrollHeight - area.clientHeight };
+  });
+  assert.deepEqual(layout.area, layout.under, `text area and highlights laid out alike, ${label}`);
+  assert.ok(Math.abs(layout.width[0] - layout.width[1]) < 1 && Math.abs(layout.height[0] - layout.height[1]) < 1, `same box: ${JSON.stringify(layout)}, ${label}`);
+  assert.ok(layout.hidden <= 1, `${layout.hidden}px of the letter hidden in the text area, ${label}`);
+  // Each highlight's first line starts where its words start in the text.
+  const first = await marks.first().boundingBox();
+  const boxAt = await box.boundingBox();
+  assert.ok(first.x >= boxAt.x && first.x + first.width <= boxAt.x + boxAt.width + 1, `highlight inside the box, ${label}`);
+  await noSidewaysScroll(page, label);
+  if (shots) {
+    await box.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: `${shots}/complaint-${name}-edit.png` });
+  }
+
+  // Filling in the police station and the section leaves the optional two.
+  let edited = SNATCHING.replace("[fill in: police station name]", "Shivajinagar Police Station");
+  await box.fill(edited);
+  assert.equal(await count.innerText(), "3 details still to fill in", `count after one, ${label}`);
+  assert.equal(await marks.count(), 3, `highlights after one, ${label}`);
+  edited = edited.replace(/\[fill in: BNS section[^\]]*\]/, "Section 304 of the Bharatiya Nyaya Sanhita, 2023");
+  await box.fill(edited);
+  assert.equal(await count.innerText(), "2 details still to fill in", `count with optional left, ${label}`);
+  assert.equal(await blankNote.count(), 0, `blank note with only optional details left, ${label}`);
+
+  if (shots) {
+    await page.getByRole("button", { name: "Download PDF" }).scrollIntoViewIfNeeded();
+    await page.screenshot({ path: `${shots}/complaint-${name}-edit-actions.png` });
+  }
+  // The download saves the edit, then fetches the PDF built from it.
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download PDF" }).click();
+  assert.match((await download).suggestedFilename(), /\.pdf$/, `download, ${label}`);
+  assert.deepEqual(calls.map((c) => c.method), ["PUT", "GET"], `save before download, ${label}`);
+  assert.equal(calls[0].body.text, edited, `saved text, ${label}`);
+  assert.equal(await page.getByRole("button", { name: "Saved" }).isDisabled(), true, `saved, ${label}`);
+  // Sources do not change while editing.
+  assert.deepEqual(await cards.allInnerTexts(), cardsBefore, `sources after editing, ${label}`);
+
+  // With no placeholder left, the count goes away.
+  await box.fill(edited.replace(/\[fill in:[^\]]*\]/g, "").replace(/\n{3,}/g, "\n\n"));
+  assert.equal(await count.innerText(), "", `count with nothing left, ${label}`);
+  assert.equal(await marks.count(), 0, `highlights with nothing left, ${label}`);
+  assert.ok(await page.getByRole("button", { name: "Save changes" }).isEnabled(), `save after an edit, ${label}`);
+  console.log(`${label}: 4 placeholders highlighted, count 4 > 3 > 2 > none, blank note until the section is filled, saved before download`);
+  await page.close();
 }
 
 await browser.close();

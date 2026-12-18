@@ -242,25 +242,19 @@
   margin-bottom: 0.8rem;
 }
 
-.draftPaper {
-  background: var(--surface);
-  border: 1px solid var(--border-strong);
-  border-radius: 12px;
-  padding: 1.4rem 1.3rem;
-  max-height: 26rem;
-  overflow-y: auto;
+.editHint {
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: var(--text-muted);
+  margin: 0 0 0.4rem;
 }
 
-.draftLine {
-  font-family: var(--font-serif);
-  font-size: 0.92rem;
-  line-height: 1.7;
-  color: var(--text);
+.fillInCount {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--gold);
   margin: 0 0 0.7rem;
-}
-
-.draftLine:last-child {
-  margin-bottom: 0;
+  min-height: 1.3em;
 }
 
 .draftEmpty {
@@ -333,6 +327,59 @@
   border-radius: 8px;
   padding: 0.7rem 1.3rem;
   text-decoration: none;
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.downloadButton:disabled,
+.saveButton:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.saveButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap-min);
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--gold-border);
+  border-radius: 8px;
+  padding: 0.7rem 1.3rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.blankNote {
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--severity-medium);
+  border-left: 3px solid var(--severity-medium);
+  padding-left: 0.7rem;
+}
+
+.saveStatus,
+.saveError {
+  font-size: 0.85rem;
+  line-height: 1.5;
+  min-height: 0;
+}
+
+.saveStatus {
+  color: var(--text-muted);
+}
+
+.saveError {
+  color: var(--struck);
+}
+
+.saveStatus:empty,
+.saveError:empty {
+  display: none;
 }
 
 .downloadNote {

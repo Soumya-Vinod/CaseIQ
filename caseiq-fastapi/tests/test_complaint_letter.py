@@ -205,3 +205,35 @@ def test_today_is_indias_date(monkeypatch):
 
     monkeypatch.setattr(cl, "datetime", Late)
     assert cl.today_in_india() == date(2026, 12, 19)  # 01:30 the next day in India
+
+
+def test_for_print_blanks_needed_details_and_drops_optional_lines():
+    text = "\n".join([
+        "[fill in: police station name],",
+        "This may amount to an offence under [fill in: BNS section, to be confirmed].",
+        "My purse was taken. [fill in: items that were in the purse]",
+        "[fill in: any other details, such as the time, if any]",
+        "[Signature]",
+        "Enclosures: [fill in: documents attached, if any]",
+        "Enclosures: photo of the bag [fill in: documents attached, if any]",
+    ])
+    assert cl.for_print(text).split("\n") == [
+        f"{cl.BLANK},",
+        f"This may amount to an offence under {cl.BLANK}.",
+        f"My purse was taken. {cl.BLANK}",
+        cl.BLANK,
+        "Enclosures: photo of the bag",
+    ]
+
+
+@pytest.mark.parametrize("line", ["[fill in: police station name", "[Fill In police station]",
+                                  "[ fill in : the time ]"])
+def test_for_print_catches_placeholders_the_user_half_edited(line):
+    printed = cl.for_print(f"To, {line}")
+    assert "fill in" not in printed.lower() and cl.BLANK in printed
+
+
+def test_for_print_keeps_a_letter_with_nothing_to_fill_in():
+    text = "To,\nThe Station House Officer,\n\nI [x] report: theft."
+    assert cl.for_print(text) == text
+

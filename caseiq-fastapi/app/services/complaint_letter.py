@@ -333,3 +333,37 @@ def build(form: dict, parts: dict | None, allowed: list[dict], today: date,
         f"Enclosures: {evidence}",
     ]
     return Letter(text="\n".join(lines), cited=cited, replaced=replaced)
+
+
+# ---- the printed letter -----------------------------------------------------
+
+# A placeholder, closed or not: a user editing the letter can delete the "]".
+_ANY_PLACEHOLDER = re.compile(r"\[\s*fill in\b[^\]\n]*\]?", re.IGNORECASE)
+_SIGNATURE = re.compile(r"\[\s*signature\s*\]", re.IGNORECASE)
+# Placeholders for details a letter can do without. Everything else (the
+# police station, the section, a detail the model asked for) is needed.
+OPTIONAL_PLACEHOLDERS = ("any other details", "documents attached")
+BLANK = "________________"
+
+
+def _optional(placeholder: str) -> bool:
+    inner = re.sub(r"^\[\s*fill in\b:?\s*", "", placeholder, flags=re.IGNORECASE).lower()
+    return inner.startswith(OPTIONAL_PLACEHOLDERS)
+
+
+def for_print(text: str) -> str:
+    """The letter as printed: no placeholder text. A needed detail and the
+    signature become a blank to fill in by hand; an optional one goes, with
+    its line when nothing but a label ("Enclosures:") is left on it."""
+    lines = []
+    for line in text.split("\n"):
+        optional = [m[0] for m in _ANY_PLACEHOLDER.finditer(line) if _optional(m[0])]
+        line = _ANY_PLACEHOLDER.sub(lambda m: "" if _optional(m[0]) else BLANK, line)
+        line = _SIGNATURE.sub(BLANK, line)
+        if optional:
+            line = re.sub(r"[ \t]{2,}", " ", line).rstrip()
+            if not line.strip() or line.strip().endswith(":"):
+                continue
+        lines.append(line)
+    return "\n".join(lines)
+
