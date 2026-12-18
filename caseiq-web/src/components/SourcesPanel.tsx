@@ -23,14 +23,15 @@ const key = (act: string | undefined, section: string | undefined) =>
 export function SourcesPanel({
   sections,
   citations,
-  inline = 2,
+  inline,
   carriedForward = false,
 }: {
   sections: RetrievedSection[];
   /** What the answer or draft cites. */
   citations: Citation[];
-  /** How many sources show before "+ N more sources". */
-  inline?: number;
+  /** How many sources show before "+ N more sources": 4 beside the answer,
+   * 3 after it (useInlineSources). */
+  inline: number;
   /** sections_carried_forward (docs/evaluation.md, follow-up-continuity entry) -- these
    * sections came from the prior turn this session, not a fresh search for this one. The
    * main notice lives in AnswerBriefing (it frames the whole answer); this is the smaller,

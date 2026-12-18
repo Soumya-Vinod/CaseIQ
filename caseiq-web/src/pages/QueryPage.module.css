@@ -1,5 +1,6 @@
 .page {
   max-width: 760px;
+  --sticky-top: 1rem;
   margin: 0 auto;
   padding: 2rem 1.1rem 4rem;
   width: 100%;
@@ -289,6 +290,49 @@
 
 .sourcesSection {
   margin-top: 1.75rem;
+}
+
+/* One answer: the answer column, then sources. One column below 1024 px, so
+   the sources follow the whole answer. */
+.turnGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.75rem;
+}
+
+.answerColumn {
+  min-width: 0;
+}
+
+.sourcesColumn {
+  min-width: 0;
+}
+
+/* From 1024 px (kept in sync by value with WIDE_LAYOUT in
+   utils/useWideLayout.ts): sources beside the answer, sticky while the
+   answer scrolls, and never taller than the space above the pinned
+   question box, so they never reach under it. */
+@media (min-width: 1024px) {
+  .page {
+    max-width: 1180px;
+  }
+
+  .turnGrid {
+    /* About a third of the width, from 15rem up to 22rem. */
+    grid-template-columns: minmax(0, 1fr) clamp(15rem, 34%, 22rem);
+    gap: 2rem;
+  }
+
+  .sourcesColumn {
+    position: sticky;
+    top: var(--sticky-top);
+    align-self: start;
+    max-height: calc(100vh - var(--sticky-top) * 2 - var(--ask-height, 7rem));
+    max-height: calc(100dvh - var(--sticky-top) * 2 - var(--ask-height, 7rem));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-right: 0.25rem;
+  }
 }
 
 .helplineRow {

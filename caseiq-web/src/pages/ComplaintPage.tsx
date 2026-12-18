@@ -3,6 +3,7 @@ import { api } from "../api/client";
 import type { ComplaintIn, ComplaintOut, ComplaintType } from "../api/types";
 import { SourcesPanel } from "../components/SourcesPanel";
 import { citationsInText } from "../utils/citations";
+import { useInlineSources } from "../utils/useWideLayout";
 import styles from "./ComplaintPage.module.css";
 
 // "fir" stays readable so stored complaints still load, but it is not offered:
@@ -331,6 +332,7 @@ function ComplaintResult({
   onStartOver: () => void;
 }) {
   const baseUrl = import.meta.env.VITE_API_BASE_URL ?? "http://127.0.0.1:8000";
+  const inline = useInlineSources();
   return (
     <main className={styles.page}>
       <header className={styles.header}>
@@ -343,57 +345,64 @@ function ComplaintResult({
       </header>
       <div className={styles.rule} aria-hidden="true" />
 
-      <div className={styles.disclaimer}>{result.disclaimer}</div>
+      {/* The letter first, in reading order at every width. From 1024 px the
+          sources sit beside it in a sticky column; below that they follow it. */}
+      <div className={styles.resultGrid}>
+        <div className={styles.letterColumn}>
+          <div className={styles.disclaimer}>{result.disclaimer}</div>
 
-      <section className={styles.draftSection}>
-        <h2 className={styles.sectionHeading}>Preview</h2>
-        {result.generated_draft ? (
-          <div className={styles.draftPaper}>
-            {result.generated_draft.split("\n").map((line, i) => (
-              <p key={i} className={styles.draftLine}>
-                {line || " "}
+          <section className={styles.draftSection}>
+            <h2 className={styles.sectionHeading}>Preview</h2>
+            {result.generated_draft ? (
+              <div className={styles.draftPaper}>
+                {result.generated_draft.split("\n").map((line, i) => (
+                  <p key={i} className={styles.draftLine}>
+                    {line || " "}
+                  </p>
+                ))}
+              </div>
+            ) : (
+              <div className={styles.draftEmpty}>
+                The draft could not be generated. Nothing was downloaded or saved — try again, or
+                file directly with your local police station.
+              </div>
+            )}
+          </section>
+
+          <div className={styles.actions}>
+            {result.pdf_available && result.download_url ? (
+              <>
+                <a
+                  className={styles.downloadButton}
+                  href={`${baseUrl}${result.download_url}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Download PDF
+                </a>
+                <p className={styles.downloadNote}>
+                  This download link works for 1 hour. Save the PDF now.
+                </p>
+              </>
+            ) : (
+              <p className={styles.pdfUnavailable}>
+                PDF generation failed for this draft — the text above is still yours to copy.
               </p>
-            ))}
+            )}
+            <button type="button" className={styles.startOverButton} onClick={onStartOver}>
+              Start a new complaint
+            </button>
           </div>
-        ) : (
-          <div className={styles.draftEmpty}>
-            The draft could not be generated. Nothing was downloaded or saved — try again, or
-            file directly with your local police station.
-          </div>
-        )}
-      </section>
+        </div>
 
-      <section className={styles.sourcesSection}>
-        {/* Sources are the sections the draft cites; the rest are under "Also found". */}
-        <SourcesPanel
-          sections={result.legal_sections}
-          citations={citationsInText(result.generated_draft ?? "", result.legal_sections)}
-        />
-      </section>
-
-      <div className={styles.actions}>
-        {result.pdf_available && result.download_url ? (
-          <>
-            <a
-              className={styles.downloadButton}
-              href={`${baseUrl}${result.download_url}`}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Download PDF
-            </a>
-            <p className={styles.downloadNote}>
-              This download link works for 1 hour. Save the PDF now.
-            </p>
-          </>
-        ) : (
-          <p className={styles.pdfUnavailable}>
-            PDF generation failed for this draft — the text above is still yours to copy.
-          </p>
-        )}
-        <button type="button" className={styles.startOverButton} onClick={onStartOver}>
-          Start a new complaint
-        </button>
+        <aside className={styles.sourcesColumn}>
+          {/* Sources are the sections the draft cites; the rest are under "Also found". */}
+          <SourcesPanel
+            sections={result.legal_sections}
+            citations={citationsInText(result.generated_draft ?? "", result.legal_sections)}
+            inline={inline}
+          />
+        </aside>
       </div>
     </main>
   );

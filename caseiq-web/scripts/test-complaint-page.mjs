@@ -9,6 +9,7 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { chromium } from "playwright";
+import { answerFirst, inlineCount, isWide, noSidewaysScroll, scrollChecks, sourcesPlaced, VIEWPORTS } from "./layout-checks.mjs";
 
 const url = process.argv[2] ?? "http://localhost:5173";
 const shots = process.argv[3];
@@ -38,11 +39,28 @@ const COMPLAINTS = {
     expect: { sources: ["BNS 85", "IPC 498A", "IPC 323"], others: 4 },
   },
 };
+// A long letter over the sections of the real production answer, citing five
+// of its six: enough for "+ N more sources" at every width, and for the
+// sources column to stick while the letter scrolls.
+const breakIn = JSON.parse(readFileSync(new URL("production-break-in.json", FIXTURES), "utf8"));
+const LONG_DRAFT = [
+  "To,", "The Station House Officer,", "", "Subject: Complaint of house-breaking at my residence", "",
+  ...Array.from({ length: 8 }, (_, i) => `${i + 1}. On the night of the incident, the accused entered my house by breaking the lock of the rear door and moved through the rooms while my family slept.`),
+  "",
+  "The acts described above amount to house-trespass and house-breaking under Section 330 of the Bharatiya Nyaya Sanhita, 2023,",
+  "and house-trespass after preparation for hurt under BNS Section 333. For acts before 1 July 2024, the corresponding",
+  "offences are house-breaking under Section 445 of the Indian Penal Code, 1860, lurking house-breaking by night under",
+  "IPC Section 458, and house-breaking after preparation for hurt under IPC Section 455.",
+  "",
+  "I request that my complaint be registered and that I be given a copy, free of cost.",
+].join("\n");
+COMPLAINTS.longLetter = {
+  ...COMPLAINTS.written, id: "fixture-long-letter", generated_draft: LONG_DRAFT, legal_sections: breakIn.legal_sections,
+  expect: { sources: ["BNS 330", "BNS 333", "IPC 445", "IPC 458", "IPC 455"], others: 1 },
+};
 for (const file of readdirSync(FIXTURES).filter((f) => /^production-complaint-.*\.json$/.test(f))) {
   COMPLAINTS[file.replace(/\.json$/, "")] = JSON.parse(readFileSync(new URL(file, FIXTURES), "utf8"));
 }
-const VIEWPORTS = { "360": { width: 360, height: 740 }, desktop: { width: 1366, height: 800 } };
-
 const browser = await chromium.launch();
 
 function today() {
@@ -108,20 +126,32 @@ for (const [name, viewport] of Object.entries(VIEWPORTS)) {
     const page = await complaintPage(viewport, complaint);
     await fillForm(page);
 
-    const wide = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
-    assert.ok(!wide, `sideways scrolling, ${label}`);
     const panel = page.locator(`section[aria-label="Sources"]`);
+    // The letter first; sources beside it from 1024 px, after it below that.
+    const column = page.locator("aside", { has: panel });
+    const letter = column.locator("xpath=preceding-sibling::*[1]");
+    await answerFirst(letter.getByRole("heading", { name: "Preview" }), panel, label);
+    await sourcesPlaced(letter, column, viewport, label);
+    await noSidewaysScroll(page, label);
+    const stuck = await scrollChecks(page, column, label);
+    const letterTall = (await letter.boundingBox()).height > viewport.height;
+    if (isWide(viewport) && letterTall) assert.ok(stuck, `sources never stuck while scrolling, ${label}`);
+    await page.evaluate(() => window.scrollTo(0, 0));
     const rows = panel.locator("article");
     const heads = async () => (await rows.locator("header").allInnerTexts()).map((h) => h.replace(/\s*§\s*/, " ").split("\n")[0].trim());
 
     const expect = complaint.expect;
     const inline = await rows.count();
-    if (expect) assert.equal(inline, Math.min(2, expect.sources.length), `inline sources, ${label}`);
+    if (expect) assert.equal(inline, Math.min(inlineCount(viewport), expect.sources.length), `inline sources, ${label}`);
     if (shots) {
       await panel.scrollIntoViewIfNeeded();
       await page.screenshot({ path: `${shots}/complaint-${name}-${id}.png` });
     }
     const more = panel.getByRole("button", { name: /^\+ \d+ more sources?$/ });
+    if (expect && expect.sources.length > inline) {
+      const n = expect.sources.length - inline;
+      assert.equal(await more.innerText(), `+ ${n} more source${n === 1 ? "" : "s"}`, `more button, ${label}`);
+    }
     if (await more.count()) await more.click();
     const sources = await heads();
     if (expect) assert.deepEqual(sources.map((h) => h.replace(/^(\w+)\s+/, "$1 ")), expect.sources, `sources, ${label}`);
@@ -151,6 +181,11 @@ for (const [name, viewport] of Object.entries(VIEWPORTS)) {
     await rows.first().getByRole("button", { name: "View full details →" }).waitFor();
     assert.ok(!(await page.locator("main").first().innerText()).includes("equivalentReplaced"), `labels run together, ${label}`);
     assert.ok(complaint.legal_sections.every((s) => all.includes(keyOf(s).replace(/^(\w+)\s+/, "$1 "))), `missing section, ${label}`);
+    // With everything open, the sticky column still fits the screen.
+    await scrollChecks(page, column, `everything open, ${label}`);
+    await noSidewaysScroll(page, `everything open, ${label}`);
+    const placed = isWide(viewport) ? `beside the letter${stuck ? ", sticky" : ""}` : "after the letter";
+    console.log(`${label}: ${sources.length} sources (${inline} shown, ${placed}), also found ${all.length - sources.length}, order ${all.join(", ")}`);
     if (shots) await page.screenshot({ path: `${shots}/complaint-${name}-${id}-full.png`, fullPage: true });
     await page.close();
   }

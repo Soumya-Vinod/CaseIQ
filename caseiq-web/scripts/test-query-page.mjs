@@ -9,6 +9,7 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { chromium } from "playwright";
+import { answerFirst, inlineCount, isWide, noSidewaysScroll, scrollChecks, sourcesPlaced, VIEWPORTS } from "./layout-checks.mjs";
 
 const url = process.argv[2] ?? "http://localhost:5173";
 const shots = process.argv[3];
@@ -114,7 +115,7 @@ for (const [status, body, title, message, canRetry] of failures) {
   await page.close();
 }
 
-// The answer layout, with saved answers, on a phone and a desktop screen.
+// The answer layout, with saved answers, at 360, 768, 1024 and 1366 px.
 // saved-answers.json holds hand-written answers over real corpus sections;
 // any production-*.json file holds one response saved from the live site.
 const FIXTURES = new URL("./fixtures/", import.meta.url);
@@ -128,7 +129,6 @@ for (const file of readdirSync(FIXTURES).filter((f) => /^production-(?!complaint
   const id = file.replace(/\.json$/, "");
   SAVED[id] = { ...JSON.parse(readFileSync(new URL(file, FIXTURES), "utf8")), query_id: id };
 }
-const VIEWPORTS = { "360": { width: 360, height: 740 }, desktop: { width: 1366, height: 800 } };
 
 async function savedAnswerPage(answer, viewport) {
   const page = await browser.newPage({ viewport });
@@ -142,12 +142,6 @@ async function savedAnswerPage(answer, viewport) {
   await page.getByText(answer.conversational_summary.slice(0, 60)).first().waitFor();
   await page.waitForTimeout(800); // the smooth scroll to the answer
   return page;
-}
-
-async function boxIsOnScreen(page, where) {
-  const box = await page.locator("textarea").boundingBox();
-  const height = page.viewportSize().height;
-  assert.ok(box && box.y >= 0 && box.y + box.height <= height, `question box off screen ${where}: ${JSON.stringify(box)}`);
 }
 
 /** Lines a block of text takes, from its height and line height. */
@@ -165,12 +159,28 @@ for (const [name, viewport] of Object.entries(VIEWPORTS)) {
     const sd = answer.structured_data ?? {};
     const text = () => page.locator("main").first().innerText();
 
-    // The question box stays on screen, wherever the page is scrolled.
-    await boxIsOnScreen(page, `after the answer, ${label}`);
-    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight / 2));
-    await boxIsOnScreen(page, `half way down, ${label}`);
-    const wide = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
-    assert.ok(!wide, `sideways scrolling, ${label}`);
+    // The answer first; sources beside it from 1024 px, after it below that.
+    const panel = page.locator(`section[aria-label="Sources"]`);
+    const column = page.locator("aside", { has: panel });
+    const answerColumn = column.locator("xpath=preceding-sibling::*[1]");
+    await answerFirst(answerColumn.locator("h2, h3").first(), panel, label);
+    await sourcesPlaced(answerColumn, column, viewport, label);
+    if (!isWide(viewport)) {
+      const related = answerColumn.getByText(answer.related_questions?.[0] ?? "\u0000").first();
+      if (await related.count()) {
+        const [r, c] = [await related.boundingBox(), await column.boundingBox()];
+        assert.ok(c.y >= r.y + r.height, `sources before the follow-up questions, ${label}`);
+      }
+    }
+    await noSidewaysScroll(page, label);
+
+    // The question box stays on screen and uncovered, wherever the page is
+    // scrolled; the sticky sources column ends above it.
+    const form = page.locator("form").filter({ has: page.locator("textarea") });
+    const stuck = await scrollChecks(page, column, label, { form });
+    const answerTall = (await answerColumn.boundingBox()).height > page.viewportSize().height;
+    if (isWide(viewport) && answerTall) assert.ok(stuck, `sources never stuck while scrolling, ${label}`);
+    await page.evaluate(() => window.scrollTo(0, 0));
 
     // Current law first in "What applies"; the old codes carry two separate labels.
     const firstLaw = page.locator("ul li", { has: page.getByText("§") }).first();
@@ -195,33 +205,24 @@ for (const [name, viewport] of Object.entries(VIEWPORTS)) {
       if (shown) assert.ok(briefing.includes(shown), `missing "${shown}", ${label}`);
     }
 
-    // The first two cited sources sit straight under the answer, one line of text each.
+    // The first 4 cited sources (3 on narrow screens), one line of text each.
+    const inline = inlineCount(viewport);
     const cited = new Set([...(sd.laws_applicable ?? []), ...(sd.punishments ?? [])].map((c) => keyOf(c.act, c.section)));
     const found = answer.legal_sections.map((s) => keyOf(s.act, s.section));
     const sources = found.filter((s) => cited.has(s));
-    const panel = page.locator(`section[aria-label="Sources"]`);
     const rows = panel.locator("article");
-    assert.equal(await rows.count(), Math.min(2, sources.length), `inline sources, ${label}`);
+    assert.equal(await rows.count(), Math.min(inline, sources.length), `inline sources, ${label}`);
     for (let i = 0; i < await rows.count(); i++) {
       assert.equal(await lineCount(rows.nth(i).locator("p").last()), 1, `more than one line, ${label}`);
     }
-    const summary = page.getByText(answer.conversational_summary.slice(0, 60)).first();
     if (shots) {
-      await summary.scrollIntoViewIfNeeded();
+      await answerColumn.scrollIntoViewIfNeeded();
       await page.screenshot({ path: `${shots}/${name}-${answer.query_id}-answer.png` });
     }
-    // Measured from the end of the answer block: the summary, then the
-    // overview and the severity reason when the answer has them.
-    const answerBlock = panel.locator("xpath=../preceding-sibling::*[1]");
-    assert.ok((await answerBlock.innerText()).includes(answer.conversational_summary.slice(0, 60)), `sources not straight after the answer, ${label}`);
-    const [top, bottom] = [await panel.boundingBox(), await answerBlock.boundingBox()];
-    const gap = top.y - (bottom.y + bottom.height);
-    assert.ok(gap >= 0 && gap < 30, `sources ${gap}px below the answer, ${label}`);
-    assert.ok(Math.abs(top.x - bottom.x) < 2, `sources not in the answer's column, ${label}`);
 
     // "+ N more sources" opens the rest, at most two lines each; "Also found" stays closed.
-    if (sources.length > 2) {
-      const more = sources.length - 2;
+    if (sources.length > inline) {
+      const more = sources.length - inline;
       await panel.getByRole("button", { name: `+ ${more} more source${more === 1 ? "" : "s"}` }).click();
     }
     assert.equal(await rows.count(), sources.length, `only cited sections, ${label}`);
@@ -232,7 +233,7 @@ for (const [name, viewport] of Object.entries(VIEWPORTS)) {
       await also.click();
     }
     assert.equal(await rows.count(), found.length, `also found, ${label}`);
-    for (let i = 2; i < found.length; i++) {
+    for (let i = inline; i < found.length; i++) {
       assert.ok(await lineCount(rows.nth(i).locator("p").last()) <= 2, `more than two lines, ${label}`);
     }
 
@@ -269,9 +270,13 @@ for (const [name, viewport] of Object.entries(VIEWPORTS)) {
     const pills = await page.locator("span", { hasText: /^(Cognizable|Bail): / }).allInnerTexts();
     for (const p of pills) assert.match(p, /^(Cognizable|Bail): (Yes|No|Conditional, see section)$/, label);
 
-    await boxIsOnScreen(page, `at the end, ${label}`);
+    // With every source and its full text open, the column still ends above
+    // the question box, and nothing covers the box.
+    await scrollChecks(page, column, `everything open, ${label}`, { form });
+    await noSidewaysScroll(page, `everything open, ${label}`);
     const order = heads.map((h) => h.split("\n").slice(0, 2).join(" ").replace(/\s*§\s*/, " ")).join(", ");
-    console.log(`${label}: ${sources.length} sources (${Math.min(2, sources.length)} inline, gap ${Math.round(gap)}px),`
+    const placed = isWide(viewport) ? `beside the answer${stuck ? ", sticky" : ""}` : "after the answer";
+    console.log(`${label}: ${sources.length} sources (${Math.min(inline, sources.length)} shown, ${placed}),`
       + ` also found ${others}, order ${order}; ${pills.length} pills: ${[...new Set(pills)].join(" | ")}`);
     if (shots) await page.screenshot({ path: `${shots}/${name}-${answer.query_id}-full.png`, fullPage: true });
     await page.close();

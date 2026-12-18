@@ -273,8 +273,43 @@
   line-height: 1.6;
 }
 
-.sourcesSection {
+/* The letter, then its sources. One column below 1024 px, so the sources
+   follow the letter. */
+.resultGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: 2rem;
+}
+
+.letterColumn {
+  min-width: 0;
+}
+
+.sourcesColumn {
+  min-width: 0;
   margin-top: 2rem;
+}
+
+/* From 1024 px (kept in sync by value with WIDE_LAYOUT in
+   utils/useWideLayout.ts): sources beside the letter, sticky while it
+   scrolls, and never taller than the screen. */
+@media (min-width: 1024px) {
+  .resultGrid {
+    /* About a third of the width, from 15rem up to 22rem. */
+    grid-template-columns: minmax(0, 1fr) clamp(15rem, 34%, 22rem);
+  }
+
+  .sourcesColumn {
+    position: sticky;
+    top: 1rem;
+    align-self: start;
+    margin-top: 1.6rem;
+    max-height: calc(100vh - 2rem);
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-right: 0.25rem;
+  }
 }
 
 .actions {
