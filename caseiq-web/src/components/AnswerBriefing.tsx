@@ -1,6 +1,5 @@
 import type { QueryOut } from "../api/types";
 import { nonEmptyArray, nonEmptyString, type StructuredData } from "../api/structuredData";
-import { newCodesFirst } from "../utils/acts";
 import { ReplacedLawNote } from "./ReplacedLawNote";
 import styles from "./AnswerBriefing.module.css";
 
@@ -55,14 +54,9 @@ export function AnswerBriefing({ result }: { result: QueryOut }) {
   const citationsGrounded = result.citations_grounded ?? true;
 
   const hasWhatApplies = nonEmptyArray(sd.laws_applicable) || nonEmptyArray(sd.punishments);
-  // Current law first; IPC and CrPC follow, labelled as the old law.
-  const laws = newCodesFirst(sd.laws_applicable ?? [], (law) => law.act);
-  const punishments = newCodesFirst(sd.punishments ?? [], (p) => p.act);
-  // Display fix, 2026-12-18: deadlines are hidden until LLM-02 makes the model
-  // cite a section for each. Nothing checks them today, and one live answer gave
-  // a deadline no section supports. sd.critical_deadlines is still received.
   const hasWhatToDo =
     nonEmptyArray(sd.immediate_steps) ||
+    nonEmptyArray(sd.critical_deadlines) ||
     nonEmptyArray(sd.your_rights) ||
     nonEmptyArray(sd.dos_and_donts?.dos) ||
     nonEmptyArray(sd.dos_and_donts?.donts);
@@ -90,19 +84,20 @@ export function AnswerBriefing({ result }: { result: QueryOut }) {
         </div>
       )}
 
-      {/* Display fix, 2026-12-18: the "Match strength" figure is hidden. It is raw
-          retrieval similarity, not a probability of being right, and could not be
-          calibrated (docs/evaluation.md). */}
-      {severityLabel && (
-        <div className={styles.topRow}>
+      <div className={styles.topRow}>
+        <p className={styles.confidence} title="Raw retrieval similarity, not a probability of correctness -- checked against the 44-pair golden set and found too small and too noisy to calibrate into one (see docs/evaluation.md).">
+          Match strength{" "}
+          <span className={styles.confidenceValue}>{Math.round(result.confidence_score * 100)}%</span>
+        </p>
+        {severityLabel && (
           <span
             className={styles.severityBadge}
             style={{ color: severityColor, borderColor: severityColor }}
           >
             {severityLabel}
           </span>
-        </div>
-      )}
+        )}
+      </div>
 
       <div className={styles.answerBlock}>
         <p className={styles.summary}>{result.conversational_summary}</p>
@@ -146,7 +141,7 @@ export function AnswerBriefing({ result }: { result: QueryOut }) {
 
           {nonEmptyArray(sd.laws_applicable) && (
             <ul className={styles.lawList}>
-              {laws.map((law, i) => (
+              {sd.laws_applicable.map((law, i) => (
                 <li key={i} className={styles.lawItem}>
                   <div className={styles.lawLocus}>
                     {nonEmptyString(law.act) && <span className={styles.actTag}>{law.act}</span>}
@@ -166,7 +161,7 @@ export function AnswerBriefing({ result }: { result: QueryOut }) {
 
           {nonEmptyArray(sd.punishments) && (
             <div className={styles.punishGrid}>
-              {punishments.map((p, i) => (
+              {sd.punishments.map((p, i) => (
                 <div key={i} className={styles.punishCard}>
                   {nonEmptyString(p.offence) && (
                     <p className={styles.punishOffence}>{p.offence}</p>
@@ -210,6 +205,24 @@ export function AnswerBriefing({ result }: { result: QueryOut }) {
                 </li>
               ))}
             </ol>
+          )}
+
+          {nonEmptyArray(sd.critical_deadlines) && (
+            <ul className={styles.deadlineList}>
+              {sd.critical_deadlines.map((d, i) => (
+                <li key={i} className={styles.deadlineItem}>
+                  {nonEmptyString(d.deadline) && (
+                    <span className={styles.deadlineTag}>{d.deadline}</span>
+                  )}
+                  <div>
+                    {nonEmptyString(d.what) && <p className={styles.deadlineWhat}>{d.what}</p>}
+                    {nonEmptyString(d.consequence) && (
+                      <p className={styles.deadlineConsequence}>⚠ {d.consequence}</p>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ul>
           )}
 
           {nonEmptyArray(sd.your_rights) && (
