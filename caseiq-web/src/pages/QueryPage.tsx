@@ -12,6 +12,7 @@ import { SourcesPanel } from "../components/SourcesPanel";
 import { useAuth } from "../contexts/AuthContext";
 import { CONNECTION_ERROR, describeQueryError, type QueryError } from "../utils/queryError";
 import { getSessionId, resetSessionId } from "../utils/session";
+import { useInlineSources } from "../utils/useWideLayout";
 import styles from "./QueryPage.module.css";
 
 // Verified against live retrieval before being put here. The original three
@@ -62,6 +63,8 @@ export function QueryPage() {
   const [turns, setTurns] = useState<Turn[]>([]);
   const threadEndRef = useRef<HTMLDivElement | null>(null);
   const newestTurnRef = useRef<HTMLElement | null>(null);
+  const pageRef = useRef<HTMLElement | null>(null);
+  const formRef = useRef<HTMLFormElement | null>(null);
   const newestTurnId = turns.length > 0 ? turns[turns.length - 1].id : null;
 
   // While a query runs, keep the "Searching…" line in view. When an answer
@@ -73,6 +76,18 @@ export function QueryPage() {
   // mobile bar from covering the heading.
   const scrollBehavior = (): ScrollBehavior =>
     window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+  // The pinned question box's height, as --ask-height, so the sticky sources
+  // column ends above it however tall the box grows.
+  useEffect(() => {
+    const form = formRef.current;
+    const page = pageRef.current;
+    if (!form || !page || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => {
+      page.style.setProperty("--ask-height", `${form.offsetHeight}px`);
+    });
+    observer.observe(form);
+    return () => observer.disconnect();
+  }, []);
   useEffect(() => {
     if (loading) threadEndRef.current?.scrollIntoView({ behavior: scrollBehavior(), block: "end" });
   }, [loading]);
@@ -170,7 +185,7 @@ export function QueryPage() {
   }
 
   return (
-    <main className={styles.page}>
+    <main ref={pageRef} className={styles.page}>
       <header className={styles.header}>
         <div className={styles.headerRow}>
           <div>
@@ -256,7 +271,7 @@ export function QueryPage() {
 
       {/* Pinned to the bottom of the screen, so a new question never needs
           scrolling, however long the answer above it is. */}
-      <form className={styles.form} onSubmit={handleSubmit}>
+      <form ref={formRef} className={styles.form} onSubmit={handleSubmit}>
         <div className={styles.inputRow}>
           <textarea
             className={styles.textarea}
@@ -322,6 +337,7 @@ function TurnBlock({
   // the moment it stops being newest, while still letting a user who
   // clicked to review an older turn keep it open across further turns.
   const [expandOverride, setExpandOverride] = useState<boolean | null>(null);
+  const inline = useInlineSources();
   const expanded = isNewest || (expandOverride ?? false);
 
   return (
@@ -367,43 +383,47 @@ function TurnBlock({
 
           {!result.safety_response && !result.abstained && (
             <>
-              {/* One column at every width. The first sources sit straight
-                  under the answer as compact rows, so nothing leaves a tall
-                  empty column beside a long briefing. */}
-              <section className={styles.answer}>
-                <AnswerBriefing
-                  result={result}
-                  sources={
-                    <SourcesPanel
-                      sections={result.legal_sections}
-                      citations={citationsOf(result)}
-                      carriedForward={result.sections_carried_forward}
-                    />
-                  }
-                />
-              </section>
+              {/* The answer first, in reading order at every width. From
+                  1024 px the sources sit beside it in a sticky column;
+                  below that they follow the whole answer. */}
+              <div className={styles.turnGrid}>
+                <div className={styles.answerColumn}>
+                  <section className={styles.answer}>
+                    <AnswerBriefing result={result} />
+                  </section>
 
-              {isNewest && result.offer_incident_date && (
-                <section className={styles.relatedSection}>
-                  <IncidentDatePrompt
-                    disabled={loading}
-                    onSubmitDate={onSubmitIncidentDate}
+                  {isNewest && result.offer_incident_date && (
+                    <section className={styles.relatedSection}>
+                      <IncidentDatePrompt
+                        disabled={loading}
+                        onSubmitDate={onSubmitIncidentDate}
+                      />
+                    </section>
+                  )}
+
+                  {result.related_questions.length > 0 && (
+                    <section className={styles.relatedSection}>
+                      <RelatedQuestions
+                        questions={result.related_questions}
+                        onSelect={onFollowUp}
+                        disabled={loading}
+                      />
+                    </section>
+                  )}
+
+                  <div className={styles.helplineRow}>
+                    <HelplineStrip helplines={result.helplines} />
+                  </div>
+                </div>
+
+                <aside className={styles.sourcesColumn}>
+                  <SourcesPanel
+                    sections={result.legal_sections}
+                    citations={citationsOf(result)}
+                    inline={inline}
+                    carriedForward={result.sections_carried_forward}
                   />
-                </section>
-              )}
-
-              {result.related_questions.length > 0 && (
-                <section className={styles.relatedSection}>
-                  <RelatedQuestions
-                    questions={result.related_questions}
-                    onSelect={onFollowUp}
-                    disabled={loading}
-                  />
-                </section>
-              )}
-
-              <div className={styles.helplineRow}>
-                <HelplineStrip helplines={result.helplines} />
+                </aside>
               </div>
             </>
           )}
