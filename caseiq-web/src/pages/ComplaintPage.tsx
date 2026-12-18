@@ -2,6 +2,7 @@ import { useState } from "react";
 import { api } from "../api/client";
 import type { ComplaintIn, ComplaintOut, ComplaintType } from "../api/types";
 import { SourcesPanel } from "../components/SourcesPanel";
+import { citationsInText } from "../utils/citations";
 import styles from "./ComplaintPage.module.css";
 
 const TYPE_LABELS: Record<ComplaintType, string> = {
@@ -342,7 +343,11 @@ function ComplaintResult({
       </section>
 
       <section className={styles.sourcesSection}>
-        <SourcesPanel sections={result.legal_sections} citations={result.legal_sections} />
+        {/* Sources are the sections the draft cites; the rest are under "Also found". */}
+        <SourcesPanel
+          sections={result.legal_sections}
+          citations={citationsInText(result.generated_draft ?? "", result.legal_sections)}
+        />
       </section>
 
       <div className={styles.actions}>
