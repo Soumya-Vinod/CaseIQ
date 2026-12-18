@@ -1,6 +1,8 @@
 """Complaint drafts use the same answer gate as questions (COMP-01), and the
-letter is built from the form (COMP-06, COMP-07)."""
+letter is built from the form (COMP-06 to COMP-08)."""
 from __future__ import annotations
+
+from datetime import timedelta
 
 import pytest
 from sqlalchemy import select
@@ -67,6 +69,15 @@ async def test_an_unreachable_model_is_an_error_not_an_uncited_draft(client, jud
     judge(LLMBusyError())
     r = await client.post("/api/v1/complaints", json=PAYLOAD)
     assert r.status_code == 503
+    assert (await db.execute(select(Complaint))).first() is None
+
+
+async def test_a_future_incident_date_is_refused_and_nothing_is_saved(client, db):  # noqa: F811
+    tomorrow = complaints.complaint_letter.today_in_india() + timedelta(days=1)
+    future = {**PAYLOAD, "incident_date": tomorrow.isoformat()}
+    r = await client.post("/api/v1/complaints", json=future)
+    assert r.status_code == 422
+    assert r.json()["error"]["message"] == "The incident date can't be in the future."
     assert (await db.execute(select(Complaint))).first() is None
 
 

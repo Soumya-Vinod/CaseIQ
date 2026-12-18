@@ -8,7 +8,7 @@ from sqlalchemy import select
 
 from app.api.deps import CurrentUser, DB, OptionalUser
 from app.core.config import settings
-from app.core.exceptions import LLMBusyError, NotFoundError
+from app.core.exceptions import AppError, LLMBusyError, NotFoundError
 from app.core.logging import logger
 from app.core.ratelimit import limiter
 from app.core.security import create_complaint_download_token, is_complaint_download_token
@@ -99,6 +99,12 @@ async def find_citations(db: DB, narrative: str) -> tuple[list[dict], GateDecisi
 async def create_complaint(
     payload: ComplaintIn, db: DB, user: OptionalUser, request: Request, response: Response,
 ):
+    # COMP-08: checked here, not in the schema, so the reply says why. India's
+    # date, not the server's: just after midnight in India it is still the
+    # day before in UTC.
+    if payload.incident_date > complaint_letter.today_in_india():
+        raise AppError("The incident date can't be in the future.", code="incident_date_in_future",
+                       status_code=status.HTTP_422_UNPROCESSABLE_ENTITY)
     c = Complaint(user_id=user.id if user else None, **payload.model_dump())
     db.add(c)
     await db.flush()
