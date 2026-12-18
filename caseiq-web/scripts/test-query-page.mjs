@@ -157,6 +157,15 @@ for (const [name, viewport] of Object.entries(VIEWPORTS)) {
     assert.ok((await firstLaw.innerText()).includes("BNS"), `first law is not BNS, ${label}`);
     assert.ok(await page.getByText("Old law equivalent").count() >= 2, `no old-law label, ${label}`);
 
+    // No match strength and no deadlines, but steps, rights and do and don't stay.
+    const briefing = await text();
+    assert.ok(!briefing.includes("Match strength"), `match strength shown, ${label}`);
+    const deadline = sd.critical_deadlines[0];
+    assert.ok(!briefing.includes(deadline.what) && !briefing.includes(deadline.consequence), `deadline shown, ${label}`);
+    for (const shown of [sd.immediate_steps[0].action, sd.your_rights[0].right, sd.dos_and_donts.dos[0]]) {
+      assert.ok(briefing.includes(shown), `missing "${shown}", ${label}`);
+    }
+
     // Current-law cards say 1 July 2024, never the stored document date.
     const dates = await text();
     assert.ok(!dates.includes("2025-10-06"), `stored BNS date shown, ${label}`);
