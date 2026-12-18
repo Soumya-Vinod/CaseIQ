@@ -99,8 +99,11 @@ for (const [status, body, title, message, canRetry] of failures) {
   await page.getByText("This is the answer.").waitFor();
   assert.ok(await page.locator("textarea").isEnabled());
   const count = (text) => page.getByText(text).count();
-  assert.equal(await count("Replaced by BNS from 1 July 2024"), 3, "IPC law, punishment and source");
-  assert.equal(await count("Replaced by BNSS from 1 July 2024"), 2, "CrPC law and source");
+  assert.equal(await count("Replaced by BNS from 1 July 2024"), 2, "IPC law and punishment");
+  assert.equal(await count("Replaced by BNSS from 1 July 2024"), 1, "CrPC law");
+  await page.getByRole("button", { name: "2 sources" }).click();
+  assert.equal(await count("Replaced by BNS from 1 July 2024"), 3, "and the IPC source");
+  assert.equal(await count("Replaced by BNSS from 1 July 2024"), 2, "and the CrPC source");
   if (shots) await page.screenshot({ path: `${shots}/answer.png`, fullPage: true });
 
   await page.locator("input[type=date]").fill("2024-01-01");
@@ -164,6 +167,36 @@ for (const [name, viewport] of Object.entries(VIEWPORTS)) {
     assert.ok(!briefing.includes(deadline.what) && !briefing.includes(deadline.consequence), `deadline shown, ${label}`);
     for (const shown of [sd.immediate_steps[0].action, sd.your_rights[0].right, sd.dos_and_donts.dos[0]]) {
       assert.ok(briefing.includes(shown), `missing "${shown}", ${label}`);
+    }
+
+    // Sources collapsed to "N sources", only cited sections, the rest under "Also found".
+    const cited = new Set([...sd.laws_applicable, ...sd.punishments].map((c) => `${c.act.split(" ")[0]} ${c.section}`));
+    const found = answer.legal_sections.map((s) => `${s.act} ${s.section}`);
+    const sources = found.filter((s) => cited.has(s));
+    const cards = page.locator(`section[aria-label="Sources"] article`);
+    const toggle = page.getByRole("button", { name: `${sources.length} sources` });
+    assert.equal(await toggle.getAttribute("aria-expanded"), "false", `sources open by default, ${label}`);
+    assert.equal(await cards.count(), 0, `cards shown, ${label}`);
+    await toggle.click();
+    assert.equal(await cards.count(), sources.length, `only cited sections, ${label}`);
+    await page.getByRole("button", { name: `Also found (${found.length - sources.length})` }).click();
+    assert.equal(await cards.count(), found.length, `also found, ${label}`);
+
+    // Current law first, among the sources and among the rest.
+    const isOld = (head) => /^(IPC|CrPC)/.test(head.trim());
+    const heads = await cards.locator("header").allInnerTexts();
+    for (const group of [heads.slice(0, sources.length), heads.slice(sources.length)]) {
+      const firstOld = group.findIndex(isOld);
+      assert.ok(firstOld === -1 || group.slice(firstOld).every(isOld), `old law before new law: ${group}, ${label}`);
+    }
+
+    // Long text is a preview with "Show full text".
+    const more = page.getByRole("button", { name: "Show full text" }).first();
+    if (await more.count()) {
+      const card = cards.filter({ has: more }).first();
+      const before = (await card.innerText()).length;
+      await more.click();
+      assert.ok((await card.innerText()).length > before, `full text not shown, ${label}`);
     }
 
     // Current-law cards say 1 July 2024, never the stored document date.

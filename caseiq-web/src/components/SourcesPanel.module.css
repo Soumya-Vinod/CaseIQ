@@ -8,7 +8,8 @@
 .heading {
   font-size: 1.05rem;
   display: flex;
-  align-items: baseline;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 0.5rem;
 }
 
@@ -173,4 +174,57 @@
   color: var(--text-dim);
   max-width: 42ch;
   margin-inline: auto;
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--tap-min);
+  padding: 0.35rem 0.9rem;
+  background: var(--surface);
+  border: 1px solid var(--gold-border);
+  border-radius: 8px;
+  color: var(--gold);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.toggleIcon {
+  font-size: 0.7rem;
+}
+
+.noneCited,
+.othersNote {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.others {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.othersToggle,
+.showText {
+  align-self: flex-start;
+  min-height: var(--tap-min);
+  padding: 0.35rem 0;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.othersToggle:hover,
+.showText:hover {
+  color: var(--text);
+}
+
+.showText {
+  color: var(--gold);
 }
