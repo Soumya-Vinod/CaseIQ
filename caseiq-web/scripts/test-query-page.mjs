@@ -171,6 +171,17 @@ for (const [name, viewport] of Object.entries(VIEWPORTS)) {
     assert.ok(!dates.includes("2025-10-06"), `stored BNS date shown, ${label}`);
     assert.ok(dates.includes("In force from 1 July 2024"), `no commencement date, ${label}`);
 
+    // Short cognizable, bail and court values only; no schedule text.
+    const shown = await text();
+    for (const attrs of answer.legal_sections.flatMap((s) => s.offence_attributes ?? [])) {
+      for (const raw of [attrs.cognizable_raw, attrs.bailable_raw].filter((r) => r.length > 30)) {
+        assert.ok(!shown.includes(raw.slice(0, 30)), `schedule text shown: ${raw.slice(0, 40)}, ${label}`);
+      }
+    }
+    const pills = await page.locator("span", { hasText: /^(Cognizable|Bail): / }).allInnerTexts();
+    assert.ok(pills.length > 0, `no cognizable or bail values, ${label}`);
+    for (const p of pills) assert.match(p, /^(Cognizable|Bail): (Yes|No|Conditional, see section)$/, label);
+
     await boxIsOnScreen(page, `at the end, ${label}`);
     if (shots) await page.screenshot({ path: `${shots}/${name}-${answer.query_id}-full.png`, fullPage: true });
     await page.close();
