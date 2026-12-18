@@ -200,10 +200,8 @@
   cursor: pointer;
 }
 
-/* Each turn keeps its own full two-column layout (REVERTED per instruction
-   -- collapsing sources into a single stacked column lost the point of the
-   product); what varies per turn is whether that body renders at all. The
-   thread itself just stacks turns vertically. */
+/* What varies per turn is whether its body renders at all. The thread itself
+   just stacks turns vertically. */
 .thread {
   margin-top: 1.75rem;
   display: flex;
@@ -239,7 +237,7 @@
 }
 
 /* An older, collapsed turn -- question only, click to fold the full
-   two-column answer back open for review. Newest turn never uses this;
+   answer back open for review. Newest turn never uses this;
    it always renders the plain, non-interactive .turnQuery above. */
 .turnQueryButton {
   display: flex;
@@ -280,29 +278,6 @@
   color: var(--text-dim);
 }
 
-.resultsGrid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 2rem;
-}
-
-.resultsLeft,
-.resultsRight {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-@media (min-width: 960px) {
-  .resultsGrid {
-    /* Briefing gets the larger share -- it carries the actual prose;
-       sources is a reference list that doesn't need as much width to
-       stay readable. */
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-    align-items: start;
-  }
-}
-
 .answer {
   padding-bottom: 1.5rem;
   border-bottom: 1px solid var(--border);
@@ -314,14 +289,6 @@
 
 .sourcesSection {
   margin-top: 1.75rem;
-}
-
-@media (min-width: 960px) {
-  /* Inside the right column there's nothing above it to separate from --
-     the left column's own first section already carries that gap. */
-  .sourcesSection {
-    margin-top: 0;
-  }
 }
 
 .helplineRow {

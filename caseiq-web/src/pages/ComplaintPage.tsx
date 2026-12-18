@@ -342,7 +342,7 @@ function ComplaintResult({
       </section>
 
       <section className={styles.sourcesSection}>
-        <SourcesPanel sections={result.legal_sections} />
+        <SourcesPanel sections={result.legal_sections} citations={result.legal_sections} />
       </section>
 
       <div className={styles.actions}>

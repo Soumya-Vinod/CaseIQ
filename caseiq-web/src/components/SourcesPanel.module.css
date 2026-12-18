@@ -1,7 +1,7 @@
 .panel {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 0.6rem;
   min-width: 0;
 }
 
@@ -11,16 +11,6 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
-}
-
-.count {
-  font-family: var(--font-ui);
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--bg);
-  background: var(--gold);
-  border-radius: 999px;
-  padding: 0.1rem 0.55rem;
 }
 
 .carriedForwardLabel {
@@ -37,29 +27,7 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-}
-
-.card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-left: 3px solid var(--gold-border);
-  border-radius: 10px;
-  padding: 1.1rem 1.2rem 1rem;
-}
-
-.cardHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.6rem;
-  flex-wrap: wrap;
-}
-
-.locus {
-  display: flex;
-  align-items: baseline;
-  gap: 0.55rem;
+  gap: 0.5rem;
 }
 
 .act {
@@ -75,7 +43,7 @@
 
 .sectionNo {
   font-family: var(--font-serif);
-  font-size: 1.25rem;
+  font-size: 1.05rem;
   font-weight: 700;
   color: var(--gold);
 }
@@ -97,29 +65,18 @@
   margin-top: 0.3rem;
 }
 
-.title {
-  font-size: 1rem;
-  font-weight: 600;
-  margin-top: 0.5rem;
-  color: var(--text);
-}
-
 .statusRow {
   margin-top: 0.75rem;
 }
 
 .text {
   font-family: var(--font-serif);
-  font-size: 0.98rem;
-  line-height: 1.75;
+  font-size: 0.95rem;
+  line-height: 1.6;
   color: var(--text);
-  margin-top: 0.75rem;
+  margin-top: 0.35rem;
   max-width: var(--measure);
   white-space: pre-wrap;
-}
-
-.ellipsis {
-  color: var(--text-dim);
 }
 
 .viewDetail {
@@ -176,25 +133,6 @@
   margin-inline: auto;
 }
 
-.toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: var(--tap-min);
-  padding: 0.35rem 0.9rem;
-  background: var(--surface);
-  border: 1px solid var(--gold-border);
-  border-radius: 8px;
-  color: var(--gold);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.toggleIcon {
-  font-size: 0.7rem;
-}
-
 .noneCited,
 .othersNote {
   font-size: 0.8rem;
@@ -227,4 +165,64 @@
 
 .showText {
   color: var(--gold);
+}
+
+/* One section: a compact row, not a full card, until "Show full text". */
+.row {
+  padding: 0.65rem 0.9rem 0.3rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--gold-border);
+  border-radius: 8px;
+}
+
+.rowHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.55rem;
+  row-gap: 0.25rem;
+}
+
+.rowTitle {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text);
+  min-width: 0;
+}
+
+/* The preview: one or two lines of the text, cut with an ellipsis. */
+.oneLine,
+.twoLines {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  white-space: normal;
+}
+
+.oneLine {
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+}
+
+.twoLines {
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.details {
+  margin-top: 0.4rem;
+}
+
+.moreToggle {
+  align-self: flex-start;
+  min-height: var(--tap-min);
+  padding: 0.35rem 0.9rem;
+  background: var(--surface);
+  border: 1px solid var(--gold-border);
+  border-radius: 8px;
+  color: var(--gold);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
 }

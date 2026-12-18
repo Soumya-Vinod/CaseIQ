@@ -445,3 +445,8 @@
   color: var(--text-muted);
   line-height: 1.5;
 }
+
+/* Close under the answer: the column's own 2.2rem gap is too wide here. */
+.sources {
+  margin-top: -1.2rem;
+}
