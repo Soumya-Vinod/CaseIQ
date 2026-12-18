@@ -5,7 +5,9 @@ Wraps llm_service._call so a run can be stopped and continued at no extra cost:
   Cache       every reply is saved as it arrives and never paid for twice
   Throttle    waits, using the x-ratelimit-* headers of the last reply, until
               the next call fits in the per-minute token limit
-  Budget      stops before a call that could pass max_tokens for this run
+  Budget      stops before a call that could pass max_tokens for this run, and
+              before a request past max_requests (every request sent counts,
+              a retry after a per-minute 429 included; cache hits do not)
   Keys        one at a time. Moves to the next at a per-day 429, or when only
               KEEP_REQUESTS_PER_KEY of the day's requests are left, and stops
               when no key is left
@@ -92,8 +94,9 @@ def read_log(path: Path) -> list[dict]:
 
 
 class PacedCache:
-    def __init__(self, path: Path, tokens_per_minute: int, max_tokens: int | None = None) -> None:
-        self.path, self.max_tokens = path, max_tokens
+    def __init__(self, path: Path, tokens_per_minute: int, max_tokens: int | None = None,
+                 max_requests: int | None = None) -> None:
+        self.path, self.max_tokens, self.max_requests = path, max_tokens, max_requests
         self.usage_path, self.limits_path = path.with_suffix(".usage.jsonl"), path.with_suffix(".429.jsonl")
         self.data = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
         self.stopped: str | None = None
@@ -128,6 +131,9 @@ class PacedCache:
     def _throttled(self, send, use: KeyUse):
         async def create(**request):
             for _ in range(MAX_WAITS_IN_A_ROW):
+                if self.max_requests is not None and self.calls >= self.max_requests:
+                    raise self._stop(
+                        f"request cap for this run, {self.calls} of {self.max_requests} sent")
                 await self._wait_for_room()
                 self.calls += 1
                 try:

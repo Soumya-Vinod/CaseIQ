@@ -37,7 +37,7 @@ def groq(monkeypatch, tmp_path):
         keys: list[str] = []
         waits: list[float] = []
 
-        def __call__(self, *replies, max_tokens=None) -> PacedCache:
+        def __call__(self, *replies, max_tokens=None, max_requests=None) -> PacedCache:
             queue = list(replies)
 
             def respond(request):
@@ -51,7 +51,7 @@ def groq(monkeypatch, tmp_path):
                 http_client=httpx.AsyncClient(transport=httpx.MockTransport(respond)), **kw))
             service = llm.LLMService()
             monkeypatch.setattr(groq_budget, "llm_service", service)
-            return PacedCache(tmp_path / "cache.json", 8000, max_tokens)
+            return PacedCache(tmp_path / "cache.json", 8000, max_tokens, max_requests)
 
     fake = Groq()
     fake.keys, fake.waits, fake.dir = [], [], tmp_path
@@ -148,6 +148,15 @@ async def test_stops_before_the_token_cap_and_resumes_from_the_cache(groq):
     resumed = groq(ok(), max_tokens=1500)
     assert await ask(resumed, "a") == await ask(resumed, "b") == "reply"
     assert len(groq.keys) == 2 and len(read_log(groq.dir / "cache.usage.jsonl")) == 2
+
+
+async def test_stops_at_the_request_cap_counting_retries_but_not_cache_hits(groq):
+    cache = groq(limited("minute"), ok(), max_requests=2)
+    assert await ask(cache, "a") == "reply"  # a 429, then the reply: two requests sent
+    assert await ask(cache, "a") == "reply"  # from the cache: none sent
+    with pytest.raises(Stopped, match="2 of 2 sent"):
+        await ask(cache, "b")
+    assert len(groq.keys) == 2
 
 
 async def test_leaves_ten_requests_on_each_key_for_production(groq):
