@@ -1,5 +1,5 @@
-// Checks the complaint page against a fake API: the draft's sources at
-// 360 px and desktop widths. The draft
+// Checks the complaint page against a fake API: the incident date limit,
+// and the draft's sources at 360 px and desktop widths. The draft
 // is written over real corpus sections from scripts/fixtures/saved-answers.json;
 // any scripts/fixtures/production-complaint-*.json file, one response saved
 // from the live site, is checked the same way. Needs no backend.
@@ -45,6 +45,11 @@ const VIEWPORTS = { "360": { width: 360, height: 740 }, desktop: { width: 1366, 
 
 const browser = await chromium.launch();
 
+function today() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
 async function complaintPage(viewport, reply) {
   const page = await browser.newPage({ viewport });
   await page.route("**/api/v1/complaints", async (route) => {
@@ -57,6 +62,22 @@ async function complaintPage(viewport, reply) {
   await page.getByRole("button", { name: "File a complaint" }).first().click();
   await page.getByText("Type of complaint").waitFor();
   return page;
+}
+
+// The incident date cannot be in the future.
+{
+  const page = await complaintPage(VIEWPORTS["360"], COMPLAINTS.written);
+  const date = page.locator('input[type="date"]');
+  assert.equal(await date.getAttribute("max"), today(), "date picker max is today");
+  await page.locator("select").first().selectOption("written_complaint");
+  await page.getByPlaceholder("e.g. Residence in Shivajinagar, Pune").fill("Residence in Pune");
+  await date.fill("2099-01-01");
+  await page.getByText("The date can't be in the future").waitFor();
+  assert.ok(await page.getByRole("button", { name: "Next" }).isDisabled(), "Next with a future date");
+  await date.fill(today());
+  assert.equal(await page.getByText("The date can't be in the future").count(), 0, "error after a valid date");
+  assert.ok(await page.getByRole("button", { name: "Next" }).isEnabled(), "Next with today's date");
+  await page.close();
 }
 
 async function fillForm(page) {
