@@ -13,7 +13,7 @@ from app.core.logging import logger
 from app.core.ratelimit import limiter
 from app.core.security import create_complaint_download_token, is_complaint_download_token
 from app.models.complaint import Complaint, ComplaintStatus
-from app.schemas.complaint import ComplaintIn, ComplaintOut
+from app.schemas.complaint import ComplaintIn, ComplaintOut, DraftEdit
 from app.services import complaint_letter
 from app.services.answer_gate import CIVIL_SCOPE, GateDecision, decide as decide_gate
 from app.services.llm import llm_service
@@ -162,22 +162,48 @@ async def create_complaint(
         logger.exception("complaint_generation_failed", error=str(exc))
         raise
 
-    download_url = None
-    if c.pdf_path:
-        download_url = (f"{settings.API_V1_PREFIX}/complaints/{c.id}/download"
-                        f"?token={create_complaint_download_token(c.id)}")
-    return _out(c, download_url=download_url)
+    return _out(c, download_url=_download_url(c))
 
 
-@router.get("/{complaint_id}/download")
-async def download(complaint_id: UUID, db: DB, user: OptionalUser, token: str = ""):
-    # Needs the owner's login or the signed link returned at creation. The web
-    # page opens that link in a new tab, which sends no login header. Every
-    # refusal is a 404, so an ID alone does not reveal that a complaint exists.
+def _download_url(c: Complaint) -> str | None:
+    if not c.pdf_path:
+        return None
+    return (f"{settings.API_V1_PREFIX}/complaints/{c.id}/download"
+            f"?token={create_complaint_download_token(c.id)}")
+
+
+async def _accessible(db: DB, complaint_id: UUID, user, token: str) -> Complaint:
+    """The complaint, for its owner's login or the signed link returned at
+    creation. Every refusal is a 404, so an ID alone does not reveal that a
+    complaint exists."""
     c = await db.get(Complaint, complaint_id)
     is_owner = c is not None and user is not None and c.user_id == user.id
     if c is None or not (is_owner or is_complaint_download_token(token, complaint_id)):
         raise NotFoundError("Complaint not found.")
+    return c
+
+
+@router.put("/{complaint_id}/draft", response_model=ComplaintOut)
+@limiter.limit("60/hour")
+async def save_draft(complaint_id: UUID, payload: DraftEdit, db: DB, user: OptionalUser,
+                     request: Request, response: Response):
+    """Store the letter as the user edited it and rebuild the PDF from it, so a
+    download always prints the edited text. No model call: the edit is the
+    user's own and is stored as written."""
+    c = await _accessible(db, complaint_id, user, payload.token)
+    c.generated_draft = payload.text
+    pdf_rel = f"complaints/complaint_{c.id}.pdf"
+    if await generate_complaint_pdf(c, str(MEDIA_ROOT / pdf_rel)):
+        c.pdf_path = pdf_rel
+    # The length only: the letter holds the user's name, address and phone.
+    logger.info("complaint_draft_saved", complaint_id=str(c.id), chars=len(payload.text))
+    return _out(c, download_url=_download_url(c))
+
+
+@router.get("/{complaint_id}/download")
+async def download(complaint_id: UUID, db: DB, user: OptionalUser, token: str = ""):
+    # The web page fetches this link with its token, which needs no login.
+    c = await _accessible(db, complaint_id, user, token)
     if not c.pdf_path or not (MEDIA_ROOT / c.pdf_path).exists():
         # Render's disk is ephemeral (docs/deployment.md) -- a container
         # restart between create and download wipes media/ entirely. Safe to
