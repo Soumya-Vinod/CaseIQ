@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { RetrievedSection } from "../api/types";
-import { ACT_LABELS, newCodesFirst } from "../utils/acts";
+import { ACT_LABELS, inForceFrom, newCodesFirst } from "../utils/acts";
 import { isRedundantTitle } from "../utils/text";
 import { JudicialStatusBadge } from "./JudicialStatusBadge";
 import { OFFENCE_ATTR_ACTS, OffenceAttributesBlock } from "./OffenceAttributesBlock";
@@ -81,6 +81,7 @@ function SourceCard({
   section: RetrievedSection;
   onViewDetail: (triggerEl: HTMLElement) => void;
 }) {
+  const since = inForceFrom(section.act, section.valid_from);
   return (
     <article className={styles.card}>
       <header className={styles.cardHeader}>
@@ -117,7 +118,7 @@ function SourceCard({
       </p>
 
       <footer className={styles.meta}>
-        {section.valid_from && <span>In force from {section.valid_from}</span>}
+        {since && <span>In force from {since}</span>}
         {section.version_no != null && <span>Version {section.version_no}</span>}
         {section.similarity != null && (
           <span>Relevance {(section.similarity * 100).toFixed(0)}%</span>

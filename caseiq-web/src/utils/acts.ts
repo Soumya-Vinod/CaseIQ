@@ -31,3 +31,13 @@ export function isNewCode(act: string | undefined): boolean {
 export function newCodesFirst<T>(items: T[], actOf: (item: T) => string | undefined): T[] {
   return [...items.filter((i) => isNewCode(actOf(i))), ...items.filter((i) => !isNewCode(actOf(i)))];
 }
+
+/**
+ * The stored dates for BNS, BNSS and BSA are document dates, not the day they
+ * came into force (CORP-03). All three came into force on 1 July 2024. A
+ * display fix until the corpus stores commencement dates.
+ */
+export function inForceFrom(act: string, validFrom: string | null | undefined): string | null {
+  if (isNewCode(act)) return "1 July 2024";
+  return validFrom ?? null;
+}

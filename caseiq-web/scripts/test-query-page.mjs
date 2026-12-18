@@ -157,6 +157,11 @@ for (const [name, viewport] of Object.entries(VIEWPORTS)) {
     assert.ok((await firstLaw.innerText()).includes("BNS"), `first law is not BNS, ${label}`);
     assert.ok(await page.getByText("Old law equivalent").count() >= 2, `no old-law label, ${label}`);
 
+    // Current-law cards say 1 July 2024, never the stored document date.
+    const dates = await text();
+    assert.ok(!dates.includes("2025-10-06"), `stored BNS date shown, ${label}`);
+    assert.ok(dates.includes("In force from 1 July 2024"), `no commencement date, ${label}`);
+
     await boxIsOnScreen(page, `at the end, ${label}`);
     if (shots) await page.screenshot({ path: `${shots}/${name}-${answer.query_id}-full.png`, fullPage: true });
     await page.close();
