@@ -301,6 +301,11 @@ for (const [name, viewport] of Object.entries(VIEWPORTS)) {
       `a card lost View full details, ${label}`,
     );
 
+    // FE-07: the question box has a real label element, hidden from sight.
+    assert.equal(await page.getByLabel("Your question", { exact: true }).evaluate((e) => e.tagName), "TEXTAREA", label);
+    const hiddenLabel = await page.locator("label[for=question]").boundingBox();
+    assert.ok(hiddenLabel && hiddenLabel.width <= 1 && hiddenLabel.height <= 1, `label drawn on screen, ${label}`);
+
     // With every source and its full text open, the column still ends above
     // the question box, and nothing covers the box.
     await scrollChecks(page, column, `everything open, ${label}`, { form });
