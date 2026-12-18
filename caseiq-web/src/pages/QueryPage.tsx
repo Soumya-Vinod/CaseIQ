@@ -251,18 +251,21 @@ export function QueryPage() {
       )}
       {loading && <p className={styles.loading}>Searching the corpus…</p>}
 
-      <div ref={threadEndRef} />
+      <div ref={threadEndRef} className={styles.threadEnd} />
 
+      {/* Pinned to the bottom of the screen, so a new question never needs
+          scrolling, however long the answer above it is. */}
       <form className={styles.form} onSubmit={handleSubmit}>
-        <textarea
-          className={styles.textarea}
-          placeholder="e.g. What is the punishment for theft?"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          maxLength={2000}
-        />
-
-        <div className={styles.submitRow}>
+        <div className={styles.inputRow}>
+          <textarea
+            className={styles.textarea}
+            placeholder="e.g. What is the punishment for theft?"
+            aria-label="Your question"
+            rows={2}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            maxLength={2000}
+          />
           <button
             className={styles.submit}
             type="submit"
@@ -271,14 +274,14 @@ export function QueryPage() {
             {loading ? "Asking…" : "Ask"}
           </button>
         </div>
+      </form>
 
-        <p className={styles.privacyNote}>
+      <p className={styles.privacyNote}>
           CaseIQ detects and removes common personal details (phone numbers, email
           addresses, Aadhaar/PAN numbers, and similar) before your question reaches our
           AI model. This detection isn't perfect, especially for names and addresses —
           please avoid including a full name or address you don't need to share.
-        </p>
-      </form>
+      </p>
     </main>
   );
 }

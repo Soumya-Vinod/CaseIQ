@@ -1,9 +1,12 @@
 // Checks the Ask page against a fake API: error messages, keeping the question,
-// Retry, the optional incident date and the old-law labels. Needs no backend.
+// Retry, the optional incident date, the old-law labels, and the answer layout
+// at 360 px and desktop widths with saved answers (scripts/fixtures). Needs no
+// backend.
 //
 //   npm run dev                         (in another window)
 //   node scripts/test-query-page.mjs [url] [screenshot folder]
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { chromium } from "playwright";
 
 const url = process.argv[2] ?? "http://localhost:5173";
@@ -107,6 +110,52 @@ for (const [status, body, title, message, canRetry] of failures) {
   assert.deepEqual(requests.map((r) => r.incident_date), [null, "2024-01-01", "2024-01-01"]);
   assert.equal(await count("This is the answer."), 0, "the dated answer replaces the first one");
   await page.close();
+}
+
+// The answer layout, with saved answers, on a phone and a desktop screen.
+const SAVED = JSON.parse(readFileSync(new URL("./fixtures/saved-answers.json", import.meta.url), "utf8")).answers;
+const VIEWPORTS = { "360": { width: 360, height: 740 }, desktop: { width: 1366, height: 800 } };
+
+async function savedAnswerPage(question, viewport) {
+  const page = await browser.newPage({ viewport });
+  await page.route("**/api/v1/legal/query", async (route) => {
+    if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers: CORS });
+    return route.fulfill({ status: 200, json: SAVED[route.request().postDataJSON().query], headers: CORS });
+  });
+  await page.goto(url, { waitUntil: "load" });
+  await page.fill("textarea", question);
+  await page.locator("form").getByRole("button", { name: "Ask" }).click();
+  await page.getByText(SAVED[question].conversational_summary).waitFor();
+  await page.waitForTimeout(800); // the smooth scroll to the answer
+  return page;
+}
+
+async function boxIsOnScreen(page, where) {
+  const box = await page.locator("textarea").boundingBox();
+  const height = page.viewportSize().height;
+  assert.ok(box && box.y >= 0 && box.y + box.height <= height, `question box off screen ${where}: ${JSON.stringify(box)}`);
+}
+
+for (const [name, viewport] of Object.entries(VIEWPORTS)) {
+  for (const question of Object.keys(SAVED)) {
+    const page = await savedAnswerPage(question, viewport);
+    const label = `${name}, "${question}"`;
+    const answer = SAVED[question];
+    const sd = answer.structured_data;
+    const text = () => page.locator("main").first().innerText();
+
+    // The question box stays on screen, wherever the page is scrolled.
+    await boxIsOnScreen(page, `after the answer, ${label}`);
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight / 2));
+    await boxIsOnScreen(page, `half way down, ${label}`);
+    const wide = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+    assert.ok(!wide, `sideways scrolling, ${label}`);
+    if (shots) await page.screenshot({ path: `${shots}/${name}-${answer.query_id}-answer.png` });
+
+    await boxIsOnScreen(page, `at the end, ${label}`);
+    if (shots) await page.screenshot({ path: `${shots}/${name}-${answer.query_id}-full.png`, fullPage: true });
+    await page.close();
+  }
 }
 
 await browser.close();
