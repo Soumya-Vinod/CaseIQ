@@ -102,10 +102,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   async function register(fields: RegisterFields): Promise<{ error?: string }> {
-    const { data, error } = await api.POST("/api/v1/auth/register", {
-      body: { preferred_language: "en", ...fields },
-    });
-    if (error || !data) {
+    // As login: a failed request or a 5xx is the server, not the details, and
+    // without the catch a dropped connection left the form on "Please wait…".
+    let reply;
+    try {
+      reply = await api.POST("/api/v1/auth/register", {
+        body: { preferred_language: "en", ...fields },
+      });
+    } catch {
+      return { error: CANT_REACH_SERVER };
+    }
+    const { data, error, response } = reply;
+    if (!data) {
+      if (response.status >= 500) return { error: CANT_REACH_SERVER };
       // app.core.exceptions' single JSON error envelope: {"error": {"code",
       // "message", "details"?}} -- e.g. code "email_taken" (409) for a
       // duplicate email, or "validation_error" (422) for a bad password/
