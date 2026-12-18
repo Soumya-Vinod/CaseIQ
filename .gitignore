@@ -8,3 +8,6 @@ venv/
 **/venv/
 .files/
 files/
+
+# Downloaded CI log archives
+logs_*.zip

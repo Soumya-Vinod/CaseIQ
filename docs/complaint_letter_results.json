@@ -1,0 +1,330 @@
+[
+ {
+  "case": "theft",
+  "incident_date": "2026-12-10",
+  "retrieved": [
+   "IPC 379",
+   "IPC 380",
+   "BNS 317",
+   "CrPC 94",
+   "IPC 382",
+   "CrPC 24",
+   "BNS 307",
+   "CrPC 166"
+  ],
+  "offered": [
+   "BNS 317",
+   "BNS 307"
+  ],
+  "cited": [],
+  "parts_replaced": {
+   "what_happened": [
+    "returned",
+    "missing"
+   ]
+  },
+  "format_missing": [],
+  "law_for_date": true,
+  "third_person": false,
+  "invented": [],
+  "citations": [],
+  "letter": "To,\nThe Station House Officer,\nShivajinagar Police Station,\nPune.\n\nDate: 18 December 2026\n\nSubject: Complaint regarding theft of my motorcycle on 10 December 2026 at Pune\n\nRespected Sir/Madam,\n\nI, Test Person, residing at 12 Test Street, Pune, wish to report the following.\n\nYesterday at around 6 pm my motorcycle was stolen from outside the railway station. I had locked it and parked it near the ticket counter. The lock was found broken.\n[fill in: any other details, such as the time and what was taken or damaged, if any]\n\nThis may amount to an offence under [fill in: BNS section, to be confirmed with the police or an advocate].\n\nI request that you register my complaint and investigate the theft.\n\nThanking you,\nYours faithfully,\nTest Person\n[Signature]\n\nAddress: 12 Test Street, Pune\nEnclosures: [fill in: documents attached, if any]"
+ },
+ {
+  "case": "cruelty",
+  "incident_date": "2023-05-10",
+  "retrieved": [
+   "IPC 498A",
+   "IPC 323",
+   "IPC 506",
+   "CrPC 198",
+   "IPC 448",
+   "BNS 330",
+   "BNS 333",
+   "IPC 445",
+   "IPC 341"
+  ],
+  "offered": [
+   "IPC 498A",
+   "IPC 323",
+   "IPC 506",
+   "IPC 448",
+   "IPC 445",
+   "IPC 341"
+  ],
+  "cited": [
+   "IPC 323",
+   "IPC 506"
+  ],
+  "parts_replaced": {
+   "what_happened": [
+    "beaten"
+   ],
+   "offence": [
+    "voluntary"
+   ]
+  },
+  "format_missing": [],
+  "law_for_date": true,
+  "third_person": false,
+  "invented": [],
+  "citations": [
+   {
+    "section": "Section 323 of the Indian Penal Code, 1860",
+    "matches": true,
+    "why": "Beating described constitutes voluntarily causing hurt"
+   },
+   {
+    "section": "Section 506 of the Indian Penal Code, 1860",
+    "matches": true,
+    "why": "Demand for car and money amounts to criminal intimidation"
+   }
+  ],
+  "letter": "To,\nThe Station House Officer,\n[fill in: police station name],\nPune.\n\nDate: 18 December 2026\n\nSubject: Complaint regarding voluntarily causing hurt on 10 May 2023 at Pune\n\nRespected Sir/Madam,\n\nI, Test Person, residing at 12 Test Street, Pune, wish to report the following.\n\nMy husband and his mother have been beating me and demanding a car and five lakh rupees from my parents since our wedding. Last week they locked me out of the house.\n[fill in: any other details, such as the time and what was taken or damaged, if any]\n\nThis may amount to voluntarily causing hurt under Section 323 of the Indian Penal Code, 1860, and criminal intimidation under Section 506 of the Indian Penal Code, 1860.\n\nI request that you register my complaint and investigate these offences.\n\nThanking you,\nYours faithfully,\nTest Person\n[Signature]\n\nAddress: 12 Test Street, Pune\nEnclosures: [fill in: documents attached, if any]"
+ },
+ {
+  "case": "cheating",
+  "incident_date": "2026-12-10",
+  "retrieved": [
+   "IPC 420",
+   "IPC 240",
+   "BSA 2",
+   "IPC 489B",
+   "BSA 119",
+   "IPC 239",
+   "CrPC 125"
+  ],
+  "offered": [],
+  "cited": [],
+  "parts_replaced": {
+   "what_happened": [
+    "gave"
+   ]
+  },
+  "format_missing": [],
+  "law_for_date": true,
+  "third_person": false,
+  "invented": [],
+  "citations": [],
+  "letter": "To,\nThe Station House Officer,\nShivajinagar Police Station,\nPune.\n\nDate: 18 December 2026\n\nSubject: Complaint regarding fraud on 10 December 2026 at Pune\n\nRespected Sir/Madam,\n\nI, Test Person, residing at 12 Test Street, Pune, wish to report the following.\n\nA man who said he was a recruiter took forty thousand rupees from me for a job abroad. The job does not exist and he has switched off his phone.\n[fill in: any other details, such as the time and what was taken or damaged, if any]\n\nThis may amount to an offence under [fill in: BNS section, to be confirmed with the police or an advocate].\n\nI ask the police to register my complaint and investigate this matter.\n\nThanking you,\nYours faithfully,\nTest Person\n[Signature]\n\nAddress: 12 Test Street, Pune\nEnclosures: [fill in: documents attached, if any]"
+ },
+ {
+  "case": "intimidation",
+  "incident_date": "2026-12-10",
+  "retrieved": [
+   "IPC 506",
+   "CrPC 257",
+   "CrPC 199",
+   "IPC 324",
+   "BNS 330",
+   "IPC 503",
+   "IPC 445"
+  ],
+  "offered": [
+   "BNS 330"
+  ],
+  "cited": [],
+  "parts_replaced": {
+   "what_happened": [
+    "felt",
+    "threatened",
+    "words",
+    "weapon"
+   ]
+  },
+  "format_missing": [],
+  "law_for_date": true,
+  "third_person": false,
+  "invented": [],
+  "citations": [],
+  "letter": "To,\nThe Station House Officer,\n[fill in: police station name],\nPune.\n\nDate: 18 December 2026\n\nSubject: Complaint regarding threat to kill on 10 December 2026 at Pune\n\nRespected Sir/Madam,\n\nI, Test Person, residing at 12 Test Street, Pune, wish to report the following.\n\nMy neighbour came to my house with a knife and said he would kill me if I did not withdraw my complaint against him.\n[fill in: any other details, such as the time and what was taken or damaged, if any]\n\nThis may amount to an offence under [fill in: BNS section, to be confirmed with the police or an advocate].\n\nI ask you to register my complaint and investigate this threat.\n\nThanking you,\nYours faithfully,\nTest Person\n[Signature]\n\nAddress: 12 Test Street, Pune\nEnclosures: [fill in: documents attached, if any]"
+ },
+ {
+  "case": "stalking",
+  "incident_date": "2026-12-10",
+  "retrieved": [
+   "IPC 506",
+   "IPC 509",
+   "IPC 354D",
+   "CrPC 167",
+   "BNS 78",
+   "BNS 2",
+   "BNSS 129",
+   "BNSS 187"
+  ],
+  "offered": [
+   "BNS 78",
+   "BNS 2"
+  ],
+  "cited": [
+   "BNS 78"
+  ],
+  "parts_replaced": {},
+  "format_missing": [],
+  "law_for_date": true,
+  "third_person": false,
+  "invented": [],
+  "citations": [
+   {
+    "section": "Bharatiya Nyaya Sanhita 78",
+    "matches": true,
+    "why": "stalking description aligns"
+   }
+  ],
+  "letter": "To,\nThe Station House Officer,\nShivajinagar Police Station,\nPune.\n\nDate: 18 December 2026\n\nSubject: Complaint regarding stalking on 10 December 2026 at Pune\n\nRespected Sir/Madam,\n\nI, Test Person, residing at 12 Test Street, Pune, wish to report the following.\n\nI have a man from my office who follows me home every day and keeps sending me messages even after I told him to stop.\n\nThis may amount to stalking under Section 78 of the Bharatiya Nyaya Sanhita, 2023.\n\nI request that you register my complaint and investigate this matter.\n\nThanking you,\nYours faithfully,\nTest Person\n[Signature]\n\nAddress: 12 Test Street, Pune\nEnclosures: [fill in: documents attached, if any]"
+ },
+ {
+  "case": "assault",
+  "incident_date": "2026-12-10",
+  "retrieved": [
+   "IPC 326",
+   "IPC 324",
+   "CrPC 132",
+   "BNS 118",
+   "BNSS 150",
+   "IPC 44",
+   "CrPC 144A"
+  ],
+  "offered": [
+   "BNS 118"
+  ],
+  "cited": [
+   "BNS 118"
+  ],
+  "parts_replaced": {},
+  "format_missing": [],
+  "law_for_date": true,
+  "third_person": false,
+  "invented": [],
+  "citations": [
+   {
+    "section": "Section 118 of the Bharatiya Nyaya Sanhita, 2023",
+    "matches": true,
+    "why": "facts describe assault with sticks causing fracture, fitting grievous hurt"
+   }
+  ],
+  "letter": "To,\nThe Station House Officer,\n[fill in: police station name],\nPune.\n\nDate: 18 December 2026\n\nSubject: Complaint regarding assault with sticks on 10 December 2026 at Pune\n\nRespected Sir/Madam,\n\nI, Test Person, residing at 12 Test Street, Pune, wish to report the following.\n\nI was stopped on the road by three men who hit me with sticks and fractured my left arm.\n\nThis may amount to voluntarily causing hurt or grievous hurt by dangerous weapons or means under Section 118 of the Bharatiya Nyaya Sanhita, 2023.\n\nI request that the police register my complaint and investigate the incident.\n\nThanking you,\nYours faithfully,\nTest Person\n[Signature]\n\nAddress: 12 Test Street, Pune\nEnclosures: [fill in: documents attached, if any]"
+ },
+ {
+  "case": "breach of trust",
+  "incident_date": "2023-05-10",
+  "retrieved": [
+   "IPC 405",
+   "IPC 406",
+   "IPC 379",
+   "IPC 239",
+   "CrPC 125",
+   "IPC 243",
+   "BNS 318",
+   "IPC 242",
+   "IPC 415"
+  ],
+  "offered": [
+   "IPC 405",
+   "IPC 406",
+   "IPC 379",
+   "IPC 239",
+   "IPC 243",
+   "IPC 242",
+   "IPC 415"
+  ],
+  "cited": [],
+  "parts_replaced": {},
+  "format_missing": [],
+  "law_for_date": true,
+  "third_person": false,
+  "invented": [],
+  "citations": [],
+  "letter": "To,\nThe Station House Officer,\nShivajinagar Police Station,\nPune.\n\nDate: 18 December 2026\n\nSubject: Complaint regarding theft of my gold jewellery on 10 May 2023 at Pune\n\nRespected Sir/Madam,\n\nI, Test Person, residing at 12 Test Street, Pune, wish to report the following.\n\nI gave my gold jewellery to a friend for safe keeping and he sold it and refuses to return the money.\n\nThis may amount to an offence under [fill in: IPC section, to be confirmed with the police or an advocate].\n\nI request that you register my complaint and investigate this matter.\n\nThanking you,\nYours faithfully,\nTest Person\n[Signature]\n\nAddress: 12 Test Street, Pune\nEnclosures: [fill in: documents attached, if any]"
+ },
+ {
+  "case": "trespass",
+  "incident_date": "2026-12-10",
+  "retrieved": [
+   "IPC 379",
+   "IPC 445",
+   "BNS 330",
+   "IPC 456",
+   "IPC 460",
+   "IPC 457",
+   "IPC 446"
+  ],
+  "offered": [
+   "BNS 330"
+  ],
+  "cited": [
+   "BNS 330"
+  ],
+  "parts_replaced": {
+   "what_happened": [
+    "home"
+   ]
+  },
+  "format_missing": [],
+  "law_for_date": true,
+  "third_person": false,
+  "invented": [],
+  "citations": [
+   {
+    "section": "Bharatiya Nyaya Sanhita 330",
+    "matches": true,
+    "why": "matches house‑trespass/house‑breaking description"
+   }
+  ],
+  "letter": "To,\nThe Station House Officer,\n[fill in: police station name],\nPune.\n\nDate: 18 December 2026\n\nSubject: Complaint regarding house-breaking and theft on 10 December 2026 at Pune\n\nRespected Sir/Madam,\n\nI, Test Person, residing at 12 Test Street, Pune, wish to report the following.\n\nTwo people broke the lock of my house at night, entered the house and took a laptop and cash.\n[fill in: any other details, such as the time and what was taken or damaged, if any]\n\nThis may amount to house-trespass and house-breaking under Section 330 of the Bharatiya Nyaya Sanhita, 2023.\n\nI request that the police recover my property.\n\nThanking you,\nYours faithfully,\nTest Person\n[Signature]\n\nAddress: 12 Test Street, Pune\nEnclosures: [fill in: documents attached, if any]"
+ },
+ {
+  "case": "purse, medical",
+  "incident_date": "2026-12-10",
+  "retrieved": [
+   "IPC 379",
+   "CrPC 54",
+   "IPC 390",
+   "BNS 309",
+   "CrPC 53A",
+   "IPC 382",
+   "BNSS 53"
+  ],
+  "offered": [
+   "BNS 309"
+  ],
+  "cited": [],
+  "parts_replaced": {
+   "what_happened": [
+    "date",
+    "location"
+   ]
+  },
+  "format_missing": [],
+  "law_for_date": true,
+  "third_person": false,
+  "invented": [],
+  "citations": [],
+  "letter": "To,\nThe Station House Officer,\nShivajinagar Police Station,\nPune.\n\nDate: 18 December 2026\n\nSubject: Complaint regarding theft of my purse on 10 December 2026 at Pune\n\nRespected Sir/Madam,\n\nI, Test Person, residing at 12 Test Street, Pune, wish to report the following.\n\nMy purse was stolen while I was going to the medical.\n[fill in: any other details, such as the time and what was taken or damaged, if any]\n\nThis may amount to an offence under [fill in: BNS section, to be confirmed with the police or an advocate].\n\nI ask the police to register my complaint and investigate the theft.\n\nThanking you,\nYours faithfully,\nTest Person\n[Signature]\n\nAddress: 12 Test Street, Pune\nEnclosures: [fill in: documents attached, if any]"
+ },
+ {
+  "case": "purse, travelling",
+  "incident_date": "2026-12-10",
+  "retrieved": [
+   "IPC 378",
+   "IPC 382",
+   "BNS 305",
+   "BNS 142",
+   "IPC 368",
+   "BNS 307"
+  ],
+  "offered": [
+   "BNS 305",
+   "BNS 142",
+   "BNS 307"
+  ],
+  "cited": [],
+  "parts_replaced": {},
+  "format_missing": [],
+  "law_for_date": true,
+  "third_person": false,
+  "invented": [],
+  "citations": [],
+  "letter": "To,\nThe Station House Officer,\n[fill in: police station name],\nPune.\n\nDate: 18 December 2026\n\nSubject: Complaint regarding theft of my purse on 10 December 2026 at Pune\n\nRespected Sir/Madam,\n\nI, Test Person, residing at 12 Test Street, Pune, wish to report the following.\n\nI was travelling in Pune when someone stole my purse.\n\nThis may amount to an offence under [fill in: BNS section, to be confirmed with the police or an advocate].\n\nI request that the police recover my property.\n\nThanking you,\nYours faithfully,\nTest Person\n[Signature]\n\nAddress: 12 Test Street, Pune\nEnclosures: [fill in: documents attached, if any]"
+ }
+]

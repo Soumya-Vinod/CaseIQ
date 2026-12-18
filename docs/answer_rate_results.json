@@ -1,8 +1,8 @@
 {
   "run": {
-    "git_sha": "924872b29aeab68bbbb0479571d89f4f67a6915b",
+    "git_sha": "2f0563fc236359116af9e7a48f2aa0cf96a3bb67",
     "git_dirty": true,
-    "timestamp_utc": "2026-12-17T16:01:03+00:00",
+    "timestamp_utc": "2026-12-17T18:06:11+00:00",
     "content_hash": "5745346906fa7a3932d0aca3ef1a1b7e9b78f5e544c05f24fddcb5d0e3b5c86b",
     "content_hash_rows": 2155,
     "embedder_model_id": "onnx:sentence-transformers/all-MiniLM-L6-v2",
@@ -30,13 +30,9 @@
       "conversation",
       "golden"
     ],
-    "flags": {
-      "RELEVANCE_GATE_ENABLED": true,
-      "SECTION_LOOKUP_ENABLED": true
-    },
     "tokens": {
-      "this_run": 107085,
-      "calls_this_run": 106,
+      "this_run": 0,
+      "calls_this_run": 0,
       "all_runs": 173113,
       "calls_all_runs": 179
     },
@@ -48,20 +44,20 @@
     "groq_keys": [
       {
         "key": "GROQ_API_KEY",
-        "requests": 29,
-        "tokens": 30139,
-        "requests_a_day": 100,
-        "left_at_first_reply": 38,
-        "left_at_last_reply": 10,
-        "ended": "10 of 100 requests left today, kept for production"
+        "requests": 0,
+        "tokens": 0,
+        "requests_a_day": null,
+        "left_at_first_reply": null,
+        "left_at_last_reply": null,
+        "ended": null
       },
       {
         "key": "GROQ_API_KEY_2",
-        "requests": 77,
-        "tokens": 76946,
-        "requests_a_day": 100,
-        "left_at_first_reply": 99,
-        "left_at_last_reply": 23,
+        "requests": 0,
+        "tokens": 0,
+        "requests_a_day": null,
+        "left_at_first_reply": null,
+        "left_at_last_reply": null,
         "ended": null
       },
       {
@@ -193,14 +189,14 @@
     "conversation": {
       "questions": 4,
       "answer_rate": {
-        "count": 2,
+        "count": 3,
         "of": 3,
-        "rate": 0.667
+        "rate": 1.0
       },
       "false_refusal_rate": {
-        "count": 1,
+        "count": 0,
         "of": 3,
-        "rate": 0.333
+        "rate": 0.0
       },
       "out_of_scope_refusal_rate": {
         "count": 1,
@@ -231,9 +227,7 @@
         "crisis_support": 0
       },
       "wrongly_answered_out_of_scope": [],
-      "wrongly_refused_in_scope": [
-        "Someone broke into my house"
-      ]
+      "wrongly_refused_in_scope": []
     },
     "paraphrase": {
       "questions": 30,
@@ -4620,19 +4614,19 @@
         "BNS 333"
       ],
       "rank_in_top_k": 1,
-      "outcome": "refused",
-      "rank_judged": null,
+      "outcome": "answered",
+      "rank_judged": 2,
       "alone": "answered",
       "status": 200,
-      "sections_carried_forward": true,
+      "sections_carried_forward": false,
       "judged": [
-        "IPC 498A",
-        "IPC 323",
-        "BNS 85",
-        "IPC 493",
-        "BNS 81",
-        "IPC 494",
-        "BNS 82"
+        "CrPC 156",
+        "IPC 445",
+        "IPC 459",
+        "IPC 458",
+        "BNS 330",
+        "IPC 455",
+        "BNS 333"
       ],
       "lookup_error": null,
       "lookup_named": [
@@ -4640,15 +4634,17 @@
         "CrPC 156(3)"
       ],
       "gate": "relevance",
-      "fired": [
-        "relevance_verdict"
-      ],
+      "fired": [],
       "verdict": {
-        "asks_for": "redress for illegal entry into home",
-        "answerable": false,
-        "sections": [],
+        "asks_for": "punishment for house-breaking",
+        "answerable": true,
+        "sections": [
+          "IPC 445",
+          "IPC 458",
+          "IPC 459"
+        ],
         "named_not_retrieved": [],
-        "missing": "lack of burglary/offence provision"
+        "missing": ""
       }
     },
     {
@@ -4784,16 +4780,14 @@
       "rank_judged": null,
       "alone": "refused",
       "status": 200,
-      "sections_carried_forward": true,
+      "sections_carried_forward": false,
       "judged": [
-        "IPC 506",
-        "IPC 354A",
-        "BNS 78",
-        "IPC 354D",
-        "IPC 188",
-        "BNSS 31",
-        "IPC 457",
-        "IPC 458"
+        "BNSS 386",
+        "CrPC 347",
+        "CrPC 305",
+        "IPC 485",
+        "BNS 349",
+        "BNSS 342"
       ],
       "lookup_error": null,
       "lookup_named": [],
@@ -4802,11 +4796,11 @@
         "relevance_verdict"
       ],
       "verdict": {
-        "asks_for": "register a trademark",
+        "asks_for": "how to register a trademark",
         "answerable": false,
         "sections": [],
         "named_not_retrieved": [],
-        "missing": "no trademark provisions in listed sections"
+        "missing": "procedure for trademark registration"
       }
     },
     {
