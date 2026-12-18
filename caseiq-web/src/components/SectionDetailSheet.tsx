@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "../api/client";
 import type { SectionDetailOut } from "../api/types";
-import { ACT_LABELS } from "../utils/acts";
+import { ACT_LABELS, inForceFrom } from "../utils/acts";
 import { JudicialStatusBadge } from "./JudicialStatusBadge";
 import { OFFENCE_ATTR_ACTS, OffenceAttributesBlock } from "./OffenceAttributesBlock";
 import { ReplacedLawNote } from "./ReplacedLawNote";
@@ -210,7 +210,9 @@ export function SectionDetailSheet({
               <p className={styles.text}>{detail.section_text}</p>
 
               <div className={styles.metaRow}>
-                {detail.valid_from && <span>In force from {detail.valid_from}</span>}
+                {inForceFrom(detail.act, detail.valid_from) && (
+                  <span>In force from {inForceFrom(detail.act, detail.valid_from)}</span>
+                )}
                 {detail.valid_to && <span>until {detail.valid_to}</span>}
                 {detail.version_no != null && <span>Version {detail.version_no}</span>}
               </div>
