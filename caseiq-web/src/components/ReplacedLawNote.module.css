@@ -1,6 +1,13 @@
-.note {
-  width: fit-content;
+/* Two separate labels: "Old law equivalent", then what replaced the Act. */
+.labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
   margin-top: 0.4rem;
+}
+
+.label {
+  width: fit-content;
   padding: 0.15rem 0.5rem;
   font-size: 0.75rem;
   font-weight: 600;
@@ -11,9 +18,6 @@
 }
 
 .oldLaw {
-  margin-right: 0.45rem;
-  padding-right: 0.45rem;
-  border-right: 1px solid var(--readdown-border);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   font-size: 0.68rem;

@@ -8,9 +8,11 @@ export function ReplacedLawNote({ act, section }: { act?: string; section?: stri
   const newAct = replacedBy(act);
   if (!newAct) return null;
   return (
-    <p className={styles.note}>
-      <span className={styles.oldLaw}>Old law equivalent</span>
-      <span>{section && `${act} § ${section}: `}Replaced by {newAct} from 1 July 2024</span>
+    <p className={styles.labels}>
+      <span className={`${styles.label} ${styles.oldLaw}`}>Old law equivalent</span>{" "}
+      <span className={styles.label}>
+        {section && `${act} § ${section}: `}Replaced by {newAct} from 1 July 2024
+      </span>
     </p>
   );
 }

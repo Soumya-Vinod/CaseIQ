@@ -159,6 +159,11 @@ for (const [name, viewport] of Object.entries(VIEWPORTS)) {
     const firstLaw = page.locator("ul li", { has: page.getByText("§") }).first();
     assert.ok((await firstLaw.innerText()).includes("BNS"), `first law is not BNS, ${label}`);
     assert.ok(await page.getByText("Old law equivalent").count() >= 2, `no old-law label, ${label}`);
+    const oldLabel = page.getByText("Old law equivalent", { exact: true }).first();
+    const replaced = oldLabel.locator("xpath=following-sibling::span[1]");
+    const [a, b] = [await oldLabel.boundingBox(), await replaced.boundingBox()];
+    assert.ok(b.x >= a.x + a.width || b.y >= a.y + a.height, `labels overlap, ${label}`);
+    assert.ok(!(await text()).includes("equivalentReplaced"), `labels run together, ${label}`);
 
     // No match strength and no deadlines, but steps, rights and do and don't stay.
     const briefing = await text();
