@@ -67,7 +67,7 @@ export function CognizabilityPage() {
   }, [query]);
 
   return (
-    <main className={styles.page}>
+    <section className={styles.page}>
       <header className={styles.header}>
         <p className={styles.eyebrow}>Arrest &amp; bail</p>
         <h1 className={styles.title}>Can I be arrested for this?</h1>
@@ -167,6 +167,6 @@ export function CognizabilityPage() {
           onClose={() => setDetail(null)}
         />
       )}
-    </main>
+    </section>
   );
 }

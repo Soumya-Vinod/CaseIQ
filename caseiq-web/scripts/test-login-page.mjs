@@ -1,7 +1,9 @@
-// FE-05: a failed login says what went wrong. Only a 401 means the details
-// were wrong; a request that never reaches the server, or a 5xx, says so,
-// and the form is ready to try again either way. Checked at 360/768/1024/1366
-// against a fake API. Needs no backend.
+// FE-05: a failed login or sign-up says what went wrong. For login only a 401
+// means the details were wrong; for sign-up a 409 or 422 shows the server's
+// own message. A request that never reaches the server, or a 5xx, says so,
+// and the form is ready to try again either way. The message is announced
+// (role="alert"). Checked at 360/768/1024/1366 against a fake API. Needs no
+// backend.
 //
 //   npm run dev                         (in another window)
 //   node scripts/test-login-page.mjs [url]
@@ -13,24 +15,45 @@ const url = process.argv[2] ?? "http://localhost:5173";
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" };
 const WRONG = "Incorrect email or password.";
 const UNREACHABLE = "Can't reach the server, try again.";
+const TAKEN = "Email already registered.";
+const INVALID = "Invalid request.";
 const envelope = (code, message) => ({ error: { code, message } });
-
-// [what happens to the request, the message expected]
-const CASES = [
-  [[401, envelope("unauthorized", "Invalid credentials or inactive account.")], WRONG],
+const SERVER_DOWN = [
   [[500, envelope("internal_error", "Something went wrong.")], UNREACHABLE],
   [[502, "Bad Gateway"], UNREACHABLE],
   [[503, envelope("unavailable", "Service unavailable")], UNREACHABLE],
   ["network", UNREACHABLE],
-  [[422, envelope("validation_error", "Invalid request.")], "Check the email address and password, then try again."],
-  [[429, envelope("rate_limited", "Too many requests")], "Could not log in. Please try again in a moment."],
 ];
+
+// For each form: its tab and button, and [what happens to the request, the message expected]
+const FORMS = {
+  login: {
+    tab: "Log in",
+    button: "Log in",
+    cases: [
+      [[401, envelope("unauthorized", "Invalid credentials or inactive account.")], WRONG],
+      ...SERVER_DOWN,
+      [[422, envelope("validation_error", INVALID)], "Check the email address and password, then try again."],
+      [[429, envelope("rate_limited", "Too many requests")], "Could not log in. Please try again in a moment."],
+    ],
+  },
+  register: {
+    tab: "Create account",
+    button: "Create account",
+    cases: [
+      [[409, envelope("email_taken", TAKEN)], TAKEN],
+      [[422, envelope("validation_error", INVALID)], INVALID],
+      ...SERVER_DOWN,
+      [[429, "Too Many Requests"], "Could not create an account with those details."],
+    ],
+  },
+};
 
 const browser = await chromium.launch();
 for (const [name, viewport] of Object.entries(VIEWPORTS)) {
   const page = await browser.newPage({ viewport });
   let reply;
-  await page.route("**/api/v1/auth/login", (route) => {
+  await page.route(/\/api\/v1\/auth\/(login|register)$/, (route) => {
     if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers: CORS });
     if (reply === "network") return route.abort("connectionrefused");
     const [status, body] = reply;
@@ -43,25 +66,35 @@ for (const [name, viewport] of Object.entries(VIEWPORTS)) {
   if (await menu.isVisible()) await menu.click();
   await page.getByRole("button", { name: /Guest/ }).first().click();
   await page.getByText("Log in or create an account").waitFor();
-  await page.locator('input[type="email"]').fill("person@example.com");
-  await page.locator('input[type="password"]').fill("a-password-1");
 
-  const submit = page.locator('button[type="submit"]', { hasText: /Log in|Please wait/ });
-  for (const [what, expected] of CASES) {
-    const label = `${name}, ${what === "network" ? "no connection" : what[0]}`;
-    reply = what;
-    await submit.click();
-    const box = page.getByText(expected, { exact: true });
-    await box.waitFor();
-    for (const other of [WRONG, UNREACHABLE].filter((m) => m !== expected)) {
-      assert.equal(await page.getByText(other, { exact: true }).count(), 0, `"${other}" shown, ${label}`);
+  for (const [form, { tab, button, cases }] of Object.entries(FORMS)) {
+    const tabs = page.locator("form").locator("xpath=preceding-sibling::*[1]");
+    await tabs.getByRole("button", { name: tab, exact: true }).click();
+    if (form === "register") await page.getByText("Full name").locator("..").locator("input").fill("A Person");
+    await page.locator('input[type="email"]').fill("person@example.com");
+    await page.locator('input[type="password"]').fill("a-password-1");
+
+    const submit = page.locator('button[type="submit"]');
+    for (const [what, expected] of cases) {
+      const label = `${name}, ${form}, ${what === "network" ? "no connection" : what[0]}`;
+      reply = what;
+      await submit.click();
+      const alert = page.getByRole("alert").filter({ hasText: expected });
+      await alert.waitFor();
+      assert.equal(await alert.innerText(), expected, `message, ${label}`);
+      for (const other of [WRONG, UNREACHABLE].filter((m) => m !== expected)) {
+        assert.equal(await page.getByText(other, { exact: true }).count(), 0, `"${other}" shown, ${label}`);
+      }
+      assert.equal(await submit.innerText(), button, `form ready to try again, ${label}`);
+      assert.ok(await submit.isEnabled(), `${button} button enabled, ${label}`);
+      await noSidewaysScroll(page, label);
     }
-    assert.equal(await submit.innerText(), "Log in", `form ready to try again, ${label}`);
-    assert.ok(await submit.isEnabled(), `log in button enabled, ${label}`);
-    await noSidewaysScroll(page, label);
   }
-  console.log(`${name}: 401 > "${WRONG}"; 500, 502, 503 and no connection > "${UNREACHABLE}"; 422 and 429 their own messages`);
+  console.log(
+    `${name}: login 401 > "${WRONG}"; register 409 and 422 > the server's message; ` +
+      `500, 502, 503 and no connection > "${UNREACHABLE}" on both; the form recovers each time`,
+  );
   await page.close();
 }
 await browser.close();
-console.log("Login page: all checks passed");
+console.log("Login and sign-up: all checks passed");

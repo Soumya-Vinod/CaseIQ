@@ -7,7 +7,7 @@ import styles from "./LegalPage.module.css";
 // personal details" is the honest claim, not "removes all personal details."
 export function PrivacyPage({ onBack }: { onBack: () => void }) {
   return (
-    <main className={styles.page}>
+    <section className={styles.page}>
       <button type="button" className={styles.backLink} onClick={onBack}>
         ← Back
       </button>
@@ -113,6 +113,6 @@ export function PrivacyPage({ onBack }: { onBack: () => void }) {
           </p>
         </div>
       </section>
-    </main>
+    </section>
   );
 }

@@ -51,7 +51,7 @@ export function SectionLookupPage() {
   }
 
   return (
-    <main className={styles.page}>
+    <section className={styles.page}>
       <header className={styles.header}>
         <p className={styles.eyebrow}>Exact citation</p>
         <h1 className={styles.title}>Look up a specific section</h1>
@@ -104,6 +104,6 @@ export function SectionLookupPage() {
           <p className={styles.text}>{result.section_text}</p>
         </article>
       )}
-    </main>
+    </section>
   );
 }

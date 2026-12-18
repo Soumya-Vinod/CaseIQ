@@ -68,7 +68,7 @@ export function BrowseByActPage() {
   }, [act, search]);
 
   return (
-    <main className={styles.page}>
+    <section className={styles.page}>
       <header className={styles.header}>
         <p className={styles.eyebrow}>Browse the corpus</p>
         <h1 className={styles.title}>All sections, by act</h1>
@@ -201,6 +201,6 @@ export function BrowseByActPage() {
           onClose={() => setDetail(null)}
         />
       )}
-    </main>
+    </section>
   );
 }

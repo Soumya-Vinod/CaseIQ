@@ -293,7 +293,7 @@ export function PoliceStationsPage() {
   }, [geoStatus, user?.district, user?.state]);
 
   return (
-    <main className={styles.page}>
+    <section className={styles.page}>
       <header className={styles.header}>
         <p className={styles.eyebrow}>Find help nearby</p>
         <h1 className={styles.title}>Nearest police stations</h1>
@@ -357,6 +357,6 @@ export function PoliceStationsPage() {
           ))}
         </ul>
       )}
-    </main>
+    </section>
   );
 }

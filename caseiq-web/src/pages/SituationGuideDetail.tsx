@@ -21,7 +21,7 @@ export function SituationGuideDetail({
   }
 
   return (
-    <main className={styles.page}>
+    <section className={styles.page}>
       <button type="button" className={styles.backLink} onClick={onBack}>
         ← All situation guides
       </button>
@@ -194,6 +194,6 @@ export function SituationGuideDetail({
           onClose={() => setDetail(null)}
         />
       )}
-    </main>
+    </section>
   );
 }

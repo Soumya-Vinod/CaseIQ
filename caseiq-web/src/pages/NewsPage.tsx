@@ -50,7 +50,7 @@ export function NewsPage() {
   }, []);
 
   return (
-    <main className={styles.page}>
+    <section className={styles.page}>
       <header className={styles.header}>
         <p className={styles.eyebrow}>Legal awareness</p>
         <h1 className={styles.title}>News</h1>
@@ -105,6 +105,6 @@ export function NewsPage() {
           })}
         </ul>
       )}
-    </main>
+    </section>
   );
 }

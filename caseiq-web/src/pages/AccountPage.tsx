@@ -216,7 +216,7 @@ export function AccountPage({
   }
 
   return (
-    <main className={styles.page}>
+    <section className={styles.page}>
       <button type="button" className={styles.backLink} onClick={onBack}>
         ← Back
       </button>
@@ -531,7 +531,11 @@ export function AccountPage({
               />
             </label>
 
-            {error && <div className={styles.errorBox}>{error}</div>}
+            {error && (
+              <div className={styles.errorBox} role="alert">
+                {error}
+              </div>
+            )}
 
             <button type="submit" className={styles.submit} disabled={submitting}>
               {submitting ? "Please wait…" : mode === "login" ? "Log in" : "Create account"}
@@ -548,6 +552,6 @@ export function AccountPage({
           </p>
         </>
       )}
-    </main>
+    </section>
   );
 }

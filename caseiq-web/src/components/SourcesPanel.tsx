@@ -206,13 +206,15 @@ function SourceRow({
               unavailableReason={section.offence_attributes_unavailable}
             />
           )}
-          <footer className={styles.meta}>
-            {since && <span>In force from {since}</span>}
-            {section.version_no != null && <span>Version {section.version_no}</span>}
-            {section.similarity != null && (
-              <span>Relevance {(section.similarity * 100).toFixed(0)}%</span>
-            )}
-          </footer>
+          {/* No relevance figure or version number: relevance is raw search
+              similarity that could not be calibrated (the same reason the
+              answer hides Match strength), and "Version 1" means nothing to a
+              reader on a card. "View full details" still shows the version. */}
+          {since && (
+            <footer className={styles.meta}>
+              <span>In force from {since}</span>
+            </footer>
+          )}
           <button
             type="button"
             className={styles.viewDetail}

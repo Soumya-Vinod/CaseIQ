@@ -291,6 +291,21 @@ for (const [name, viewport] of Object.entries(VIEWPORTS)) {
     const pills = await page.locator("span", { hasText: /^(Cognizable|Bail): / }).allInnerTexts();
     for (const p of pills) assert.match(p, /^(Cognizable|Bail): (Yes|No|Conditional, see section)$/, label);
 
+    // Open cards show no relevance figure and no version number, and each
+    // still has "View full details".
+    const cards = await panel.innerText();
+    assert.doesNotMatch(cards, /Relevance|Version \d/, `relevance or version shown, ${label}`);
+    assert.equal(
+      await panel.getByRole("button", { name: /View full details/ }).count(),
+      await panel.getByRole("button", { name: "Show less" }).count(),
+      `a card lost View full details, ${label}`,
+    );
+
+    // FE-07: the question box has a real label element, hidden from sight.
+    assert.equal(await page.getByLabel("Your question", { exact: true }).evaluate((e) => e.tagName), "TEXTAREA", label);
+    const hiddenLabel = await page.locator("label[for=question]").boundingBox();
+    assert.ok(hiddenLabel && hiddenLabel.width <= 1 && hiddenLabel.height <= 1, `label drawn on screen, ${label}`);
+
     // With every source and its full text open, the column still ends above
     // the question box, and nothing covers the box.
     await scrollChecks(page, column, `everything open, ${label}`, { form });

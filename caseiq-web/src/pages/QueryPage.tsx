@@ -203,7 +203,7 @@ export function QueryPage() {
   }
 
   return (
-    <main ref={pageRef} className={styles.page}>
+    <section ref={pageRef} className={styles.page}>
       <header className={styles.header}>
         <div className={styles.headerRow}>
           <div>
@@ -292,11 +292,16 @@ export function QueryPage() {
       {/* Pinned to the bottom of the screen, so a new question never needs
           scrolling, however long the answer above it is. */}
       <form ref={formRef} className={styles.form} onSubmit={handleSubmit}>
+        {/* A real label, not only aria-label or the placeholder, which goes
+            once typing starts (FE-07). Hidden, as the box speaks for itself. */}
+        <label htmlFor="question" className={styles.visuallyHidden}>
+          Your question
+        </label>
         <div className={styles.inputRow}>
           <textarea
+            id="question"
             className={styles.textarea}
             placeholder="e.g. What is the punishment for theft?"
-            aria-label="Your question"
             rows={2}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -318,7 +323,7 @@ export function QueryPage() {
           AI model. This detection isn't perfect, especially for names and addresses —
           please avoid including a full name or address you don't need to share.
       </p>
-    </main>
+    </section>
   );
 }
 
