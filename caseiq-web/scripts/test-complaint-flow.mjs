@@ -18,7 +18,7 @@ await page.waitForTimeout(200);
 await page.screenshot({ path: `${outDir}/complaint-step1-390.png`, fullPage: true });
 
 // Step 1: Incident
-await page.locator("select").first().selectOption("fir");
+await page.locator("select").first().selectOption("written_complaint");
 await page.locator('input[type="date"]').fill("2026-08-15");
 await page.getByPlaceholder("e.g. Residence in Shivajinagar, Pune").fill("Residence in Pune");
 await page.getByPlaceholder("e.g. Shivajinagar Police Station").fill("Shivajinagar Police Station");

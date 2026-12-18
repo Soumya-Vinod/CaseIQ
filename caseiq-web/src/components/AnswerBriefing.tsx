@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { QueryOut } from "../api/types";
 import { nonEmptyArray, nonEmptyString, type StructuredData } from "../api/structuredData";
 import { newCodesFirst } from "../utils/acts";
@@ -38,7 +39,8 @@ function formatAsOf(iso: string | undefined): string | null {
  * it, so an abstained or sparse response degrades to just the summary line,
  * never a half-empty section with a heading and nothing under it.
  */
-export function AnswerBriefing({ result }: { result: QueryOut }) {
+/** `sources` is shown straight under the answer, before what applies. */
+export function AnswerBriefing({ result, sources }: { result: QueryOut; sources?: ReactNode }) {
   const sd = (result.structured_data ?? {}) as StructuredData;
   const severityColor = sd.severity ? SEVERITY_VAR[sd.severity] : undefined;
   const severityLabel = sd.severity ? SEVERITY_LABEL[sd.severity] ?? sd.severity : undefined;
@@ -136,6 +138,8 @@ export function AnswerBriefing({ result }: { result: QueryOut }) {
           </span>
         </div>
       )}
+
+      {sources && <div className={styles.sources}>{sources}</div>}
 
       {hasWhatApplies && (
         <div className={styles.block}>

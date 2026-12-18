@@ -293,15 +293,11 @@ function citationsOf(result: QueryOut) {
   return [...(sd.laws_applicable ?? []), ...(sd.punishments ?? [])];
 }
 
-// REVERTED (per instruction, 2026-09-24): sources collapsing into each turn
-// was the wrong call -- the two-column briefing/sources layout is the
-// product, not a search-results stack, and collapsing it lost that.
-// Restored verbatim (resultsGrid, two columns, sources always visible
-// alongside the briefing). What's new instead is turn-level collapse: only
-// the NEWEST turn always renders its full two-column body; every older
-// turn shows just its question by default, with a click to fold it back
-// open for review, rather than flattening or hiding any one turn's own
-// internal layout.
+// Only the NEWEST turn always renders its full body; every older turn shows
+// just its question by default, with a click to fold it back open for review.
+// CHANGED 2026-12-18: the two-column briefing and sources layout became one
+// column, with the first sources as compact rows under the answer. With the
+// sources collapsed, the right column stood mostly empty beside a long briefing.
 function TurnBlock({
   turn,
   isNewest,
@@ -371,46 +367,40 @@ function TurnBlock({
 
           {!result.safety_response && !result.abstained && (
             <>
-              {/* Briefing left, sources right at wide viewports -- the two
-                  halves of an answer someone reads together, not one after
-                  the other; collapses to the same stacked single column as
-                  before once there's no room to set them side by side. */}
-              <div className={styles.resultsGrid}>
-                <div className={styles.resultsLeft}>
-                  <section className={styles.answer}>
-                    <AnswerBriefing result={result} />
-                  </section>
-
-                  {isNewest && result.offer_incident_date && (
-                    <section className={styles.relatedSection}>
-                      <IncidentDatePrompt
-                        disabled={loading}
-                        onSubmitDate={onSubmitIncidentDate}
-                      />
-                    </section>
-                  )}
-
-                  {result.related_questions.length > 0 && (
-                    <section className={styles.relatedSection}>
-                      <RelatedQuestions
-                        questions={result.related_questions}
-                        onSelect={onFollowUp}
-                        disabled={loading}
-                      />
-                    </section>
-                  )}
-                </div>
-
-                <div className={styles.resultsRight}>
-                  <section className={styles.sourcesSection}>
+              {/* One column at every width. The first sources sit straight
+                  under the answer as compact rows, so nothing leaves a tall
+                  empty column beside a long briefing. */}
+              <section className={styles.answer}>
+                <AnswerBriefing
+                  result={result}
+                  sources={
                     <SourcesPanel
                       sections={result.legal_sections}
                       citations={citationsOf(result)}
                       carriedForward={result.sections_carried_forward}
                     />
-                  </section>
-                </div>
-              </div>
+                  }
+                />
+              </section>
+
+              {isNewest && result.offer_incident_date && (
+                <section className={styles.relatedSection}>
+                  <IncidentDatePrompt
+                    disabled={loading}
+                    onSubmitDate={onSubmitIncidentDate}
+                  />
+                </section>
+              )}
+
+              {result.related_questions.length > 0 && (
+                <section className={styles.relatedSection}>
+                  <RelatedQuestions
+                    questions={result.related_questions}
+                    onSelect={onFollowUp}
+                    disabled={loading}
+                  />
+                </section>
+              )}
 
               <div className={styles.helplineRow}>
                 <HelplineStrip helplines={result.helplines} />

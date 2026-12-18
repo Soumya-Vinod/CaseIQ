@@ -324,3 +324,9 @@
   font-weight: 600;
   cursor: pointer;
 }
+
+.fieldError {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--struck);
+}

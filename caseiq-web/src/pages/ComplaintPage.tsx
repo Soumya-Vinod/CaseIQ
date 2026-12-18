@@ -2,8 +2,12 @@ import { useState } from "react";
 import { api } from "../api/client";
 import type { ComplaintIn, ComplaintOut, ComplaintType } from "../api/types";
 import { SourcesPanel } from "../components/SourcesPanel";
+import { citationsInText } from "../utils/citations";
 import styles from "./ComplaintPage.module.css";
 
+// "fir" stays readable so stored complaints still load, but it is not offered:
+// a citizen gives information or makes a complaint, and the police register
+// the FIR.
 const TYPE_LABELS: Record<ComplaintType, string> = {
   fir: "First Information Report (FIR)",
   written_complaint: "Written Complaint",
@@ -11,6 +15,14 @@ const TYPE_LABELS: Record<ComplaintType, string> = {
   consumer_complaint: "Consumer Complaint",
   cyber_complaint: "Cyber Complaint",
 };
+
+const OFFERED_TYPES = (Object.keys(TYPE_LABELS) as ComplaintType[]).filter((t) => t !== "fir");
+
+/** Today in the browser's own time zone, as YYYY-MM-DD. */
+function today(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
 
 type FormState = Omit<ComplaintIn, "complaint_type" | "language"> & {
   complaint_type: ComplaintType | "";
@@ -55,7 +67,9 @@ export function ComplaintPage() {
   }
 
   const missing = STEPS[step].required.filter((k) => !String(form[k] ?? "").trim());
-  const canAdvance = missing.length === 0;
+  // Dates compare correctly as YYYY-MM-DD text.
+  const futureDate = step === 0 && form.incident_date > today();
+  const canAdvance = missing.length === 0 && !futureDate;
 
   async function submit() {
     setLoading(true);
@@ -132,9 +146,9 @@ export function ComplaintPage() {
                 <option value="" disabled>
                   Select a type…
                 </option>
-                {Object.entries(TYPE_LABELS).map(([v, label]) => (
+                {OFFERED_TYPES.map((v) => (
                   <option key={v} value={v}>
-                    {label}
+                    {TYPE_LABELS[v]}
                   </option>
                 ))}
               </select>
@@ -144,9 +158,17 @@ export function ComplaintPage() {
               <input
                 className={styles.input}
                 type="date"
+                max={today()}
                 value={form.incident_date}
                 onChange={(e) => set("incident_date", e.target.value)}
+                aria-invalid={futureDate}
+                aria-describedby={futureDate ? "incident-date-error" : undefined}
               />
+              {futureDate && (
+                <span id="incident-date-error" className={styles.fieldError} role="alert">
+                  The date can't be in the future
+                </span>
+              )}
             </label>
             <label className={styles.field}>
               <span className={styles.label}>Location of incident</span>
@@ -293,7 +315,7 @@ export function ComplaintPage() {
                 : "Generate draft"}
           </button>
         </div>
-        {!canAdvance && (
+        {missing.length > 0 && (
           <p className={styles.hint}>Fill in the required fields above to continue.</p>
         )}
       </form>
@@ -342,7 +364,11 @@ function ComplaintResult({
       </section>
 
       <section className={styles.sourcesSection}>
-        <SourcesPanel sections={result.legal_sections} />
+        {/* Sources are the sections the draft cites; the rest are under "Also found". */}
+        <SourcesPanel
+          sections={result.legal_sections}
+          citations={citationsInText(result.generated_draft ?? "", result.legal_sections)}
+        />
       </section>
 
       <div className={styles.actions}>
