@@ -91,7 +91,10 @@ def _render(complaint: Complaint, path: str) -> bool:
     doc = SimpleDocTemplate(path, pagesize=A4, rightMargin=2 * cm, leftMargin=2 * cm,
                             topMargin=1.5 * cm, bottomMargin=2 * cm)
     story: list = []
-    logo = ParagraphStyle("Logo", fontSize=20, fontName="Helvetica-Bold", alignment=TA_LEFT)
+    # The leading must exceed the font size: with reportlab's default of 12
+    # points, the 20-point name was drawn over the line below it.
+    logo = ParagraphStyle("Logo", fontSize=20, leading=24, spaceAfter=2,
+                          fontName="Helvetica-Bold", alignment=TA_LEFT)
     story.append(Paragraph('<font color="#e94560">Case</font><font color="#1a1a2e">IQ</font>', logo))
     story.append(Paragraph("AI-Powered Legal Awareness Platform", st["body"]))
     story.append(Spacer(1, 0.15 * inch))
