@@ -54,8 +54,12 @@ const LONG_DRAFT = [
   "",
   "I request that my complaint be registered and that I be given a copy, free of cost.",
 ].join("\n");
+// Each section also comes back a second time (a second version, the Act
+// written "IPC 1860" style); only one card per section may show.
+const repeats = breakIn.legal_sections.map((s, i) => ({ ...s, act: i % 2 ? `${s.act} 1860` : s.act, version_no: 2 }));
 COMPLAINTS.longLetter = {
-  ...COMPLAINTS.written, id: "fixture-long-letter", generated_draft: LONG_DRAFT, legal_sections: breakIn.legal_sections,
+  ...COMPLAINTS.written, id: "fixture-long-letter", generated_draft: LONG_DRAFT,
+  legal_sections: [...breakIn.legal_sections, ...repeats],
   expect: { sources: ["BNS 330", "BNS 333", "IPC 445", "IPC 458", "IPC 455"], others: 1 },
 };
 for (const file of readdirSync(FIXTURES).filter((f) => /^production-complaint-.*\.json$/.test(f))) {
@@ -142,6 +146,7 @@ for (const [name, viewport] of Object.entries(VIEWPORTS)) {
 
     const expect = complaint.expect;
     const inline = await rows.count();
+    assert.ok(inline <= inlineCount(viewport), `${inline} source cards before "+ N more sources", limit ${inlineCount(viewport)}, ${label}`);
     if (expect) assert.equal(inline, Math.min(inlineCount(viewport), expect.sources.length), `inline sources, ${label}`);
     if (shots) {
       await panel.scrollIntoViewIfNeeded();
@@ -165,7 +170,9 @@ for (const [name, viewport] of Object.entries(VIEWPORTS)) {
       await also.click();
     }
     const all = await heads();
-    assert.equal(all.length, complaint.legal_sections.length, `every section listed once, ${label}`);
+    const distinct = new Set(complaint.legal_sections.map(keyOf));
+    assert.equal(all.length, distinct.size, `every section listed once: ${all}, ${label}`);
+    assert.equal(new Set(all).size, all.length, `a section shown twice: ${all}, ${label}`);
     for (const group of [all.slice(0, sources.length), all.slice(sources.length)]) {
       const firstOld = group.findIndex(isOld);
       assert.ok(firstOld === -1 || group.slice(firstOld).every(isOld), `old law before new law: ${group}, ${label}`);
