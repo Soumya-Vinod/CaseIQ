@@ -61,16 +61,25 @@ def _ensure_fonts_registered() -> None:
     _fonts_registered = True
 
 
+# The app's own colours (caseiq-web/src/index.css) on a white page, so the
+# letter prints cleanly: gold is --gold and charcoal is --surface-2.
+GOLD = "#d4af37"
+CHARCOAL = "#1d1d24"
+GREY = "#6b6b72"  # 5.3:1 on white, readable at the footer's 8 points
+INK = "#000000"
+
+
 def _styles(font: str) -> dict:
     base = getSampleStyleSheet()
     bold = "Helvetica-Bold" if font == "Helvetica" else font
     return {
         "body": ParagraphStyle("Body", parent=base["Normal"], fontName=font, fontSize=10, leading=15,
-                               alignment=TA_JUSTIFY),
+                               alignment=TA_JUSTIFY, textColor=colors.HexColor(INK)),
         "letter": ParagraphStyle("Letter", parent=base["Normal"], fontName=font, fontSize=10.5,
-                                 leading=15, alignment=TA_LEFT),
-        "disclaimer": ParagraphStyle("Disc", parent=base["Normal"], fontSize=8, alignment=TA_CENTER,
-                                     textColor=colors.HexColor("#cc0000"), fontName=bold),
+                                 leading=15, alignment=TA_LEFT, textColor=colors.HexColor(INK)),
+        "disclaimer": ParagraphStyle("Disc", parent=base["Normal"], fontSize=8, leading=11,
+                                     alignment=TA_CENTER, textColor=colors.HexColor(GREY),
+                                     fontName=bold),
     }
 
 
@@ -98,9 +107,11 @@ def _render(complaint: Complaint, path: str) -> bool:
     # points, the 20-point name was drawn over the line below it.
     logo = ParagraphStyle("Logo", fontSize=20, leading=24, spaceAfter=2,
                           fontName="Helvetica-Bold", alignment=TA_LEFT)
-    story.append(Paragraph('<font color="#e94560">Case</font><font color="#1a1a2e">IQ</font>', logo))
+    story.append(Paragraph(f'<font color="{CHARCOAL}">Case</font><font color="{GOLD}">IQ</font>',
+                           logo))
     story.append(Paragraph("AI-Powered Legal Awareness Platform", st["body"]))
-    story.append(Spacer(1, 0.15 * inch))
+    story.append(HRFlowable(width="100%", thickness=0.75, color=colors.HexColor(GOLD),
+                            spaceBefore=6, spaceAfter=14))
 
     if complaint.generated_draft:
         # One paragraph per line, as the letter is laid out; a blank line is a gap.
@@ -112,7 +123,8 @@ def _render(complaint: Complaint, path: str) -> bool:
     else:
         story.append(Paragraph("The draft could not be generated.", st["body"]))
     story.append(Spacer(1, 0.25 * inch))
-    story.append(HRFlowable(width="100%", thickness=2, color=colors.HexColor("#e94560")))
+    story.append(HRFlowable(width="100%", thickness=0.5, color=colors.HexColor(GREY),
+                            spaceAfter=4))
     story.append(Paragraph(_DISCLAIMER, st["disclaimer"]))
     doc.build(story)
     return True

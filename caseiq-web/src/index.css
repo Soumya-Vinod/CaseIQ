@@ -14,7 +14,7 @@
 
   --text: #ededec;
   --text-muted: #a8a8ac;
-  --text-dim: #6b6b72;
+  --text-dim: #8a8a92; /* 4.89:1 or better on --bg, --surface and --surface-2 (WCAG AA) */
 
   --gold: #d4af37;
   --gold-dim: rgba(212, 175, 55, 0.14);

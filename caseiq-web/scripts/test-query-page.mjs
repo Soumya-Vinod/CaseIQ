@@ -1,6 +1,7 @@
 // Checks the Ask page against a fake API: error messages, keeping the question,
-// Retry, the optional incident date, the old-law labels, and the answer layout
-// at 360 px and desktop widths with saved answers (scripts/fixtures). Any
+// Retry, the optional incident date, the old-law labels, the answer layout
+// at 360 px and desktop widths with saved answers (scripts/fixtures), and the
+// messages for a slow answer with the early /health call (FE-03). Any
 // scripts/fixtures/production-*.json file, one response saved from the live
 // site, is checked the same way. Needs no backend.
 //
@@ -302,6 +303,84 @@ for (const [name, viewport] of Object.entries(VIEWPORTS)) {
     await page.close();
   }
 }
+
+// FE-03: a slow answer says so at 5 s and 20 s, and the page asks /health
+// as soon as it opens, once, so the server starts waking before the question.
+// Real waits, the four widths side by side: about 25 s in all.
+const WAIT = ["Searching the corpus…", "Still working…", "The server is waking up, this can take up to a minute."];
+const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
+
+async function slowAnswer(name, viewport) {
+  const label = `${name}, slow answer`;
+  const page = await browser.newPage({ viewport });
+  let pings = 0;
+  await page.route("**/health", (route) => {
+    if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers: CORS });
+    pings += 1;
+    return route.fulfill({ json: { status: "ok" }, headers: CORS });
+  });
+  let release;
+  await page.route("**/api/v1/legal/query", async (route) => {
+    if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers: CORS });
+    await new Promise((done) => (release = done));
+    return route.fulfill({ json: ANSWER, headers: CORS });
+  });
+  await page.goto(url, { waitUntil: "load" });
+  for (let i = 0; i < 50 && pings === 0; i++) await sleep(100);
+  assert.equal(pings, 1, `/health asked when the Ask page opens, ${label}`);
+
+  const statusLines = () => page.evaluate(() =>
+    [...document.querySelectorAll("[role=status]")].map((e) => e.textContent.trim()).filter(Boolean));
+  const ask = async () => {
+    await page.fill("textarea", QUESTION);
+    await page.locator("form").getByRole("button", { name: "Ask", exact: true }).click();
+    return Date.now();
+  };
+  // The status line at `ms` after the question was sent.
+  const at = async (sent, ms) => {
+    await sleep(Math.max(0, sent + ms - Date.now()));
+    return statusLines();
+  };
+  const answered = async (round) => {
+    release();
+    let now = [];
+    for (let i = 0; i < 100 && (now = await statusLines()).length; i++) await sleep(100);
+    assert.deepEqual(now, [], `status line after the answer, round ${round}, ${label}`);
+    assert.ok(await page.getByText("This is the answer.").last().isVisible(), `answer shown, round ${round}, ${label}`);
+  };
+
+  const sent = await ask();
+  assert.deepEqual(await at(sent, 1_000), [WAIT[0]], `at 1 s, ${label}`);
+  assert.deepEqual(await at(sent, 4_500), [WAIT[0]], `at 4.5 s, ${label}`);
+  assert.deepEqual(await at(sent, 6_000), [WAIT[1]], `at 6 s, ${label}`);
+  assert.deepEqual(await at(sent, 19_000), [WAIT[1]], `at 19 s, ${label}`);
+  assert.deepEqual(await at(sent, 21_000), [WAIT[2]], `at 21 s, ${label}`);
+  assert.ok(await page.getByText(WAIT[2]).isVisible(), `waking message on screen, ${label}`);
+  await noSidewaysScroll(page, `waking message, ${label}`);
+  if (shots) await page.screenshot({ path: `${shots}/${name}-waking.png` });
+  await answered(1);
+  // The next question starts from the first message again.
+  const again = await ask();
+  assert.deepEqual(await at(again, 1_000), [WAIT[0]], `second question at 1 s, ${label}`);
+  await answered(2);
+  // The empty status line takes no room.
+  const room = await page.evaluate(() => {
+    const p = [...document.querySelectorAll("p[role=status]")].find((e) => !e.textContent.trim());
+    return p ? p.getBoundingClientRect().height + parseFloat(getComputedStyle(p).marginTop) : 0;
+  });
+  assert.equal(room, 0, `empty status line takes ${room}px, ${label}`);
+  // Leaving the Ask page and coming back does not ask again.
+  const menu = page.getByRole("button", { name: "Open navigation menu" });
+  if (await menu.isVisible()) await menu.click();
+  await page.getByRole("button", { name: "Your rights", exact: true }).first().click();
+  if (await menu.isVisible()) await menu.click();
+  await page.getByRole("button", { name: "Ask", exact: true }).first().click();
+  await sleep(500);
+  assert.equal(pings, 1, `/health asked again on returning, ${label}`);
+  await page.close();
+  return `${label}: "${WAIT[0]}" > at 5 s "${WAIT[1]}" > at 20 s "${WAIT[2]}"; reset for the next question; /health asked once`;
+}
+for (const line of await Promise.all(Object.entries(VIEWPORTS).map(([n, v]) => slowAnswer(n, v)))) console.log(line);
 
 await browser.close();
 console.log("Ask page: all checks passed");

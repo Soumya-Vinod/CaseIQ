@@ -31,6 +31,8 @@ const AuthContext = createContext<AuthState | null>(null);
 /** Mounted once, at the top of the app (see App.tsx) -- every page reads
  * auth state through useAuth() rather than calling the API directly, so
  * "am I logged in" has exactly one source of truth. */
+const CANT_REACH_SERVER = "Can't reach the server, try again.";
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<UserOut | null>(null);
   const [loading, setLoading] = useState(true);
@@ -78,11 +80,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   async function login(email: string, password: string): Promise<{ error?: string }> {
-    const { data, error } = await api.POST("/api/v1/auth/login", {
-      body: { email, password },
-    });
-    if (error || !data) {
-      return { error: "Incorrect email or password." };
+    // Only a 401 means the details were wrong. A failed request or a 5xx is
+    // the server, and saying "incorrect password" then sent people to reset a
+    // password that was fine (FE-05).
+    let reply;
+    try {
+      reply = await api.POST("/api/v1/auth/login", { body: { email, password } });
+    } catch {
+      return { error: CANT_REACH_SERVER };
+    }
+    const { data, response } = reply;
+    if (!data) {
+      if (response.status === 401) return { error: "Incorrect email or password." };
+      if (response.status >= 500) return { error: CANT_REACH_SERVER };
+      if (response.status === 422) return { error: "Check the email address and password, then try again." };
+      return { error: "Could not log in. Please try again in a moment." };
     }
     setTokens(data.tokens.access, data.tokens.refresh);
     setUser(data.user);
