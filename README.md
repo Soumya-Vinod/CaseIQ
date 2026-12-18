@@ -1,176 +1,219 @@
 # CaseIQ
 
-**An AI legal-awareness assistant for Indian criminal law that cites its sources — and refuses to
-answer when it doesn't have one.**
+CaseIQ answers questions about Indian criminal law from the text of the statutes themselves. It
+covers the three current codes, the Bharatiya Nyaya Sanhita (BNS), Bharatiya Nagarik Suraksha
+Sanhita (BNSS) and Bharatiya Sakshya Adhiniyam (BSA), and the two older ones they replaced on
+1 July 2024, the Indian Penal Code (IPC) and Code of Criminal Procedure (CrPC). Answers are
+built from sections retrieved from a database of the Acts' text and cite the sections they rely
+on; when nothing relevant is found, CaseIQ says so instead of answering. It also drafts police
+complaint letters from what the user tells it.
 
-**Live:** [caseiq-web.vercel.app](https://caseiq-web.vercel.app) · Backend: `caseiq.onrender.com`
+**Live site:** [caseiq-web.vercel.app](https://caseiq-web.vercel.app)
 
-## The strongest evidence this project is rigorous, not just built
+CaseIQ gives legal information, not legal advice.
 
-For a stretch of this project's history, the "BNS" source PDF being ingested and cited as current
-law was not the Bharatiya Nyaya Sanhita, 2023 — it was **Bill No. 121 of 2023**, introduced in the
-Lok Sabha, **withdrawn on 12 December 2023**, and replaced by different legislation before
-enactment. Nothing in the ingestion pipeline checked whether a source PDF was an enacted Act or a
-withdrawn Bill; it ingested and vector-embedded whatever text was on disk and served it as current
-Indian criminal law. The withdrawn Bill has 356 sections; the enacted Act has 358, and at least
-three offence definitions differ between them by independent review. Any answer citing a BNS
-section during that period could have been citing text that never became law.
+## Screenshots
 
-**This was found by systematic provenance checking, not by someone noticing a wrong answer** —
-that distinction is the point. The fix: a provenance manifest (`documents/provenance.json`)
-recording each source file's verified act number, source URL, and content date, and a guard
-(`scripts/provenance.py`) that now refuses to ingest anything not positively confirmed as an
-enacted Act. The withdrawn Bill is preserved, quarantined, at `documents/quarantined/` for audit —
-not deleted. Full incident writeup:
-[`docs/incidents/2026-08-09-withdrawn-bns-bill-ingested.md`](docs/incidents/2026-08-09-withdrawn-bns-bill-ingested.md).
+| An answer, with its sources beside it | A complaint letter, ready to edit | The downloaded PDF |
+|---|---|---|
+| ![An answer to "My husband beats me", with cited sections beside it](docs/assets/screenshots/answer.png) | ![The complaint letter editor with fill-in placeholders highlighted](docs/assets/screenshots/complaint-letter.png) | ![Page 1 of a complaint letter PDF](docs/assets/screenshots/complaint-pdf.png) |
 
-## The problem this exists to solve
+## Features
 
-Ask a generic LLM a legal question and it will answer confidently, cite a section number, and be
-wrong roughly as often as it's right — because the model is drawing on its training data, not on
-the actual text of the law. For a country mid-way through replacing its entire criminal code (IPC
-→ BNS, CrPC → BNSS, Evidence Act → BSA, all from 1 July 2024), that's not a minor inaccuracy. It's
-citizens and law students being told the wrong section number for the wrong code.
+- **Ask a question.** The answer comes first, with the sections it cites beside it on wide
+  screens and after it on phones. Current law is listed first; an IPC or CrPC section is labelled
+  "Old law equivalent, replaced by BNS (or BNSS) from 1 July 2024". Follow-up questions keep the
+  conversation's context. Slow first answers say so while the server wakes up.
+- **Complaint letter.** A first-person letter to the Station House Officer, built from the form.
+  It uses only the facts the user gave; anything missing becomes a highlighted
+  `[fill in: ...]` placeholder. The letter can be edited in the page and downloaded as a PDF, where
+  unfilled required details print as blank lines to complete by hand. Sections are cited only from
+  the code in force on the incident date.
+- **Section lookup and browsing.** Look up a section by act and number, or browse an Act.
+- **Arrest and bail.** Whether an offence is cognizable and bailable, and which court tries it,
+  read from the First Schedules of the CrPC and BNSS, never generated. Where the schedule data has
+  no row for a section, the page says so. Guides to your rights on arrest and common situations.
+- **Safety paths.** A question that suggests self-harm gets a fixed crisis response with verified
+  helplines, before any retrieval or model call. A request for help evading the law is refused
+  with a fixed message. Helpline numbers come from a small hand-verified table
+  ([`app/services/helplines.py`](caseiq-fastapi/app/services/helplines.py)), never from the model.
+- Also: nearby police stations on an OpenStreetMap map, and legal news from NewsAPI (when no key
+  is set, the tab shows CaseIQ's own explainers, labelled as such).
 
-CaseIQ's first-ever test question — *"What is the punishment for defamation?"* — is the case study
-for why this project exists. The original prototype answered it by inventing **"BNS Section 499"**
-(BNS defamation is actually §356; 499 is the *IPC* number), calling it **"Cognizable"** (it's
-non-cognizable), and citing a legal-aid helpline that doesn't exist. Confidence shown: a hardcoded
-`0.92` — a number that had never measured anything, on this question or any other.
+## How it works
 
-The same question today: retrieval correctly finds **BNS §356, IPC §500, and CrPC §199**, states
-the correct two-year sentence, and correctly cites the requirement that the aggrieved person file
-the complaint personally. Confidence: `0.478` — the real similarity score of the retrieval, not a
-decorated number. Full five-stage trace of that one query, with a measurement at every step, is in
-[`docs/evaluation.md`](docs/evaluation.md#case-study-one-query-five-stages-the-whole-project).
+```
+question ─▶ safety screen ─▶ section lookup + hybrid retrieval ─▶ relevance gate ─┬─▶ refuse
+                                                                                   └─▶ grounded answer
+                                                                                       └─▶ citation checks
+```
 
-## What's actually measured
+1. **Safety screen** ([`app/services/safety.py`](caseiq-fastapi/app/services/safety.py)): crisis
+   and evasion requests get the fixed responses above, and a question matching a harm pattern is
+   refused and logged.
+2. **Section lookup** ([`app/services/section_lookup.py`](caseiq-fastapi/app/services/section_lookup.py)):
+   one LLM call names the sections the situation falls under; each is fetched exactly by act and
+   number from the database and placed ahead of the search results.
+3. **Hybrid retrieval** ([`app/services/retrieval.py`](caseiq-fastapi/app/services/retrieval.py)):
+   vector search with pgvector (all-MiniLM-L6-v2 embeddings) and PostgreSQL full-text search,
+   fused with Reciprocal Rank Fusion.
+4. **Relevance gate** ([`app/services/answer_gate.py`](caseiq-fastapi/app/services/answer_gate.py)):
+   decides whether to answer. A question whose best match is below a similarity floor, or that
+   matches a known civil-law phrase, is refused without a model call. Otherwise an LLM call names
+   what the person is asking for and whether the retrieved sections provide it. Questions about
+   violence or self-harm always pass.
+5. **Refusal** when nothing relevant was found: a fixed message says CaseIQ covers only Indian
+   criminal law and points to free legal aid (NALSA, 15100), instead of an answer built on
+   unrelated sections.
+6. **Grounded answer**: the LLM writes the answer from the retrieved section text only.
+7. **Citation checks** ([`app/services/citation_verification.py`](caseiq-fastapi/app/services/citation_verification.py),
+   [`grounding.py`](caseiq-fastapi/app/services/grounding.py),
+   [`punishment_verification.py`](caseiq-fastapi/app/services/punishment_verification.py)): a cited
+   section that does not exist or was not retrieved for this question is removed, punishments are
+   checked against the section text, and an answer left with no grounded citation is marked as
+   such.
 
-| | |
+**Judicial status.** Sections the Supreme Court struck down (IPC 303 and 497) are kept out of
+search results. Sections read down (IPC 377, CrPC 198) or no longer operative or limited by later law (IPC 124A, kept in abeyance by the Supreme Court; IPC 309, limited by the Mental Healthcare Act 2017, s. 115)
+carry their status, the case or Act behind it, and a note on their scope. The table is seeded by
+[`scripts/seed_judicial_status.py`](caseiq-fastapi/scripts/seed_judicial_status.py).
+
+**What the model decides.** The LLM does more than word the answer: it chooses sections in step 2,
+decides whether to answer in step 4, and writes the steps, deadlines and rights in an answer.
+Section numbers and punishments are checked against the statute text; those other parts are not.
+
+**Corpus.** 2,155 sections: BNS 358, BNSS 531, BSA 170, IPC 563 and CrPC 533, parsed from the
+official PDFs. Each source file's provenance (act, source URL, SHA-256) is recorded in
+[`documents/provenance.json`](caseiq-fastapi/documents/provenance.json) and checked by
+[`app/legal_corpus/provenance.py`](caseiq-fastapi/app/legal_corpus/provenance.py) before ingest.
+
+## Evaluation
+
+| Set | What it checks | File |
+|---|---|---|
+| Golden set, 89 questions | 44 in-scope questions with their correct sections, and 45 out-of-scope questions across 13 areas of law | [`docs/golden_set.json`](docs/golden_set.json) |
+| Realistic paraphrases, 30 | The way people actually describe their situation, not textbook wording | [`scripts/eval_sets.py`](caseiq-fastapi/scripts/eval_sets.py) |
+| Conversations, 4 | Follow-ups, topic switches and a refusal followed by a real question | [`docs/conversation_set.json`](docs/conversation_set.json) |
+| Held-out set | Questions kept apart from all development, for grading only. The rules are written; the questions are not yet, so nothing has been scored on it | [`docs/held_out_set.json`](docs/held_out_set.json) |
+
+**Why answer rate is measured, not just retrieval.** Recall@5 only shows whether search found the
+right section. It stayed at 0.909 while the old gate refused most realistic questions: in the
+review's trace, 10 of 29 paraphrases were answered under that gate, against 26 of 29 under the
+current one ([review, section 2](docs/review/full-review-2026-12.md#2-root-cause-of-the-abstention-problem)).
+So the evaluation runs the full answer path and counts what the user actually gets.
+
+**Current figures**
+
+| Measure | Result | Source |
+|---|---|---|
+| Recall@5, golden in-scope | **0.909** (40 of 44) | [`docs/golden_set_results.json`](docs/golden_set_results.json) |
+| MRR, golden in-scope | **0.735** | [`docs/golden_set_results.json`](docs/golden_set_results.json) |
+| Golden in-scope questions answered | **41 of 44** | [`docs/answer_rate_results.json`](docs/answer_rate_results.json), `summary.golden` |
+| Golden out-of-scope questions refused | **40 of 45** (target: 42) | [`docs/answer_rate_results.json`](docs/answer_rate_results.json), `summary.golden` |
+| Conversations handled correctly | **4 of 4** (3 answered, 1 refused) | [`docs/answer_rate_results.json`](docs/answer_rate_results.json), `summary.conversation` |
+| Paraphrases with the right section in the top 6 | 20 of 29 | [`docs/answer_rate_results.json`](docs/answer_rate_results.json), `summary.paraphrase` |
+| Complaint letters with no invented facts, in the first person and citing the right code for the date | **10 of 10** | [`docs/complaint_letter_results.json`](docs/complaint_letter_results.json) |
+
+- **How they were run.** Recall@5 and MRR use retrieval only, with no model calls
+  ([`scripts/eval_golden_set.py`](caseiq-fastapi/scripts/eval_golden_set.py)). Answer rates run
+  the full production path with `openai/gpt-oss-120b`
+  ([`scripts/eval_answer_rate.py`](caseiq-fastapi/scripts/eval_answer_rate.py)). Complaint
+  letters were checked by
+  [`scripts/diagnostics/measure_retrieval_gaps.py`](caseiq-fastapi/scripts/diagnostics/measure_retrieval_gaps.py).
+- **Which runs.** Each results file records the commit, corpus hash and package versions it ran
+  with.
+- **The 44 of 45 in the golden results file.** `docs/golden_set_results.json` also reports
+  44 of 45 out-of-scope refusals; that comes from an older retrieval-side classifier that
+  production no longer uses to refuse. The production figure is 40 of 45.
+- **Questions answered wrongly.** The three in-scope questions refused and the five out-of-scope
+  questions answered are listed by name in `docs/answer_rate_results.json`.
+
+## Known limits
+
+- **Old law is often found before new law.** For a recent incident, retrieval and section lookup
+  often return IPC or CrPC sections rather than their BNS or BNSS equivalents. Old sections are
+  labelled as replaced, but there is no reviewed IPC to BNS, CrPC to BNSS or Evidence Act to BSA
+  mapping yet. Adding one is the next step.
+- **Out-of-scope refusal is below its target**: 40 of 45 against a target of 42. Five questions
+  outside criminal law (a will, press freedom, a counterfeit product, a patent, a landlord's
+  threat) still get an answer.
+- **About 60 answers a day.** An answer takes about five LLM calls, and Groq's free tier allows
+  100 requests a day per model per organization. With three keys that have separate quotas, that
+  is about 60 answers a day for all users together; after that the site says it is busy
+  ([review, CAP-01](docs/review/full-review-2026-12.md#operations-repository-and-docs)).
+- **Unchecked parts of an answer.** Steps, deadlines and rights in an answer come from the
+  model and are not verified against the statute text.
+- **Missing classifications.** Cognizable and bailable data is missing for some sections,
+  including BNS 303 (theft), 356 (defamation) and 78 (stalking).
+- **Answers by date.** Asking about the law on a past date is not reliable yet, because the
+  current codes' commencement dates are not all recorded correctly.
+- **Information, not legal advice.** CaseIQ does not know the full facts of anyone's case. For a
+  decision with legal consequences, see a lawyer or free legal aid (NALSA, 15100).
+
+## Tech stack
+
+| Part | Built with |
 |---|---|
-| **Recall@5 / MRR**, 44-pair golden set, all 5 acts | **0.909 / 0.730** (was 0.705 / 0.387 under the original hash-based embedder — see below) |
-| **Out-of-scope abstain rate**, 10 real wrong-domain questions | **5/10 (50%)** — see below; this is not the same capability Recall@5 measures |
-| Corpus | 2,155 sections, BNS + BNSS + BSA + IPC + CrPC — criminal law and procedure only |
-| Judicial status | IPC §497 (adultery) excluded as struck down; IPC §377 flagged read-down, both with real citations |
-| Offence classification (cognizable/bailable/court), parsed from source, never LLM output | IPC (CrPC's First Schedule): **222/395 sections (56%)**. BNS (BNSS's First Schedule, currently in-force law): **398/434 sections (92%)** — same table, different source document, different result. Partial by measured coverage, not by omission; the rest are absent, not guessed |
-| Test suite | 106 passed, 0 failed |
+| Backend | FastAPI, SQLAlchemy (async) and Alembic, Python 3.12 |
+| Database | PostgreSQL with pgvector, hosted on Neon |
+| Embeddings | all-MiniLM-L6-v2 run with ONNX Runtime, 384 dimensions, bundled in the repository |
+| LLM | Groq, `openai/gpt-oss-120b` |
+| Frontend | React, Vite and TypeScript, with API types generated from the backend's OpenAPI schema |
+| Hosting | Render (backend) and Vercel (frontend) |
 
-**The sharpest single finding, and its resolution.** A civil-law question this corpus has nothing
-to answer (a neighbour's right-of-way dispute) originally measured `0.4768` maximum retrieval
-similarity against `0.478` for *"What is the punishment for theft?"* — a question the corpus exists
-to answer. **A gap of 0.0012.** No similarity threshold could separate a real question from an
-irrelevant one at that resolution; a real out-of-scope query and a real in-scope one were, to the
-embedder, statistically the same number.
+## Local setup
 
-**Root cause, not worked around**: the embedder computing that number (`LocalEmbedder`, a
-deterministic hashing function, never a trained model — adopted after Gemini's free-tier embedding
-quota ran out mid-ingest) had no real notion of meaning, only incidental word-hash overlap. This
-was documented five separate times across this project's history before being fixed as what it
-actually was, rather than patched around again — replaced with `LocalOnnxEmbedder`
-(`all-MiniLM-L6-v2`, ONNX Runtime, no PyTorch — chosen and vendored under a measured 512MB Render
-free-tier ceiling). The canonical out-of-scope query used above now measures `0.1469`; the weakest
-of all 44 real, legitimate questions in the golden set measures `0.4805` — a gap of **0.3336**,
-roughly 280 times wider, and the actual reason Recall@5/MRR moved from 0.705/0.387 to 0.909/0.730.
-**A second, equally important finding, not a footnote to the first**: Recall@5 measures whether
-retrieval finds the right section when one exists — it says nothing about whether the system knows
-when to decline. Measured separately, on 10 real wrong-domain questions (trademark, unpaid salary,
-company registration, a tax notice, press freedom — none of them BNS/BNSS/BSA/IPC/CrPC matters):
-**the system answers 5 of 10 with a confident, irrelevant citation.** The similarity threshold that
-makes the canonical nonsense query (Titan, "boiling point of methane on Titan") abstain at 0.1469
-catches **zero** of these 10 — every correct abstention comes from a separate keyword heuristic with
-an unmeasurable coverage ceiling. Titan proved the system can tell fluent legal English from noise;
-it never proved the system can tell fluent legal English about the wrong domain from the real thing,
-and those turn out to be different problems. Raising the threshold isn't the fix — the weakest real
-in-scope question (0.4805) sits below two of the five misses, so a stricter cutoff would trade false
-answers for false abstentions and pull Recall@5 down with it. Full measurement, table, and why this
-is real future work rather than a quick patch: `docs/evaluation.md`'s "HEADLINE RESULT 2."
+You need Python 3.12, Node 22 and Docker. Commands are for PowerShell; on macOS or Linux use
+`source .venv/bin/activate` and `cp` instead.
 
-Full arc — five documented instances, the baseline, the fix, the result, told honestly rather than
-as a clean win (the civil-easement case specifically is *still* not separable by similarity alone;
-a second, independent heuristic remains necessary) — in
-[`docs/evaluation.md`](docs/evaluation.md#headline-result-the-embedding-swap-and-what-five-months-of-the-same-finding-was-pointing-at).
+**Backend**
 
-## Architecture
-
-```
-┌──────────────┐      ┌───────────────────────────────────────────────┐
-│ React + Vite │      │ FastAPI                                       │
-│ (Vercel)     │─────▶│  1. Screen for harmful intent                 │
-│              │      │  2. Hybrid retrieval:                         │
-│ black/gold,  │      │     pgvector (semantic) + Postgres tsvector    │
-│ 44px targets,│      │     (lexical), fused by Reciprocal Rank Fusion │
-│ no Google    │      │  3. Abstain if similarity is weak AND/OR the  │
-│ Maps         │      │     query names a known out-of-corpus domain   │
-└──────────────┘      │  4. Groq LLM formats an answer -- grounded    │
-                       │     ONLY in what step 2 retrieved, never its  │
-                       │     own memory, or skipped entirely (step 3)  │
-                       └───────────────────┬───────────────────────────┘
-                                           │
-                              ┌────────────▼────────────┐
-                              │ Postgres (Neon)          │
-                              │ section_versions:        │
-                              │  bitemporal (as-of date), │
-                              │  judicial_status-aware    │
-                              └───────────────────────────┘
+```powershell
+cd caseiq-fastapi
+docker run -d --name caseiq-db -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=caseiq -p 5432:5432 pgvector/pgvector:pg17
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+Copy-Item .env.example .env
+python -c "import secrets; print(secrets.token_urlsafe(48))"   # put the output in SECRET_KEY in .env
+alembic upgrade head
+python -m scripts.ingest_sections --all --yes          # parse and embed the five Acts, a few minutes
+python -m scripts.ingest_offence_attributes --yes      # IPC classifications, from the CrPC First Schedule
+python -m scripts.ingest_bnss_offence_attributes --yes # BNS classifications, from the BNSS First Schedule
+python -m scripts.seed_judicial_status --yes
+uvicorn app.main:app --reload
 ```
 
-The load-bearing design decision: **the LLM is a formatter, not a source of law.** Statutory facts
-come from `section_versions` in Postgres. When retrieval finds nothing relevant, the system
-short-circuits *before* the LLM is ever called — it does not get a chance to fill the gap from its
-own training data. This was tested by accident, not by design: Groq retired the model this project
-was built on mid-session, and the citations didn't change when the replacement model went in,
-because the model was never where they came from.
+The API runs at http://localhost:8000, with its documentation at http://localhost:8000/api/docs.
+Section lookup, browsing and the arrest and bail pages work without any key. Answers and
+complaint letters need `GROQ_API_KEY` in `.env` (a free key from console.groq.com).
+[`caseiq-fastapi/.env.example`](caseiq-fastapi/.env.example) lists every setting.
 
-Also in the app, all real, all measured working end to end — not just built:
-- **Hybrid retrieval** (pgvector + Postgres full-text search, RRF fusion) — the fix for the
-  gap above; `docs/evaluation.md` has the before/after.
-- **Bitemporal corpus** — every section carries its own in-force date and version number; ask
-  "as of" a past date and get the version that was actually law then.
-- **Judicial-status awareness** — struck-down provisions are excluded from every retrieval path
-  except the one explicit lookup that's designed to surface them (so a struck-down section is
-  never silently missing *or* silently presented as live law); read-down provisions carry their
-  scope note.
-- **Police stations via OpenStreetMap + Leaflet + Overpass**, not Google Maps — no billing
-  account, no "for development purposes only" watermark. Mumbai's station data is fetched once
-  and cached in the frontend (police stations don't move), so the demo doesn't depend on a free,
-  unmetered Overpass mirror being up at the moment someone clicks the tab.
-- **Real news**, never LLM-generated — a past version of this project invented court judgments
-  with fake `livelaw.in` URLs; the current one calls NewsAPI for real articles with real source
-  URLs, and clearly labels evergreen fallback content as CaseIQ's own, never as news.
+**Frontend**, in a second terminal:
 
-## What's honestly not done
+```powershell
+cd caseiq-web
+npm ci
+npm run dev
+```
 
-Stated here because a claimed capability with a silent asterisk is worse than a limitation stated
-plainly:
+The site runs at http://localhost:5173 and calls the backend at http://localhost:8000
+(`VITE_API_BASE_URL` in `caseiq-web/.env.development`).
 
-- **Retrieval still misses 2 of 44 golden-set questions** ("What is the punishment for assault?",
-  "What is plea bargaining?" — not investigated further yet, named rather than left implicit), down
-  from 11/44 before the embedding swap. A small hand-curated synonym list still patches 9 remaining
-  phrases the new embedder still doesn't anchor to statutory wording on its own (down from all 14
-  it originally patched — 5 were re-verified redundant with real embeddings and removed); it
-  remains explicitly a stopgap, not a generalising fix, documented in code and in
-  `docs/evaluation.md`.
-- **The abstention threshold (0.35) and the civil-scope phrase list are still heuristics** — the
-  threshold has now been derived from the golden set plus real out-of-scope cases (not just a
-  handful of samples, as before), but the civil-scope phrase list remains necessary: a real
-  embedding model narrowed the specific civil-easement-vs-real-question gap but did not close it
-  (0.4609 vs. 0.4805 — still not separable by similarity alone). Confidence calibration, re-checked
-  against the golden set after the swap, now shows a genuinely usable, roughly monotonic
-  relationship between score and correctness for the first time — the hash-based embedder
-  structurally couldn't produce this; see `docs/evaluation.md`.
-- Out of scope for this round, by design: the arq background worker (news refresh runs via a
-  manual/admin-triggered script instead), a verified legal-aid helplines table (helplines are
-  currently stripped from LLM output rather than shown unverified), and Part H/I compliance and
-  ops work.
+**Tests:** `pytest -q` in `caseiq-fastapi` (integration tests need the database above), and
+`npm run build` and `npm run lint` in `caseiq-web`.
 
-## Running locally
+## More documentation
 
-Backend: `caseiq-fastapi/` — FastAPI + SQLAlchemy async + Postgres/pgvector. See
-`caseiq-fastapi/README.md` and `.env.example`.
+- [`docs/model-card.md`](docs/model-card.md): intended use, data and known failure modes
+- [`docs/review/full-review-2026-12.md`](docs/review/full-review-2026-12.md): the December 2026
+  review and fix plan
+- [`docs/deployment.md`](docs/deployment.md): Neon, Render and Vercel
+- [`docs/dpdp-compliance.md`](docs/dpdp-compliance.md): personal data handling
+- [`docs/incidents/`](docs/incidents/): incident write-ups, including the withdrawn BNS Bill that
+  was once ingested in place of the enacted Act
 
-Frontend: `caseiq-web/` — Vite + React + TypeScript, API types generated from the backend's
-OpenAPI schema. `npm install && npm run dev`.
+## Team
 
-Deployment specifics (Neon, Render, Vercel — including gotchas already hit and fixed) are in
-[`docs/deployment.md`](docs/deployment.md). Evaluation methodology and every measured result in
-this README is in [`docs/evaluation.md`](docs/evaluation.md).
+Soumya Vinod, Vanshi R Gatti and Anuradha Mahesh Selvan. MCA project, Vivekanand Education
+Society's Institute of Technology (VESIT), Mumbai.
