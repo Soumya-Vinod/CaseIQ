@@ -13,6 +13,7 @@ import { useAuth } from "../contexts/AuthContext";
 import { CONNECTION_ERROR, describeQueryError, type QueryError } from "../utils/queryError";
 import { getSessionId, resetSessionId } from "../utils/session";
 import { useInlineSources } from "../utils/useWideLayout";
+import { useWaitStage } from "../utils/useWaitStage";
 import styles from "./QueryPage.module.css";
 
 // Verified against live retrieval before being put here. The original three
@@ -45,10 +46,26 @@ interface QueryOptions {
   replaceLastTurn?: boolean;
 }
 
+const WAIT_MESSAGES = [
+  "Searching the corpus…",
+  "Still working…",
+  "The server is waking up, this can take up to a minute.",
+] as const;
+
+// The server sleeps when idle. Asking it for /health as soon as the Ask page
+// opens starts it waking while the person types; once per page load is enough.
+let wakeSent = false;
+function wakeServer() {
+  if (wakeSent) return;
+  wakeSent = true;
+  api.GET("/health").catch(() => {});
+}
+
 export function QueryPage() {
   const { user } = useAuth();
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(false);
+  const waitStage = useWaitStage(loading);
   const [error, setError] = useState<QueryError | null>(null);
   const [failedQuery, setFailedQuery] = useState<{ text: string; opts?: QueryOptions } | null>(null);
   // Per-turn thread, not a single replaced `result` (docs/evaluation.md,
@@ -88,6 +105,7 @@ export function QueryPage() {
     observer.observe(form);
     return () => observer.disconnect();
   }, []);
+  useEffect(wakeServer, []);
   useEffect(() => {
     if (loading) threadEndRef.current?.scrollIntoView({ behavior: scrollBehavior(), block: "end" });
   }, [loading]);
@@ -265,7 +283,9 @@ export function QueryPage() {
           )}
         </div>
       )}
-      {loading && <p className={styles.loading}>Searching the corpus…</p>}
+      <p className={styles.loading} role="status">
+        {loading ? WAIT_MESSAGES[waitStage] : ""}
+      </p>
 
       <div ref={threadEndRef} className={styles.threadEnd} />
 

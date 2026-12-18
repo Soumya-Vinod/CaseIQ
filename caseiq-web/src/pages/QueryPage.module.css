@@ -346,3 +346,9 @@
   color: var(--text-dim);
   font-size: 0.88rem;
 }
+
+/* Always in the page, so screen readers announce each new wait message;
+   it takes no room while nothing is loading. */
+.loading:empty {
+  margin-top: 0;
+}
