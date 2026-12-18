@@ -1,4 +1,4 @@
-"""The complaint PDF: nothing drawn over anything else."""
+"""The complaint PDF: nothing drawn over anything else, and no placeholder text."""
 from __future__ import annotations
 
 from types import SimpleNamespace
@@ -6,6 +6,7 @@ from types import SimpleNamespace
 import pdfplumber
 import pytest
 
+from app.services import complaint_letter as cl
 from app.services.pdf import _render
 
 LETTER = """To,
@@ -63,6 +64,16 @@ def test_the_name_sits_above_the_line_below_it(pdf):
     name = next(w for w in words if w["text"] == "CaseIQ")
     below = [w for w in words if w["top"] > name["top"] and w["text"] != "CaseIQ"]
     assert name["bottom"] <= min(w["top"] for w in below)
+
+
+def test_the_pdf_holds_no_placeholder_text(pdf):
+    _, text = pdf()
+    assert "[fill in" not in text and "fill in:" not in text
+    assert "[Signature]" not in text
+    # Needed details are blanks to fill in by hand; optional ones are gone.
+    assert text.count(cl.BLANK) == 3  # police station, section, signature
+    assert "any other details" not in text
+    assert "documents attached" not in text and "Enclosures" not in text
 
 
 def test_the_pdf_prints_the_text_it_is_given(pdf):
