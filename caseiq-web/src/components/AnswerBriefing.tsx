@@ -1,5 +1,6 @@
 import type { QueryOut } from "../api/types";
 import { nonEmptyArray, nonEmptyString, type StructuredData } from "../api/structuredData";
+import { newCodesFirst } from "../utils/acts";
 import { ReplacedLawNote } from "./ReplacedLawNote";
 import styles from "./AnswerBriefing.module.css";
 
@@ -54,6 +55,9 @@ export function AnswerBriefing({ result }: { result: QueryOut }) {
   const citationsGrounded = result.citations_grounded ?? true;
 
   const hasWhatApplies = nonEmptyArray(sd.laws_applicable) || nonEmptyArray(sd.punishments);
+  // Current law first; IPC and CrPC follow, labelled as the old law.
+  const laws = newCodesFirst(sd.laws_applicable ?? [], (law) => law.act);
+  const punishments = newCodesFirst(sd.punishments ?? [], (p) => p.act);
   const hasWhatToDo =
     nonEmptyArray(sd.immediate_steps) ||
     nonEmptyArray(sd.critical_deadlines) ||
@@ -141,7 +145,7 @@ export function AnswerBriefing({ result }: { result: QueryOut }) {
 
           {nonEmptyArray(sd.laws_applicable) && (
             <ul className={styles.lawList}>
-              {sd.laws_applicable.map((law, i) => (
+              {laws.map((law, i) => (
                 <li key={i} className={styles.lawItem}>
                   <div className={styles.lawLocus}>
                     {nonEmptyString(law.act) && <span className={styles.actTag}>{law.act}</span>}
@@ -161,7 +165,7 @@ export function AnswerBriefing({ result }: { result: QueryOut }) {
 
           {nonEmptyArray(sd.punishments) && (
             <div className={styles.punishGrid}>
-              {sd.punishments.map((p, i) => (
+              {punishments.map((p, i) => (
                 <div key={i} className={styles.punishCard}>
                   {nonEmptyString(p.offence) && (
                     <p className={styles.punishOffence}>{p.offence}</p>

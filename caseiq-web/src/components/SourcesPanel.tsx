@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { RetrievedSection } from "../api/types";
-import { ACT_LABELS } from "../utils/acts";
+import { ACT_LABELS, newCodesFirst } from "../utils/acts";
 import { isRedundantTitle } from "../utils/text";
 import { JudicialStatusBadge } from "./JudicialStatusBadge";
 import { OFFENCE_ATTR_ACTS, OffenceAttributesBlock } from "./OffenceAttributesBlock";
@@ -11,7 +11,8 @@ import styles from "./SourcesPanel.module.css";
 /**
  * The centrepiece of the query screen, not a collapsed footer. Statutory
  * text is presented the way a legal document is: sectioned, with the act
- * and section number leading every card, not buried in a snippet.
+ * and section number leading every card, not buried in a snippet. Current
+ * law comes first.
  */
 export function SourcesPanel({
   sections,
@@ -48,7 +49,7 @@ export function SourcesPanel({
         )}
       </h2>
       <ol className={styles.list}>
-        {sections.map((s, i) => (
+        {newCodesFirst(sections, (s) => s.act).map((s, i) => (
           <li key={`${s.act}-${s.section}-${i}`}>
             <SourceCard
               section={s}

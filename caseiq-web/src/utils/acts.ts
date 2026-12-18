@@ -14,3 +14,20 @@ const REPLACED_BY: Record<string, string> = { IPC: "BNS", CRPC: "BNSS" };
 export function replacedBy(act: string | undefined): string | undefined {
   return REPLACED_BY[act?.trim().split(/\s+/)[0].toUpperCase() ?? ""];
 }
+
+/** "IPC" for "IPC 1860", "CrPC" for "CRPC". */
+export function actCode(act: string | undefined): string {
+  const word = act?.trim().split(/\s+/)[0] ?? "";
+  return Object.keys(ACT_LABELS).find((code) => code.toUpperCase() === word.toUpperCase()) ?? word;
+}
+
+const NEW_CODES = new Set(["BNS", "BNSS", "BSA"]);
+
+export function isNewCode(act: string | undefined): boolean {
+  return NEW_CODES.has(actCode(act));
+}
+
+/** Current law first, then the old codes, each group in its original order. */
+export function newCodesFirst<T>(items: T[], actOf: (item: T) => string | undefined): T[] {
+  return [...items.filter((i) => isNewCode(actOf(i))), ...items.filter((i) => !isNewCode(actOf(i)))];
+}

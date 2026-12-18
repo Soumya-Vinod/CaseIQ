@@ -152,6 +152,11 @@ for (const [name, viewport] of Object.entries(VIEWPORTS)) {
     assert.ok(!wide, `sideways scrolling, ${label}`);
     if (shots) await page.screenshot({ path: `${shots}/${name}-${answer.query_id}-answer.png` });
 
+    // Current law first in "What applies"; the old codes are labelled.
+    const firstLaw = page.locator("ul li", { has: page.getByText("§") }).first();
+    assert.ok((await firstLaw.innerText()).includes("BNS"), `first law is not BNS, ${label}`);
+    assert.ok(await page.getByText("Old law equivalent").count() >= 2, `no old-law label, ${label}`);
+
     await boxIsOnScreen(page, `at the end, ${label}`);
     if (shots) await page.screenshot({ path: `${shots}/${name}-${answer.query_id}-full.png`, fullPage: true });
     await page.close();
