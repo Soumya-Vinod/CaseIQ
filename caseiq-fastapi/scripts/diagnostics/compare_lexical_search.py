@@ -15,6 +15,10 @@ Figures:
   no lexical hits          questions that full-text search finds nothing for
   below floor              questions is_abstention's similarity floor refuses
 
+The held-out set is for grading a finished choice, never for making one, so it is
+left out unless --held-out is given. Questions are then shown and saved by number
+only, so that reading the output doesn't mean reading the set.
+
 Usage (from caseiq-fastapi/):
   python -m scripts.diagnostics.compare_lexical_search --out <file>
 """
@@ -133,17 +137,25 @@ def raised(old: list[str], new: list[str]) -> list[str]:
     return [s for s in new if s not in old or new.index(s) < old.index(s)]
 
 
+def cases_to_compare(held_out: bool) -> list[tuple[str, Case]]:
+    """Each question with the name it goes by in the output."""
+    groups = load_cases(held_out=held_out)
+    groups["short"] = [Case("short", [q], "in_scope", False, sections) for q, sections, _tag in SHORT]
+    return [(f"question {n}" if held_out else case.question, case)
+            for group in groups.values() for n, case in enumerate(group, 1)]
+
+
 async def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--held-out", action="store_true",
+                    help="also score the held-out set, for grading only; questions are shown by number")
     args = ap.parse_args()
     engine.sync_engine.echo = False
-    cases = [c for group in load_cases().values() for c in group]
-    cases += [Case("short", [q], "in_scope", False, sections) for q, sections, _tag in SHORT]
     rows = []
     async with SessionLocal() as db:
-        for c in cases:
-            rows.append({"set": c.set, "question": c.question, "label": c.label,
+        for name_shown, c in cases_to_compare(args.held_out):
+            rows.append({"set": c.set, "question": name_shown, "label": c.label,
                          "acceptable": [f"{a} {s}" for a, s in c.acceptable],
                          **{name: await look(db, c, version) for name, version in VERSIONS.items()}})
         header = await _run_header(db)
