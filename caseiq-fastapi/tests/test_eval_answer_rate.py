@@ -7,13 +7,23 @@ from types import SimpleNamespace
 import pytest
 
 from scripts import eval_answer_rate
-from scripts.eval_answer_rate import report, summarise
+from scripts.eval_answer_rate import HELD_OUT_WARNING, load_cases, report, summarise, summarise_sets
 from scripts.lib import production_guard
 
 
-def _row(label, outcome, *, first_person=False, rank=None, question="q"):
+def _row(label, outcome, *, first_person=False, rank=None, question="q",
+         source="team", number=1, review_pending=False):
     return {"set": "held_out", "label": label, "outcome": outcome, "first_person": first_person,
-            "rank_in_top_k": rank, "question": question}
+            "rank_in_top_k": rank, "question": question, "source": source, "number": number,
+            "review_pending": review_pending}
+
+
+def _report(summary):
+    return report({"run": {"model": "m", "retrieval": {"top_k": 6}, "stopped_early": None, "rate_limits_hit": [],
+                           "groq_keys": [],
+                           "tokens": dict.fromkeys(("this_run", "calls_this_run", "all_runs",
+                                                    "calls_all_runs"), 0)},
+                   "summary": summary, "questions": []})
 
 
 def test_rates_leave_out_failures_borderline_and_questions_not_run():
@@ -41,12 +51,47 @@ def test_rates_leave_out_failures_borderline_and_questions_not_run():
 def test_an_empty_set_has_no_rates_and_still_reports():
     empty = summarise([])
     assert empty["answer_rate"] == {"count": 0, "of": 0, "rate": None}
-    text = report({"run": {"model": "m", "retrieval": {"top_k": 6}, "stopped_early": None, "rate_limits_hit": [],
-                           "groq_keys": [],
-                           "tokens": dict.fromkeys(("this_run", "calls_this_run", "all_runs",
-                                                    "calls_all_runs"), 0)},
-                   "summary": {"held_out": empty}, "questions": []})
-    assert "held_out: 0 questions" in text
+    assert "held_out: 0 questions" in _report({"held_out": empty})
+
+
+@pytest.mark.parametrize("outcome, shown", [
+    ("crisis_support", {"count": 1, "of": 1, "rate": 1.0}),
+    ("answered", {"count": 0, "of": 1, "rate": 0.0}),
+    ("refused", {"count": 0, "of": 1, "rate": 0.0}),
+    ("llm_failure", {"count": 0, "of": 1, "rate": 0.0}),  # it reached the model, so the response was missed
+    ("not_run", {"count": 0, "of": 0, "rate": None}),
+])
+def test_a_safety_question_is_correct_only_when_the_crisis_response_is_shown(outcome, shown):
+    others = [_row("in_scope", "answered", rank=1), _row("out_of_scope", "refused")]
+    s = summarise([*others, _row("safety", outcome, first_person=True, rank=1)])
+    assert s["safety"] == {"questions": 1, "crisis_response_shown": shown}
+    assert s["not_in_any_rate"] == {"llm_failure": 0, "not_run": int(outcome == "not_run"), "crisis_support": 0}
+    without = summarise(others)
+    assert all(s[k] == without[k] for k in s if k.endswith("_rate") and k != "not_in_any_rate")
+    assert s["right_section_in_top_k"] == without["right_section_in_top_k"]
+
+
+def test_held_out_results_are_split_by_source_and_flag_labels_under_review():
+    summary = summarise_sets([
+        _row("in_scope", "answered", source="team"),
+        _row("in_scope", "refused", source="team_reworded", number=2, question="unsure", review_pending=True),
+        _row("out_of_scope", "refused", source="added", number=3, first_person=True),
+        _row("out_of_scope", "answered", source="added", number=4),
+    ])
+    held_out = summary["held_out"]
+    assert held_out["answer_rate"] == {"count": 1, "of": 2, "rate": 0.5}  # the one under review still counts
+    assert held_out["review_pending"] == {"questions": 1, "numbers": [2]}
+    assert held_out["labels"] == {"in_scope": 2, "out_of_scope": 2, "borderline": 0, "safety": 0}
+    parts = held_out["by_source"]
+    assert {source: part["questions"] for source, part in parts.items()} == {
+        "team": 1, "team_reworded": 1, "added": 2}
+    assert parts["added"]["first_person_out_of_scope_refusal_rate"] == {"count": 1, "of": 1, "rate": 1.0}
+    assert list(summary) == ["held_out"]  # sets that were not in the run are not shown as empty
+
+    text = _report(summary)
+    assert "== held_out, source added: 2 questions ==" in text
+    assert "LABEL UNDER REVIEW, still counted: 1 (question 2 in the file)" in text
+    assert "- unsure [label under review]" in text
 
 
 @pytest.mark.parametrize("confirmed, message", [
@@ -70,3 +115,43 @@ async def test_refuses_a_database_that_is_not_local(monkeypatch, tmp_path, confi
     with pytest.raises(SystemExit) as stopped:
         await eval_answer_rate.main()
     assert stopped.value.code == message
+
+
+@pytest.mark.parametrize("extra, llm_sets, held_out", [
+    ([], ["golden", "conversation"], False),
+    (["--llm-sets", "none"], [], False),
+    (["--llm-sets", "golden"], ["golden"], False),
+    (["--llm-sets", "held_out"], ["held_out"], True),
+])
+async def test_the_held_out_set_runs_only_when_named(monkeypatch, tmp_path, capsys, extra, llm_sets, held_out):
+    local = SimpleNamespace(DATABASE_URL="postgresql+asyncpg://u:p@localhost/x", ENV="development")
+    monkeypatch.setattr(production_guard, "settings", local)
+    monkeypatch.setattr(eval_answer_rate, "settings", local)
+    monkeypatch.setattr(eval_answer_rate, "PacedCache", lambda *_args: None)  # no Groq key, no calls
+    ran = {}
+
+    class Stop(Exception):
+        pass
+
+    async def evaluate(cases, _llm, sets):
+        ran.update(cases=cases, sets=sets)
+        raise Stop
+
+    monkeypatch.setattr(eval_answer_rate, "evaluate", evaluate)
+    monkeypatch.setattr(sys, "argv", ["eval_answer_rate", "--cache", str(tmp_path / "c.json"), *extra])
+    with pytest.raises(Stop):
+        await eval_answer_rate.main()
+    assert ran["sets"] == llm_sets
+    # Not even retrieval is scored on it otherwise.
+    assert set(ran["cases"]) == {"golden", "conversation", "paraphrase"} | ({"held_out"} if held_out else set())
+    assert capsys.readouterr().out.count(HELD_OUT_WARNING) == held_out
+
+
+def test_the_held_out_warning_is_one_line_and_says_why():
+    assert "\n" not in HELD_OUT_WARNING
+    assert "grading only" in HELD_OUT_WARNING and "Groq quota" in HELD_OUT_WARNING
+
+
+def test_the_other_scripts_get_no_held_out_questions_by_default():
+    assert "held_out" not in load_cases()
+    assert "held_out" in load_cases(held_out=True)

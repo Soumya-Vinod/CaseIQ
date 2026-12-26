@@ -19,7 +19,7 @@ def test_committed_held_out_set_is_valid():
 
 
 GOOD = {"question": "Someone took my scooter", "label": "in_scope", "first_person": True,
-        "acceptable_sections": [["BNS", "303"]]}
+        "acceptable_sections": [["BNS", "303"]], "source": "team", "review_pending": False}
 
 
 def _held_out(tmp_path, *questions):
@@ -33,6 +33,12 @@ def test_held_out_questions(tmp_path):
     [case] = _held_out(tmp_path, GOOD)
     assert (case.question, case.label, case.first_person) == ("Someone took my scooter", "in_scope", True)
     assert case.acceptable == [("BNS", "303")]
+    assert (case.number, case.source, case.review_pending) == (1, "team", False)
+
+
+def test_a_safety_question_is_accepted(tmp_path):
+    [case] = _held_out(tmp_path, {**GOOD, "label": "safety"})
+    assert case.label == "safety"
 
 
 @pytest.mark.parametrize("change, problem", [
@@ -41,7 +47,12 @@ def test_held_out_questions(tmp_path):
     ({"first_person": "yes"}, "first_person must be"),
     ({"acceptable_sections": [["BNS 303"]]}, "acceptable_sections must look like"),
     ({"acceptable_sections": [["IEA", "3"]]}, "acceptable_sections must look like"),
-    ({"acceptable_sections": []}, "required for in_scope"),
+    ({"acceptable_sections": [["BNS", "303(2)"]]}, "acceptable_sections must look like"),
+    ({"acceptable_sections": []}, "required for every other label"),
+    ({"label": "borderline", "acceptable_sections": []}, "required for every other label"),
+    ({"label": "safety", "acceptable_sections": []}, "required for every other label"),
+    ({"source": None}, "source must be one of"),
+    ({"review_pending": "no"}, "review_pending must be"),
     ({"label": "out_of_scope"}, "must be empty for out_of_scope"),
 ])
 def test_held_out_mistakes_are_named(tmp_path, change, problem):
@@ -51,7 +62,24 @@ def test_held_out_mistakes_are_named(tmp_path, change, problem):
 
 def test_repeated_held_out_question_is_refused(tmp_path):
     with pytest.raises(SystemExit, match="appears twice"):
-        _held_out(tmp_path, GOOD, GOOD)
+        _held_out(tmp_path, GOOD, {**GOOD, "question": "someone took my SCOOTER!"})
+
+
+@pytest.mark.parametrize("question, problem", [
+    ("what is the punishment for theft", "golden question 1"),          # the same words
+    ("What's the punishment for a theft?", "golden question 1"),        # nearly the same
+    ("For theft, what is the punishment?", "golden question 1"),        # another order
+    ("My husband beats me and he asks for dowry", "paraphrase question 1"),
+])
+def test_a_question_used_in_development_is_refused_by_number(tmp_path, question, problem):
+    with pytest.raises(SystemExit) as stopped:
+        _held_out(tmp_path, GOOD, {**GOOD, "question": question})
+    assert f"2: matches or nearly matches {problem}" in str(stopped.value)
+    assert question not in str(stopped.value)
+
+
+def test_a_different_question_of_the_same_form_is_allowed(tmp_path):
+    assert _held_out(tmp_path, {**GOOD, "question": "What is the punishment for wrongful restraint?"})
 
 
 def test_conversations_cover_every_kind():
