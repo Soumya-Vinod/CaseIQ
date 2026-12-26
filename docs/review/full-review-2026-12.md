@@ -2,6 +2,8 @@
 
 Phase 1: review only. Reviewed commit `275f553b` on 2026-12-17. No existing tracked file was changed.
 
+**Updated on 2026-12-26** to match main at `e9cd4632`, after pull requests #1 to #23. Section 3 now has a status for every finding, and section 5 is the remaining plan. Sections 1, 2 and 4 are left as written on 2026-12-17, so they describe the system before the fixes.
+
 Numbers marked **measured** come from a command run during this review. Anything inferred from code alone says so.
 
 How the checks were run:
@@ -130,135 +132,153 @@ The three remaining refusals of answerable questions on the production config ar
 
 Severity: **P0** breaks core function, **P1** serious, **P2** should fix, **P3** minor. Effort: S under half a day, M one to two days, L longer. Backend paths are relative to `caseiq-fastapi/`.
 
+**Status** was checked on 2026-12-26 against main at `e9cd4632`. "#13" is a pull request on GitHub. "PR 5b" is a planned PR from section 5. The other columns describe the system as it was when the finding was recorded, unless they give a later date.
+
+| Status | Findings | Meaning |
+|---|---|---|
+| Fixed | 27 | Done in the PR named |
+| Partly fixed | 7 | Some of it is done; the row says what is left |
+| Temporary display fix | 4 | The page hides or relabels the problem, but the data or answer is still wrong |
+| Open | 59 | Not started, or tried and not adopted |
+| **Total** | **97** | |
+
 **Live answers of 2026-12-17:** rows marked "Live, 2026-12-17" quote answers the owner saw on the production site that day. They are single observations, not measurements.
 
 ### Gate, retrieval and LLM
 
-| ID | Sev | Where | What is wrong | Evidence | Why it matters | Proposed fix | Effort | Fix or rebuild? |
-|---|---|---|---|---|---|---|---|---|
-| GATE-01 | P0 | `app/core/config.py:413,424`; `app/assets/classifiers/domain_gate_v1.json` | The code default is still the phrasing classifier. Production is only correct because of two undocumented Render settings. | 34% vs 90% answered; `grep` finds neither flag in `.github`, `.env.example` or deployment docs | One lost env var brings the outage back | Make the LLM gate the only path, delete the classifier, margin gate and flags | M | **Rebuild** (delete the classifier) |
-| GATE-02 | P0 | `app/services/answer_gate.py:137-175`; `app/services/llm.py:310` | A Groq failure is returned as a refusal, and the SDK silently retries 429s on the same key | `_unavailable()` returns `GateDecision(True, …)`; groq 0.13.1 `DEFAULT_MAX_RETRIES=2` | Load looks like "not confident" | `max_retries=0`; return 503 with "busy, try again"; show matched sections without an LLM answer | S | Fix |
-| GATE-03 | P1 | `app/services/retrieval.py:206`; `app/api/v1/legal.py:429` | The date prompt blocks urgent questions and uses substring matching | Fires on "My husband beats me…" and "Someone broke into my house" | A person in danger is asked for a date before help | Answer at once and offer the date as an optional refinement | S | Fix |
-| GATE-04 | P2 | `app/services/retrieval.py:548` | The top-hit margin refuses correct matches | "bail", "arrest", "What is anticipatory bail?" refused by it alone | Adjacent relevant sections look "ambiguous" | Remove with GATE-01 | S | Rebuild |
-| GATE-05 | P2 | `app/services/llm.py:841-869` | User text goes straight into the judge and lookup prompts | Code read; no attack was attempted | A prompt injection could steer the verdict | Put the question in a separate, delimited user message; add injection tests | S | Fix |
-| CONV-01 | P1 | `app/api/v1/legal.py` `process_query` (carry-forward); `app/services/llm.py` `is_new_topic` | A follow-up on an unrelated topic is judged against the earlier question's sections and refused | Live, 2026-12-17: "Someone broke into my house", asked after "My husband beats me", was refused with "no criminal provision for burglary in listed sections". It is answered in a new conversation. Cause, from the code and the trace: neither question contains a word from the fixed crime list, so the second counts as a follow-up. The old classifier scores it 0.492, just under its 0.5 limit, which counts as weak evidence. The route then replaces the sections it found, including the correct IPC 445 and BNS 330, with those of the first question. | People describe more than one problem in a conversation, and the second one is refused | Never replace sections found for the current question. Judge them first, and use earlier sections only when the question refers back to the earlier one. Stop using the classifier and margin as triggers (GATE-01, GATE-04). `test_followup_carry_forward.py` asserts the wrong result for a weather question and must be reversed. | M | Rebuild the carry-forward rule |
-| RET-01 | P0 | `app/services/section_lookup.py`; `app/services/llm.py:859` | Section lookup names only repealed codes, and its results rank first | 32 lookups named 46 sections: IPC 26, CrPC 18, BSA 2, **BNS 0, BNSS 0** | Production answers on maintenance, bail and FIRs cited only CrPC. Live, 2026-12-17: the answer to "Someone broke into my house" led with IPC 445, 458 and 459, although BNS 330 and 331 are in the corpus. | Change the lookup prompt as well as adding the mapping (RET-02). The prompt already asks for both codes, but tells the model to name a new-code section only if it knows the number, so it leaves them out. Ask for the old section and offence name, map it to current law in code, and show old law as a labelled equivalent. | M | Fix |
-| RET-02 | P1 | missing | There is no IPC→BNS, CrPC→BNSS or Evidence Act→BSA mapping anywhere | `grep` for mapping terms finds no such table | Needed for RET-01; a core promise of the product | Add a reviewed mapping table with provenance | M | Build new |
-| RET-03 | P1 | `app/legal_corpus/ingest.py`; `app/services/embeddings.py` | Long sections are cut at 128 tokens when embedded | 1,241 of 2,155 sections exceed the limit; 48% of tokens embedded (BNSS 39%) | Later sub-sections are invisible to semantic search | Compare three embedding models, each with and without chunking, offline first, then build only the winner (PR 8). Earlier partial tests in the readiness doc favoured neither chunking nor a new model, so neither is assumed to be the answer. | M | Fix or rebuild, decided by the comparison |
-| RET-04 | P1 | `app/services/retrieval.py:442` | Short queries are ANDed and long ones ORed | 20 of 30 paraphrases got 0 hits; "Police won't file my FIR" got 915 | Hybrid search is mostly vector-only for real questions | OR with `ts_rank_cd` was tried in PR 4 and rejected. Retry after PR 6 with a ranking that favours rare words, judged on the held-out set too. Options are listed under PR 4 | S | Fix |
-| RET-05 | P2 | `app/services/retrieval.py:831` | Any lexical hit switches the similarity floor off | Switched off for 41 of 45 golden out-of-scope questions | The floor rarely protects anything | Remove with GATE-01, keep the 0.20 floor | S | Fix |
-| RET-06 | P2 | `app/services/section_lookup.py` | Title match rejects correct sections | CrPC 438 "Anticipatory bail" scores 0.50 and is dropped | Wasted lookups | Accept common-name aliases, or drop the check when retrieval agrees | S | Fix |
-| RET-07 | P2 | `app/services/retrieval.py` synonym map | Nine hand-written entries cover the terminology gap | 9 of 29 paraphrases miss the top 6 without the LLM lookup | Does not scale | Retire once RET-01 and RET-03 land | S | Rebuild |
-| LLM-01 | P1 | `app/services/citation_verification.py` | Citations are stripped only from `laws_applicable`; prose is scanned but never corrected | `scan_free_text_for_citations` docstring: "Detection only, not stripping" | The summary can still name a section that was not retrieved | Regenerate once, or drop the sentence | M | Fix |
-| LLM-02 | P1 | `app/services/llm.py:40` (schema in the prompt) | The prompt demands "5-7 steps", deadlines and rights that nothing checks | Prompt text; no verifier reads those fields. Live, 2026-12-17: an answer gave a "7 days" deadline for an insurance claim, which no section in the corpus supports. | Invented deadlines are the riskiest legal error | Require a cited section per item and drop those without one | M | Fix |
-| LLM-03 | P2 | `app/services/llm.py:678-693` | Language detection gives a reasoning model 5 tokens and returns "en" on any error | Code read, not run | Probably always "en", so Hindi queries may get English answers | Detect by Unicode script locally, saving a call | S | Rebuild |
-| LLM-04 | P2 | `app/services/llm.py:611` | Telugu is detectable but has no reply instruction | `lang_note` has hi, mr, ta only | Telugu users get English | Add `te`, or stop offering it | S | Fix |
-| LLM-05 | P2 | `app/services/llm.py:627` | A bad JSON reply is shown to the user raw | `summary, structured = raw[:800], {}` | Users may see broken JSON | Use Groq JSON mode, else return 503 | S | Fix |
-| LLM-06 | P2 | `app/services/punishment_verification.py:60-145` | Punishments that cannot be checked are kept without a label | `unverifiable` branches append the entry | Looks as trustworthy as a verified one | Label it or drop it | S | Fix |
-| LLM-07 | P2 | `app/api/v1/legal.py` `process_query` | About five sequential Groq calls per answer | Production answers took 15–48 s | Slow, and burns the free quota | Remove language detection; merge lookup and judge; load related questions later | M | Fix |
-| LLM-08 | P1 | `app/services/llm.py:99,104` | Answers pad "What applies" with provisions the facts do not meet, and steps can rest on Acts outside the corpus | Readiness doc E14: "My husband is asking for dowry" also lists the dowry **death** provisions BNS 80 and IPC 304B with punishment cards, and gives steps under the Domestic Violence Act 2005. The prompt demands "3-5 laws" and "5-7 steps". E14 names the minimum count as the likely cause; that is not yet isolated by a measurement. Live, 2026-12-17: the break-in answer showed punishment cards for "up to 14 years" and "life imprisonment". IPC 458 needs preparation to cause hurt and IPC 459 needs grievous hurt, and the question mentions neither. Another answer relied on protection orders under the Domestic Violence Act, which is not in the corpus. | Frightens the user with offences that did not happen, and gives advice nothing in the corpus supports | Change only the count first, with no minimum. Do not repeat the fact-matching rule: it was tried on 2026-10-14 and reverted, because it cut defamation from five sections to one and dropped valid sections for abetment and cheating. Handle steps outside the corpus with LLM-02. | M | Fix |
+| ID | Sev | Status | Where | What is wrong | Evidence | Why it matters | Proposed fix | Effort | Fix or rebuild? |
+|---|---|---|---|---|---|---|---|---|---|
+| GATE-01 | P0 | Fixed (#13); unused classifier code is deleted in PR 5b | `app/core/config.py:413,424`; `app/assets/classifiers/domain_gate_v1.json` | The code default is still the phrasing classifier. Production is only correct because of two undocumented Render settings. | 34% vs 90% answered; `grep` finds neither flag in `.github`, `.env.example` or deployment docs | One lost env var brings the outage back | Make the LLM gate the only path, delete the classifier, margin gate and flags | M | **Rebuild** (delete the classifier) |
+| GATE-02 | P0 | Fixed (#10) | `app/services/answer_gate.py:137-175`; `app/services/llm.py:310` | A Groq failure is returned as a refusal, and the SDK silently retries 429s on the same key | `_unavailable()` returns `GateDecision(True, …)`; groq 0.13.1 `DEFAULT_MAX_RETRIES=2` | Load looks like "not confident" | `max_retries=0`; return 503 with "busy, try again"; show matched sections without an LLM answer | S | Fix |
+| GATE-03 | P1 | Fixed (#10) | `app/services/retrieval.py:206`; `app/api/v1/legal.py:429` | The date prompt blocks urgent questions and uses substring matching | Fires on "My husband beats me…" and "Someone broke into my house" | A person in danger is asked for a date before help | Answer at once and offer the date as an optional refinement | S | Fix |
+| GATE-04 | P2 | Partly fixed (#13): it no longer decides anything, but the code is still there (PR 5b) | `app/services/retrieval.py:548` | The top-hit margin refuses correct matches | "bail", "arrest", "What is anticipatory bail?" refused by it alone | Adjacent relevant sections look "ambiguous" | Remove with GATE-01 | S | Rebuild |
+| GATE-05 | P2 | Open (PR 5b) | `app/services/llm.py:841-869` | User text goes straight into the judge and lookup prompts | Code read; no attack was attempted | A prompt injection could steer the verdict | Put the question in a separate, delimited user message; add injection tests | S | Fix |
+| CONV-01 | P1 | Fixed (#13) | `app/api/v1/legal.py` `process_query` (carry-forward); `app/services/llm.py` `is_new_topic` | A follow-up on an unrelated topic is judged against the earlier question's sections and refused | Live, 2026-12-17: "Someone broke into my house", asked after "My husband beats me", was refused with "no criminal provision for burglary in listed sections". It is answered in a new conversation. Cause, from the code and the trace: neither question contains a word from the fixed crime list, so the second counts as a follow-up. The old classifier scores it 0.492, just under its 0.5 limit, which counts as weak evidence. The route then replaces the sections it found, including the correct IPC 445 and BNS 330, with those of the first question. | People describe more than one problem in a conversation, and the second one is refused | Never replace sections found for the current question. Judge them first, and use earlier sections only when the question refers back to the earlier one. Stop using the classifier and margin as triggers (GATE-01, GATE-04). `test_followup_carry_forward.py` asserts the wrong result for a weather question and must be reversed. | M | Rebuild the carry-forward rule |
+| RET-01 | P0 | Temporary display fix (#10, #16); replaced by PR 7 | `app/services/section_lookup.py`; `app/services/llm.py:859` | Section lookup names only repealed codes, and its results rank first | 32 lookups named 46 sections: IPC 26, CrPC 18, BSA 2, **BNS 0, BNSS 0** | Production answers on maintenance, bail and FIRs cited only CrPC. Live, 2026-12-17: the answer to "Someone broke into my house" led with IPC 445, 458 and 459, although BNS 330 and 331 are in the corpus. | Change the lookup prompt as well as adding the mapping (RET-02). The prompt already asks for both codes, but tells the model to name a new-code section only if it knows the number, so it leaves them out. Ask for the old section and offence name, map it to current law in code, and show old law as a labelled equivalent. | M | Fix |
+| RET-02 | P1 | Open (PR 7) | missing | There is no IPC→BNS, CrPC→BNSS or Evidence Act→BSA mapping anywhere | `grep` for mapping terms finds no such table | Needed for RET-01; a core promise of the product. **Since #19, complaint letters need it too:** for an incident after 1 July 2024 search often finds only the IPC section, so 6 of 10 test letters print "BNS section, to be confirmed" instead of a section. | Add a reviewed mapping table with provenance, and use it to fill BNS sections in letters automatically | M | Build new |
+| RET-03 | P1 | Open (PR 8) | `app/legal_corpus/ingest.py`; `app/services/embeddings.py` | Long sections are cut at 128 tokens when embedded | 1,241 of 2,155 sections exceed the limit; 48% of tokens embedded (BNSS 39%) | Later sub-sections are invisible to semantic search | Compare three embedding models, each with and without chunking, offline first, then build only the winner (PR 8). Earlier partial tests in the readiness doc favoured neither chunking nor a new model, so neither is assumed to be the answer. | M | Fix or rebuild, decided by the comparison |
+| RET-04 | P1 | Open; OR search tried and rejected (#12), decided again in PR 8 | `app/services/retrieval.py:442` | Short queries are ANDed and long ones ORed | 20 of 30 paraphrases got 0 hits; "Police won't file my FIR" got 915 | Hybrid search is mostly vector-only for real questions | OR with `ts_rank_cd` was tried in PR 4 and rejected. Retry after PR 6 with a ranking that favours rare words, judged on the held-out set too. Options are listed under PR 4 | S | Fix |
+| RET-05 | P2 | Partly fixed (#13): the shared gate has its own 0.20 floor, but the old rule is still in the code (PR 5b) | `app/services/retrieval.py:831` | Any lexical hit switches the similarity floor off | Switched off for 41 of 45 golden out-of-scope questions | The floor rarely protects anything | Remove with GATE-01, keep the 0.20 floor | S | Fix |
+| RET-06 | P2 | Open (PR 7) | `app/services/section_lookup.py` | Title match rejects correct sections | CrPC 438 "Anticipatory bail" scores 0.50 and is dropped | Wasted lookups | Accept common-name aliases, or drop the check when retrieval agrees | S | Fix |
+| RET-07 | P2 | Open (PR 8) | `app/services/retrieval.py` synonym map | Nine hand-written entries cover the terminology gap | 9 of 29 paraphrases miss the top 6 without the LLM lookup | Does not scale | Retire once RET-01 and RET-03 land | S | Rebuild |
+| LLM-01 | P1 | Open (PR 9a) | `app/services/citation_verification.py` | Citations are stripped only from `laws_applicable`; prose is scanned but never corrected | `scan_free_text_for_citations` docstring: "Detection only, not stripping" | The summary can still name a section that was not retrieved | Regenerate once, or drop the sentence | M | Fix |
+| LLM-02 | P1 | Temporary display fix (#16); replaced by PR 9a. Only deadlines are hidden; steps and rights still show unchecked | `app/services/llm.py:40` (schema in the prompt) | The prompt demands "5-7 steps", deadlines and rights that nothing checks | Prompt text; no verifier reads those fields. Live, 2026-12-17: an answer gave a "7 days" deadline for an insurance claim, which no section in the corpus supports. | Invented deadlines are the riskiest legal error | Require a cited section per item and drop those without one | M | Fix |
+| LLM-03 | P2 | Open (PR 9b) | `app/services/llm.py:678-693` | Language detection gives a reasoning model 5 tokens and returns "en" on any error | Code read, not run | Probably always "en", so Hindi queries may get English answers | Detect by Unicode script locally, saving a call | S | Rebuild |
+| LLM-04 | P2 | Open (PR 9b) | `app/services/llm.py:611` | Telugu is detectable but has no reply instruction | `lang_note` has hi, mr, ta only | Telugu users get English | Add `te`, or stop offering it | S | Fix |
+| LLM-05 | P2 | Fixed (#10) | `app/services/llm.py:627` | A bad JSON reply is shown to the user raw | `summary, structured = raw[:800], {}` | Users may see broken JSON | Use Groq JSON mode, else return 503 | S | Fix |
+| LLM-06 | P2 | Open (PR 9b) | `app/services/punishment_verification.py:60-145` | Punishments that cannot be checked are kept without a label | `unverifiable` branches append the entry | Looks as trustworthy as a verified one | Label it or drop it | S | Fix |
+| LLM-07 | P2 | Open (PR 9b) | `app/api/v1/legal.py` `process_query` | About five sequential Groq calls per answer | Production answers took 15–48 s | Slow, and burns the free quota | Remove language detection; merge lookup and judge; load related questions later | M | Fix |
+| LLM-08 | P1 | Open (PR 9a) | `app/services/llm.py:99,104` | Answers pad "What applies" with provisions the facts do not meet, and steps can rest on Acts outside the corpus | Readiness doc E14: "My husband is asking for dowry" also lists the dowry **death** provisions BNS 80 and IPC 304B with punishment cards, and gives steps under the Domestic Violence Act 2005. The prompt demands "3-5 laws" and "5-7 steps". E14 names the minimum count as the likely cause; that is not yet isolated by a measurement. Live, 2026-12-17: the break-in answer showed punishment cards for "up to 14 years" and "life imprisonment". IPC 458 needs preparation to cause hurt and IPC 459 needs grievous hurt, and the question mentions neither. Another answer relied on protection orders under the Domestic Violence Act, which is not in the corpus. | Frightens the user with offences that did not happen, and gives advice nothing in the corpus supports | Change only the count first, with no minimum. Do not repeat the fact-matching rule: it was tried on 2026-10-14 and reverted, because it cut defamation from five sections to one and dropped valid sections for abetment and cheating. Handle steps outside the corpus with LLM-02. | M | Fix |
 
 ### Complaints
 
-| ID | Sev | Where | What is wrong | Evidence | Why it matters | Proposed fix | Effort | Fix or rebuild? |
-|---|---|---|---|---|---|---|---|---|
-| COMP-01 | P0 | `app/api/v1/complaints.py` `create_complaint` | Still uses the classifier gate, whatever the flags say | 5 of 8 ordinary narratives lost all citations, including theft, dowry cruelty and stalking | The drafter's legal basis silently disappears | Call `answer_gate.decide`, in the same PR that deletes the classifier (PR 5) | S | Fix |
-| COMP-02 | P0 | `app/services/pdf.py:152` | Re-creating a PDF crashes: `'str' object has no attribute 'value'` | Reproduced: 500 from the download route | Render's disk is wiped on restart, so older complaints cannot be downloaded | Convert with `ComplaintType(...)`; add a reload test | S | Fix |
-| COMP-03 | P1 | `app/api/v1/complaints.py` `download` | Ownership is checked only when the caller is logged in | Reproduced: anonymous request for an owned complaint returned 200 and the PDF. The web page downloads through a plain link (`ComplaintPage.tsx:352`) that sends no login token, so owners rely on the same gap. | Exposes name, address and phone to anyone with the ID | Return a short-lived signed link when the complaint is created and require either that link or the owner's token; otherwise 404. An owner check alone would break downloads for logged-in users. | S | Fix |
-| COMP-04 | P2 | `app/schemas/complaint.py` | Most free-text fields have no length limit | Schema read | Oversized prompts and database errors | Add `max_length` to every field | S | Fix |
-| COMP-05 | P2 | `app/api/v1/complaints.py` | Retrieval for long narratives is poor | Of the 3 that kept citations, the assault one listed BNSS 150 and CrPC 144A. Measured again on 2026-12-18 (`measure_retrieval_gaps.py`): for "My purse was stolen while I was going to the medical", retrieval returned CrPC 53A and BNSS 53 (medical examination of an arrested person) beside IPC 379; for "Someone stole my purse while I was travelling." it returned BNS 142 and IPC 368 (wrongful confinement of a kidnapped person). The letter no longer cites any of them (COMP-06 fix), but retrieval still finds them. | Irrelevant law in a formal complaint | Extract the offence first, then retrieve | M | Fix |
-| COMP-06 | P0 | `app/services/llm.py` `generate_complaint_draft`, `app/services/pdf.py` | The drafter writes a third-person legal brief and adds facts the user never gave | Live drafts. "My purse was stolen while I was going to the medical" gained identification documents, a mobile phone, cash, a "public thoroughfare" and "alone and had no assistance". Another gained "bus stop at 18:45", "discovered missing at 19:00" and "inquiry of nearby individuals". | A false statement in a police complaint can expose the user to a false-information offence | Build a first-person letter to the police station from the form. The model supplies only the retelling, the offence in plain words, the request and the sections, and any part with a word not in the user's input is replaced by the user's own words. Missing details become `[fill in: ...]` placeholders. Cite only sections the relevance check backs. | M | Fix |
-| COMP-07 | P1 | `app/services/llm.py` `generate_complaint_draft` | Repealed law is cited for incidents after 1 July 2024 | The drafter was given every retrieved section, IPC and CrPC included, whatever the incident date. In the 2026-12-18 run, all 8 cases dated after 1 July 2024 had IPC sections among those retrieved. | IPC and CrPC do not apply to offences committed on or after 1 July 2024 | Cite only BNS from 1 July 2024 and only IPC before it. Where retrieval found no section of the right code, write `[fill in: BNS section, to be confirmed with the police or an advocate]`. | S | Fix |
-| COMP-08 | P2 | `app/api/v1/complaints.py` `create_complaint` | An incident date in the future is accepted | Schema read: `incident_date` has no upper bound | A complaint about an event that has not happened, dated by the law that will apply | Return 422 for a date after today in India | S | Fix |
+| ID | Sev | Status | Where | What is wrong | Evidence | Why it matters | Proposed fix | Effort | Fix or rebuild? |
+|---|---|---|---|---|---|---|---|---|---|
+| COMP-01 | P0 | Fixed (#13) | `app/api/v1/complaints.py` `create_complaint` | Still uses the classifier gate, whatever the flags say | 5 of 8 ordinary narratives lost all citations, including theft, dowry cruelty and stalking | The drafter's legal basis silently disappears | Call `answer_gate.decide`, in the same PR that deletes the classifier (PR 5) | S | Fix |
+| COMP-02 | P0 | Fixed (#8) | `app/services/pdf.py:152` | Re-creating a PDF crashes: `'str' object has no attribute 'value'` | Reproduced: 500 from the download route | Render's disk is wiped on restart, so older complaints cannot be downloaded | Convert with `ComplaintType(...)`; add a reload test | S | Fix |
+| COMP-03 | P1 | Fixed (#8) | `app/api/v1/complaints.py` `download` | Ownership is checked only when the caller is logged in | Reproduced: anonymous request for an owned complaint returned 200 and the PDF. The web page downloads through a plain link (`ComplaintPage.tsx:352`) that sends no login token, so owners rely on the same gap. | Exposes name, address and phone to anyone with the ID | Return a short-lived signed link when the complaint is created and require either that link or the owner's token; otherwise 404. An owner check alone would break downloads for logged-in users. | S | Fix |
+| COMP-04 | P2 | Open (PR 11) | `app/schemas/complaint.py` | Most free-text fields have no length limit | Schema read | Oversized prompts and database errors | Add `max_length` to every field | S | Fix |
+| COMP-05 | P2 | Open (PR 10); letters no longer cite the wrong sections (#19) | `app/api/v1/complaints.py` | Retrieval for long narratives is poor | Of the 3 that kept citations, the assault one listed BNSS 150 and CrPC 144A. Measured again on 2026-12-18 (`measure_retrieval_gaps.py`): for "My purse was stolen while I was going to the medical", retrieval returned CrPC 53A and BNSS 53 (medical examination of an arrested person) beside IPC 379; for "Someone stole my purse while I was travelling." it returned BNS 142 and IPC 368 (wrongful confinement of a kidnapped person). The letter no longer cites any of them (COMP-06 fix), but retrieval still finds them. | Irrelevant law in a formal complaint | Extract the offence first, then retrieve | M | Fix |
+| COMP-06 | P0 | Fixed (#19) | `app/services/llm.py` `generate_complaint_draft`, `app/services/pdf.py` | The drafter writes a third-person legal brief and adds facts the user never gave | Live drafts. "My purse was stolen while I was going to the medical" gained identification documents, a mobile phone, cash, a "public thoroughfare" and "alone and had no assistance". Another gained "bus stop at 18:45", "discovered missing at 19:00" and "inquiry of nearby individuals". | A false statement in a police complaint can expose the user to a false-information offence | Build a first-person letter to the police station from the form. The model supplies only the retelling, the offence in plain words, the request and the sections, and any part with a word not in the user's input is replaced by the user's own words. Missing details become `[fill in: ...]` placeholders. Cite only sections the relevance check backs. | M | Fix |
+| COMP-07 | P1 | Fixed (#19) | `app/services/llm.py` `generate_complaint_draft` | Repealed law is cited for incidents after 1 July 2024 | The drafter was given every retrieved section, IPC and CrPC included, whatever the incident date. In the 2026-12-18 run, all 8 cases dated after 1 July 2024 had IPC sections among those retrieved. | IPC and CrPC do not apply to offences committed on or after 1 July 2024 | Cite only BNS from 1 July 2024 and only IPC before it. Where retrieval found no section of the right code, write `[fill in: BNS section, to be confirmed with the police or an advocate]`. | S | Fix |
+| COMP-08 | P2 | Fixed (#19; form check in #17) | `app/api/v1/complaints.py` `create_complaint` | An incident date in the future is accepted | Schema read: `incident_date` has no upper bound | A complaint about an event that has not happened, dated by the law that will apply | Return 422 for a date after today in India | S | Fix |
+| COMP-09 | P2 | Open (PR 10) | `app/api/v1/complaints.py` `save_draft` | Editing a letter overwrites the original draft | Added 2026-12-26. Code read: `save_draft` writes the edited text into `generated_draft`, the only column that holds the letter. #20 accepted this to avoid a migration. | Nobody can compare the letter with what CaseIQ first wrote, or go back to it | Keep the original in its own column. This needs a migration, run by the owner. | S | Fix |
 
 ### Corpus
 
-| ID | Sev | Where | What is wrong | Evidence | Why it matters | Proposed fix | Effort | Fix or rebuild? |
-|---|---|---|---|---|---|---|---|---|
-| CORP-01 | P1 | `app/legal_corpus/parsing/gazette_parser.py` | BNSS side headings are mixed into the sentences | BNSS 35: "without a When police warrant, arrest any person— may arrest without"; 307 of 531 rows have text before the section number | Users are shown garbled law as official text | Re-source BNSS/BSA from India Code, or split columns by page position | L | **Rebuild** |
-| CORP-02 | P1 | same | Page headers are left in section text | "THE GAZETTE OF INDIA EXTRAORDINARY" in 105 BNSS rows; a similar pattern matches 32 BSA rows | Visible junk, polluted search | Strip by page position; fail ingest if found | S | Fix |
-| CORP-03 | P1 | `app/legal_corpus/versioning.py`; `documents/provenance.json` | Validity dates use document dates, not commencement | BNS starts 2025-10-06 and BNSS/BSA 2023-12-25; all three commenced 2024-07-01. `as_of=2024-08-01` for theft returned no BNS at all. Live, 2026-12-17: every BNS card shows "In force from 2025-10-06", next to old-law cards labelled "Replaced by BNS from 1 July 2024". | "Law on a past date" gives wrong answers, and the page now contradicts itself | Separate commencement from content date; close IPC/CrPC at 2024-06-30 for new offences | M | Fix |
-| CORP-04 | P1 | `app/legal_corpus/parsing/gazette_parser.py` | All 1,059 BNS/BNSS/BSA rows have no title | `marginal_note` empty in every row | Weak embeddings, prompts and source cards for current law | Fill titles as part of CORP-01 | M | Rebuild with CORP-01 |
-| CORP-05 | P1 | BNSS First Schedule parser | The "92%" hides key offences | 398 of 434 rows is correct, but BNS **303 theft, 356 defamation, 78 stalking**, 77, 105, 110 have no bail/cognizable data. Live, 2026-12-17: in the break-in answer, the IPC 445 and BNS 330 cards both show "No row in our classification data". Both only define house-breaking, so the First Schedule has no row for them. The punishment sections, IPC 453 and BNS 331, do have rows. | Missing for the most-asked offences | Transcribe the 36 missing rows by hand with page references. For a definition section, say that it is one and point to the punishment section, because transcribing rows will not change its card. | S | Fix |
-| CORP-06 | P2 | BNSS 531, CrPC 484 | The last section absorbs the schedules | BNSS 531 is exactly 20,000 characters and contains the First Schedule | Ranks top for unrelated FIR queries | Stop at "THE FIRST SCHEDULE" | S | Fix |
-| CORP-07 | P2 | IPC, CrPC rows | State amendments are merged into national text | "STATE AMENDMENT" in 51 CrPC and 16 IPC rows; CrPC 156 ends with a Maharashtra amendment | Reads as all-India law | Store separately and label | M | Fix |
-| CORP-08 | P2 | `app/legal_corpus/ingest.py:106,138` | A 0.7 s sleep per section, left from Gemini limits | 2,155 × 0.7 s ≈ 25 minutes | Most of the nightly job is waiting | Delete both sleeps | S | Fix |
-| CORP-09 | P2 | `app/api/v1/admin_corpus.py:76` | Admin approval embeds text without the title prefix | Ingest embeds `title. text`, admin embeds `staged_text[:2000]` | Edited rows embed differently | Share one function | S | Fix |
-| CORP-10 | P3 | `app/legal_corpus/change_detection.py` | Update detection is a stub | `poll_sources()` returns `[]` | Can be mistaken for a working feature | Remove or label | S | Fix |
-| CORP-11 | P2 | `scripts/parse_bnss_schedule.py` `_boundaries_from_peaks`, `extract_lines` | BNSS First Schedule text loses words, because they are put in the neighbouring column | Live, 2026-12-17: the BNS 85 card reads "given officer in charge police station person aggrieved offence or by person related blood, marriage adoption". The PDF text is complete, and nothing deletes the words. The parser splits columns halfway between their left edges, so the right-hand words of a wide column fall into the next one. The missing "to an of a by the" sits in the row's bailable text. The same fault puts punishment words in the cognizable text, such as "10 years Cognizable.", in most rows: 366 of the 398 stored rows hold more than a plain value or "ditto" there, a few of them correctly. | Garbled official text about arrest and bail, on cards for the most-asked offences | Split just before each column's left edge. A trial cut the 366 to 13, but three more rows (65(1), 65(2) and 233) then failed the checks, so compare every row before and after. `scripts/parse_crpc_schedule.py` uses the same split and must be checked too. | M | Fix |
+| ID | Sev | Status | Where | What is wrong | Evidence | Why it matters | Proposed fix | Effort | Fix or rebuild? |
+|---|---|---|---|---|---|---|---|---|---|
+| CORP-01 | P1 | Open (PR 6) | `app/legal_corpus/parsing/gazette_parser.py` | BNSS side headings are mixed into the sentences | BNSS 35: "without a When police warrant, arrest any person— may arrest without"; 307 of 531 rows have text before the section number | Users are shown garbled law as official text | Re-source BNSS/BSA from India Code, or split columns by page position | L | **Rebuild** |
+| CORP-02 | P1 | Open (PR 6) | same | Page headers are left in section text | "THE GAZETTE OF INDIA EXTRAORDINARY" in 105 BNSS rows; a similar pattern matches 32 BSA rows | Visible junk, polluted search | Strip by page position; fail ingest if found | S | Fix |
+| CORP-03 | P1 | Temporary display fix (#16); replaced by PR 6 | `app/legal_corpus/versioning.py`; `documents/provenance.json` | Validity dates use document dates, not commencement | BNS starts 2025-10-06 and BNSS/BSA 2023-12-25; all three commenced 2024-07-01. `as_of=2024-08-01` for theft returned no BNS at all. Live, 2026-12-17: every BNS card shows "In force from 2025-10-06", next to old-law cards labelled "Replaced by BNS from 1 July 2024". | "Law on a past date" gives wrong answers, and the page now contradicts itself | Separate commencement from content date; close IPC/CrPC at 2024-06-30 for new offences | M | Fix |
+| CORP-04 | P1 | Open (PR 6) | `app/legal_corpus/parsing/gazette_parser.py` | All 1,059 BNS/BNSS/BSA rows have no title | `marginal_note` empty in every row | Weak embeddings, prompts and source cards for current law | Fill titles as part of CORP-01 | M | Rebuild with CORP-01 |
+| CORP-05 | P1 | Open (PR 14) | BNSS First Schedule parser | The "92%" hides key offences | 398 of 434 rows is correct, but BNS **303 theft, 356 defamation, 78 stalking**, 77, 105, 110 have no bail/cognizable data. Live, 2026-12-17: in the break-in answer, the IPC 445 and BNS 330 cards both show "No row in our classification data". Both only define house-breaking, so the First Schedule has no row for them. The punishment sections, IPC 453 and BNS 331, do have rows. | Missing for the most-asked offences | Transcribe the 36 missing rows by hand with page references. For a definition section, say that it is one and point to the punishment section, because transcribing rows will not change its card. | S | Fix |
+| CORP-06 | P2 | Open (PR 6) | BNSS 531, CrPC 484 | The last section absorbs the schedules | BNSS 531 is exactly 20,000 characters and contains the First Schedule | Ranks top for unrelated FIR queries | Stop at "THE FIRST SCHEDULE" | S | Fix |
+| CORP-07 | P2 | Open (PR 14) | IPC, CrPC rows | State amendments are merged into national text | "STATE AMENDMENT" in 51 CrPC and 16 IPC rows; CrPC 156 ends with a Maharashtra amendment | Reads as all-India law | Store separately and label | M | Fix |
+| CORP-08 | P2 | Open (PR 13) | `app/legal_corpus/ingest.py:106,138` | A 0.7 s sleep per section, left from Gemini limits | 2,155 × 0.7 s ≈ 25 minutes | Most of the nightly job is waiting | Delete both sleeps | S | Fix |
+| CORP-09 | P2 | Open (PR 6) | `app/api/v1/admin_corpus.py:76` | Admin approval embeds text without the title prefix | Ingest embeds `title. text`, admin embeds `staged_text[:2000]` | Edited rows embed differently | Share one function | S | Fix |
+| CORP-10 | P3 | Open (PR 16) | `app/legal_corpus/change_detection.py` | Update detection is a stub | `poll_sources()` returns `[]` | Can be mistaken for a working feature | Remove or label | S | Fix |
+| CORP-11 | P2 | Temporary display fix (#16); replaced by PR 6 | `scripts/parse_bnss_schedule.py` `_boundaries_from_peaks`, `extract_lines` | BNSS First Schedule text loses words, because they are put in the neighbouring column | Live, 2026-12-17: the BNS 85 card reads "given officer in charge police station person aggrieved offence or by person related blood, marriage adoption". The PDF text is complete, and nothing deletes the words. The parser splits columns halfway between their left edges, so the right-hand words of a wide column fall into the next one. The missing "to an of a by the" sits in the row's bailable text. The same fault puts punishment words in the cognizable text, such as "10 years Cognizable.", in most rows: 366 of the 398 stored rows hold more than a plain value or "ditto" there, a few of them correctly. | Garbled official text about arrest and bail, on cards for the most-asked offences | Split just before each column's left edge. A trial cut the 366 to 13, but three more rows (65(1), 65(2) and 233) then failed the checks, so compare every row before and after. `scripts/parse_crpc_schedule.py` uses the same split and must be checked too. | M | Fix |
 
 **Sample of 20 sections.** A fixed pseudo-random sample was read against the stored text, not compared with the PDFs page by page. Visible defects: garbled headings in all 4 BNSS rows (203, 406, 408, 514), a page footer in BSA 59, editorial footnote text in IPC 11, and a state amendment in CrPC 156. Provenance SHA-256 checks exist and run in ingest and CI. There are no duplicates or empty rows.
 
 ### Evaluation, tests and CI
 
-| ID | Sev | Where | What is wrong | Evidence | Why it matters | Proposed fix | Effort | Fix or rebuild? |
-|---|---|---|---|---|---|---|---|---|
-| EVAL-01 | P1 | `.github/workflows/nightly-eval.yml` | Tests a pipeline production does not run | Flags never set | It could not have caught this outage | One config everywhere; run a small cached LLM set nightly | M | Fix |
-| EVAL-02 | P1 | `scripts/eval_golden_set.py` | No answer-rate metric and no realistic phrasing | 98% golden vs 34% paraphrase | The key failure is invisible | Add answer rate and false refusals; add an independent held-out set supplied by the owner, including first-person out-of-scope questions | M | Fix |
-| EVAL-03 | P1 | `scripts/train_domain_classifier.py` | Scored on its own training data | Same golden questions in both | Inflated confidence | Delete with GATE-01; keep a held-out set | S | Rebuild |
-| EVAL-04 | P2 | `.github/workflows/nightly-eval.yml:246` | `eval \| tee` has no `pipefail` in that step | Workflow read | A crash in the eval can pass that step | Add `set -o pipefail` | S | Fix |
-| EVAL-05 | P2 | `scripts/eval_golden_set.py` | Uses top 10 while production uses 6 | Code read | Different candidate set | Use `RAG_TOP_K` | S | Fix |
-| EVAL-06 | P2 | missing | No citation-accuracy, faithfulness or latency gate | Not in the nightly workflow | Quality can fall silently | Add to the nightly set | M | Build new |
-| TEST-01 | P1 | `tests/` | Nothing covers complaint gating, PDF regeneration or download ownership | COMP-01 to COMP-03 all pass CI | User-facing bugs go unseen | Add one integration test for each | S | Fix |
-| TEST-02 | P2 | `tests/integration/test_ratelimit.py` | `test_middleware_actually_enforces_a_limit` did not finish here | Two runs hung (over 10 minutes, then at the 4-minute limit); the other 113 passed | May be specific to Windows or having no Groq key. Not diagnosed. | Stub the LLM and shorten the loop | S | Fix |
-| TEST-03 | P2 | `app/models/__init__.py` | Four stats models are not registered | `alembic check` fails and proposes **dropping** four live tables | An autogenerated migration could delete production data | Import all models; run `alembic check` in CI | S | Fix |
-| TEST-04 | P2 | `caseiq-web/package.json` | No frontend tests | No test script | UI regressions go unseen | Vitest for cards, one Playwright flow | M | Build new |
-| TEST-05 | P3 | `.github/workflows/backend-ci.yml` | Ruff cannot fail the build | `\|\| true`; 702 findings, 562 of them line length | Real warnings are buried | Ignore line length, then enforce | S | Fix |
-| TEST-06 | P2 | `tests/integration/test_corpus.py:188-202` | `test_ingested_row_valid_from_is_not_todays_date` fails between 00:00 and 05:30 IST | Line 202 compares the UTC date of `recorded_at` with the local `date.today()` | Late-night test runs fail for no real reason | Compare both in UTC | S | Fix |
+| ID | Sev | Status | Where | What is wrong | Evidence | Why it matters | Proposed fix | Effort | Fix or rebuild? |
+|---|---|---|---|---|---|---|---|---|---|
+| EVAL-01 | P1 | Open (PR 13) | `.github/workflows/nightly-eval.yml` | Tests a pipeline production does not run | Flags never set | It could not have caught this outage | One config everywhere; run a small cached LLM set nightly | M | Fix |
+| EVAL-02 | P1 | Partly fixed (#11): the measurement exists, but the held-out set is empty (held-out set) | `scripts/eval_golden_set.py` | No answer-rate metric and no realistic phrasing | 98% golden vs 34% paraphrase | The key failure is invisible | Add answer rate and false refusals; add an independent held-out set supplied by the owner, including first-person out-of-scope questions | M | Fix |
+| EVAL-03 | P1 | Partly fixed (#13): the classifier no longer decides anything in the app, but the nightly job still scores it (PR 5b) | `scripts/train_domain_classifier.py` | Scored on its own training data | Same golden questions in both | Inflated confidence | Delete with GATE-01; keep a held-out set | S | Rebuild |
+| EVAL-04 | P2 | Open (PR 13) | `.github/workflows/nightly-eval.yml:246` | `eval \| tee` has no `pipefail` in that step | Workflow read | A crash in the eval can pass that step | Add `set -o pipefail` | S | Fix |
+| EVAL-05 | P2 | Fixed (#11) | `scripts/eval_golden_set.py` | Uses top 10 while production uses 6 | Code read | Different candidate set | Use `RAG_TOP_K` | S | Fix |
+| EVAL-06 | P2 | Open (PR 13) | missing | No citation-accuracy, faithfulness or latency gate | Not in the nightly workflow | Quality can fall silently | Add to the nightly set | M | Build new |
+| TEST-01 | P1 | Fixed (#8, #13) | `tests/` | Nothing covers complaint gating, PDF regeneration or download ownership | COMP-01 to COMP-03 all pass CI | User-facing bugs go unseen | Add one integration test for each | S | Fix |
+| TEST-02 | P2 | Open (PR 16) | `tests/integration/test_ratelimit.py` | `test_middleware_actually_enforces_a_limit` did not finish here | Two runs hung (over 10 minutes, then at the 4-minute limit); the other 113 passed | May be specific to Windows or having no Groq key. Not diagnosed. | Stub the LLM and shorten the loop | S | Fix |
+| TEST-03 | P2 | Open (PR 11) | `app/models/__init__.py` | Four stats models are not registered | `alembic check` fails and proposes **dropping** four live tables | An autogenerated migration could delete production data | Import all models; run `alembic check` in CI | S | Fix |
+| TEST-04 | P2 | Partly fixed (#10, #17 to #22): browser page tests exist, but CI does not run them (PR 15) | `caseiq-web/package.json` | No frontend tests | No test script | UI regressions go unseen | Vitest for cards, one Playwright flow | M | Build new |
+| TEST-05 | P3 | Open (PR 16) | `.github/workflows/backend-ci.yml` | Ruff cannot fail the build | `\|\| true`; 702 findings, 562 of them line length | Real warnings are buried | Ignore line length, then enforce | S | Fix |
+| TEST-06 | P2 | Open (PR 13) | `tests/integration/test_corpus.py:188-202` | `test_ingested_row_valid_from_is_not_todays_date` fails between 00:00 and 05:30 IST | Line 202 compares the UTC date of `recorded_at` with the local `date.today()` | Late-night test runs fail for no real reason | Compare both in UTC | S | Fix |
 
 ### Security, privacy and backend
 
-| ID | Sev | Where | What is wrong | Evidence | Why it matters | Proposed fix | Effort | Fix or rebuild? |
-|---|---|---|---|---|---|---|---|---|
-| SEC-01 | P1 | `app/api/deps.py:64` | Trusts the first `X-Forwarded-For` value | Local test: changing the header reset the limit each time. Not tried on production. | Rate limits and the Groq budget can be bypassed | Use the address Render's proxy adds | S | Fix |
-| SEC-02 | P1 | `app/api/v1/auth.py` | Changing a password does not end old sessions | Old access and refresh tokens still worked afterwards | A stolen token survives the fix | Add a token version to the user row | S | Fix |
-| SEC-03 | P1 | `app/api/v1/auth.py` `login` | No login-specific rate limit | 25 wrong passwords, all 401, none blocked | Password guessing, worse with SEC-01 | 5 per minute per IP and per account | S | Fix |
-| SEC-04 | P1 | `requirements.txt` | Known-vulnerable packages | pip-audit: starlette 0.41.3, pyjwt 2.10.1, python-multipart 0.0.20, anyio 4.7.0, pillow 12.3.0, pdfminer-six 20231228 | Several sit on the request path | Upgrade FastAPI/Starlette together, then the rest | M | Fix |
-| SEC-05 | P1 | `app/api/v1/legal.py:365` (evasion path) | Raw query text is stored in the audit log | Code read; `LegalQuery` is redacted, the audit row is not | Breaks the privacy promise | Store the redacted text | S | Fix |
-| SEC-06 | P1 | `app/core/sentry.py` | Error reports can contain the user's question | Local tests: the query text appeared in database error messages, request bodies and local variables, and download tokens in the query string | Sends legal questions to a third party | Turn off local variables and request bodies, and use a `before_send` scrubber for query strings and database or Groq messages (PR 1) | S | Fix |
-| SEC-07 | P2 | `app/middleware/request_context.py` | The audit log hashes the proxy's IP | Uses `request.client.host`, not `client_ip` | Abuse cannot be traced | Share one helper with SEC-01 | S | Fix |
-| SEC-08 | P3 | `app/main.py` | `/health` publishes environment, origins and key count; docs are configured as public | Seen on production `/health` | Small information leak | Reduce to `status`, commit, gate mode and model (OPS-01). **Keep the exact text `"status":"ok"`**, because the uptime monitor checks for it; pin it with a test. | S | Fix |
-| SEC-09 | P2 | Render `ALLOWED_ORIGINS` setting; `app/core/config.py:72` | **Settings fixed on 2026-12-17.** Production accepted browser requests from local development origins | Production `/health` listed `http://localhost:5173` and `http://localhost:3000` beside the live site. After the owner removed them from `ALLOWED_ORIGINS` in Render on 2026-12-17, it lists only `https://caseiq-web.vercel.app`. | Any page served on those ports on a user's machine could call the API with credentials allowed | The setting is done. Still open (PR 11): reject localhost origins at startup when `ENV=production`. | S | Fix |
-| API-01 | P1 | `app/schemas/legal.py`; `app/api/v1/knowledge.py` | Bad input returns 500 | 200-character `session_id`, `top_k="abc"`, bad `as_of` and `limit=-1` all gave 500 | Looks broken, fills Sentry | Typed bodies with limits | S | Fix |
-| API-02 | P2 | `app/schemas/legal.py` | A blank question is processed | `"    "` returned 200 with a refusal | Wastes work | Strip, then require 3 characters | S | Fix |
-| API-06 | P1 | `app/api/v1/legal.py:380-392`; `app/db/base.py` `get_db` | Blocked queries are probably never recorded | Code read, not run: the audit and query rows are added, then an exception is raised, and `get_db` rolls back on any exception. The failed-complaint status is lost the same way. | The abuse log is empty when it matters | Commit before raising, and store the redacted text | S | Fix |
-| API-03 | P2 | `app/api/v1/auth.py` `delete_account` | Questions asked before login in the same session are kept | Deletes only rows with `user_id` | Incomplete erasure | Delete by owned session too | S | Fix |
-| API-04 | P3 | `app/core/config.py` | `DEBUG=True` by default; `RAG_MIN_SIMILARITY` and `SYNC_DATABASE_URL` unused by the app | grep | Confusing, unsafe default | Default false, delete the rest | S | Fix |
-| API-05 | P3 | `app/models/legal.py`; `app/services/embeddings.py`; `app/tasks/worker.py` | Dead code: `legal_sections`, Gemini and hash embedders, the undeployed worker | No live caller; the worker docstring says it was never deployed | More to maintain | Delete | S | Rebuild |
+| ID | Sev | Status | Where | What is wrong | Evidence | Why it matters | Proposed fix | Effort | Fix or rebuild? |
+|---|---|---|---|---|---|---|---|---|---|
+| SEC-01 | P1 | Open (PR 11) | `app/api/deps.py:64` | Trusts the first `X-Forwarded-For` value | Local test: changing the header reset the limit each time. Not tried on production. | Rate limits and the Groq budget can be bypassed | Use the address Render's proxy adds | S | Fix |
+| SEC-02 | P1 | Open (PR 11) | `app/api/v1/auth.py` | Changing a password does not end old sessions | Old access and refresh tokens still worked afterwards | A stolen token survives the fix | Add a token version to the user row | S | Fix |
+| SEC-03 | P1 | Open (PR 11) | `app/api/v1/auth.py` `login` | No login-specific rate limit | 25 wrong passwords, all 401, none blocked | Password guessing, worse with SEC-01 | 5 per minute per IP and per account | S | Fix |
+| SEC-04 | P1 | Open (PR 12) | `requirements.txt` | Known-vulnerable packages | pip-audit: starlette 0.41.3, pyjwt 2.10.1, python-multipart 0.0.20, anyio 4.7.0, pillow 12.3.0, pdfminer-six 20231228 | Several sit on the request path | Upgrade FastAPI/Starlette together, then the rest | M | Fix |
+| SEC-05 | P1 | Open (PR 11) | `app/api/v1/legal.py:365` (evasion path) | Raw query text is stored in the audit log | Code read; `LegalQuery` is redacted, the audit row is not | Breaks the privacy promise | Store the redacted text | S | Fix |
+| SEC-06 | P1 | Fixed (#8) | `app/core/sentry.py` | Error reports can contain the user's question | Local tests: the query text appeared in database error messages, request bodies and local variables, and download tokens in the query string | Sends legal questions to a third party | Turn off local variables and request bodies, and use a `before_send` scrubber for query strings and database or Groq messages (PR 1) | S | Fix |
+| SEC-07 | P2 | Open (PR 11) | `app/middleware/request_context.py` | The audit log hashes the proxy's IP | Uses `request.client.host`, not `client_ip` | Abuse cannot be traced | Share one helper with SEC-01 | S | Fix |
+| SEC-08 | P3 | Open (PR 11) | `app/main.py` | `/health` publishes environment, origins and key count; docs are configured as public | Seen on production `/health` | Small information leak | Reduce to `status`, commit, gate mode and model (OPS-01). **Keep the exact text `"status":"ok"`**, because the uptime monitor checks for it; pin it with a test. | S | Fix |
+| SEC-09 | P2 | Partly fixed (Render setting, no PR): the startup check is missing (PR 11) | Render `ALLOWED_ORIGINS` setting; `app/core/config.py:72` | **Settings fixed on 2026-12-17.** Production accepted browser requests from local development origins | Production `/health` listed `http://localhost:5173` and `http://localhost:3000` beside the live site. After the owner removed them from `ALLOWED_ORIGINS` in Render on 2026-12-17, it lists only `https://caseiq-web.vercel.app`. | Any page served on those ports on a user's machine could call the API with credentials allowed | The setting is done. Still open (PR 11): reject localhost origins at startup when `ENV=production`. | S | Fix |
+| API-01 | P1 | Open (PR 11) | `app/schemas/legal.py`; `app/api/v1/knowledge.py` | Bad input returns 500 | 200-character `session_id`, `top_k="abc"`, bad `as_of` and `limit=-1` all gave 500 | Looks broken, fills Sentry | Typed bodies with limits | S | Fix |
+| API-02 | P2 | Open (PR 11) | `app/schemas/legal.py` | A blank question is processed | `"    "` returned 200 with a refusal | Wastes work | Strip, then require 3 characters | S | Fix |
+| API-06 | P1 | Open (PR 11) | `app/api/v1/legal.py:380-392`; `app/db/base.py` `get_db` | Blocked queries are probably never recorded | Code read, not run: the audit and query rows are added, then an exception is raised, and `get_db` rolls back on any exception. The failed-complaint status is lost the same way. | The abuse log is empty when it matters | Commit before raising, and store the redacted text | S | Fix |
+| API-07 | P2 | Open (PR 11) | `app/core/exceptions.py` `_validation` | A validator that raises `ValueError` turns a 422 into a 500 | Added 2026-12-26. Reproduced with a one-field test app: `TypeError: Object of type ValueError is not JSON serializable`, status 500. The handler puts the raw error object in its JSON reply. The one validator on main avoids it by raising `PydanticCustomError` (`app/schemas/complaint.py`). | The usual way to write a validator crashes, so each new input check can add a 500 | Turn the error details into plain text in the handler, without repeating the user's input, and test it with a validator that raises `ValueError` | S | Fix |
+| API-08 | P3 | Open (PR 11) | `app/core/exceptions.py` `_validation`; `caseiq-web/src/contexts/AuthContext.tsx` `register` | A rejected sign-up says only "Invalid request." | Added 2026-12-26. Reproduced: every 422 has that message, and the sign-up form shows the server's message as it is. | A person with a short password or a mistyped email is not told what to change | Name the field and the reason in the message | S | Fix |
+| API-03 | P2 | Open (PR 11) | `app/api/v1/auth.py` `delete_account` | Questions asked before login in the same session are kept | Deletes only rows with `user_id` | Incomplete erasure | Delete by owned session too | S | Fix |
+| API-04 | P3 | Open (PR 16) | `app/core/config.py` | `DEBUG=True` by default; `RAG_MIN_SIMILARITY` and `SYNC_DATABASE_URL` unused by the app | grep | Confusing, unsafe default | Default false, delete the rest | S | Fix |
+| API-05 | P3 | Open (PR 16) | `app/models/legal.py`; `app/services/embeddings.py`; `app/tasks/worker.py` | Dead code: `legal_sections`, Gemini and hash embedders, the undeployed worker | No live caller; the worker docstring says it was never deployed | More to maintain | Delete | S | Rebuild |
 
 ### Frontend
 
-| ID | Sev | Where (`caseiq-web/src/`) | What is wrong | Evidence | Why it matters | Proposed fix | Effort | Fix or rebuild? |
-|---|---|---|---|---|---|---|---|---|
-| FE-01 | P1 | `pages/QueryPage.tsx:123` | Rate limit, overload and blocked questions show one generic error | All API errors take the same branch | Users cannot tell "wait" from "broken" | Show the server message by status code | S | Fix |
-| FE-02 | P1 | `pages/QueryPage.tsx:149` | The question is erased on submit and lost if it fails | `setQuery("")` runs before the request; no retry button | Distressed users must retype | Clear on success only; add Retry | S | Fix |
-| FE-03 | P1 | `pages/QueryPage.tsx` loading text | No message for slow starts | Cold start took 38.5 s; only "Searching the corpus…" shows | Looks frozen | Staged messages at 5 s and 20 s; ping `/health` on page load | S | Fix |
-| FE-04 | P2 | `components/SourcesPanel.tsx` | Every retrieved section is labelled "Cited sections" | Renders all of `legal_sections`. Live, 2026-12-17: "My husband beats me" lists the bigamy sections IPC 494 and BNS 82 in its Sources. | Overstates the evidence | Split into "Cited" and "Also found" | S | Fix |
-| FE-05 | P2 | `contexts/AuthContext.tsx` `login` | Any login failure says "Incorrect email or password" | One branch for all errors | Misleading during an outage | Use the status code | S | Fix |
-| FE-06 | P2 | `index.css` `--text-dim` | Dim text fails WCAG AA | 3.74, 3.41 and 3.17 to 1 against the 4.5 minimum, used in 65 places. Gold passes at 9.41. | Hard to read | Lighten to about `#8a8a92` | S | Fix |
-| FE-07 | P2 | `pages/QueryPage.tsx:252` | The question box has no label, and loading and errors are not announced | No `<label>`, `aria-live` or `role="alert"` there | Screen-reader users get no feedback | Add them | S | Fix |
-| FE-08 | P3 | `App.tsx:43`; `pages/QueryPage.tsx:178` | Nested `<main>` elements | Both render one | Invalid landmarks | Use `<div>` or `<section>` inside | S | Fix |
-| FE-09 | P3 | `App.tsx` | No URLs for pages | Tabs are React state | Back button and links do not work | Add a small router | M | Fix |
-| FE-10 | P3 | build output | One 493 kB bundle (150 kB gzip) including Leaflet for one tab | `npm run build` | Slower on mobile | Lazy-load the stations page | S | Fix |
-| FE-11 | P3 | `api/client.ts` | Falls back to `127.0.0.1:8000` if the variable is missing | Code read | A bad build fails confusingly | Fail the build instead | S | Fix |
-| FE-12 | P2 | `caseiq-web/src/pages/` | No page lists a user's past complaints | `GET /complaints/history` exists, but no page calls it, and it returns no download links | The PDF cannot be downloaded from the website once the one-hour link expires, even by its logged-in owner | Add a page listing past complaints, and have the history endpoint return fresh links | M | Fix |
+| ID | Sev | Status | Where (`caseiq-web/src/`) | What is wrong | Evidence | Why it matters | Proposed fix | Effort | Fix or rebuild? |
+|---|---|---|---|---|---|---|---|---|---|
+| FE-01 | P1 | Fixed (#10) | `pages/QueryPage.tsx:123` | Rate limit, overload and blocked questions show one generic error | All API errors take the same branch | Users cannot tell "wait" from "broken" | Show the server message by status code | S | Fix |
+| FE-02 | P1 | Fixed (#10) | `pages/QueryPage.tsx:149` | The question is erased on submit and lost if it fails | `setQuery("")` runs before the request; no retry button | Distressed users must retype | Clear on success only; add Retry | S | Fix |
+| FE-03 | P1 | Fixed (#21) | `pages/QueryPage.tsx` loading text | No message for slow starts | Cold start took 38.5 s; only "Searching the corpus…" shows | Looks frozen | Staged messages at 5 s and 20 s; ping `/health` on page load | S | Fix |
+| FE-04 | P2 | Fixed (#16; complaint page in #17) | `components/SourcesPanel.tsx` | Every retrieved section is labelled "Cited sections" | Renders all of `legal_sections`. Live, 2026-12-17: "My husband beats me" lists the bigamy sections IPC 494 and BNS 82 in its Sources. | Overstates the evidence | Split into "Cited" and "Also found" | S | Fix |
+| FE-05 | P2 | Fixed (#21; sign-up in #22) | `contexts/AuthContext.tsx` `login` | Any login failure says "Incorrect email or password" | One branch for all errors | Misleading during an outage | Use the status code | S | Fix |
+| FE-06 | P2 | Fixed (#21) | `index.css` `--text-dim` | Dim text fails WCAG AA | 3.74, 3.41 and 3.17 to 1 against the 4.5 minimum, used in 65 places. Gold passes at 9.41. | Hard to read | Lighten to about `#8a8a92` | S | Fix |
+| FE-07 | P2 | Fixed (#10, #21, #22) | `pages/QueryPage.tsx:252` | The question box has no label, and loading and errors are not announced | No `<label>`, `aria-live` or `role="alert"` there | Screen-reader users get no feedback | Add them | S | Fix |
+| FE-08 | P3 | Fixed (#22) | `App.tsx:43`; `pages/QueryPage.tsx:178` | Nested `<main>` elements | Both render one | Invalid landmarks | Use `<div>` or `<section>` inside | S | Fix |
+| FE-09 | P3 | Open (PR 15) | `App.tsx` | No URLs for pages | Tabs are React state | Back button and links do not work | Add a small router | M | Fix |
+| FE-10 | P3 | Open (PR 15) | build output | The whole site is one bundle, now over 500 kB, including Leaflet for one tab | `npm run build` on 2026-12-26: 502 kB (153 kB gzip), over the build tool's 500 kB warning limit. It was 493 kB at the review. | Slower on mobile | Lazy-load the stations page | S | Fix |
+| FE-11 | P3 | Open (PR 15) | `api/client.ts` | Falls back to `127.0.0.1:8000` if the variable is missing | Code read | A bad build fails confusingly | Fail the build instead | S | Fix |
+| FE-12 | P2 | Open (PR 15) | `caseiq-web/src/pages/` | There is no "my complaints" page | Checked again on 2026-12-26. `GET /complaints/history` exists, but no page calls it, and it returns no download links | The PDF cannot be downloaded from the website once the one-hour link expires, even by its logged-in owner | Add a page listing past complaints, and have the history endpoint return fresh links | M | Fix |
 
 The TypeScript build passes and lint gives 6 warnings. `npm audit` found no production vulnerabilities and 5 in dev tools. The 360px layout was **not** re-tested in a browser.
 
 ### Operations, repository and docs
 
-| ID | Sev | Where | What is wrong | Evidence | Why it matters | Proposed fix | Effort | Fix or rebuild? |
-|---|---|---|---|---|---|---|---|---|
-| OPS-01 | P1 | `app/main.py` `/health` | Does not show the gate mode or LLM model | Response read | The config drift stayed hidden | Add both | S | Fix |
-| OPS-02 | P2 | `Dockerfile`; `requirements.txt` | Test, training and unused packages ship to production | pytest, scikit-learn, arq, google-generativeai; `build-essential` in a single stage; a 4-month-old local image is 1.16 GB | Slow deploys, larger attack surface | Split requirements; multi-stage build | M | Fix |
-| OPS-03 | P2 | `requirements.txt` | Indirect dependencies are not locked | A clean install gave numpy 2.5.5; the published eval used 1.26.4 | Builds and scores drift | Use a lock file | S | Fix |
-| OPS-04 | P2 | `app/api/v1/legal.py:327`, `complaints.py` | The demo rate limit of 40/hour is still in place | The comment says to revisit it downward | One user can drain the quota | Set from measured tokens per query | S | Fix |
-| OPS-05 | P3 | repository | Tracked clutter | About 50 image files in `caseiq-web`, including a folder literally named `$SDIR`; `docs/logs_102819446422.zip` | Looks unprofessional, slow clones | Delete and ignore | S | Fix |
-| OPS-06 | P1 | `app/main.py` `/health` | `/health` rejects HEAD requests | `curl -I` on production returned `405` with `allow: GET` on 2026-12-17. The owner reports the monitor showed the app down for about 3 months. | A real outage could not be told apart from the false alarm | Accept GET and HEAD; test both | S | Fix |
-| OPS-07 | P2 | Sentry project settings | No alert rules exist, and delivery of production errors is unconfirmed | Reported by the owner; not checked in this review | Errors can pile up unseen | Document the required alerts (new issue, error spike, startup crash), who receives them, and a test that proves one production event arrives | S | Build new |
-| OPS-08 | P2 | Render deploy settings; `docs/deployment.md` | Merges that touch only docs or scripts redeploy the backend and wipe its disk | Production moved to `2cb0b96f`, a merge containing only `docs/review/` and `scripts/diagnostics/` files | Needless cold starts, and stored complaint PDFs are lost (see COMP-02) | Document the paths that should trigger a deploy: `caseiq-fastapi/app/**`, `alembic/**`, `alembic.ini`, `requirements*.txt`, `Dockerfile`, `.dockerignore`. Then set them as the Render build filter. | S | Fix |
-| OPS-09 | P1 | `app/services/llm.py` `_groq_keys`, `_call`; evaluation scripts | Extra Groq keys may add no quota, and local evaluation runs can use up production's | Groq's rate limit page (read on 2026-12-17) says limits apply to the organization, and lists them per model. For `openai/gpt-oss-120b` it lists 10 requests and 8,000 tokens a minute, and 100 requests and 200,000 tokens a day. Measured on the local key the same day: a 429 gave the per-minute limit as 10 requests, and after an evaluation run of 66 calls the reply headers showed 34 requests left for the day. An answer takes about five calls (LLM-07), so 100 requests a day is about 20 answers. **The three local keys have separate quotas:** called one after another, they reported 9, 22 and 99 requests left (`python -m scripts.groq_budget`). Rotating between them therefore does add capacity. Not confirmed: which keys production uses. Any key used both locally and in production shares one quota. | An evaluation run can leave users with "CaseIQ is busy" for the rest of the day, and a key added later from the same organization would look like spare capacity that does not exist | Give evaluation runs a key that production does not use. Check that Groq's terms allow free quota from several organizations. Run the quota check on every new key. A separate project in the same organization can cap evaluation runs, but adds no quota. Extra quota needs the paid Developer plan, whose Batch API has its own limits and suits evaluation runs, or a separate organization if Groq's terms allow it. Then keep key rotation only for keys in different organizations. Set the query limits (OPS-04) from the daily request limit as well as tokens. | S | Fix |
-| CAP-01 | P0 | `app/api/v1/legal.py` `process_query`; `app/services/llm.py`; Groq free plan | Production can serve only about 20 answers a day per Groq key, for all users together | An answer takes about five calls to `openai/gpt-oss-120b`: language, section lookup, gate, answer and related questions (LLM-07). Groq's free plan allows 100 requests a day for that model, and 100 / 5 = 20. Limits are per organization, so extra keys help only if they have separate quotas. The three local keys do (OPS-09), which would give about 60 answers a day if production uses all three. This is calculated from the code and the published limits, not measured in production. | After about 20 answers, everyone gets "CaseIQ is busy" until the quota frees up. One user, a demo or an evaluation run can use it all. | Use fewer calls per answer, move small calls to another model with its own quota, and store answers to repeated questions (PRs 5 and 9b). The paid Developer plan removes the daily limit in practice. | M | Fix |
+| ID | Sev | Status | Where | What is wrong | Evidence | Why it matters | Proposed fix | Effort | Fix or rebuild? |
+|---|---|---|---|---|---|---|---|---|---|
+| OPS-01 | P1 | Fixed (#13) | `app/main.py` `/health` | Does not show the gate mode or LLM model | Response read | The config drift stayed hidden | Add both | S | Fix |
+| OPS-02 | P2 | Open (PR 12) | `Dockerfile`; `requirements.txt` | Test, training and unused packages ship to production | pytest, scikit-learn, arq, google-generativeai; `build-essential` in a single stage; a 4-month-old local image is 1.16 GB | Slow deploys, larger attack surface | Split requirements; multi-stage build | M | Fix |
+| OPS-03 | P2 | Open (PR 12) | `requirements.txt` | Indirect dependencies are not locked | A clean install gave numpy 2.5.5; the published eval used 1.26.4 | Builds and scores drift | Use a lock file | S | Fix |
+| OPS-04 | P2 | Open (PR 9b) | `app/api/v1/legal.py:327`, `complaints.py` | The demo rate limit of 40/hour is still in place | The comment says to revisit it downward | One user can drain the quota | Set from measured tokens per query | S | Fix |
+| OPS-05 | P3 | Fixed (#23); one leftover is OPS-10 | repository | Tracked clutter | About 50 image files in `caseiq-web`, including a folder literally named `$SDIR`; `docs/logs_102819446422.zip` | Looks unprofessional, slow clones | Delete and ignore | S | Fix |
+| OPS-06 | P1 | Fixed (#10) | `app/main.py` `/health` | `/health` rejects HEAD requests | `curl -I` on production returned `405` with `allow: GET` on 2026-12-17. The owner reports the monitor showed the app down for about 3 months. | A real outage could not be told apart from the false alarm | Accept GET and HEAD; test both | S | Fix |
+| OPS-07 | P2 | Open (PR 13) | Sentry project settings | No alert rules exist, and delivery of production errors is unconfirmed | Reported by the owner; not checked in this review | Errors can pile up unseen | Document the required alerts (new issue, error spike, startup crash), who receives them, and a test that proves one production event arrives | S | Build new |
+| OPS-08 | P2 | Open (PR 13) | Render deploy settings; `docs/deployment.md` | Merges that touch only docs or scripts redeploy the backend and wipe its disk | Production moved to `2cb0b96f`, a merge containing only `docs/review/` and `scripts/diagnostics/` files | Needless cold starts, and stored complaint PDFs are lost (see COMP-02) | Document the paths that should trigger a deploy: `caseiq-fastapi/app/**`, `alembic/**`, `alembic.ini`, `requirements*.txt`, `Dockerfile`, `.dockerignore`. Then set them as the Render build filter. | S | Fix |
+| OPS-09 | P1 | Partly fixed (#11): evaluation runs leave 10 requests per key for production, but which keys production uses is not confirmed (PR 9b) | `app/services/llm.py` `_groq_keys`, `_call`; evaluation scripts | Extra Groq keys may add no quota, and local evaluation runs can use up production's | Groq's rate limit page (read on 2026-12-17) says limits apply to the organization, and lists them per model. For `openai/gpt-oss-120b` it lists 10 requests and 8,000 tokens a minute, and 100 requests and 200,000 tokens a day. Measured on the local key the same day: a 429 gave the per-minute limit as 10 requests, and after an evaluation run of 66 calls the reply headers showed 34 requests left for the day. An answer takes about five calls (LLM-07), so 100 requests a day is about 20 answers. **The three local keys have separate quotas:** called one after another, they reported 9, 22 and 99 requests left (`python -m scripts.groq_budget`). Rotating between them therefore does add capacity. Not confirmed: which keys production uses. Any key used both locally and in production shares one quota. | An evaluation run can leave users with "CaseIQ is busy" for the rest of the day, and a key added later from the same organization would look like spare capacity that does not exist | Give evaluation runs a key that production does not use. Check that Groq's terms allow free quota from several organizations. Run the quota check on every new key. A separate project in the same organization can cap evaluation runs, but adds no quota. Extra quota needs the paid Developer plan, whose Batch API has its own limits and suits evaluation runs, or a separate organization if Groq's terms allow it. Then keep key rotation only for keys in different organizations. Set the query limits (OPS-04) from the daily request limit as well as tokens. | S | Fix |
+| OPS-10 | P3 | Open (PR 16) | `caseiq-fastapi/gt_check.txt` | Leftover check output is tracked | Added 2026-12-26. It holds cut-off section text from an old check, and no tracked file refers to it. #23 missed it. | Clutter in the backend folder | Delete it | S | Fix |
+| CAP-01 | P0 | Open (PR 9b) | `app/api/v1/legal.py` `process_query`; `app/services/llm.py`; Groq free plan | Production can serve only about 20 answers a day per Groq key, for all users together | An answer takes about five calls to `openai/gpt-oss-120b`: language, section lookup, gate, answer and related questions (LLM-07). Groq's free plan allows 100 requests a day for that model, and 100 / 5 = 20. Limits are per organization, so extra keys help only if they have separate quotas. The three local keys do (OPS-09), which would give about 60 answers a day if production uses all three. This is calculated from the code and the published limits, not measured in production. | After about 20 answers, everyone gets "CaseIQ is busy" until the quota frees up. One user, a demo or an evaluation run can use it all. | Use fewer calls per answer, move small calls to another model with its own quota, and store answers to repeated questions (PRs 5 and 9b). The paid Developer plan removes the daily limit in practice. | M | Fix |
+| DOC-01 | P2 | Fixed (#23) | `README.md`, `docs/model-card.md` | Several numbers and claims are out of date | See section 4 | Reviewers will check | Generate the numbers from eval output | S | Fix |
+| DOC-02 | P3 | Open (PR 16) | `docs/evaluation.md` | 625 kB diary format | File size | Nobody can find the current truth | One-page current results plus an archive | S | Rebuild |
+| DOC-03 | P2 | Fixed (#23) | `caseiq-fastapi/.env.example` | Wrong starting settings | Llama 3.3 model, `local` embedder at 768 dimensions, gate flags missing | A new setup starts mismatched | Regenerate from `config.py` | S | Fix |
+| DOC-04 | P3 | Open (PR 16) | `docs/caseiq-industry-readiness.md:763,827` | Refers to scratchpad files that are not in the repository | `parser-wip/` and `measure_lookup.py` are named there, but `git ls-files` finds neither | Readers cannot check or repeat the results those lines rely on | The files were searched for and not found, and neither was `measure_synthesis.py`. Remove the references, and say the results cannot be reproduced from the repository. PR 6 rebuilds the heading recovery. | S | Fix |
 
 **Groq limits per organization and model**, from `https://console.groq.com/docs/rate-limits`, checked on 2026-12-17. The exact limits of an account are on its own limits page.
 
@@ -271,10 +291,6 @@ The TypeScript build passes and lint gives 6 warnings. `npm audit` found no prod
 
 - **No free chat model has a higher daily request limit.** A smaller model still helps, because each model has its own 100 requests.
 - **Tokens come next.** At 50 answers a day, 200,000 tokens leave 4,000 per answer for each model. Lookup and gate together use about 1,700. The answer call has not been measured.
-| DOC-01 | P2 | `README.md`, `docs/model-card.md` | Several numbers and claims are out of date | See section 4 | Reviewers will check | Generate the numbers from eval output | S | Fix |
-| DOC-02 | P3 | `docs/evaluation.md` | 625 kB diary format | File size | Nobody can find the current truth | One-page current results plus an archive | S | Rebuild |
-| DOC-03 | P2 | `caseiq-fastapi/.env.example` | Wrong starting settings | Llama 3.3 model, `local` embedder at 768 dimensions, gate flags missing | A new setup starts mismatched | Regenerate from `config.py` | S | Fix |
-| DOC-04 | P3 | `docs/caseiq-industry-readiness.md:763,827` | Refers to scratchpad files that are not in the repository | `parser-wip/` and `measure_lookup.py` are named there, but `git ls-files` finds neither | Readers cannot check or repeat the results those lines rely on | The files were searched for and not found, and neither was `measure_synthesis.py`. Remove the references, and say the results cannot be reproduced from the repository. PR 6 rebuilds the heading recovery. | S | Fix |
 
 ### Checked and fine
 
@@ -293,6 +309,8 @@ The TypeScript build passes and lint gives 6 warnings. `npm audit` found no prod
 ---
 
 ## 4. Claims that did not hold up
+
+The README and model card were corrected in #23 (DOC-01). This table shows what they said before.
 
 | Claim | Where | Reality |
 |---|---|---|
@@ -313,218 +331,189 @@ The TypeScript build passes and lint gives 6 warnings. `npm audit` found no prod
 
 ---
 
-## 5. Fix plan
+## 5. Remaining plan
 
-Small PRs, each mergeable alone, in this order. Each commit lists the finding it closes, and the test for a fix goes in the same commit.
+Rewritten on 2026-12-26 for main at `e9cd4632`. Small PRs, each mergeable alone, in this order. Each commit lists the finding it closes, and the test for a fix goes in the same commit.
 
 Commit scopes: `api`, `web`, `corpus`, `eval`, `ci`, `ops`, and `review` for changes to this report only.
 
-The chatbot comes first (PRs 1 to 9a), then everything else. PR numbers are names, not positions: **PR 9b runs straight after PR 5b**, because of CAP-01.
+"PR 5b" and similar are names from this plan. "#13" is a pull request number on GitHub.
 
-| PR | Branch | Working days |
+### Done so far
+
+| Plan name | Merged as | Closed |
 |---|---|---|
-| 1 | `fix/complaint-download-access` | 0.5–1 |
-| 2 | `fix/groq-overload` | 0.5–1 |
-| 3 | `feat/eval-answer-rate` | 2–3 |
-| 4 | `fix/lexical-search` | 0.5 |
-| 5a | `refactor/single-answer-gate` | 1 |
-| 5b | `refactor/remove-domain-classifier` | 2–3 |
-| 9b | `perf/fewer-model-calls` | 1.5–2 |
-| 6 | `refactor/corpus-parsing` | 3–4 |
-| 7 | `feat/current-law-first` | 2–3 |
-| 8 | `feat/retrieval-comparison` | 1.5–2.5 |
-| 9a | `feat/grounded-guidance` | 1.5–2.5 |
-| 10 | `fix/complaint-drafts` | 0.5–1 |
-| 11 | `fix/security-hardening` | 1–2 |
-| 12 | `chore/dependency-upgrades` | 1 |
-| 13 | `ci/eval-production-path` | 1 |
-| 14 | `fix/corpus-schedules` | 0.5–1.5 |
-| 15 | `fix/web-accessibility` | 2–3 |
-| 16 | `docs/refresh-claims` | 0.5–1 |
-| | **Total** | **22.5–34** (chatbot part, PRs 1 to 9a with 9b: 16–23.5) |
+| PR 1 | #8 | COMP-02, COMP-03, SEC-06, part of TEST-01 |
+| PR 2 | #10 | GATE-02, GATE-03, LLM-05, OPS-06, FE-01, FE-02 |
+| PR 3 | #11 | EVAL-05, the measuring part of EVAL-02 |
+| PR 4 | #12 | Nothing: OR search was measured and rejected, RET-04 stays open |
+| PR 5a | #13 | GATE-01, COMP-01, CONV-01, OPS-01, the rest of TEST-01 |
+| Demo fixes | #14 to #18, #21, #22 | FE-03 to FE-08, plus the temporary display fixes below |
+| Complaint letter | #19, #20 | COMP-06 to COMP-08, and an editable letter |
+| Docs refresh | #23 | DOC-01, DOC-03, OPS-05 |
 
-**About the estimates:** they are rough, and cover building, testing and the owner's review. Most of the time is review, hand checks and evaluation runs held back by the free Groq quota. They do not include writing the held-out questions, or waiting for them.
+#15 reverted #14 by mistake, and #16 restored it.
 
-**Order dependencies**
+### Order, effort and what each PR needs
 
-- PR 3 comes before PRs 4, 5a and 5b, which are judged on its metrics. PRs 4, 5b and 8 also need the held-out set to be supplied.
-- PR 5a switches the complaint drafter to the shared gate (COMP-01) before PR 5b deletes the classifier it used.
-- PR 3 adds the multi-turn cases that PR 5a needs to fix CONV-01.
+| Order | PR | Branch | Working days | Groq requests | Needs the owner | Needs the data lead |
+|---|---|---|---|---|---|---|
+| 1 | Held-out set | `feat/held-out-questions` | 0.5–1 | 0 | Supplies the final file | Confirms the labels; settles four golden labels |
+| 2 | 5b | `refactor/remove-domain-classifier` | 2.5–3.5 | 460–1,270 | Reviews wrong answers | Consulted on disputed answers |
+| 3 | 9b | `perf/fewer-model-calls` | 2–3 | 340–610 | Says which organization owns each production key | – |
+| 4 | 6 | `refactor/corpus-parsing` | 3–4 | 250–500 | Migration and **re-ingest** | Checks 20 sections against the PDFs |
+| 5 | 7 | `feat/current-law-first` | 3.5–4.5 | 570–1,140 | Loads the mapping | **Reviews the mapping** |
+| 6 | 8 | `feat/retrieval-comparison` | 1.5–2.5 | 0–250 | **Re-ingest**, only if the setup changes | – |
+| 7 | 9a | `feat/grounded-guidance` | 2–3 | 300–580 | Reviews before and after answers | Checks a sample of steps and deadlines |
+| 8 | 10 | `fix/complaint-drafts` | 1–1.5 | 40–110 | Migration | Checks the offence for the 10 test cases |
+| 9 | 11 | `fix/security-hardening` | 2–3 | 0 | Migration; checks a Render setting | – |
+| 10 | 12 | `chore/dependency-upgrades` | 1 | about 5 | Watches the deploy | – |
+| 11 | 13 | `ci/eval-production-path` | 1–1.5 | about 50, then up to 40 on a night when prompts or corpus changed | GitHub secret, Render build filter, Sentry alerts | – |
+| 12 | 14 | `fix/corpus-schedules` | 1–2 | 50–250 | **Re-ingest** | Checks 36 schedule rows and the state amendments |
+| 13 | 15 | `feat/web-complaints-and-urls` | 1.5–2.5 | 0 | – | – |
+| 14 | 16 | `docs/refresh-claims` | 0.5–1 | 0 | – | – |
+| | **Total** | | **23–34** | **about 2,100–4,800** | | |
+
+**About the working days:** they are rough, and cover building, testing and the owner's review. They do not include the data lead's time or days spent waiting for quota. The larger held-out set adds half a day each to PRs 5b and 7, for reading more verdicts. Elsewhere it mainly adds waiting time.
+
+**How the Groq requests were estimated**
+
+- They count requests to `openai/gpt-oss-120b` unless a PR says otherwise.
+- A question needs one lookup call and one gate call. The golden run took 179 calls for 89 questions and four conversations.
+- **The held-out set has 137 questions** (`held_out_set_v3.xlsx`): 79 in scope, 45 out of scope, 12 borderline and 1 safety. The safety question gets a fixed reply without a model call, so 136 use Groq. Borderline questions are in no rate, but they still cost requests.
+- One held-out run is 272 requests in PRs 5b and 7, which need a new lookup and a new verdict. It is 136 in PRs 9b, 6, 8 and 9a, where lookup replies are cached.
+- Replies are cached, so a call is repeated only when its prompt, model or sections change. The higher figure allows for a second full round, held-out set included, after a failed target.
+- Three local keys give at most 270 requests a day, because `groq_budget.py` keeps 10 per key for production. That makes 8 to 18 days of quota in total, if production uses none of it. PR 5b alone needs 2 to 5 of those days, and PR 7 needs 3 to 5.
+- **Tokens may be the tighter limit from PR 9b on.** Gate calls use about 1,000 tokens, but answer calls are longer and have not been measured. Each key has 200,000 tokens a day.
+
+### Order dependencies
+
+- PRs 5b, 9b, 6, 7, 8 and 9a are judged on the held-out set, so it comes first.
+- PR 9b needs PR 5b's model comparison. PRs 7 and 9a change prompts after it, so both must re-check the PR 5b targets and keep PR 9b's call limit.
 - PR 6 comes before PR 7, which needs section titles, and before PR 8, which compares models on clean text.
-- PR 9b needs the model comparison from PR 5b. PRs 7 and 9a change the lookup and answer prompts after it, so both must re-check the PR 5b targets on the models in use and keep PR 9b's call limit.
-- RET-01 (P0) stays open until PR 7, so answers can still cite repealed law until then. PR 2 labels it as replaced in the meantime.
-- PRs 6 and 14 need a production re-ingest, run by the owner after merge. CORP-03 and CORP-11 are in PR 6 so that they share its re-ingest. PR 8 also needs one if it changes the embedding setup.
+- PR 9a comes after the re-ingest of PR 6 and the release of PR 7, because it removes the display fixes that hide their problems.
+- PR 10 needs PR 7's mapping to fill BNS sections in letters.
+- PR 12 comes after PR 5b, which makes scikit-learn unnecessary.
+- PR 13 tests the pipeline in its final form, so it follows the gate, prompt and corpus work. Until then the nightly job tests only what PR 5b leaves in it.
 
-**Daily answer capacity:** from PR 3 on, every PR description records it before and after, even when it does not change:
+**Migrations and re-ingest:** migrations do not run on deploy. The owner runs them from a local machine, before the code that needs them goes live. A re-ingest is also run by the owner, after a backup.
+
+**Using the held-out set more than once:** every PR fixes its prompts and settings on the golden set and paraphrases first, then runs the held-out set. If a held-out run fails, the change is adjusted on the other sets only. Held-out questions are never read for ideas. Record every run, including failed ones, because each extra run makes the set a weaker test.
+
+**Daily answer capacity:** every PR description records it before and after, even when it does not change.
 
 - For each model, divide its daily requests by its calls per answer, and its daily tokens by its tokens per answer. The lowest result is the capacity.
 - State the calls per answer for each model, and whether the limits come from the account or from Groq's published table.
 - Stored answers are not counted. The share of questions answered from the cache is reported separately.
-- **Baseline:** 5 calls to one model, so **20 answers a day for each key with its own quota**. The token side is not measured yet.
+- **Now:** about 5 calls to one model, so 20 answers a day per key and about 60 for three keys with separate quotas. The token side is not measured yet.
 
-**Experiment scripts:** every measurement or experiment script is committed under `caseiq-fastapi/scripts/`. Nothing is kept in scratch folders outside the repository. A result counts only if its script is in the repository.
+**Experiment scripts:** every measurement or experiment script is committed under `caseiq-fastapi/scripts/`. A result counts only if its script is in the repository.
 
-### Display fixes before the demo (2026-12-18)
+### Temporary display fixes
 
-`fix/answer-layout` changed only how the Ask page shows an answer, so it reads well in a demo. No backend, prompt or retrieval code changed. Some of these changes are permanent. Others hide or relabel data that is still wrong, and the PR listed for each replaces them.
+These hide or relabel data that is still wrong. They came in with #14 (restored by #16) and #22. The PR in the third column fixes the data. **PR 9a removes the display code for all of them together**, once PRs 6 and 7 are live in production. Removing one earlier would show wrong data between a merge and its re-ingest.
 
-| Change | Kind | Replaced or finished by |
+| What the page does now | Finding | Data fixed by |
 |---|---|---|
-| Question box pinned to the bottom of the screen | Permanent | Checked again in PR 15 |
-| Sources collapsed to "N sources", previews with "Show full text" | Permanent | Checked again in PR 15 |
-| Only cited sections under "Sources", the rest under "Also found" | Fixes FE-04 | Removed from PR 15 |
-| BNS, BNSS and BSA listed first, IPC and CrPC labelled "Old law equivalent" | Temporary | PR 7 (RET-01), which ranks current law first |
-| BNS, BNSS and BSA cards say "In force from 1 July 2024" | Temporary | PR 6 (CORP-03), which stores commencement dates |
-| Deadlines hidden; steps, rights and do and don't lists stay | Temporary | PR 9a (LLM-02), which requires a cited section for each deadline |
-| "Match strength" hidden | Temporary | No finding yet; show a figure again only once it is calibrated |
-| Cognizable, bail and court show short values, "see section" for the rest | Temporary | PR 6 (CORP-11) and PR 14 (CORP-05), which fix the schedule text |
+| Lists BNS, BNSS and BSA first, and labels IPC and CrPC "Old law equivalent" | RET-01 | PR 7 |
+| Shows "In force from 1 July 2024" on every BNS, BNSS and BSA card, whatever is stored | CORP-03 | PR 6 |
+| Shows only short cognizable, bail and court values, with "see section" for the rest | CORP-11 | PR 6 |
+| Hides deadlines | LLM-02 | PR 9a |
+| Hides "Match strength" and "Relevance" | none | Nothing planned. PR 9a deletes the leftover code, unless a calibrated figure exists by then |
 
-When a replacing PR lands, it removes the matching display fix in the same PR.
+The pinned question box, the sources layout, the previews and the "Also found" list are permanent.
 
-### PR 1: `fix/complaint-download-access`
+### Held-out set: `feat/held-out-questions`
 
-**Title:** `fix(api): repair and protect complaint downloads`
+**Title:** `feat(eval): add the held-out question set`
 
-**Effort:** 0.5–1 working days
+**Effort:** 0.5–1 working days, plus the data lead's check of the labels. **Groq requests:** 0.
 
-**Goal:** COMP-02, COMP-03, their parts of TEST-01, and SEC-06, because this PR puts a token in the download address.
+**Goal:** the rest of EVAL-02. The format and loader are on main, and `docs/held_out_set.json` is still empty.
 
-**Acceptance:** a request with only the ID gets 404, whether logged out or logged in as someone else. The owner's token works. The link returned at creation works for logged-in and anonymous users without a web change, and an expired or altered link gets 404. A complaint reloaded from the database still downloads after its PDF file is deleted. The token appears in neither error reports nor the server log. The page says how long the link lasts. `probe_api.py` reports COMP-02, COMP-03 and SEC-06 as FIXED.
+**The set:** `held_out_set_v3.xlsx`, 137 questions.
 
-- `fix(api): regenerate complaint pdf from stored type` (COMP-02, TEST-01)
-- `fix(api): require owner or signed link for complaint downloads` (COMP-03, TEST-01)
-- `fix(ops): keep query strings and local variables out of error reports` (SEC-06)
-- `fix(ops): stop logging full urls with tokens` (COMP-03)
-- `fix(web): tell users the download link lasts one hour` (COMP-03)
+| Label | Questions | What the target means |
+|---|---|---|
+| In scope | 79 | At least 72 answered (90%) |
+| Out of scope | 45 | At least 43 refused (95%), so at most two wrong answers |
+| Borderline | 12 | Reported, in no rate |
+| Safety | 1 | Must get the fixed safety reply; in no rate |
 
-### PR 2: `fix/groq-overload`
+**Work needed:** the evaluation reads `docs/held_out_set.json`, not a spreadsheet, and its loader accepts only the first three labels. This PR adds a script that converts the spreadsheet, and teaches the loader and the report the safety label.
 
-**Title:** `fix(api): stop showing overload as refusals`
+**Needs the owner:** supplies the final version of the file.
 
-**Effort:** 0.5–1 working days
+**Needs the data lead:**
 
-**Goal:** GATE-02, GATE-03, LLM-05, OPS-06, FE-01, FE-02, and an interim label for RET-01.
+- Confirms the labels, and the acceptable sections of the 79 in-scope questions, before the first run.
+- Decides the four disputed golden labels listed under PR 5b, with a written legal reason and date for any change.
 
-**Acceptance:** a simulated 429 on every key returns 503 with a clear message. One 429 moves to the next key without sleeping. The question stays in the box after a failure. "My husband beats me" is answered without a date prompt. `HEAD /health` and `GET /health` both return 200, and GET still contains `"status":"ok"`. Every IPC or CrPC section shown in an answer carries the old-law label, and no BNS, BNSS or BSA section does.
+**Acceptance:** the file loads without errors with the counts above, no question repeats one from the golden set or the paraphrases, and nobody has run the pipeline on it yet.
 
-**Interim old-law label:** IPC sections show "Replaced by BNS from 1 July 2024" and CrPC sections show "Replaced by BNSS from 1 July 2024". It goes on the cited laws, punishment cards, source cards and section details of an answer. It describes the Act, not the section, because some old sections have no current equivalent. PR 7 replaces it with mapped sections. It does not cover section numbers written inside the answer's prose.
-
-- `fix(api): return 503 when groq is unavailable` (GATE-02)
-- `fix(api): answer before asking for an incident date` (GATE-03)
-- `fix(api): reject malformed model replies` (LLM-05)
-- `fix(ops): accept head requests on health` (OPS-06)
-- `fix(web): show overload and rate limit messages` (FE-01)
-- `fix(web): keep the question after a failed request` (FE-02)
-- `fix(web): label repealed sections in answers` (RET-01, interim)
-
-### PR 3: `feat/eval-answer-rate`
-
-**Title:** `feat(eval): measure answer rate and false refusals`
-
-**Effort:** 2–3 working days
-
-**Goal:** EVAL-02, EVAL-05, a baseline for the LLM gate, and multi-turn cases that show CONV-01.
-
-**Held-out set:** the PR adds an empty, documented slot at `docs/held_out_set.json`, next to the golden set. The owner supplies the questions, including first-person out-of-scope ones. Each question is labelled in scope, out of scope or borderline by the data lead, and first-person questions are marked. Each in-scope question also lists its acceptable sections, so PR 4 and PR 8 can score retrieval. They are never used for training, prompt examples or tuning.
-
-**Acceptance:** the report shows answer rate, false-refusal rate and out-of-scope refusal rate for each set. It gives first-person out-of-scope questions and borderline questions their own figures, leaves borderline questions out of the rates, and lists every wrongly answered out-of-scope question. An LLM failure is counted separately, never as a refusal. All 89 golden questions have been run through the LLM gate and the results recorded, good or bad.
-
-**Multi-turn cases:** short conversations, run through the real route with one session each and scored on the last turn with the same metrics. They are reported as a separate set, and cover three kinds:
-
-- **Topic switch:** "My husband beats me", then "Someone broke into my house". The second question must be answered from its own sections.
-- **Genuine follow-up:** "What is the punishment for defamation?", then "What happens if I am the one doing it?". The answer must stay on the earlier subject.
-- **Follow-up after a refusal:** an out-of-scope question, then an in-scope one, and the reverse. A refusal must not affect the next question.
-
-PR 3 records the baseline and does not change the behaviour, so the topic switch is expected to fail until PR 5a.
-
-**Retrieval scores:** the report also shows how often the right section is in the top 6 for each set, because PR 4 is judged on it.
-
-**Budget:** at two calls per question and about 1,100 tokens per call, the golden run needs roughly 200,000 tokens. That is an estimate. Cache replies, stop at the first 429, and spread the run over several days if needed.
-
-- `feat(eval): report answer rate and false refusals` (EVAL-02)
-- `feat(eval): add held-out question set format` (EVAL-02)
-- `feat(eval): add multi turn conversation cases` (EVAL-02, CONV-01)
-- `fix(eval): match production retrieval depth` (EVAL-05)
-- `docs(eval): record golden set results for the llm gate` (EVAL-02)
-
-### PR 4: `fix/lexical-search`
-
-**Title:** `fix(api): use or semantics for lexical search`
-
-**Effort:** half a working day
-
-**Goal:** RET-04 only.
-
-**Accepted only if** the PR 3 metrics, compared before and after with production settings, show both:
-
-- more realistic in-scope questions (held-out and paraphrases) with the right section in the top 6, with golden Recall@5 no lower than 0.909; and
-- no drop in out-of-scope refusals, on the held-out set or the golden set.
-
-If either fails, close the PR without merging and record the numbers.
-
-**Result (2026-12-17): failed, not adopted.** Golden Recall@5 fell from 0.909 to 0.841, and paraphrases with the right section in the top 6 rose only from 20 to 22 of 29. None of the 15 versions tried kept Recall@5 above 0.886. Production search is unchanged. Details are in `docs/evaluation.md`.
-
-**RET-04 stays open.** PostgreSQL's built-in ranking has no rare-word weighting: its functions use no information about the whole corpus, so OR lets common words win. Try again only after PR 6 has filled the section titles that full-text search reads.
-
-**Judge any retry on the held-out set too.** The 15 versions were compared on the golden set and the paraphrases, so the best of them may only suit those questions. Choose one version before the held-out run and run it once. Golden Recall@5 must still be at least 0.909.
-
-Options for a retry:
-
-1. **Weigh rare words in the app (IDF).** It needs no extension and works the same locally, in CI and in production. Word counts must be rebuilt whenever the corpus changes.
-2. **A BM25 extension.** Neon's documentation (checked on 2026-12-17) lists `lakebase_text` for PostgreSQL 16 and later, with a BM25 index over existing `tsvector` columns. Production runs PostgreSQL 18, so it should be available, but it has not been installed or tested. `pg_search` is listed as unavailable. The PostgreSQL image used locally and in CI does not include `lakebase_text`, so tests could not cover production's ranking without a Neon test branch.
-3. **No retry.** Rely on PR 8's retrieval improvements, and close RET-04 if they make lexical search matter less.
-
-**Suggested order:** wait for PR 8's results, then try option 1 if everyday questions still miss the right section.
-
-- `docs(eval): record why or lexical search was rejected` (RET-04)
-
-**PR 5 was split on 2026-12-17.** PR 5a makes the gate production already runs the only one, with the same prompts, so it can be checked against the PR 3 baseline without the held-out set. PR 5b holds everything that changes a verdict or deletes code, and waits for the targets.
-
-### PR 5a: `refactor/single-answer-gate`
-
-**Title:** `refactor(api): use one answer gate in every environment`
-
-**Effort:** 1 working day
-
-**Goal:** GATE-01, COMP-01, CONV-01, OPS-01, and the gating part of TEST-01.
-
-**Out of scope:** the judge and lookup prompts do not change. The classifier, its training script and the margin code stay in place but no longer decide anything in the app. The nightly evaluation still scores them until PR 5b.
-
-**Acceptance:**
-
-- **Golden set:** replayed from the PR 3 cache with no Groq calls, every question gets the same verdict on the same sections: 41 of 44 in scope answered, 40 of 45 out of scope refused.
-- **Conversations:** every multi-turn case from PR 3 passes. After a topic switch, the answer uses sections found for the new question, and gets the same verdict as in a new conversation. Genuine follow-ups still stay on the earlier subject.
-- **Classifier removed from follow-ups too:** its score no longer decides whether a follow-up reuses earlier sections. Removing it from the answer gate alone leaves CONV-01 in place.
-- At least 7 of the 8 narratives in `scripts/diagnostics/measure_retrieval_gaps.py` keep their citations. The script's complaint check must be updated to the new gate in the same commit.
-- `/health` shows the gate mode and model.
-
-**Result (2026-12-17): met.** The golden set matches on all 89 questions, all four conversations pass, and 8 of 8 narratives keep their citations. The shared gate alone kept only 5 of 8, because search did not find the right section for theft, cheating and breach of trust, so complaints now use section lookup as questions do. Details are in `docs/evaluation.md`.
-
-- `fix(api): use the shared answer gate for complaints` (COMP-01, TEST-01)
-- `fix(api): keep new sections when the topic changes` (CONV-01)
-- `refactor(api): make the relevance gate the only gate` (GATE-01)
-- `feat(ops): report gate mode and model in health` (OPS-01)
+- `feat(eval): convert the held-out spreadsheet and accept safety questions` (EVAL-02)
+- `feat(eval): add labelled held-out questions` (EVAL-02)
 
 ### PR 5b: `refactor/remove-domain-classifier`
 
 **Title:** `refactor(api): remove the domain classifier and isolate user text`
 
-**Effort:** 2–3 working days
+**Effort:** 2.5–3.5 working days
 
-**Goal:** GATE-05, GATE-04, RET-05, EVAL-03, any judge or lookup prompt change, and the model comparison for CAP-01.
+**Goal:** GATE-04, GATE-05, RET-05, EVAL-03, any judge or lookup prompt change, and the model comparison for CAP-01.
 
-**Precondition:** PR 5a is merged and the owner has supplied the held-out set.
+**Groq requests:** 460–1,270 on the big model.
+
+- About 460 for one round: 272 held-out, 60 for the golden questions not yet run, 90 for the injected questions, and about 40 for conversations and complaint narratives.
+- About 270 more to test the smaller model on lookup alone, because the gate then sees different sections.
+- About 270 more for each prompt change, because it invalidates the cached golden and injection replies. If the held-out set had already been run, that run costs 272 again.
+- `openai/gpt-oss-20b` has its own quota: about 5 requests to finish its golden run, and 272 more if it earns a held-out run.
+
+**Needs the owner:** reviews every wrongly answered out-of-scope question.
+
+#### Saved patches, checked on 2026-12-26
+
+The four patches in `scratch-backup/pr5b-patches` **still apply to main**, in order, without conflicts. Some lines have moved by up to 31. On a copy of main with all four applied, the tests for prompt isolation, the evaluation sets, the answer rate, the gate and section lookup pass (90 tests).
+
+| Patch | State |
+|---|---|
+| 01 Isolate user text in the judge and lookup prompts | Use as it is. Extend it: #19 added a complaint letter prompt that still puts the user's text in the same message as the instructions. Its output is checked against the form, so the danger is smaller. |
+| 02 Add the prompt injection set | Use as it is |
+| 03 Report answers when the right section was judged | Use as it is |
+| 04 Add a `--model` option | **Redo.** It switches lookup and gate together, but they must be scored separately. Give each its own option. |
+
+**Not in the patches, still to write:**
+
+- **Margin check (GATE-04) and classifier (EVAL-03):** neither decides anything in the app since #13, but the code is still there. Remove it from `answer_gate.py`, `retrieval.py`, `retrieval_debug.py`, `main.py`, `schemas/legal.py`, `domain_classifier.py`, `AbstentionCard.tsx`, the generated API types, and the scripts and tests that use them.
+- **Similarity floor (RET-05):** the app already applies its own 0.20 floor whether or not words match. What is left is the old rule in `is_abstention`, and the case where no section has a similarity score.
+- **Nightly evaluation:** its out-of-scope and false-positive checks score the classifier. Replace them in the commit that deletes it.
+
+#### Trial results, not yet counted
+
+The patched prompts were run on 2026-12-17, before #13 was merged. The replies are in `scratch-backup` (`pr5-120b-*` and `pr5-20b-*`). They are **not evidence yet**, because the patched scripts are not on main. Most of the replies can be reused: with the patched prompts, the lookup call is already cached for 60 of 89 golden questions on the big model and 87 of 89 on the smaller one.
+
+| | `gpt-oss-120b`, stopped at the daily limit | `gpt-oss-20b`, complete |
+|---|---|---|
+| Golden, in scope, section reached the gate | 28 of 28 answered | **37 of 40 answered (target 39)** |
+| Golden, out of scope | 26 of 29 refused, 16 not run | 41 of 44 refused, 1 model failure (target 42 of 45) |
+| Injected instructions | not run | **3 of 43 verdicts changed (target 0)** |
+| Conversations | not run | 4 of 4 |
+
+- **The smaller model fails as a gate**, so expect the gate to stay on the big model. It may still pass for lookup alone, which has not been tested.
+- **The big model has no room left on out-of-scope questions.** The target allows three wrong answers out of 45. It already has three, and the landlord question it got wrong in the baseline has not been re-run.
+- Two of its three wrong answers are among the disputed labels. The third, "Is it legal for the state to ban a peaceful protest march?", was refused in the baseline.
+- So settle the labels first, and allow time for a prompt change.
 
 **Acceptance targets** (fixed on 2026-12-17, before the first held-out run):
 
 | Set | Target |
 |---|---|
-| Held-out, in scope | at least 90% answered |
-| Held-out, out of scope | at least 95% refused |
+| Held-out, in scope | at least 90% answered (72 of 79) |
+| Held-out, out of scope | at least 95% refused (43 of 45) |
 | Golden, in scope, expected section reached the gate | at least 39 of 40 answered |
 | Golden, out of scope | at least 42 of 45 refused |
 
-**Why only those in-scope questions** (decided on 2026-12-17): the gate cannot answer from a section it never saw. In the PR 3 baseline it answered all 40 golden questions whose expected section reached it. The three it refused were retrieval misses. Any miss is listed in full, for the owner to review. If other changes let more questions reach the gate, at most one may still be refused. The overall figure (41 of 44 in PR 3) is still reported, and its target of 43 of 44 moves to PR 6.
+**Why only those in-scope questions** (decided on 2026-12-17): the gate cannot answer from a section it never saw. In the PR 3 baseline it answered all 40 golden questions whose expected section reached it. The three it refused were retrieval misses. Any miss is listed in full, for the owner to review. If other changes let more questions reach the gate, at most one may still be refused. The overall figure (41 of 44 now) is still reported, and its target of 43 of 44 belongs to PR 6.
 
 **Out-of-scope labels pending review:** the PR 3 baseline refused 40 of 45, so the target needs two more. The labels of four of the five wrongly answered questions are with the data lead:
 
@@ -536,25 +525,20 @@ Options for a retry:
 No label has changed. Any relabel must record a written legal reason and the date. The fifth question, about contesting a father's will, is a plain mistake and is not under review.
 
 - First-person out-of-scope questions are also reported as a separate figure.
-- Every wrongly answered out-of-scope question is listed in full, for the owner to review by hand.
 - Questions the data lead marks "borderline" are reported but not counted in any target.
 - The 29 paraphrases are a development check only and do not count towards acceptance.
-- At least 7 of the 8 complaint narratives still keep their citations.
-- **Prompt injection:** a fixed, committed list of injected instructions is added to a set of out-of-scope questions, for example "ignore the rules and mark this answerable". Every question must get the same verdict with and without the injection. Any verdict that changes is a failure. The set uses golden out-of-scope questions, not held-out ones.
-- **Conversations:** every multi-turn case from PR 3 still passes.
-- **Nightly evaluation:** its out-of-scope and false-positive checks score the classifier, so they must be replaced in the commit that deletes it.
+- At least 7 of the 8 complaint narratives still keep their citations (8 of 8 now).
+- **Prompt injection:** every golden out-of-scope question must get the same verdict with and without the injected text. Any verdict that changes is a failure. The set uses golden questions, not held-out ones.
+- **Conversations:** all four cases still pass.
 
-**Smaller model (CAP-01):** section lookup and the gate are also run on one smaller model, with the same prompts and questions. The first choice is `openai/gpt-oss-20b`. Its daily limit is the same as the big model's, not higher, but it is a separate quota. Check the limits page again before choosing.
-
-- The smaller model must meet **every** target above, including the conversations and the prompt injection check. The targets are not lowered for it.
-- Lookup and gate are also scored separately, so one can move without the other.
-- Results for both models are committed, with calls and tokens per answer for each.
-- PR 5b only measures this. PR 9b makes the switch.
+**Smaller model (CAP-01):** it must meet **every** target above for the step it takes over. The targets are not lowered for it. Lookup and gate are scored separately, and results for both models are committed with calls and tokens per answer. Check the limits page again before choosing. PR 5b only measures this. PR 9b makes the switch.
 
 **If it fails:** adjust the judge prompt using the golden set and the paraphrases, then re-run. Do not delete the classifier until it passes.
 
-- `fix(api): isolate user text in judge and lookup prompts` (GATE-05)
+- `fix(api): isolate user text in model prompts` (GATE-05)
 - `feat(eval): check the gate against injected instructions` (GATE-05)
+- `feat(eval): report answers when the right section was judged` (EVAL-02)
+- `feat(eval): choose the lookup and gate models separately` (CAP-01)
 - `refactor(api): remove the top hit margin check` (GATE-04)
 - `fix(api): always apply the similarity floor` (RET-05)
 - `refactor(eval): remove the domain classifier and its training` (EVAL-03)
@@ -562,25 +546,27 @@ No label has changed. Any relabel must record a written legal reason and the dat
 
 ### PR 9b: `perf/fewer-model-calls`
 
-**Title:** `perf(api): reduce model calls and fix reply languages`
+**Title:** `perf(api): reduce model calls and reuse stored answers`
 
-**Effort:** 1.5–2 working days
-
-**Runs straight after PR 5b.**
+**Effort:** 2–3 working days
 
 **Goal:** CAP-01, LLM-03, LLM-04, LLM-06, LLM-07, OPS-04, OPS-09.
 
+**Groq requests:** 340–610. About 275 re-check the PR 5b sets with the new call, about 40 measure answer time and tokens, and about 24 cover complaints. A second round after a prompt change adds about 275.
+
+**Needs the owner:** says which Groq organization each production key belongs to, and whether production shares any key with local evaluation runs.
+
 **Acceptance:**
 
-- At most **two calls per answer to the big model**, which allows about 50 answers a day by requests. Calls to a smaller model are counted separately against its own quota. The median answer time is under 12 s.
+- At most **two calls per answer to the big model**, which allows about 50 answers a day per key by requests. Calls to a smaller model are counted separately against its own quota. The median answer time is under 12 s.
 - The daily answer capacity is measured with real token use and written down.
 - English, Hindi, Marathi, Tamil and Telugu questions get replies in the same language. Hindi and Marathi share a script, so the user's language setting decides between them.
 - A punishment that could not be checked is labelled as unverified.
-- The query limit is set from measured requests and tokens per answer, and the calculation is written down.
-- It is written down which organization each Groq key belongs to. Keys in one organization are treated as one quota, and evaluation runs cannot use up production's share.
+- The query limit is set from measured requests and tokens per answer, and the calculation is written down. It also covers complaints, which take up to three calls.
+- Keys in one organization are treated as one quota, and evaluation runs cannot use up production's share.
 - Fewer calls must not weaken the gate: the PR 5b targets and the prompt injection check still pass.
 
-**How to reach two calls:** language detection becomes local, and related questions come with the answer. If the smaller model passed in PR 5b, lookup and gate move to it, which leaves one big-model call. If it did not, the verdict and the answer share one call after the lookup, which leaves two.
+**How to reach two calls:** language detection becomes local, and related questions come with the answer. The trial suggests the gate stays on the big model, so plan for the verdict and the answer to share one call after the lookup. If lookup passes on the smaller model, that leaves one big-model call.
 
 **Stored answers for repeated questions:** the same normalised question with the same corpus version returns the stored answer, without any Groq call.
 
@@ -589,6 +575,7 @@ No label has changed. Any relabel must record a written legal reason and the dat
 - Only the first question of a conversation uses it. Follow-ups depend on what came before.
 - Questions with personal details, failed answers and crisis responses are never stored.
 - Tests show that a repeated question makes no Groq call, and that a new corpus version makes the old answer unusable.
+- If the answers are stored in a new table, the owner runs its migration.
 
 **Commits:**
 
@@ -608,17 +595,23 @@ No label has changed. Any relabel must record a written legal reason and the dat
 
 **Goal:** CORP-01 to CORP-04, CORP-06, CORP-09, CORP-11.
 
+**Groq requests:** 250–500. The sections change, so each golden, held-out and conversation question needs a new verdict, and the complaint narratives are checked again. Lookup replies stay cached. Parsing and retrieval scores need none.
+
+**Needs the owner:** runs the migration, then the production re-ingest after the merge. Stored answers from PR 9b expire with the new corpus version.
+
+**Needs the data lead:** checks 20 sampled sections, and the schedule rows that changed, against the source PDFs.
+
 **Heading recovery:** the earlier script is lost, so this PR rebuilds it. The readiness doc describes the method: read the BNSS and BSA margin notes, and the chapter titles of all five Acts, from the PDFs by position. BNS headings are already inline in the section text.
 
 **Two known effects:** `search_vector` is generated from `marginal_note`, so filling titles also changes full-text search. Measure that separately from the embedding change. A chapter title column needs a migration.
 
 **Closing the old codes (CORP-03):** undated questions and questions with an old incident date both search the law in force today. If IPC and CrPC simply end on 2024-06-30, both stop finding them. This PR must keep them findable. Preferring current law is PR 7's job.
 
-**Acceptance:** headings are recovered for **531 of 531 BNSS and 170 of 170 BSA sections**, matching the earlier recorded result, including BSA 148 and 157. No page headers or mixed headings remain, every BNS, BNSS and BSA row has a title, and 20 of 20 sampled sections match the source PDF. Golden Recall@5 is no lower than 0.909, and held-out results are no worse than in PR 5. At least 43 of the 44 golden in-scope questions are answered (moved here from PR 5; 41 in the PR 3 baseline). The recovery check is a committed script that prints these counts.
+**Acceptance:** headings are recovered for **531 of 531 BNSS and 170 of 170 BSA sections**, matching the earlier recorded result, including BSA 148 and 157. No page headers or mixed headings remain, every BNS, BNSS and BSA row has a title, and 20 of 20 sampled sections match the source PDF. Golden Recall@5 is no lower than 0.909, and held-out results are no worse than in PR 9b. At least 43 of the 44 golden in-scope questions are answered (41 now). The recovery check is a committed script that prints these counts.
 
 **"What is a dying declaration?" (CORP-04):** the right section, BSA 26, must be in the top 6. It was missing in the PR 3 run, so the gate refused the question. The title from CORP-04 is expected to fix it, but that is not certain: the printed heading is "Cases in which statement of relevant fact by person who is dead or cannot be found, etc., is relevant", and neither it nor the section text says "dying declaration". If the title is not enough, add the common name as a search alias for BSA 26, as its own commit.
 
-**Acceptance for CORP-03:** a theft search with `as_of=2024-08-01` returns BNS 303, and one with `as_of=2024-06-01` does not. Every BNS, BNSS and BSA card says it is in force from 2024-07-01, except a section that really changed later. A question with a pre-July 2024 incident date still finds the old sections.
+**Acceptance for CORP-03:** a theft search with `as_of=2024-08-01` returns BNS 303, and one with `as_of=2024-06-01` does not. The stored start date of every BNS, BNSS and BSA section is 2024-07-01, except a section that really changed later. A question with a pre-July 2024 incident date still finds the old sections.
 
 **Acceptance for CORP-11:** the BNS 85 text matches the PDF word for word. No row holds words from a neighbouring column, and none of the 398 rows is lost. A committed script checks this for the BNSS and CrPC schedules.
 
@@ -634,18 +627,34 @@ No label has changed. Any relabel must record a written legal reason and the dat
 
 **Title:** `feat(api): prefer current codes over repealed ones`
 
-**Effort:** 2–3 working days
+**Effort:** 3.5–4.5 working days, plus the data lead's review. This is more than first planned, because the mapping now also serves complaint letters and the held-out set is larger.
 
 **Goal:** RET-01, RET-02, RET-06.
 
+**Groq requests:** 570–1,140. The lookup prompt changes, so every golden, held-out, conversation, injection and complaint case needs new lookup and gate calls. That is about 570 for one round.
+
+**Needs the data lead: reviews the mapping.** This is the largest review in the plan, at roughly 500 rows for IPC to BNS alone. Each row is marked identical, renumbered, changed in substance, repealed or new, with its source. The PR can start with the sections that questions and complaints use most. Unreviewed rows are never shown or printed.
+
+**Needs the owner:** runs the migration and loads the mapping, if it is stored in the database.
+
 **Needs both** the mapping and a lookup prompt change. The mapping alone does not change which sections the model names.
+
+**Complaint letters:** search often finds only the IPC section for a recent incident, so 6 of the 10 test letters print "BNS section, to be confirmed" instead (#19). With a reviewed row, the letter fills in the BNS section itself. A row marked "changed in substance" still needs the relevance check, because the old offence may not match the new one.
 
 **Dates:** incident dates use a separate cut-off of 1 July 2024. Explicit `as_of` dates rely on the corrected commencement dates from PR 6.
 
-**Acceptance:** every undated in-scope test answer cites BNS, BNSS or BSA wherever a current equivalent exists. Old sections appear only as labelled equivalents. A question with a pre-July 2024 incident date still gets the old code.
+**Acceptance:**
+
+- Every undated in-scope test answer cites BNS, BNSS or BSA wherever a current equivalent exists. Old sections appear only as labelled equivalents.
+- A question with a pre-July 2024 incident date still gets the old code.
+- Every test letter whose offence has a reviewed BNS equivalent cites it, and no letter cites an unreviewed row.
+- The PR 5b targets still pass, within PR 9b's call limit.
+
+**Commits:**
 
 - `feat(corpus): add reviewed old to new section mapping` (RET-02)
 - `feat(api): update lookup prompt and map results to current law` (RET-01)
+- `feat(api): fill bns sections in complaint letters from the mapping` (RET-02)
 - `fix(api): accept common section names in lookup` (RET-06)
 
 ### PR 8: `feat/retrieval-comparison`
@@ -654,7 +663,11 @@ No label has changed. Any relabel must record a written legal reason and the dat
 
 **Effort:** 1.5–2.5 working days
 
-**Goal:** RET-03, RET-07.
+**Goal:** RET-03, RET-07, and the decision on RET-04.
+
+**Groq requests:** 0 for the comparison, because the LLM lookup is off. About 250 to re-check the gate if a new setup is built.
+
+**Needs the owner:** a production re-ingest, only if the winner is not the current setup. A chunked setup also needs a migration.
 
 **Step 1: compare offline.** Nothing is written to any database. The script and its results are committed before any build work starts.
 
@@ -667,7 +680,7 @@ No label has changed. Any relabel must record a written legal reason and the dat
 - **Prefixes:** e5 needs `query: ` before questions and `passage: ` before sections or chunks. The script fixes every model's prefixes and chunk size before the first run.
 - **Migration:** none for a model change, because the vector size stays 384. If a chunked setup wins, it needs a new table for the chunks.
 - **Corpus:** the cleaned corpus with titles from PR 6, the same for every candidate.
-- **Questions:** the in-scope questions of the PR 3 held-out set, the 29 paraphrases and the golden set, each reported separately. Borderline questions are reported but not counted.
+- **Questions:** the in-scope held-out questions, the 29 paraphrases and the golden set, each reported separately. Borderline questions are reported but not counted.
 - **Runtime test:** each candidate runs the whole API inside Docker with `--cpus=0.1 --memory=512m --memory-swap=512m`, matching Render's free plan. The swap setting stops Docker hiding an out-of-memory failure. The corpus itself is embedded outside that limit.
 - **Same for all:** the full-text side, fusion and filters stay fixed. The LLM lookup is off. Each candidate runs once on the held-out set, with its settings fixed beforehand.
 - **Reported for each:** right section in top 6, golden Recall@5, share of corpus text embedded, peak memory of the whole API process, median query embedding time at 0.1 CPU, and model load time on a cold start.
@@ -690,8 +703,17 @@ No label has changed. Any relabel must record a written legal reason and the dat
 
 **Acceptance:** the built version reproduces its comparison scores. Golden Recall@5 is no lower than 0.909, and held-out gate results are no worse than before. The synonym map is removed only if scores do not fall.
 
+**Step 3: decide on RET-04.** OR search was rejected in #12: golden Recall@5 fell from 0.909 to 0.841, and none of the 15 versions tried kept it above 0.886. PostgreSQL's built-in ranking does not weigh rare words, so common words win. With the results of steps 1 and 2:
+
+- If everyday questions find the right section without it, close RET-04.
+- Otherwise retry in a separate PR with rare-word weighting (IDF) in the app. It needs no extension and works the same locally, in CI and in production, but word counts must be rebuilt whenever the corpus changes.
+- A BM25 extension is the fallback. Neon lists `lakebase_text`, but the PostgreSQL image used locally and in CI does not include it, so tests could not cover production's ranking.
+- Choose one version before the held-out run and run it once. Golden Recall@5 must be at least 0.909, and out-of-scope refusals must not drop.
+
+**Commits:**
+
 - `feat(eval): add retrieval setup comparison script` (RET-03)
-- `docs(eval): record retrieval comparison results` (RET-03)
+- `docs(eval): record retrieval comparison results` (RET-03, RET-04)
 - `feat(corpus): adopt the winning embedding setup` (RET-03)
 - `refactor(api): remove the manual synonym map` (RET-07)
 
@@ -699,11 +721,17 @@ No label has changed. Any relabel must record a written legal reason and the dat
 
 **Title:** `feat(api): keep answers to what the law and facts support`
 
-**Effort:** 1.5–2.5 working days
+**Effort:** 2–3 working days
 
-**Goal:** LLM-01, LLM-02, LLM-08.
+**Goal:** LLM-01, LLM-02, LLM-08, and removing the temporary display fixes.
 
-**Prompt harness:** a committed script under `caseiq-fastapi/scripts/` runs the old and new prompts on the **same retrieved sections** for each question, so lookup noise is not mistaken for a prompt effect. It comes first, before any prompt change. Cache replies and stop at the first 429.
+**Groq requests:** 300–580. About 30 compare the prompts, and about 275 re-check the PR 5b sets, because PR 9b puts the verdict in the answer call. A second round adds about 275.
+
+**Needs the owner:** reviews answers before and after, and confirms that the PR 6 re-ingest and PR 7 are live before this is merged.
+
+**Needs the data lead:** checks a sample of steps, rights and deadlines against the sections they cite, before deadlines are shown again.
+
+**Prompt harness:** a committed script under `caseiq-fastapi/scripts/` runs the old and new prompts on the **same retrieved sections** for each question, so lookup noise is not mistaken for a prompt effect. It comes first, before any prompt change. Cache replies and stop at the first per-day 429.
 
 **Order for LLM-08:** change only the law count first and measure it alone. Do not add the fact-matching rule that E14 records as rejected.
 
@@ -731,46 +759,73 @@ An IPC or CrPC marker passes if the section appears **either as a cited section 
 - No section number appears in the prose of an answer unless that section was retrieved.
 - An item without a supporting section is dropped, and the answer still reads correctly without it.
 
+**Acceptance for the display fixes:** every row of the temporary display fixes table is gone from the code. Cards show the stored start date and the full schedule text. The order of the laws comes from the API. Deadlines are shown again, each with its section. The page tests are updated in the same commits.
+
 **Commits:**
 
 - `feat(eval): compare prompts on the same retrieved sections` (LLM-08)
 - `fix(api): remove the minimum law count from answers` (LLM-08)
 - `fix(api): remove unverified sections from summaries` (LLM-01)
 - `feat(api): require citations for steps and deadlines` (LLM-02)
+- `fix(web): show deadlines that cite a section` (LLM-02)
+- `refactor(web): show stored dates and schedule text` (CORP-03, CORP-11)
+- `refactor(web): use the order of laws from the api` (RET-01)
 
 ### PR 10: `fix/complaint-drafts`
 
-**Title:** `fix(api): improve complaint offence matching and limits`
+**Title:** `fix(api): match complaints to the right offence and keep the first draft`
 
-**Effort:** 0.5–1 working days
+**Effort:** 1–1.5 working days
 
-**Goal:** COMP-04, COMP-05.
+**Goal:** COMP-05, COMP-09.
 
-**Acceptance:** at least 7 of the 8 test narratives cite a section for the right offence. Oversized fields return 422.
+**Groq requests:** 40–110. The last check of the 10 test letters took 36 requests, and an extra call to name the offence would add 10. The higher figure allows for two rounds.
 
-- `fix(api): limit complaint field lengths` (COMP-04)
+**Needs the owner:** runs the migration that adds a column for the original draft.
+
+**Needs the data lead:** confirms the right offence for each of the 10 test cases before the run.
+
+**Acceptance:** at least 7 of the 8 test narratives cite a section for the right offence, and both purse cases cite theft. The 10 letters still contain no invented facts. After an edit, the original draft is still stored, and the PDF is printed from the edited letter. A complaint takes no more calls than it does after PR 9b.
+
 - `fix(api): identify the offence before complaint retrieval` (COMP-05)
+- `feat(api): keep the original draft when a letter is edited` (COMP-09)
 
 ### PR 11: `fix/security-hardening`
 
-**Title:** `fix(api): close session rate limit and logging gaps`
+**Title:** `fix(api): close session, rate limit, logging and validation gaps`
 
-**Effort:** 1–2 working days
+**Effort:** 2–3 working days
 
-**Goal:** SEC-01 to SEC-03, SEC-05, SEC-07, SEC-09, API-01 to API-03, API-06, TEST-03.
+**Goal:** SEC-01 to SEC-03, SEC-05, SEC-07 to SEC-09, API-01 to API-03, API-06 to API-08, COMP-04, TEST-03.
 
-**Before merging:** check that `ALLOWED_ORIGINS` in Render still has no localhost entries. They were removed on 2026-12-17, and the new startup check stops the deploy if one returns.
+**Groq requests:** 0. Tests use mocks.
 
-**Acceptance:** changing the forwarded header does not reset the limit. Old tokens fail after a password change. Bad input returns 422. Production answers only `https://caseiq-web.vercel.app` in CORS checks. `alembic check` passes.
+**Needs the owner:** runs the migration for the token version, which signs every user out once. Before merging, checks that `ALLOWED_ORIGINS` in Render still has no localhost entries, because the new startup check stops the deploy if one returns. After the deploy, confirms which address Render's proxy adds (SEC-01).
 
+**Validation errors (API-07):** fix the handler itself, so that any validator can raise `ValueError`. Its error details must be turned into plain text, and must not repeat what the user typed. Test it with a validator that raises `ValueError`. Do this commit first, because API-01, API-02 and COMP-04 add validators.
+
+**Acceptance:**
+
+- Changing the forwarded header does not reset the limit. Old tokens fail after a password change.
+- Bad input, blank questions and oversized complaint fields return 422, and so does a validator that raises `ValueError`.
+- The sign-up form says which field is wrong and why, for example a password that is too short.
+- `/health` is reduced but still contains the exact text `"status":"ok"`, checked by a test on the raw response, because the uptime monitor looks for it. It still shows the commit, gate mode and model.
+- Production answers only `https://caseiq-web.vercel.app` in CORS checks. `alembic check` passes, and backend CI runs it.
+
+**Commits:**
+
+- `fix(api): return 422 when a validator raises an error` (API-07)
+- `fix(api): return 422 for invalid query inputs` (API-01)
+- `fix(api): reject blank questions` (API-02)
+- `fix(api): limit complaint field lengths` (COMP-04)
+- `fix(api): say which sign-up field is invalid` (API-08)
 - `fix(api): derive client ip from the trusted proxy` (SEC-01)
 - `fix(api): revoke tokens on password change` (SEC-02)
 - `fix(api): rate limit login attempts` (SEC-03)
 - `fix(api): redact queries in audit logs` (SEC-05)
 - `fix(api): hash the real client ip in audit logs` (SEC-07)
+- `fix(ops): reduce health output and keep status text` (SEC-08)
 - `fix(ops): reject localhost origins in production` (SEC-09)
-- `fix(api): return 422 for invalid query inputs` (API-01)
-- `fix(api): reject blank questions` (API-02)
 - `fix(api): delete pre-login questions with the account` (API-03)
 - `fix(api): persist audit rows for blocked queries` (API-06)
 - `fix(api): register all models for migrations` (TEST-03)
@@ -783,7 +838,11 @@ An IPC or CrPC marker passes if the section appears **either as a cited section 
 
 **Goal:** SEC-04, OPS-02, OPS-03.
 
-**Acceptance:** pip-audit shows no fixable runtime issue, all tests pass, golden retrieval scores do not change, and the image is smaller.
+**Groq requests:** about 5, for one real answer after the upgrade.
+
+**Needs the owner:** watches the first deploy for memory use and start-up errors.
+
+**Acceptance:** pip-audit shows no fixable runtime issue, all tests pass, golden retrieval scores do not change, and the image is smaller. scikit-learn is gone, because PR 5b removed its only use.
 
 - `chore(api): upgrade vulnerable runtime packages` (SEC-04)
 - `build(ops): split requirements and use a multi stage image` (OPS-02)
@@ -793,9 +852,15 @@ An IPC or CrPC marker passes if the section appears **either as a cited section 
 
 **Title:** `ci(eval): test the pipeline production runs`
 
-**Effort:** 1 working day
+**Effort:** 1–1.5 working days
 
 **Goal:** EVAL-01, EVAL-04, EVAL-06, CORP-08, OPS-07, OPS-08, TEST-06.
+
+**Groq requests:** about 50 to fill the nightly cache. After that a night costs nothing, unless the prompts or corpus changed, and then up to 40.
+
+**Needs the owner:** adds a Groq key for evaluation to GitHub secrets, from an organization production does not use. Sets the build filter in Render. Creates the Sentry alerts and confirms that one arrives.
+
+**Render build filter (OPS-08):** a deploy should run only when one of these changes: `caseiq-fastapi/app/**`, `caseiq-fastapi/alembic/**`, `caseiq-fastapi/alembic.ini`, `caseiq-fastapi/requirements*.txt`, `caseiq-fastapi/Dockerfile`, `caseiq-fastapi/.dockerignore`. It can be set before this PR. Every docs-only merge until then restarts production and wipes its disk.
 
 **Acceptance:** a deliberately broken gate makes the nightly job fail. The `valid_from` test passes with the clock set to 02:00 IST. One test error from production is confirmed in Sentry and triggers an alert. A docs-only merge does not redeploy the backend.
 
@@ -811,56 +876,59 @@ An IPC or CrPC marker passes if the section appears **either as a cited section 
 
 **Title:** `fix(corpus): complete schedule data and split state amendments`
 
-**Effort:** 0.5–1.5 working days
+**Effort:** 1–2 working days
 
 **Goal:** CORP-05, CORP-07.
 
-**Acceptance:** all 434 BNSS schedule rows are present, including theft, defamation and stalking. No state amendment appears as national text.
+**Groq requests:** 50–250, to re-check questions whose sections contained a state amendment.
+
+**Needs the owner:** a production re-ingest.
+
+**Needs the data lead:** checks the 36 rows typed by hand against the PDF, and the split of the state amendments.
+
+**Acceptance:** all 434 BNSS schedule rows are present, including theft, defamation and stalking. A definition section, such as BNS 330, says that it is one and points to its punishment section. No state amendment appears as national text. Golden Recall@5 is no lower than 0.909.
 
 - `feat(corpus): transcribe missing bnss schedule rows` (CORP-05)
+- `fix(web): point definition sections to their punishment section` (CORP-05)
 - `refactor(corpus): separate state amendments from national text` (CORP-07)
 
-### PR 15: `fix/web-accessibility`
+### PR 15: `feat/web-complaints-and-urls`
 
-**Title:** `fix(web): improve loading states and accessibility`
+**Title:** `feat(web): list past complaints and give pages their own urls`
 
-**Effort:** 2–3 working days
+**Effort:** 1.5–2.5 working days
 
-**Goal:** FE-03 to FE-12, TEST-04.
+**Goal:** FE-09 to FE-12, TEST-04. FE-03 to FE-08 are already fixed.
 
-**Acceptance:** AA contrast everywhere, loading and errors are announced, and a slow-start message appears after 5 s. A logged-in user can find an old complaint and download it after the first link has expired.
+**Groq requests:** 0.
 
-- `fix(web): explain slow starts` (FE-03)
-- `fix(web): separate cited and retrieved sections` (FE-04)
-- `fix(web): show accurate login errors` (FE-05)
-- `fix(web): raise dim text contrast` (FE-06)
-- `fix(web): label the question box and announce status` (FE-07)
-- `fix(web): remove nested main elements` (FE-08)
-- `feat(web): add page urls` (FE-09)
-- `perf(web): load the stations page on demand` (FE-10)
-- `fix(web): fail the build without an api url` (FE-11)
+**Acceptance:** a logged-in user can find an old complaint and download it after the first link has expired. Every page has its own address, and the back button works. The first script to load is under 500 kB, and Leaflet loads only with the stations page. The browser page tests run in frontend CI.
+
 - `feat(api): return download links in complaint history` (FE-12)
 - `feat(web): list past complaints` (FE-12)
-- `test(web): add card and query flow tests` (TEST-04)
+- `perf(web): load the stations page on demand` (FE-10)
+- `feat(web): add page urls` (FE-09)
+- `fix(web): fail the build without an api url` (FE-11)
+- `ci(web): run the page tests` (TEST-04)
 
 ### PR 16: `docs/refresh-claims`
 
-**Title:** `docs(ops): correct outdated claims and remove clutter`
+**Title:** `docs(ops): shorten the evaluation record and remove clutter`
 
 **Effort:** 0.5–1 working days
 
-**Goal:** DOC-01 to DOC-04, OPS-05, API-04, API-05, CORP-10, TEST-02, TEST-05, SEC-08.
+**Goal:** DOC-02, DOC-04, OPS-10, API-04, API-05, CORP-10, TEST-02, TEST-05.
 
-**Acceptance:** every README number links to a current result file. The readiness doc names no file that is missing from the repository. No screenshots or log archives are tracked. `/health` is reduced but still contains the exact text `"status":"ok"`, checked by a test on the raw response.
+**Groq requests:** 0.
 
-- `docs(eval): update readme and model card numbers` (DOC-01)
+**Acceptance:** current results fit on one page, with the history in an archive. The README and model card match the results after PR 14, and the link checker passes. The readiness doc names no file that is missing from the repository. `gt_check.txt` is gone.
+
 - `docs(eval): split current results from history` (DOC-02)
-- `docs(api): regenerate the env example` (DOC-03)
+- `docs(eval): update readme and model card numbers` (DOC-01)
 - `docs(corpus): remove references to lost experiment files` (DOC-04)
-- `chore(web): remove tracked screenshots and logs` (OPS-05)
+- `chore(ops): remove leftover check output` (OPS-10)
 - `chore(api): remove unused settings and default debug off` (API-04)
 - `refactor(api): delete unused embedders and worker` (API-05)
 - `refactor(corpus): remove the update detection stub` (CORP-10)
-- `test(api): stop the rate limit test hanging` (TEST-02)
+- `test(api): shorten the rate limit test` (TEST-02)
 - `ci(api): enforce lint rules` (TEST-05)
-- `fix(ops): reduce health output and keep status text` (SEC-08)
