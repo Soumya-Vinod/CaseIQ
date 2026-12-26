@@ -101,7 +101,7 @@ cited only from the code in force on the incident date: IPC before 1 July 2024, 
 | Conversations handled correctly | 4 of 4 | [`answer_rate_results.json`](answer_rate_results.json), `summary.conversation` |
 | Paraphrases with the right section in the top 6 | 20 of 29 | [`answer_rate_results.json`](answer_rate_results.json), `summary.paraphrase` |
 | Complaint letters with no invented facts, first person, right code for the date | 10 of 10 | [`complaint_letter_results.json`](complaint_letter_results.json) |
-| Held-out set | not yet scored; its questions are still to be written | [`held_out_set.json`](held_out_set.json) |
+| Held-out set | 137 questions, not yet scored; left out of evaluation runs unless asked for | [`held_out_set.json`](held_out_set.json) |
 
 - **The golden set** ([`golden_set.json`](golden_set.json)) has 89 questions: 44 in scope, each
   checked against the ingested section text, and 45 out of scope across 13 areas of law.

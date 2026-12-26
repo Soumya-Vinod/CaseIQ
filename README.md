@@ -94,7 +94,7 @@ official PDFs. Each source file's provenance (act, source URL, SHA-256) is recor
 | Golden set, 89 questions | 44 in-scope questions with their correct sections, and 45 out-of-scope questions across 13 areas of law | [`docs/golden_set.json`](docs/golden_set.json) |
 | Realistic paraphrases, 30 | The way people actually describe their situation, not textbook wording | [`scripts/eval_sets.py`](caseiq-fastapi/scripts/eval_sets.py) |
 | Conversations, 4 | Follow-ups, topic switches and a refusal followed by a real question | [`docs/conversation_set.json`](docs/conversation_set.json) |
-| Held-out set | Questions kept apart from all development, for grading only. The rules are written; the questions are not yet, so nothing has been scored on it | [`docs/held_out_set.json`](docs/held_out_set.json) |
+| Held-out set, 137 | 137 questions kept apart from all development, for grading only: 79 in scope, 45 out of scope, 12 borderline and 1 safety. The answer gate has not been run on it yet, and evaluation runs leave it out unless asked for with `--llm-sets held_out` | [`docs/held_out_set.json`](docs/held_out_set.json) |
 
 **Why answer rate is measured, not just retrieval.** Recall@5 only shows whether search found the
 right section. It stayed at 0.909 while the old gate refused most realistic questions: in the
@@ -173,7 +173,7 @@ cd caseiq-fastapi
 docker run -d --name caseiq-db -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=caseiq -p 5432:5432 pgvector/pgvector:pg17
 python -m venv .venv
 .venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 Copy-Item .env.example .env
 python -c "import secrets; print(secrets.token_urlsafe(48))"   # put the output in SECRET_KEY in .env
 alembic upgrade head

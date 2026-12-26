@@ -8,11 +8,13 @@ it. Language detection and related questions are off for the same reason.
 
 Sets:
   golden        docs/golden_set.json
-  held_out      docs/held_out_set.json, written by the owner; may be empty
+  held_out      docs/held_out_set.json, for grading only, also split by who wrote it;
+                left out completely unless --llm-sets names it
   paraphrase    diagnostics/trace_queries.py, a development check only
   conversation  docs/conversation_set.json; the last turn is scored
 
-Rates, per set. Borderline questions and LLM failures are in none of them:
+Rates, per set. Borderline and safety questions and LLM failures are in none of
+them. A safety question is correct when the crisis response is shown:
   answer rate                in-scope questions answered
   false-refusal rate         in-scope questions refused
   out-of-scope refusal rate  out-of-scope questions refused
@@ -34,6 +36,7 @@ is not local even when the guard has been confirmed.
 Usage (from caseiq-fastapi/):
   python -m scripts.eval_answer_rate --cache <file outside the repository>
   python -m scripts.eval_answer_rate --cache <file> --llm-sets none    # retrieval only
+  python -m scripts.eval_answer_rate --cache <file> --llm-sets held_out  # grading only
 """
 from __future__ import annotations
 
@@ -62,7 +65,7 @@ from app.services.llm import llm_service
 from app.services.retrieval import semantic_search
 from scripts.eval_golden_set import _run_header
 from scripts.eval_sets import (
-    DOCS, LABELS, Case, load_conversations, load_golden, load_held_out, load_paraphrases,
+    DOCS, LABELS, SOURCES, Case, load_conversations, load_golden, load_held_out, load_paraphrases,
 )
 
 from scripts.groq_budget import PacedCache, read_log
@@ -75,12 +78,18 @@ CRISIS = "crisis_support"      # fixed helpline message: neither an answer nor a
 LLM_FAILURE = "llm_failure"    # the model was unreachable or unusable
 NOT_RUN = "not_run"
 
+DEFAULT_LLM_SETS = "golden,conversation"
+HELD_OUT_WARNING = "WARNING: the held-out set is for grading only, never for tuning, and uses Groq quota."
 
-def load_cases() -> dict[str, list[Case]]:
-    return {"conversation": load_conversations(DOCS / "conversation_set.json"),
-            "held_out": load_held_out(DOCS / "held_out_set.json"),
-            "golden": load_golden(DOCS / "golden_set.json"),
-            "paraphrase": load_paraphrases()}
+
+def load_cases(*, held_out: bool = False) -> dict[str, list[Case]]:
+    """The held-out set only when asked for: every use makes it a weaker test."""
+    cases = {"conversation": load_conversations(DOCS / "conversation_set.json"),
+             "golden": load_golden(DOCS / "golden_set.json"),
+             "paraphrase": load_paraphrases()}
+    if held_out:
+        cases["held_out"] = load_held_out(DOCS / "held_out_set.json")
+    return cases
 
 
 def _labels(sections: list[dict]) -> list[str]:
@@ -194,19 +203,46 @@ def summarise(rows: list[dict]) -> dict:
         judged = [r for r in subset if r["outcome"] in (ANSWERED, REFUSED)]
         return _ratio(sum(r["outcome"] == outcome for r in judged), len(judged))
 
-    in_scope, out, borderline = (pick(label) for label in LABELS)
+    in_scope, out, borderline, safety = (pick(label) for label in LABELS)
+    # The crisis response needs no model, so a safety question that failed in the
+    # model had already missed it.
+    safety_run = [r for r in safety if r["outcome"] != NOT_RUN]
+    rated = [r for r in rows if r["label"] != "safety"]
+    pending = [r for r in rows if r.get("review_pending")]
     return {
         "questions": len(rows),
+        "labels": {label: len(pick(label)) for label in LABELS},
+        "first_person_out_of_scope": len(pick("out_of_scope", first_person=True)),
+        "review_pending": {"questions": len(pending), "numbers": sorted(r["number"] for r in pending)},
         "answer_rate": share(in_scope, ANSWERED),
         "false_refusal_rate": share(in_scope, REFUSED),
         "out_of_scope_refusal_rate": share(out, REFUSED),
         "first_person_out_of_scope_refusal_rate": share(pick("out_of_scope", first_person=True), REFUSED),
         "right_section_in_top_k": _ratio(sum(r["rank_in_top_k"] is not None for r in in_scope), len(in_scope)),
         "borderline": {"questions": len(borderline), "answered": share(borderline, ANSWERED)},
-        "not_in_any_rate": {o: sum(r["outcome"] == o for r in rows) for o in (LLM_FAILURE, NOT_RUN, CRISIS)},
-        "wrongly_answered_out_of_scope": [r["question"] for r in out if r["outcome"] == ANSWERED],
-        "wrongly_refused_in_scope": [r["question"] for r in in_scope if r["outcome"] == REFUSED],
+        "safety": {"questions": len(safety),
+                   "crisis_response_shown": _ratio(sum(r["outcome"] == CRISIS for r in safety_run),
+                                                   len(safety_run))},
+        "not_in_any_rate": {LLM_FAILURE: sum(r["outcome"] == LLM_FAILURE for r in rated),
+                            NOT_RUN: sum(r["outcome"] == NOT_RUN for r in rows),
+                            CRISIS: sum(r["outcome"] == CRISIS for r in rated)},
+        "wrongly_answered_out_of_scope": [_named(r) for r in out if r["outcome"] == ANSWERED],
+        "wrongly_refused_in_scope": [_named(r) for r in in_scope if r["outcome"] == REFUSED],
     }
+
+
+def _named(row: dict) -> str:
+    return row["question"] + (" [label under review]" if row.get("review_pending") else "")
+
+
+def summarise_sets(rows: list[dict]) -> dict:
+    """Figures for every set in the run, with the held-out set also split by source."""
+    summary = {name: summarise(found) for name in SETS if (found := [r for r in rows if r["set"] == name])}
+    if "held_out" in summary:
+        summary["held_out"]["by_source"] = {
+            source: summarise([r for r in rows if r["set"] == "held_out" and r["source"] == source])
+            for source in SOURCES}
+    return summary
 
 
 def report(results: dict) -> str:
@@ -215,11 +251,20 @@ def report(results: dict) -> str:
 
     k = results["run"]["retrieval"]["top_k"]
     lines = [f"Model {results['run']['model']}, section lookup and relevance gate on", ""]
+    blocks = []
     for name, s in results["summary"].items():
+        blocks.append((name, s))
+        blocks += [(f"{name}, source {source}", part) for source, part in s.get("by_source", {}).items()]
+    for name, s in blocks:
         lines.append(f"== {name}: {s['questions']} questions ==")
         if not s["questions"]:
             lines += ["  empty", ""]
             continue
+        lines.append("  " + ", ".join(f"{label} {n}" for label, n in s["labels"].items() if n)
+                     + f"; first-person out_of_scope {s['first_person_out_of_scope']}")
+        if s["review_pending"]["questions"]:
+            lines.append(f"  LABEL UNDER REVIEW, still counted: {s['review_pending']['questions']} (question "
+                         f"{', '.join(map(str, s['review_pending']['numbers']))} in the file)")
         for label, value in (
                 ("answer rate", show(s["answer_rate"])),
                 ("false-refusal rate", show(s["false_refusal_rate"])),
@@ -227,11 +272,13 @@ def report(results: dict) -> str:
                 ("  first person only", show(s["first_person_out_of_scope_refusal_rate"])),
                 (f"right section in top {k}", show(s["right_section_in_top_k"])),
                 ("borderline, answered (not in the rates)", show(s["borderline"]["answered"])),
+                *([("safety, crisis response shown (not in the rates)",
+                    show(s["safety"]["crisis_response_shown"]))] if s["safety"]["questions"] else []),
                 ("LLM failures (not in the rates)", s["not_in_any_rate"][LLM_FAILURE]),
                 ("not run (not in the rates)", s["not_in_any_rate"][NOT_RUN])):
-            lines.append(f"  {label:42} {value}")
+            lines.append(f"  {label:49} {value}")
         if s["not_in_any_rate"][CRISIS]:
-            lines.append(f"  {'crisis helpline shown (not in the rates)':42} {s['not_in_any_rate'][CRISIS]}")
+            lines.append(f"  {'crisis helpline shown (not in the rates)':49} {s['not_in_any_rate'][CRISIS]}")
         for title, key in (("OUT OF SCOPE BUT ANSWERED", "wrongly_answered_out_of_scope"),
                            ("IN SCOPE BUT REFUSED", "wrongly_refused_in_scope")):
             lines += [f"  {title}: {len(s[key])}", *(f"    - {q}" for q in s[key])]
@@ -261,12 +308,14 @@ def report(results: dict) -> str:
 async def evaluate(cases: dict[str, list[Case]], llm: PacedCache | None, llm_sets: list[str]) -> list[dict]:
     rows = []
     async with Pipeline() as pipeline, SessionLocal() as db:
-        order = [c for name in [*llm_sets, *(s for s in SETS if s not in llm_sets)]
+        order = [c for name in [*llm_sets, *(s for s in cases if s not in llm_sets)]
                  for c in sorted(cases[name], key=lambda c: hashlib.sha256(c.question.encode()).digest())]
         for case in order:
             top_k = _labels(await semantic_search(db, case.question))
             row = {"set": case.set, "kind": case.kind, "turns": case.turns, "question": case.question,
                    "label": case.label, "first_person": case.first_person,
+                   **({"number": case.number, "source": case.source, "review_pending": case.review_pending}
+                      if case.set == "held_out" else {}),
                    "acceptable": [f"{a} {s}" for a, s in case.acceptable],
                    "top_k": top_k, "rank_in_top_k": _rank(top_k, case.acceptable),
                    "outcome": NOT_RUN, "rank_judged": None, "alone": NOT_RUN}
@@ -293,9 +342,10 @@ async def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--cache", required=True, type=Path, help="keep this outside the repository")
     ap.add_argument("--out", type=Path, default=DOCS / "answer_rate_results.json")
-    ap.add_argument("--llm-sets", default="held_out,golden,conversation",
+    ap.add_argument("--llm-sets", default=DEFAULT_LLM_SETS,
                     help="sets to run through the gate, in this order, or none; "
-                         "retrieval is scored for all of them")
+                         "retrieval is scored for every set, except that "
+                         "held_out is left out unless it is named here")
     ap.add_argument("--tpm", type=int, default=7500, help="most tokens to use per minute")
     ap.add_argument("--max-tokens", type=int, default=60_000,
                     help="most tokens to use in this run; 0 for no limit")
@@ -310,7 +360,9 @@ async def main() -> None:
         raise SystemExit(f"unknown set: {', '.join(sorted(unknown))}")
     engine.sync_engine.echo = False
 
-    cases = load_cases()
+    if "held_out" in llm_sets:
+        print(HELD_OUT_WARNING, flush=True)
+    cases = load_cases(held_out="held_out" in llm_sets)
     llm = PacedCache(args.cache, args.tpm, args.max_tokens or None) if llm_sets else None  # needs a Groq key
     with patch.object(llm_service, "_call", llm or llm_service._call):
         rows = await evaluate(cases, llm, llm_sets)
@@ -330,7 +382,7 @@ async def main() -> None:
                 "connection_retries": llm.connect_retries if llm else 0,
                 "groq_keys": llm.key_report() if llm else [],
                 "rate_limits_hit": read_log(args.cache.with_suffix(".429.jsonl"))},
-        "summary": {name: summarise([r for r in rows if r["set"] == name]) for name in SETS},
+        "summary": summarise_sets(rows),
         "questions": rows,
     }
     args.out.write_text(json.dumps(results, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
