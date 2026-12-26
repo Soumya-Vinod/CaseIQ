@@ -1,5 +1,5 @@
 .PHONY: install run worker migrate revision test up down seed
-install:        ; pip install -r requirements.txt
+install:        ; pip install -r requirements-dev.txt
 run:            ; uvicorn app.main:app --reload
 worker:         ; arq app.tasks.worker.WorkerSettings
 migrate:        ; alembic upgrade head

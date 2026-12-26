@@ -1,0 +1,6 @@
+# Everything in requirements.txt, plus what only development, CI and evaluation
+# need. The production image installs requirements.txt alone.
+-r requirements.txt
+
+# scripts/convert_held_out_set.py: reads the held-out question spreadsheet.
+openpyxl==3.1.5
