@@ -37,6 +37,8 @@ Usage (from caseiq-fastapi/):
   python -m scripts.eval_answer_rate --cache <file outside the repository>
   python -m scripts.eval_answer_rate --cache <file> --llm-sets none    # retrieval only
   python -m scripts.eval_answer_rate --cache <file> --llm-sets held_out  # grading only
+  python -m scripts.eval_answer_rate --relabel    # after a label change: recounts the saved
+                                                  # outcomes, without a database or model
 """
 from __future__ import annotations
 
@@ -338,9 +340,35 @@ async def evaluate(cases: dict[str, list[Case]], llm: PacedCache | None, llm_set
     return rows
 
 
+def relabel(results: dict, cases: dict[str, list[Case]]) -> dict:
+    """Saved results with today's labels. What the system did is kept as it was."""
+    now = {(c.set, tuple(c.turns)): c for group in cases.values() for c in group}
+    rows, changed = [], []
+    for row in results["questions"]:
+        case = now.get((row["set"], tuple(row["turns"])))
+        if case is None:
+            raise SystemExit(f"a saved {row['set']} question is no longer in its set; run the evaluation again")
+        if case.label != row["label"]:
+            changed.append({"set": row["set"], "question": row["question"], "from": row["label"], "to": case.label})
+        rows.append({**row, "label": case.label, "acceptable": [f"{a} {s}" for a, s in case.acceptable],
+                     "rank_in_top_k": _rank(row["top_k"], case.acceptable),
+                     "rank_judged": _rank(row.get("judged", []), case.acceptable)})
+    if len(rows) != sum(map(len, cases.values())):
+        raise SystemExit("the sets have questions that were never run; run the evaluation again")
+    return {"run": {**results["run"], "relabelled": results["run"].get("relabelled", []) + changed},
+            "summary": summarise_sets(rows), "questions": rows}
+
+
+def write_results(results: dict, out: Path) -> None:
+    out.write_text(json.dumps(results, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+    print("\n" + report(results))
+
+
 async def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--cache", required=True, type=Path, help="keep this outside the repository")
+    ap.add_argument("--cache", type=Path, help="keep this outside the repository; required unless --relabel")
+    ap.add_argument("--relabel", action="store_true",
+                    help="only recount the outcomes saved in --out with the current labels")
     ap.add_argument("--out", type=Path, default=DOCS / "answer_rate_results.json")
     ap.add_argument("--llm-sets", default=DEFAULT_LLM_SETS,
                     help="sets to run through the gate, in this order, or none; "
@@ -350,6 +378,13 @@ async def main() -> None:
     ap.add_argument("--max-tokens", type=int, default=60_000,
                     help="most tokens to use in this run; 0 for no limit")
     args = ap.parse_args()
+    if args.relabel:
+        saved = json.loads(args.out.read_text(encoding="utf-8"))
+        held_out = any(r["set"] == "held_out" for r in saved["questions"])
+        write_results(relabel(saved, load_cases(held_out=held_out)), args.out)
+        return
+    if not args.cache:
+        ap.error("--cache is required")
 
     confirm_writable_target("eval_answer_rate")
     # Stricter than the guard, which CONFIRM_PRODUCTION_WRITE=1 can satisfy.
@@ -385,8 +420,7 @@ async def main() -> None:
         "summary": summarise_sets(rows),
         "questions": rows,
     }
-    args.out.write_text(json.dumps(results, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    print("\n" + report(results))
+    write_results(results, args.out)
     await engine.dispose()
     if any(r["outcome"] == NOT_RUN for r in rows if r["set"] in llm_sets):
         raise SystemExit(f"INCOMPLETE ({stopped}): run the same command again later to continue.")

@@ -7,7 +7,8 @@ from types import SimpleNamespace
 import pytest
 
 from scripts import eval_answer_rate
-from scripts.eval_answer_rate import HELD_OUT_WARNING, load_cases, report, summarise, summarise_sets
+from scripts.eval_answer_rate import HELD_OUT_WARNING, load_cases, relabel, report, summarise, summarise_sets
+from scripts.eval_sets import Case
 from scripts.lib import production_guard
 
 
@@ -155,3 +156,34 @@ def test_the_held_out_warning_is_one_line_and_says_why():
 def test_the_other_scripts_get_no_held_out_questions_by_default():
     assert "held_out" not in load_cases()
     assert "held_out" in load_cases(held_out=True)
+
+
+def _saved(question, label, outcome):
+    return {"set": "golden", "turns": [question], "question": question, "label": label, "first_person": True,
+            "acceptable": [], "top_k": ["IPC 1", "BNS 351"], "rank_in_top_k": None,
+            "judged": ["BNS 351"], "rank_judged": None, "outcome": outcome}
+
+
+def test_relabelling_recounts_the_saved_outcomes():
+    saved = {"run": {"model": "m"}, "questions": [
+        _saved("moved", "out_of_scope", "answered"), _saved("kept", "out_of_scope", "refused")]}
+    cases = {"golden": [Case("golden", ["moved"], "borderline", True, [("BNS", "351")]),
+                        Case("golden", ["kept"], "out_of_scope", True, [])]}
+    new = relabel(saved, cases)
+    assert new["run"] == {"model": "m", "relabelled": [
+        {"set": "golden", "question": "moved", "from": "out_of_scope", "to": "borderline"}]}
+    moved = new["questions"][0]
+    assert (moved["outcome"], moved["acceptable"], moved["rank_in_top_k"], moved["rank_judged"]) == (
+        "answered", ["BNS 351"], 2, 1)
+    golden = new["summary"]["golden"]
+    assert golden["out_of_scope_refusal_rate"] == {"count": 1, "of": 1, "rate": 1.0}
+    assert golden["borderline"] == {"questions": 1, "answered": {"count": 1, "of": 1, "rate": 1.0}}
+    # Again with the same labels changes nothing.
+    assert relabel(new, cases) == new
+
+
+@pytest.mark.parametrize("questions", [[], ["asked", "never asked"]])
+def test_relabelling_needs_the_same_questions(questions):
+    saved = {"run": {}, "questions": [_saved("asked", "in_scope", "answered")]}
+    with pytest.raises(SystemExit, match="run the evaluation again"):
+        relabel(saved, {"golden": [Case("golden", [q], "in_scope", False, []) for q in questions]})
