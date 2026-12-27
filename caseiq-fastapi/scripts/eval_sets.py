@@ -97,9 +97,11 @@ def held_out_problems(questions: list[tuple[int, dict]]) -> list[str]:
                 or not SECTION_RE.fullmatch(" ".join(s)) for s in sections):
             problems.append(f'{n}: acceptable_sections must look like [["BNS", "303"]], '
                             f"with an act from {', '.join(ACTS)}")
-        elif label in LABELS and (label == "out_of_scope") == bool(sections):
-            problems.append(f"{n}: acceptable_sections must be empty for out_of_scope, "
-                            f"and is required for every other label")
+        elif label == "out_of_scope" and sections:
+            problems.append(f"{n}: acceptable_sections must be empty for out_of_scope")
+        # A borderline question may depend only on an Act outside the corpus.
+        elif label in ("in_scope", "safety") and not sections:
+            problems.append(f"{n}: acceptable_sections is required for {label}")
     return problems
 
 

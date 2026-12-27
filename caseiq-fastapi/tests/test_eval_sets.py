@@ -41,6 +41,12 @@ def test_a_safety_question_is_accepted(tmp_path):
     assert case.label == "safety"
 
 
+@pytest.mark.parametrize("sections", [[], [["BNS", "303"]]])
+def test_a_borderline_question_may_have_no_sections(tmp_path, sections):
+    [case] = _held_out(tmp_path, {**GOOD, "label": "borderline", "acceptable_sections": sections})
+    assert case.label == "borderline"
+
+
 @pytest.mark.parametrize("change, problem", [
     ({"question": " "}, "question is missing"),
     ({"label": "in scope"}, "label must be one of"),
@@ -48,9 +54,8 @@ def test_a_safety_question_is_accepted(tmp_path):
     ({"acceptable_sections": [["BNS 303"]]}, "acceptable_sections must look like"),
     ({"acceptable_sections": [["IEA", "3"]]}, "acceptable_sections must look like"),
     ({"acceptable_sections": [["BNS", "303(2)"]]}, "acceptable_sections must look like"),
-    ({"acceptable_sections": []}, "required for every other label"),
-    ({"label": "borderline", "acceptable_sections": []}, "required for every other label"),
-    ({"label": "safety", "acceptable_sections": []}, "required for every other label"),
+    ({"acceptable_sections": []}, "is required for in_scope"),
+    ({"label": "safety", "acceptable_sections": []}, "is required for safety"),
     ({"source": None}, "source must be one of"),
     ({"review_pending": "no"}, "review_pending must be"),
     ({"label": "out_of_scope"}, "must be empty for out_of_scope"),
