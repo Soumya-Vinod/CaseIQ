@@ -30,6 +30,7 @@ from sklearn.linear_model import LogisticRegression
 
 from app.services.embeddings import embedder
 from app.services.retrieval import expand_query_synonyms
+from scripts.eval_sets import golden_label
 
 _GOLDEN_SET_PATH = Path(__file__).resolve().parent.parent.parent / "docs" / "golden_set.json"
 _ARTIFACT_PATH = (
@@ -47,9 +48,10 @@ async def embed(query: str) -> list[float]:
 
 async def main() -> None:
     golden = json.loads(_GOLDEN_SET_PATH.read_text(encoding="utf-8"))
-    in_scope = [e for e in golden if not e.get("out_of_scope")]
-    oos_train = [e for e in golden if e.get("out_of_scope") and e.get("split") == "train"]
-    oos_heldout = [e for e in golden if e.get("out_of_scope") and e.get("split") == "heldout"]
+    in_scope = [e for e in golden if golden_label(e) == "in_scope"]
+    oos = [e for e in golden if golden_label(e) == "out_of_scope"]
+    oos_train = [e for e in oos if e.get("split") == "train"]
+    oos_heldout = [e for e in oos if e.get("split") == "heldout"]
     if not oos_heldout:
         raise RuntimeError(
             "no held-out out-of-scope entries found in the golden set -- refusing to train "

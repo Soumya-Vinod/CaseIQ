@@ -2,16 +2,24 @@
 from __future__ import annotations
 
 import json
+from collections import Counter
 
 import pytest
 
-from scripts.eval_sets import DOCS, load_conversations, load_golden, load_held_out
+from scripts.eval_sets import DOCS, golden_label, load_conversations, load_golden, load_held_out
 
 
 def test_golden_set_loads():
     cases = load_golden(DOCS / "golden_set.json")
-    assert len(cases) == 89
-    assert all(c.acceptable for c in cases if c.label == "in_scope")
+    assert Counter(c.label for c in cases) == {"in_scope": 44, "out_of_scope": 41, "borderline": 4}
+    assert all(bool(c.acceptable) == (c.label != "out_of_scope") for c in cases)
+
+
+def test_reviewed_golden_labels_have_a_reason_and_a_date():
+    entries = json.loads((DOCS / "golden_set.json").read_text(encoding="utf-8"))
+    reviewed = [e for e in entries if "label_reason" in e or "relabelled_on" in e or "label" in e]
+    assert Counter(golden_label(e) for e in reviewed) == {"borderline": 4, "out_of_scope": 1}
+    assert all(e["label_reason"].strip() and e["relabelled_on"] == "2026-12-27" for e in reviewed)
 
 
 def test_committed_held_out_set_is_valid():

@@ -1588,7 +1588,8 @@ conversation is the same shape one step earlier.
     `oos_num < 44` (floor "44/45"). #35 is currently caught, so removing it leaves **43/44**, and the
     unchanged check would fail the nightly with nothing regressed. The floor becomes 43/44 (the same
     one miss, the public-university query), stated as such in the workflow and here, not quietly
-    loosened.
+    loosened. **Counts since 2026-12-27:** four other questions became borderline, so the set is 41
+    and the floor 40/41; moving #35 would make them 40 and 39/40.
   - **Decided 2026-10-10, the cyber block: 10-12 new in-scope IT Act queries plus #35**, written from
     the section text of whichever source is chosen (1), so their acceptable sections can't be written
     yet. **At least one must have the correct answer "this provision was struck down and later

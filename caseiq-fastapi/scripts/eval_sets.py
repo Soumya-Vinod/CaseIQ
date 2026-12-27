@@ -114,9 +114,17 @@ def load_held_out(path: Path) -> list[Case]:
                   review_pending=q["review_pending"]) for n, q in questions]
 
 
+def golden_label(entry: dict) -> str:
+    """Only entries the data lead moved have a "label"; the rest have the older flag or nothing."""
+    label = entry.get("label") or ("out_of_scope" if entry.get("out_of_scope") else "in_scope")
+    if label not in LABELS:
+        raise ValueError(f"golden_set.json has an unknown label: {label}")
+    return label
+
+
 def load_golden(path: Path) -> list[Case]:
-    return [_case("golden", [e["question"]], "out_of_scope" if e.get("out_of_scope") else "in_scope",
-                  e.get("sections")) for e in json.loads(path.read_text(encoding="utf-8"))]
+    return [_case("golden", [e["question"]], golden_label(e), e.get("sections"))
+            for e in json.loads(path.read_text(encoding="utf-8"))]
 
 
 def load_paraphrases() -> list[Case]:

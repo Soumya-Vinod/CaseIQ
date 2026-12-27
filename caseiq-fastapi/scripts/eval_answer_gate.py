@@ -9,7 +9,7 @@ app.api.v1.legal. First-turn semantics: no history, so no carry-forward.
 Sets:
   must_answer   the five natural-language refusals traced in step 1
   must_refuse   three out-of-corpus questions from the brief
-  oos           docs/golden_set.json's 45 out-of-scope (train + heldout split)
+  oos           docs/golden_set.json's 41 out-of-scope (train + heldout split)
   in_scope      docs/golden_set.json's 44 in-scope
 
 Usage: python -m scripts.eval_answer_gate [--out PATH] [--sets must_answer,must_refuse,oos,in_scope]
@@ -26,6 +26,7 @@ from app.core.exceptions import LLMBusyError
 from app.db.base import SessionLocal
 from app.services.answer_gate import GateDecision, classifier_gate, relevance_gate
 from app.services.retrieval import semantic_search, touches_violence_or_harm
+from scripts.eval_sets import golden_label
 
 _GOLDEN = Path(__file__).resolve().parent.parent.parent / "docs" / "golden_set.json"
 
@@ -50,8 +51,8 @@ def _sets() -> dict[str, list[dict]]:
     return {
         "must_answer": [{"question": q} for q in MUST_ANSWER],
         "must_refuse": [{"question": q} for q in MUST_REFUSE],
-        "oos": [e for e in golden if e.get("out_of_scope")],
-        "in_scope": [e for e in golden if not e.get("out_of_scope")],
+        "oos": [e for e in golden if golden_label(e) == "out_of_scope"],
+        "in_scope": [e for e in golden if golden_label(e) == "in_scope"],
     }
 
 
