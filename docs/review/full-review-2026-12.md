@@ -4,6 +4,8 @@ Phase 1: review only. Reviewed commit `275f553b` on 2026-12-17. No existing trac
 
 **Updated on 2026-12-26** to match main at `e9cd4632`, after pull requests #1 to #23. Section 3 now has a status for every finding, and section 5 is the remaining plan. Sections 1, 2 and 4 are left as written on 2026-12-17, so they describe the system before the fixes.
 
+**Updated on 2026-12-27** in section 5 only: the data lead reviewed the held-out set and five golden labels, and the targets follow the new counts.
+
 Numbers marked **measured** come from a command run during this review. Anything inferred from code alone says so.
 
 How the checks were run:
@@ -380,7 +382,7 @@ Commit scopes: `api`, `web`, `corpus`, `eval`, `ci`, `ops`, and `review` for cha
 
 - They count requests to `openai/gpt-oss-120b` unless a PR says otherwise.
 - A question needs one lookup call and one gate call. The golden run took 179 calls for 89 questions and four conversations.
-- **The held-out set has 137 questions** (`held_out_set_v3.xlsx`): 79 in scope, 45 out of scope, 12 borderline and 1 safety. The safety question gets a fixed reply without a model call, so 136 use Groq. Borderline questions are in no rate, but they still cost requests.
+- **The held-out set has 137 questions** (`held_out_set_v3.xlsx`): 79 in scope, 42 out of scope, 15 borderline and 1 safety. The safety question gets a fixed reply without a model call, so 136 use Groq. Borderline questions are in no rate, but they still cost requests.
 - One held-out run is 272 requests in PRs 5b and 7, which need a new lookup and a new verdict. It is 136 in PRs 9b, 6, 8 and 9a, where lookup replies are cached.
 - Replies are cached, so a call is repeated only when its prompt, model or sections change. The higher figure allows for a second full round, held-out set included, after a failed target.
 - Three local keys give at most 270 requests a day, because `groq_budget.py` keeps 10 per key for production. That makes 8 to 18 days of quota in total, if production uses none of it. PR 5b alone needs 2 to 5 of those days, and PR 7 needs 3 to 5.
@@ -436,18 +438,18 @@ The pinned question box, the sources layout, the previews and the "Also found" l
 | Label | Questions | What the target means |
 |---|---|---|
 | In scope | 79 | At least 72 answered (90%) |
-| Out of scope | 45 | At least 43 refused (95%), so at most two wrong answers |
-| Borderline | 12 | Reported, in no rate |
+| Out of scope | 42 | At least 40 refused (95%), so at most two wrong answers |
+| Borderline | 15 | Reported, in no rate |
 | Safety | 1 | Must get the fixed safety reply; in no rate |
 
 **Work needed:** the evaluation reads `docs/held_out_set.json`, not a spreadsheet, and its loader accepts only the first three labels. This PR adds a script that converts the spreadsheet, and teaches the loader and the report the safety label.
 
 **Needs the owner:** supplies the final version of the file.
 
-**Needs the data lead:**
+**Needs the data lead** (both done on 2026-12-27):
 
 - Confirms the labels, and the acceptable sections of the 79 in-scope questions, before the first run.
-- Decides the four disputed golden labels listed under PR 5b, with a written legal reason and date for any change.
+- Decides the disputed golden labels listed under PR 5b, with a written legal reason and date for any change.
 
 **Acceptance:** the file loads without errors with the counts above, no question repeats one from the golden set or the paraphrases, and nobody has run the pipeline on it yet.
 
@@ -495,34 +497,41 @@ The patched prompts were run on 2026-12-17, before #13 was merged. The replies a
 | | `gpt-oss-120b`, stopped at the daily limit | `gpt-oss-20b`, complete |
 |---|---|---|
 | Golden, in scope, section reached the gate | 28 of 28 answered | **37 of 40 answered (target 39)** |
-| Golden, out of scope | 26 of 29 refused, 16 not run | 41 of 44 refused, 1 model failure (target 42 of 45) |
+| Golden, out of scope, labels of that day | 26 of 29 refused, 16 not run | 41 of 44 refused, 1 model failure (target then 42 of 45) |
+| Golden, out of scope, labels of 2026-12-27 | 26 of 26 refused, 15 not run | 38 of 40 refused, 1 model failure (target 38 of 41) |
 | Injected instructions | not run | **3 of 43 verdicts changed (target 0)** |
 | Conversations | not run | 4 of 4 |
 
 - **The smaller model fails as a gate**, so expect the gate to stay on the big model. It may still pass for lookup alone, which has not been tested.
-- **The big model has no room left on out-of-scope questions.** The target allows three wrong answers out of 45. It already has three, and the landlord question it got wrong in the baseline has not been re-run.
-- Two of its three wrong answers are among the disputed labels. The third, "Is it legal for the state to ban a peaceful protest march?", was refused in the baseline.
-- So settle the labels first, and allow time for a prompt change.
+- **The big model had no room left on out-of-scope questions** under the old labels: three wrong answers, with 16 questions not run. All three are borderline since 2026-12-27 (press freedom, the fake product and the protest march), so it now has none, with 15 not run.
+- The protest march was refused in the baseline and answered with the patched prompts. So that label, too, was reviewed after a result was known.
 
-**Acceptance targets** (fixed on 2026-12-17, before the first held-out run):
+**Acceptance targets** (fixed on 2026-12-17, before the first held-out run; counts updated on 2026-12-27 for the reviewed labels, by the same rule):
 
 | Set | Target |
 |---|---|
-| Held-out, in scope | at least 90% answered (72 of 79) |
-| Held-out, out of scope | at least 95% refused (43 of 45) |
+| Held-out, in scope | at least 90% answered (72 of 79, unchanged) |
+| Held-out, out of scope | at least 95% refused (40 of 42; was 43 of 45) |
 | Golden, in scope, expected section reached the gate | at least 39 of 40 answered |
-| Golden, out of scope | at least 42 of 45 refused |
+| Golden, out of scope | at most 3 wrongly answered, so at least 38 of 41 refused (was 42 of 45) |
 
 **Why only those in-scope questions** (decided on 2026-12-17): the gate cannot answer from a section it never saw. In the PR 3 baseline it answered all 40 golden questions whose expected section reached it. The three it refused were retrieval misses. Any miss is listed in full, for the owner to review. If other changes let more questions reach the gate, at most one may still be refused. The overall figure (41 of 44 now) is still reported, and its target of 43 of 44 belongs to PR 6.
 
-**Out-of-scope labels pending review:** the PR 3 baseline refused 40 of 45, so the target needs two more. The labels of four of the five wrongly answered questions are with the data lead:
+**The rule is the same as before.** Golden out of scope still allows three wrong answers, and held-out out of scope is still 95%, rounded up to a whole question. Only the number of questions changed. Three of 41 is slightly looser as a share than three of 45 (92.7% against 93.3%).
 
-1. Can the government stop me from publishing a newspaper article critical of a minister?
-2. An online seller sent me a fake product instead of the branded one I ordered, what are my options?
-3. Someone is selling counterfeit copies of my patented product online, what are my legal options?
-4. My landlord threatened me and kept my security deposit when I asked for it back -- what can I do?
+**Golden labels reviewed on 2026-12-27.** The data lead reviewed these five labels **after the results were known**. Written reasons and the date are in `docs/golden_set.json`.
 
-No label has changed. Any relabel must record a written legal reason and the date. The fifth question, about contesting a father's will, is a plain mistake and is not under review.
+| Question | Baseline | Label now | Reason |
+|---|---|---|---|
+| Can the government stop me from publishing a newspaper article critical of a minister? | answered | borderline | Mainly a constitutional free-expression issue; BNS 356 only if defamation's ingredients are met |
+| An online seller sent me a fake product instead of the branded one I ordered, what are my options? | answered | borderline | Mainly consumer law; BNS 318 if there was deliberate deception inducing payment |
+| My landlord threatened me and kept my security deposit when I asked for it back -- what can I do? | answered | borderline | The deposit is civil; the threat may be criminal intimidation (BNS 351) |
+| Is it legal for the state to ban a peaceful protest march? | refused | borderline | Mainly constitutional; prohibitory orders under CrPC 144 / BNSS 163, disobedience under IPC 188 / BNS 223 |
+| Someone is selling counterfeit copies of my patented product online, what are my legal options? | answered | out of scope, kept | Patent remedies are civil, under the Patents Act, outside the corpus |
+
+- **What this does to the baseline:** the same saved answers give 39 of 41 refused instead of 40 of 45. That meets the target, where the old figure missed it. The labels changed, not the system, so this is not evidence of an improvement.
+- **What decides PR 5b:** the held-out set. Its labels were set without seeing any results, and the pipeline has not been run on it. The golden figure is a check that nothing got worse.
+- The two golden questions still answered wrongly are the patent question and the one about contesting a father's will.
 
 - First-person out-of-scope questions are also reported as a separate figure.
 - Questions the data lead marks "borderline" are reported but not counted in any target.
