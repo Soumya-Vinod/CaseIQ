@@ -7872,3 +7872,33 @@ flags are gone. The judge and lookup prompts did not change.
 python -m scripts.eval_answer_rate --cache <file> --llm-sets golden,conversation --max-tokens 1   # cached replies only
 python -m scripts.diagnostics.measure_retrieval_gaps --cache <file>
 ```
+
+## Data lead's label review: the held-out set and five golden labels (2026-12-27)
+
+The five golden labels were reviewed **after the results were known**, with a written reason for each in
+`docs/golden_set.json` (`label_reason`, `relabelled_on`). Four moved from out of scope to borderline; the patent
+question stays out of scope. The held-out set was labelled without seeing any results, so it decides PR 5b.
+
+| | Before | After |
+|---|---|---|
+| Golden labels: in scope / out of scope / borderline | 44 / 45 / 0 | 44 / 41 / 4 |
+| Golden, out of scope refused | 40 of 45 (target 42) | 39 of 41 (target 38) |
+| Golden, out of scope and first person, refused | 36 of 41 | 36 of 38 |
+| Golden, borderline answered (in no rate) | none | 3 of 4 |
+| Golden, in scope answered | 41 of 44 | 41 of 44 |
+| Recall@5 / MRR | 0.909 / 0.735 | 0.909 / 0.735 |
+| Held-out labels: in scope / out of scope / borderline / safety | 79 / 45 / 12 / 1 | 79 / 42 / 15 / 1 |
+
+- **Same answers, new labels.** The figures were recounted from the saved outcomes, with no model call. The system did
+  not change, so 39 of 41 is not an improvement on 40 of 45.
+- **Same rule for the targets:** at most three golden questions wrongly answered, and 95% of held-out out-of-scope
+  questions refused (40 of 42). Held-out in scope stays at 72 of 79.
+- **Nightly floor:** the old classifier's out-of-scope floor allowed one miss, 44 of 45. The four questions that moved
+  were all caught, so it is now 40 of 41, with the same one miss (the public university question).
+- **Domain classifier:** the shipped file was trained with two of the four as out of scope. It decides nothing in the
+  app and was not retrained; PR 5b deletes it.
+
+```
+python -m scripts.convert_held_out_set <file.xlsx>
+python -m scripts.eval_answer_rate --relabel
+```

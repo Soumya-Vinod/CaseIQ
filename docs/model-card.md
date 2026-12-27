@@ -97,23 +97,30 @@ cited only from the code in force on the incident date: IPC before 1 July 2024, 
 | Recall@5, 44 golden in-scope questions | 0.909 (40 of 44) | [`golden_set_results.json`](golden_set_results.json) |
 | MRR, same questions | 0.735 | [`golden_set_results.json`](golden_set_results.json) |
 | Golden in-scope questions answered | 41 of 44 | [`answer_rate_results.json`](answer_rate_results.json), `summary.golden` |
-| Golden out-of-scope questions refused | 40 of 45 (target 42) | [`answer_rate_results.json`](answer_rate_results.json), `summary.golden` |
+| Golden out-of-scope questions refused | 39 of 41 (target 38) | [`answer_rate_results.json`](answer_rate_results.json), `summary.golden` |
 | Conversations handled correctly | 4 of 4 | [`answer_rate_results.json`](answer_rate_results.json), `summary.conversation` |
 | Paraphrases with the right section in the top 6 | 20 of 29 | [`answer_rate_results.json`](answer_rate_results.json), `summary.paraphrase` |
 | Complaint letters with no invented facts, first person, right code for the date | 10 of 10 | [`complaint_letter_results.json`](complaint_letter_results.json) |
-| Held-out set | 137 questions, not yet scored; left out of evaluation runs unless asked for | [`held_out_set.json`](held_out_set.json) |
+| Held-out set | 137 questions (79 in scope, 42 out of scope, 15 borderline, 1 safety), not yet scored; left out of evaluation runs unless asked for | [`held_out_set.json`](held_out_set.json) |
 
 - **The golden set** ([`golden_set.json`](golden_set.json)) has 89 questions: 44 in scope, each
-  checked against the ingested section text, and 45 out of scope across 13 areas of law.
+  checked against the ingested section text, 41 out of scope and 4 borderline, across 13 areas of
+  law. Borderline questions are reported but counted in no rate.
+- **Labels reviewed after the results were known.** On 2026-12-27 the data lead reviewed five
+  golden labels, moved four from out of scope to borderline and kept one, with written reasons in
+  the file. Before that the figure was 40 of 45, below its target of 42. The new figure comes from
+  the same saved answers: the labels changed, not the system. The held-out set was labelled
+  without seeing any results and is the independent test.
 - **Recall@5 and MRR use retrieval only.** They measure whether search finds the right section,
   not whether the user gets an answer. That is why answer and refusal rates are measured
   separately, on the full production path.
 - **The old classifier figure.** `golden_set_results.json` also reports 44 of 45 out-of-scope
   refusals. That figure is from an older retrieval-side classifier that no longer decides
-  refusals; the production figure is 40 of 45.
+  refusals, from before the label review; the production figure is 39 of 41.
 - **Questions answered wrongly.** The three in-scope questions refused are "What is a dying
-  declaration?", "What is a hostile witness?" and "What is plea bargaining?". The five
-  out-of-scope questions answered are listed in `answer_rate_results.json`.
+  declaration?", "What is a hostile witness?" and "What is plea bargaining?". The two
+  out-of-scope questions answered, about a will and a patent, are listed in
+  `answer_rate_results.json`.
 - **Not done:** a head-to-head comparison with a general chatbot.
 
 ## Known failure modes and limitations
@@ -124,8 +131,9 @@ cited only from the code in force on the incident date: IPC before 1 July 2024, 
     house" led with IPC 445, 458 and 459, although BNS 330 and 331 are in the corpus.
   - Old sections are labelled as replaced, but no reviewed IPC to BNS, CrPC to BNSS or Evidence
     Act to BSA mapping exists yet.
-- **Out-of-scope refusal is below target** (40 of 45 against 42). Questions about a will, press
-  freedom, a counterfeit product, a patent and a landlord's threat are answered.
+- **Some questions outside criminal law are answered**: 2 of 41 golden out-of-scope questions (a
+  will and a patent), and 3 of the 4 borderline ones (press freedom, a fake product and a
+  landlord's threat).
 - **Unverified parts of an answer.** Steps, deadlines and rights are model output and are not
   checked against the statute text.
 - **Answers by date are not reliable.** Some commencement dates of the current codes are not

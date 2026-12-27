@@ -1382,12 +1382,31 @@ conversation is the same shape one step earlier.
 
 - [ ] **K-EXP7.** **Information Technology Act, 2000 (Act 21 of 2000) -- scope, written before any ingest.**
   Recorded 2026-10-10 on branch `feat/it-act-2000`, per the process note above and K-EXP4. Investigation
-  only; nothing is built, renamed or ingested. **Status: the source policy is decided (1), but the
-  source itself isn't found. India Code's served PDF is stale, and its handle-1999 copy couldn't be
-  downloaded. Nothing downstream starts until the source is fixed: the query set (4) and the
-  suppression list both depend on it.**
+  only; nothing is built, renamed or ingested. **Status, updated 2026-12-27: no longer blocked waiting
+  for a current official text. Planned as PR 7b in section 5 of `docs/review/full-review-2026-12.md`,
+  after PR 7 (current law first) and before PR 8 (retrieval comparison).** Parts 1 to 7 below are the
+  2026-10-10 record. Where they differ from this list, this list applies:
+  - **Source**: the current text is built from two official documents: the latest IT Act PDF from India
+    Code, and the Jan Vishwas Act, 2023 (18 of 2023), Schedule serial 32, with its commencement
+    notification S.O. 4745(E). Provenance (URL, SHA-256) is recorded for each. This replaces the
+    2026-10-10 decision in (1) not to apply the amendments. The reason for that decision was that the
+    result could not be verified; now the data lead checks each amended section against the Schedule.
+    Suppression stays as the fallback for any section that fails that check.
+  - **Dates**: the Jan Vishwas changes apply from their commencement date, confirmed from S.O. 4745(E).
+    66A: struck down in 2015, omitted in 2023. 43A: in force until omitted from 13 May 2027 by DPDP Act
+    s.44(2), so it is no longer suppressed as uncertain. Record the source of that date; it is not one
+    of the three PDFs the owner downloads. The same subsection changes ss.81 and 87, so check their
+    dates with it.
+  - **Bail and arrest data**: in the same PR, as its own commit, instead of the second release in (5).
+    The rule is read from the Act's own text, expected in s.77B and confirmed there, and applied to the
+    punishments as amended.
+  - **Scope and tests**: cyber questions become in scope in the gate, README and model card. The three
+    held-out rows that mention the IT Act get its real sections, checked by the data lead. About 25 new
+    held-out cyber questions are written by the team.
+  - **Owner**: downloads the three PDFs, and runs the production re-ingest after the merge.
+  - **Cost**: about 4–6 working days and 300–600 Groq requests.
 
-  **1. Source and provenance -- the candidate PDF is not current law. BLOCKING.**
+  **1. Source and provenance -- the candidate PDF is not current law. No longer blocking (see the status above).**
   - Candidate: `caseiq-fastapi/documents/it_act_2000_updated.pdf` (untracked; sha256
     `e71725fa32e892f887308816046c42275fc855b5cbb4ee1063cdbd518f165140`, 36 pages). Its metadata says
     Microsoft Word 2010, created 2018-11-05. **The latest amendment it reflects is the Finance Act,
@@ -1588,7 +1607,8 @@ conversation is the same shape one step earlier.
     `oos_num < 44` (floor "44/45"). #35 is currently caught, so removing it leaves **43/44**, and the
     unchanged check would fail the nightly with nothing regressed. The floor becomes 43/44 (the same
     one miss, the public-university query), stated as such in the workflow and here, not quietly
-    loosened.
+    loosened. **Counts since 2026-12-27:** four other questions became borderline, so the set is 41
+    and the floor 40/41; moving #35 would make them 40 and 39/40.
   - **Decided 2026-10-10, the cyber block: 10-12 new in-scope IT Act queries plus #35**, written from
     the section text of whichever source is chosen (1), so their acceptable sections can't be written
     yet. **At least one must have the correct answer "this provision was struck down and later

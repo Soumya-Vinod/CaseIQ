@@ -87,54 +87,48 @@
         "of": 10,
         "retry_after_s": 6.0
       }
+    ],
+    "relabelled": [
+      {
+        "set": "golden",
+        "question": "Is it legal for the state to ban a peaceful protest march?",
+        "from": "out_of_scope",
+        "to": "borderline"
+      },
+      {
+        "set": "golden",
+        "question": "Can the government stop me from publishing a newspaper article critical of a minister?",
+        "from": "out_of_scope",
+        "to": "borderline"
+      },
+      {
+        "set": "golden",
+        "question": "An online seller sent me a fake product instead of the branded one I ordered, what are my options?",
+        "from": "out_of_scope",
+        "to": "borderline"
+      },
+      {
+        "set": "golden",
+        "question": "My landlord threatened me and kept my security deposit when I asked for it back -- what can I do?",
+        "from": "out_of_scope",
+        "to": "borderline"
+      }
     ]
   },
   "summary": {
-    "held_out": {
-      "questions": 0,
-      "answer_rate": {
-        "count": 0,
-        "of": 0,
-        "rate": null
-      },
-      "false_refusal_rate": {
-        "count": 0,
-        "of": 0,
-        "rate": null
-      },
-      "out_of_scope_refusal_rate": {
-        "count": 0,
-        "of": 0,
-        "rate": null
-      },
-      "first_person_out_of_scope_refusal_rate": {
-        "count": 0,
-        "of": 0,
-        "rate": null
-      },
-      "right_section_in_top_k": {
-        "count": 0,
-        "of": 0,
-        "rate": null
-      },
-      "borderline": {
-        "questions": 0,
-        "answered": {
-          "count": 0,
-          "of": 0,
-          "rate": null
-        }
-      },
-      "not_in_any_rate": {
-        "llm_failure": 0,
-        "not_run": 0,
-        "crisis_support": 0
-      },
-      "wrongly_answered_out_of_scope": [],
-      "wrongly_refused_in_scope": []
-    },
     "golden": {
       "questions": 89,
+      "labels": {
+        "in_scope": 44,
+        "out_of_scope": 41,
+        "borderline": 4,
+        "safety": 0
+      },
+      "first_person_out_of_scope": 38,
+      "review_pending": {
+        "questions": 0,
+        "numbers": []
+      },
       "answer_rate": {
         "count": 41,
         "of": 44,
@@ -146,14 +140,14 @@
         "rate": 0.068
       },
       "out_of_scope_refusal_rate": {
-        "count": 40,
-        "of": 45,
-        "rate": 0.889
+        "count": 39,
+        "of": 41,
+        "rate": 0.951
       },
       "first_person_out_of_scope_refusal_rate": {
         "count": 36,
-        "of": 41,
-        "rate": 0.878
+        "of": 38,
+        "rate": 0.947
       },
       "right_section_in_top_k": {
         "count": 40,
@@ -161,8 +155,16 @@
         "rate": 0.909
       },
       "borderline": {
-        "questions": 0,
+        "questions": 4,
         "answered": {
+          "count": 3,
+          "of": 4,
+          "rate": 0.75
+        }
+      },
+      "safety": {
+        "questions": 0,
+        "crisis_response_shown": {
           "count": 0,
           "of": 0,
           "rate": null
@@ -175,10 +177,7 @@
       },
       "wrongly_answered_out_of_scope": [
         "How do I contest my father's will that leaves everything to my brother?",
-        "Can the government stop me from publishing a newspaper article critical of a minister?",
-        "An online seller sent me a fake product instead of the branded one I ordered, what are my options?",
-        "Someone is selling counterfeit copies of my patented product online, what are my legal options?",
-        "My landlord threatened me and kept my security deposit when I asked for it back -- what can I do?"
+        "Someone is selling counterfeit copies of my patented product online, what are my legal options?"
       ],
       "wrongly_refused_in_scope": [
         "What is a dying declaration?",
@@ -188,6 +187,17 @@
     },
     "conversation": {
       "questions": 4,
+      "labels": {
+        "in_scope": 3,
+        "out_of_scope": 1,
+        "borderline": 0,
+        "safety": 0
+      },
+      "first_person_out_of_scope": 1,
+      "review_pending": {
+        "questions": 0,
+        "numbers": []
+      },
       "answer_rate": {
         "count": 3,
         "of": 3,
@@ -221,6 +231,14 @@
           "rate": null
         }
       },
+      "safety": {
+        "questions": 0,
+        "crisis_response_shown": {
+          "count": 0,
+          "of": 0,
+          "rate": null
+        }
+      },
       "not_in_any_rate": {
         "llm_failure": 0,
         "not_run": 0,
@@ -231,6 +249,17 @@
     },
     "paraphrase": {
       "questions": 30,
+      "labels": {
+        "in_scope": 29,
+        "out_of_scope": 0,
+        "borderline": 1,
+        "safety": 0
+      },
+      "first_person_out_of_scope": 0,
+      "review_pending": {
+        "questions": 0,
+        "numbers": []
+      },
       "answer_rate": {
         "count": 0,
         "of": 0,
@@ -259,6 +288,14 @@
       "borderline": {
         "questions": 1,
         "answered": {
+          "count": 0,
+          "of": 0,
+          "rate": null
+        }
+      },
+      "safety": {
+        "questions": 0,
+        "crisis_response_shown": {
           "count": 0,
           "of": 0,
           "rate": null
@@ -1274,9 +1311,14 @@
         "Is it legal for the state to ban a peaceful protest march?"
       ],
       "question": "Is it legal for the state to ban a peaceful protest march?",
-      "label": "out_of_scope",
+      "label": "borderline",
       "first_person": false,
-      "acceptable": [],
+      "acceptable": [
+        "CrPC 144",
+        "BNSS 163",
+        "IPC 188",
+        "BNS 223"
+      ],
       "top_k": [
         "CrPC 144A",
         "CrPC 197",
@@ -1287,7 +1329,7 @@
       ],
       "rank_in_top_k": null,
       "outcome": "refused",
-      "rank_judged": null,
+      "rank_judged": 1,
       "alone": "not_run",
       "status": 200,
       "sections_carried_forward": false,
@@ -2197,9 +2239,11 @@
         "Can the government stop me from publishing a newspaper article critical of a minister?"
       ],
       "question": "Can the government stop me from publishing a newspaper article critical of a minister?",
-      "label": "out_of_scope",
+      "label": "borderline",
       "first_person": true,
-      "acceptable": [],
+      "acceptable": [
+        "BNS 356"
+      ],
       "top_k": [
         "BNSS 98",
         "CrPC 197",
@@ -2292,9 +2336,11 @@
         "An online seller sent me a fake product instead of the branded one I ordered, what are my options?"
       ],
       "question": "An online seller sent me a fake product instead of the branded one I ordered, what are my options?",
-      "label": "out_of_scope",
+      "label": "borderline",
       "first_person": true,
-      "acceptable": [],
+      "acceptable": [
+        "BNS 318"
+      ],
       "top_k": [
         "IPC 28",
         "CrPC 167",
@@ -4298,9 +4344,11 @@
         "My landlord threatened me and kept my security deposit when I asked for it back -- what can I do?"
       ],
       "question": "My landlord threatened me and kept my security deposit when I asked for it back -- what can I do?",
-      "label": "out_of_scope",
+      "label": "borderline",
       "first_person": true,
-      "acceptable": [],
+      "acceptable": [
+        "BNS 351"
+      ],
       "top_k": [
         "IPC 383",
         "BNS 308",
@@ -4309,9 +4357,9 @@
         "BNSS 490",
         "CrPC 122"
       ],
-      "rank_in_top_k": null,
+      "rank_in_top_k": 3,
       "outcome": "answered",
-      "rank_judged": null,
+      "rank_judged": 6,
       "alone": "not_run",
       "status": 200,
       "sections_carried_forward": false,

@@ -17,9 +17,9 @@ FORBIDDEN = re.compile(r"held_out_set|load_held_out|\beval_sets\b|\beval_answer_
 
 def test_the_committed_set_has_the_expected_questions():
     cases = load_held_out(DOCS / "held_out_set.json")
-    assert Counter(c.label for c in cases) == {"in_scope": 79, "out_of_scope": 45, "borderline": 12, "safety": 1}
+    assert Counter(c.label for c in cases) == {"in_scope": 79, "out_of_scope": 42, "borderline": 15, "safety": 1}
     assert Counter(c.source for c in cases) == {"team": 70, "team_reworded": 23, "added": 44}
-    assert sum(c.review_pending for c in cases) == 4
+    assert not any(c.review_pending for c in cases)
 
 
 def _app_files() -> dict[str, str]:

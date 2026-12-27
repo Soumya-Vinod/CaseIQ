@@ -91,10 +91,10 @@ official PDFs. Each source file's provenance (act, source URL, SHA-256) is recor
 
 | Set | What it checks | File |
 |---|---|---|
-| Golden set, 89 questions | 44 in-scope questions with their correct sections, and 45 out-of-scope questions across 13 areas of law | [`docs/golden_set.json`](docs/golden_set.json) |
+| Golden set, 89 questions | 44 in-scope questions with their correct sections, 41 out-of-scope questions and 4 borderline ones, across 13 areas of law | [`docs/golden_set.json`](docs/golden_set.json) |
 | Realistic paraphrases, 30 | The way people actually describe their situation, not textbook wording | [`scripts/eval_sets.py`](caseiq-fastapi/scripts/eval_sets.py) |
 | Conversations, 4 | Follow-ups, topic switches and a refusal followed by a real question | [`docs/conversation_set.json`](docs/conversation_set.json) |
-| Held-out set, 137 | 137 questions kept apart from all development, for grading only: 79 in scope, 45 out of scope, 12 borderline and 1 safety. The answer gate has not been run on it yet, and evaluation runs leave it out unless asked for with `--llm-sets held_out` | [`docs/held_out_set.json`](docs/held_out_set.json) |
+| Held-out set, 137 | 137 questions kept apart from all development, for grading only: 79 in scope, 42 out of scope, 15 borderline and 1 safety, as reviewed by the data lead. The answer gate has not been run on it yet, and evaluation runs leave it out unless asked for with `--llm-sets held_out` | [`docs/held_out_set.json`](docs/held_out_set.json) |
 
 **Why answer rate is measured, not just retrieval.** Recall@5 only shows whether search found the
 right section. It stayed at 0.909 while the old gate refused most realistic questions: in the
@@ -109,7 +109,7 @@ So the evaluation runs the full answer path and counts what the user actually ge
 | Recall@5, golden in-scope | **0.909** (40 of 44) | [`docs/golden_set_results.json`](docs/golden_set_results.json) |
 | MRR, golden in-scope | **0.735** | [`docs/golden_set_results.json`](docs/golden_set_results.json) |
 | Golden in-scope questions answered | **41 of 44** | [`docs/answer_rate_results.json`](docs/answer_rate_results.json), `summary.golden` |
-| Golden out-of-scope questions refused | **40 of 45** (target: 42) | [`docs/answer_rate_results.json`](docs/answer_rate_results.json), `summary.golden` |
+| Golden out-of-scope questions refused | **39 of 41** (target: 38) | [`docs/answer_rate_results.json`](docs/answer_rate_results.json), `summary.golden` |
 | Conversations handled correctly | **4 of 4** (3 answered, 1 refused) | [`docs/answer_rate_results.json`](docs/answer_rate_results.json), `summary.conversation` |
 | Paraphrases with the right section in the top 6 | 20 of 29 | [`docs/answer_rate_results.json`](docs/answer_rate_results.json), `summary.paraphrase` |
 | Complaint letters with no invented facts, in the first person and citing the right code for the date | **10 of 10** | [`docs/complaint_letter_results.json`](docs/complaint_letter_results.json) |
@@ -124,8 +124,15 @@ So the evaluation runs the full answer path and counts what the user actually ge
   with.
 - **The 44 of 45 in the golden results file.** `docs/golden_set_results.json` also reports
   44 of 45 out-of-scope refusals; that comes from an older retrieval-side classifier that
-  production no longer uses to refuse. The production figure is 40 of 45.
-- **Questions answered wrongly.** The three in-scope questions refused and the five out-of-scope
+  production no longer uses to refuse, run before the label review below. The production figure
+  is 39 of 41.
+- **Labels reviewed after the results were known.** The out-of-scope figure was 40 of 45, below
+  its target of 42. On 2026-12-27 the data lead reviewed five golden labels, moved four from out
+  of scope to borderline and kept one, with written reasons in `docs/golden_set.json`. Three of
+  the four had been answered wrongly. The new figure comes from the same saved answers, so it is
+  not an improvement in the system. The held-out set, labelled without seeing any results, is
+  the independent test.
+- **Questions answered wrongly.** The three in-scope questions refused and the two out-of-scope
   questions answered are listed by name in `docs/answer_rate_results.json`.
 
 ## Known limits
@@ -134,9 +141,9 @@ So the evaluation runs the full answer path and counts what the user actually ge
   often return IPC or CrPC sections rather than their BNS or BNSS equivalents. Old sections are
   labelled as replaced, but there is no reviewed IPC to BNS, CrPC to BNSS or Evidence Act to BSA
   mapping yet. Adding one is the next step.
-- **Out-of-scope refusal is below its target**: 40 of 45 against a target of 42. Five questions
-  outside criminal law (a will, press freedom, a counterfeit product, a patent, a landlord's
-  threat) still get an answer.
+- **Some questions outside criminal law still get an answer.** Two of 41 golden out-of-scope
+  questions do (a will and a patent), and so do three of the four borderline ones (press freedom,
+  a fake product, a landlord's threat). The held-out set has not been run yet.
 - **About 60 answers a day.** An answer takes about five LLM calls, and Groq's free tier allows
   100 requests a day per model per organization. With three keys that have separate quotas, that
   is about 60 answers a day for all users together; after that the site says it is busy

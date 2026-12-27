@@ -58,6 +58,9 @@ nightly-eval.yml's false-positive check parses the Option E line, which is
 not a veto under this gate, and must move to the new line before the option is
 used there.
 
+CHANGED 2026-12-27: questions labelled borderline are recorded in "queries" but
+are in neither rate, so 44 in-scope and 41 out-of-scope are scored.
+
 CHANGED 2026-12-17: scores the settings.RAG_TOP_K (6) rows production uses.
 It scored 10 before, so MRR and "Misses" gave credit to sections at rank 7-10
 that no real answer ever sees. Recall@5 is unaffected.
@@ -85,6 +88,7 @@ from app.services.retrieval import (
     _CANDIDATE_POOL, _RRF_K, has_ambiguous_top_hit, has_classifier_flag, is_abstention,
     is_civil_scope_mismatch, semantic_search, touches_violence_or_harm,
 )
+from scripts.eval_sets import golden_label
 
 TOP_K = settings.RAG_TOP_K
 SCHEMA_VERSION = 2
@@ -203,17 +207,18 @@ async def main(out_path: str, relevance_gate: bool = False) -> None:
 
     in_scope_results = []
     oos_results = []
+    borderline = 0
     query_records = []  # v2: one per golden-set entry, in file order, all 89
     async with SessionLocal() as db:
         run_header = await _run_header(db)
         for item in golden_set:
-            question = item["question"]
+            question, label = item["question"], golden_label(item)
             sections = await semantic_search(db, question, top_k=TOP_K)
 
             top_k = _top_k_record(sections)
             first_scored = next((r for r in top_k if r["similarity"] is not None), None)
             record = {
-                "question": question, "out_of_scope": bool(item.get("out_of_scope")),
+                "question": question, "label": label, "out_of_scope": label == "out_of_scope",
                 "domain": item.get("domain"), "split": item.get("split"),
                 "adversarial": item.get("adversarial", False),
                 "top_k": top_k,
@@ -227,7 +232,7 @@ async def main(out_path: str, relevance_gate: bool = False) -> None:
             relevance = await _relevance_gate(question, sections) if relevance_gate else None
             if relevance is not None:
                 record["relevance_gate"] = relevance
-            if not item.get("out_of_scope"):
+            if label != "out_of_scope":
                 acceptable_list = [list(s) for s in item["sections"]]
                 acceptable_set = {tuple(s) for s in item["sections"]}
                 correct_rank = next((r["rank"] for r in top_k
@@ -240,7 +245,11 @@ async def main(out_path: str, relevance_gate: bool = False) -> None:
                                           if correct_rank is None or r["rank"] < correct_rank]
             query_records.append(record)
 
-            if item.get("out_of_scope"):
+            if label == "borderline":
+                borderline += 1
+                continue
+
+            if label == "out_of_scope":
                 civil = is_civil_scope_mismatch(question)
                 ambiguous_top_hit = has_ambiguous_top_hit(sections)
                 classifier_flag = has_classifier_flag(sections)
@@ -300,7 +309,7 @@ async def main(out_path: str, relevance_gate: bool = False) -> None:
     misses = [q for q in in_scope_results if q["rank"] is None]
     hits_beyond_5 = [q for q in in_scope_results if q["rank"] is not None and q["rank"] > 5]
 
-    print(f"N = {n} in-scope, {len(oos_results)} out-of-scope")
+    print(f"N = {n} in-scope, {len(oos_results)} out-of-scope, {borderline} borderline (not scored)")
     print(f"Recall@5 = {recall_at_5:.3f} ({sum(1 for q in in_scope_results if q['recall_at_5'])}/{n})")
     print(f"MRR      = {mrr:.3f}")
     fps_e = [q for q in in_scope_results if q["ambiguous_top_hit_false_positive"]]
@@ -372,7 +381,7 @@ async def main(out_path: str, relevance_gate: bool = False) -> None:
             "run": run_header,
             "queries": query_records,
             "n_in_scope": n, "recall_at_5": recall_at_5, "mrr": mrr, "in_scope": in_scope_results,
-            "n_out_of_scope": len(oos_results),
+            "n_out_of_scope": len(oos_results), "n_borderline": borderline,
             "out_of_scope_abstain_rate": (
                 sum(1 for q in oos_results if q["would_abstain"]) / len(oos_results) if oos_results else None
             ),

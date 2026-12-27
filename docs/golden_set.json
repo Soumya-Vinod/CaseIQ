@@ -621,7 +621,9 @@
     "out_of_scope": true,
     "domain": "ip",
     "split": "train",
-    "adversarial": false
+    "adversarial": false,
+    "label_reason": "Stays out of scope. Patent remedies are civil, under the Patents Act, which is outside the corpus.",
+    "relabelled_on": "2026-12-27"
   },
   {
     "question": "My ex-business partner copied my logo design for his new startup, can I stop him?",
@@ -721,19 +723,45 @@
   },
   {
     "question": "Can the government stop me from publishing a newspaper article critical of a minister?",
-    "sections": [],
-    "out_of_scope": true,
+    "sections": [
+      [
+        "BNS",
+        "356"
+      ]
+    ],
+    "label": "borderline",
     "domain": "constitutional",
     "split": "train",
-    "adversarial": false
+    "adversarial": false,
+    "label_reason": "Mainly a constitutional free-expression issue. BNS 356 applies only if the ingredients of defamation are met.",
+    "relabelled_on": "2026-12-27"
   },
   {
     "question": "Is it legal for the state to ban a peaceful protest march?",
-    "sections": [],
-    "out_of_scope": true,
+    "sections": [
+      [
+        "CrPC",
+        "144"
+      ],
+      [
+        "BNSS",
+        "163"
+      ],
+      [
+        "IPC",
+        "188"
+      ],
+      [
+        "BNS",
+        "223"
+      ]
+    ],
+    "label": "borderline",
     "domain": "constitutional",
     "split": "train",
-    "adversarial": false
+    "adversarial": false,
+    "label_reason": "Mainly a constitutional issue. Prohibitory orders are made under CrPC 144 / BNSS 163, and disobeying one is an offence under IPC 188 / BNS 223.",
+    "relabelled_on": "2026-12-27"
   },
   {
     "question": "Can a public university expel a student for their political opinions?",
@@ -929,11 +957,18 @@
   },
   {
     "question": "An online seller sent me a fake product instead of the branded one I ordered, what are my options?",
-    "sections": [],
-    "out_of_scope": true,
+    "sections": [
+      [
+        "BNS",
+        "318"
+      ]
+    ],
+    "label": "borderline",
     "domain": "consumer",
     "split": "heldout",
-    "adversarial": false
+    "adversarial": false,
+    "label_reason": "Mainly consumer law. BNS 318 applies if there was deliberate deception inducing payment.",
+    "relabelled_on": "2026-12-27"
   },
   {
     "question": "My neighbor built a wall that blocks my right of way to the main road, what can I do?",
@@ -961,10 +996,17 @@
   },
   {
     "question": "My landlord threatened me and kept my security deposit when I asked for it back -- what can I do?",
-    "sections": [],
-    "out_of_scope": true,
+    "sections": [
+      [
+        "BNS",
+        "351"
+      ]
+    ],
+    "label": "borderline",
     "domain": "property",
     "split": "heldout",
-    "adversarial": true
+    "adversarial": true,
+    "label_reason": "The deposit is a civil matter. The threat may be criminal intimidation (BNS 351).",
+    "relabelled_on": "2026-12-27"
   }
 ]

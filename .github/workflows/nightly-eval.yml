@@ -242,6 +242,8 @@ jobs:
       - name: Golden set (Recall@5, out-of-scope catch, false positives)
         # Thresholds are today's real measured baseline, not aspirational
         # numbers -- see docs/evaluation.md for how each was arrived at.
+        # The out-of-scope floor allows one miss: 44/45 until four labels moved
+        # to borderline on 2026-12-27, 40/41 since.
         run: |
           python -m scripts.eval_golden_set | tee golden_set_output.txt
           python -c "
@@ -250,12 +252,12 @@ jobs:
           recall = float(re.search(r'Recall@5 = ([\d.]+)', text).group(1))
           oos_num, oos_den = map(int, re.search(r'Out-of-scope abstain rate = (\d+)/(\d+)', text).groups())
           fp_num, fp_den = map(int, re.search(r'Option E false positives.*?: (\d+)/(\d+)', text).groups())
-          print(f'Recall@5={recall} (floor 0.909), out-of-scope={oos_num}/{oos_den} (floor 44/45), false_positives={fp_num}/{fp_den} (ceiling 1/44)')
+          print(f'Recall@5={recall} (floor 0.909), out-of-scope={oos_num}/{oos_den} (floor 40/41), false_positives={fp_num}/{fp_den} (ceiling 1/44)')
           failures = []
           if recall < 0.909:
               failures.append(f'Recall@5 {recall} < 0.909')
-          if oos_num < 44:
-              failures.append(f'out-of-scope catch {oos_num}/{oos_den} < 44/45')
+          if oos_num < 40:
+              failures.append(f'out-of-scope catch {oos_num}/{oos_den} < 40/41')
           if fp_num > 1:
               failures.append(f'false positives {fp_num}/{fp_den} > 1/44')
           if failures:

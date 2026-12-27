@@ -97,9 +97,11 @@ def held_out_problems(questions: list[tuple[int, dict]]) -> list[str]:
                 or not SECTION_RE.fullmatch(" ".join(s)) for s in sections):
             problems.append(f'{n}: acceptable_sections must look like [["BNS", "303"]], '
                             f"with an act from {', '.join(ACTS)}")
-        elif label in LABELS and (label == "out_of_scope") == bool(sections):
-            problems.append(f"{n}: acceptable_sections must be empty for out_of_scope, "
-                            f"and is required for every other label")
+        elif label == "out_of_scope" and sections:
+            problems.append(f"{n}: acceptable_sections must be empty for out_of_scope")
+        # A borderline question may depend only on an Act outside the corpus.
+        elif label in ("in_scope", "safety") and not sections:
+            problems.append(f"{n}: acceptable_sections is required for {label}")
     return problems
 
 
@@ -112,9 +114,17 @@ def load_held_out(path: Path) -> list[Case]:
                   review_pending=q["review_pending"]) for n, q in questions]
 
 
+def golden_label(entry: dict) -> str:
+    """Only entries the data lead moved have a "label"; the rest have the older flag or nothing."""
+    label = entry.get("label") or ("out_of_scope" if entry.get("out_of_scope") else "in_scope")
+    if label not in LABELS:
+        raise ValueError(f"golden_set.json has an unknown label: {label}")
+    return label
+
+
 def load_golden(path: Path) -> list[Case]:
-    return [_case("golden", [e["question"]], "out_of_scope" if e.get("out_of_scope") else "in_scope",
-                  e.get("sections")) for e in json.loads(path.read_text(encoding="utf-8"))]
+    return [_case("golden", [e["question"]], golden_label(e), e.get("sections"))
+            for e in json.loads(path.read_text(encoding="utf-8"))]
 
 
 def load_paraphrases() -> list[Case]:

@@ -61,7 +61,7 @@ def test_converts_every_field_and_loads(workbook, out):
     ({"source": "teem"}, "3: source must be one of"),
     ({"acceptable_sections": "IPC 379, BNS303"}, "3: acceptable_sections entry 2 must look like"),
     ({"acceptable_sections": "IEA 3"}, "3: acceptable_sections entry 1 must look like"),
-    ({"acceptable_sections": None}, "3: acceptable_sections must be empty for out_of_scope"),
+    ({"acceptable_sections": None}, "3: acceptable_sections is required for in_scope"),
     ({"label": "out of scope"}, "3: acceptable_sections must be empty for out_of_scope"),
     ({"question": OUT["question"].upper()}, "3: the same question appears twice, first at 2"),
     ({"question": "what is the punishment for THEFT"}, "3: matches or nearly matches golden question 1"),

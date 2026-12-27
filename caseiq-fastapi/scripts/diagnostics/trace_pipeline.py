@@ -46,6 +46,7 @@ from app.services.section_lookup import lookup_sections, merge
 from scripts.diagnostics.trace_queries import (
     OUT_OF_SCOPE, PARAPHRASES, SHORT, STYLE_PAIRS_IN_SCOPE, STYLE_PAIRS_OUT_OF_SCOPE,
 )
+from scripts.eval_sets import golden_label
 from scripts.groq_budget import PacedCache
 
 _GOLDEN = Path(__file__).resolve().parents[3] / "docs" / "golden_set.json"
@@ -55,9 +56,9 @@ _ALL = 100_000
 def load_queries() -> list[dict]:
     rows = []
     for e in json.loads(_GOLDEN.read_text(encoding="utf-8")):
-        oos = bool(e.get("out_of_scope"))
-        rows.append({"set": "golden_oos" if oos else "golden_in", "query": e["question"],
-                     "in_scope": not oos, "tag": e.get("split") or "",
+        label = golden_label(e)
+        rows.append({"set": {"in_scope": "golden_in", "out_of_scope": "golden_oos"}.get(label, "golden_borderline"),
+                     "query": e["question"], "in_scope": label == "in_scope", "tag": e.get("split") or "",
                      "acceptable": [tuple(s) for s in e.get("sections") or []]})
     for name, items in (("paraphrase", PARAPHRASES), ("short", SHORT)):
         rows += [{"set": name, "query": q, "in_scope": True, "tag": tag, "acceptable": acc}
