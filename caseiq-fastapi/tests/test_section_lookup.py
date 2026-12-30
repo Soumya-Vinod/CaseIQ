@@ -1,6 +1,7 @@
 import pytest
 
 from app.core.config import Settings
+from app.services.answer_gate import early_refusal
 from app.services.section_lookup import merge, parse_reference, parse_references
 
 
@@ -62,6 +63,13 @@ def test_merge_prepends_and_dedupes():
                 retrieved)
     assert [(s["act"], s["section"]) for s in out] == [("BNS", "85"), ("IPC", "498A"), ("BNS", "80")]
     assert out[0]["source"] == "section_lookup"
+    # Found by both: the score from search is kept. Found by lookup alone: there is none.
+    assert [s["similarity"] for s in out] == [0.29, None, 0.55]
+
+
+def test_the_floor_still_has_a_score_when_lookup_and_search_agree_completely():
+    out = merge([_row("BNS", "85", source="section_lookup")], [_row("BNS", "85", similarity=0.44)])
+    assert early_refusal("My husband beats me", out) is None
 
 
 def test_merge_without_lookup_is_identity():

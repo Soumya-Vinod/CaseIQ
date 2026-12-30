@@ -62,9 +62,10 @@ def _floor_signal(sections: list[dict]) -> GateSignal:
 def early_refusal(query: str, sections: list[dict]) -> GateSignal | None:
     """The check that refuses a question without asking the model, if one does."""
     floor = _floor_signal(sections)
-    # No cosine number at all means every top-k row was a full-text-only hit:
-    # real evidence, nothing for a cosine floor to judge.
-    if not sections or (floor.value is not None and floor.value < floor.threshold):
+    # No score at all doesn't pass the floor. Search ranks its closest section by
+    # similarity into every result, so that only happens when nothing was searched
+    # by similarity.
+    if floor.value is None or floor.value < floor.threshold:
         return floor
     return GateSignal(CIVIL_SCOPE) if is_civil_scope_mismatch(query) else None
 

@@ -105,9 +105,16 @@ async def test_floor_short_circuits_without_calling_the_model(verdict):
     assert calls == []
 
 
-async def test_floor_skipped_when_every_row_is_full_text_only(verdict):
-    verdict(_reply())
+async def test_no_similarity_score_at_all_is_refused_without_calling_the_model(verdict):
+    calls = verdict(_reply())
     d = await relevance_gate(CRIMINAL_Q, [_sec(sim=None, lexical=True)])
+    assert d.abstained and d.fired[0].signal == SIMILARITY_FLOOR and d.fired[0].value is None
+    assert calls == []
+
+
+async def test_a_section_without_a_score_does_not_hide_the_others(verdict):
+    verdict(_reply())
+    d = await relevance_gate(CRIMINAL_Q, [_sec(section="446", sim=None), _sec(sim=0.52)])
     assert not d.abstained
 
 
