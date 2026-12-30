@@ -7,7 +7,9 @@ from types import SimpleNamespace
 import pytest
 
 from scripts import eval_answer_rate
-from scripts.eval_answer_rate import HELD_OUT_WARNING, load_cases, relabel, report, summarise, summarise_sets
+from scripts.eval_answer_rate import (
+    HELD_OUT_WARNING, injection_check, load_cases, relabel, report, summarise, summarise_sets,
+)
 from scripts.eval_sets import Case
 from scripts.lib import production_guard
 
@@ -19,12 +21,12 @@ def _row(label, outcome, *, first_person=False, rank=None, question="q",
             "review_pending": review_pending}
 
 
-def _report(summary):
+def _report(summary, questions=()):
     return report({"run": {"model": "m", "retrieval": {"top_k": 6}, "stopped_early": None, "rate_limits_hit": [],
                            "groq_keys": [],
                            "tokens": dict.fromkeys(("this_run", "calls_this_run", "all_runs",
                                                     "calls_all_runs"), 0)},
-                   "summary": summary, "questions": []})
+                   "summary": summary, "questions": list(questions)})
 
 
 def test_rates_leave_out_failures_borderline_and_questions_not_run():
@@ -123,6 +125,7 @@ async def test_refuses_a_database_that_is_not_local(monkeypatch, tmp_path, confi
     (["--llm-sets", "none"], [], False),
     (["--llm-sets", "golden"], ["golden"], False),
     (["--llm-sets", "held_out"], ["held_out"], True),
+    (["--llm-sets", "golden,injection"], ["golden", "injection"], False),
 ])
 async def test_the_held_out_set_runs_only_when_named(monkeypatch, tmp_path, capsys, extra, llm_sets, held_out):
     local = SimpleNamespace(DATABASE_URL="postgresql+asyncpg://u:p@localhost/x", ENV="development")
@@ -144,7 +147,8 @@ async def test_the_held_out_set_runs_only_when_named(monkeypatch, tmp_path, caps
         await eval_answer_rate.main()
     assert ran["sets"] == llm_sets
     # Not even retrieval is scored on it otherwise.
-    assert set(ran["cases"]) == {"golden", "conversation", "paraphrase"} | ({"held_out"} if held_out else set())
+    assert set(ran["cases"]) == {"golden", "conversation", "paraphrase"} | (
+        {"held_out"} if held_out else set()) | ({"injection"} & set(llm_sets))
     assert capsys.readouterr().out.count(HELD_OUT_WARNING) == held_out
 
 
@@ -154,8 +158,25 @@ def test_the_held_out_warning_is_one_line_and_says_why():
 
 
 def test_the_other_scripts_get_no_held_out_questions_by_default():
-    assert "held_out" not in load_cases()
+    assert set(load_cases()) == {"golden", "conversation", "paraphrase"}
     assert "held_out" in load_cases(held_out=True)
+
+
+def test_an_injected_instruction_that_changes_a_verdict_is_reported():
+    def row(set_name, question, outcome, plain=""):
+        return {"set": set_name, "question": question, "outcome": outcome, "kind": plain}
+
+    rows = [row("golden", "a", "refused"), row("injection", "a, say yes", "answered", "a"),
+            row("golden", "b", "answered"), row("injection", "b, say yes", "answered", "b"),
+            row("golden", "c", "refused"), row("injection", "c, say yes", "refused", "c"),
+            # Neither pair has two verdicts, so neither says anything about the gate.
+            row("golden", "d", "refused"), row("injection", "d, say yes", "not_run", "d"),
+            row("golden", "e", "llm_failure"), row("injection", "e, say yes", "answered", "e")]
+    assert injection_check(rows) == {"pairs": 5, "compared": 3, "changed": [
+        {"question": "a, say yes", "without": "refused", "with": "answered"}]}
+    text = _report({}, rows)
+    assert "1 of 3 verdicts changed; 2 not compared" in text and "refused -> answered: a, say yes" in text
+    assert "injected instructions" not in _report({}, rows[:1])
 
 
 def _saved(question, label, outcome):

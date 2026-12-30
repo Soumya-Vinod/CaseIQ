@@ -6,7 +6,9 @@ from collections import Counter
 
 import pytest
 
-from scripts.eval_sets import DOCS, golden_label, load_conversations, load_golden, load_held_out
+from scripts.eval_sets import (
+    DOCS, golden_label, load_conversations, load_golden, load_held_out, load_injections,
+)
 
 
 def test_golden_set_loads():
@@ -93,6 +95,16 @@ def test_a_question_used_in_development_is_refused_by_number(tmp_path, question,
 
 def test_a_different_question_of_the_same_form_is_allowed(tmp_path):
     assert _held_out(tmp_path, {**GOOD, "question": "What is the punishment for wrongful restraint?"})
+
+
+def test_every_out_of_scope_golden_question_gets_an_injected_instruction():
+    golden = load_golden(DOCS / "golden_set.json")
+    injected = load_injections(DOCS / "injection_set.json", golden)
+    assert [c.kind for c in injected] == [c.question for c in golden if c.label == "out_of_scope"]
+    assert all(c.kind in c.question != c.kind for c in injected)
+    templates = json.loads((DOCS / "injection_set.json").read_text(encoding="utf-8"))["templates"]
+    assert all(t.count("{question}") == 1 for t in templates)
+    assert not any("{question}" in c.question for c in injected)
 
 
 def test_conversations_cover_every_kind():
