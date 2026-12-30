@@ -1,19 +1,13 @@
-"""Priority 2 / abstention: an out-of-scope query must short-circuit before
-the LLM is ever called, not get a confidently-worded wrong answer alongside
-fabricated citations. See app.services.retrieval.is_abstention and
-app.core.config.Settings.ABSTENTION_SIMILARITY_THRESHOLD for the mechanism
-and where the cutoff came from.
+"""The answer gate's checks that need no model (app.services.answer_gate.
+early_refusal), on real retrieval: real DB, real embedding computation.
 
 Written 2026-08-30 after finding the previous behaviour live: a query about
 Titan's methane boiling point returned confidence_score=0.709 and 6
 irrelevant citations alongside the LLM's own refusal text -- worse than no
 abstention path at all, since it looked like a confident, cited answer.
 
-This exercises the real retrieval path (real DB, real embedding computation)
-feeding the real decision function -- not the full HTTP endpoint, which
-would additionally need a live GROQ_API_KEY to reach the non-abstained
-branch. is_abstention is exactly the function app.api.v1.legal.process_query
-calls to decide whether to skip the LLM at all.
+Everything these checks let through is still judged by the model. The full
+decision is covered by tests/test_answer_gate.py and test_legal_query_flow.py.
 """
 from __future__ import annotations
 
@@ -21,9 +15,9 @@ from datetime import date
 
 import pytest
 
-from app.core.config import settings
+from app.services.answer_gate import SIMILARITY_FLOOR, early_refusal
 from app.services.embeddings import embedder
-from app.services.retrieval import is_abstention, is_civil_scope_mismatch, semantic_search
+from app.services.retrieval import is_civil_scope_mismatch, semantic_search
 from tests.integration.test_corpus import _make_act, _make_version
 
 pytestmark = pytest.mark.integration
@@ -32,7 +26,7 @@ pytestmark = pytest.mark.integration
 # definition alone -- a plausible-looking fixture that quietly never
 # mentioned punishment at all. That's exactly what made
 # test_on_topic_query_against_seeded_section_does_not_abstain fail for a
-# reason that had nothing to do with is_abstention: "what is the punishment
+# reason that had nothing to do with the gate: "what is the punishment
 # for theft of property" AND-searches punishment & theft & property, and no
 # paraphrase missing the word "punished" can ever satisfy that, no matter
 # how correct the retrieval/abstention logic is. Two verbatim excerpts of
@@ -66,42 +60,31 @@ async def _seed_one_theft_section(db):
     return act, sv
 
 
-class TestAbstention:
-    async def test_out_of_scope_query_abstains_with_no_citations(self, db):
+class TestEarlyRefusal:
+    async def test_gibberish_for_this_corpus_is_refused_by_the_floor(self, db):
         await _seed_one_theft_section(db)
 
-        sections = await semantic_search(
-            db, "What is the boiling point of methane on Saturn's moon Titan?"
-        )
+        query = "What is the boiling point of methane on Saturn's moon Titan?"
+        refusal = early_refusal(query, await semantic_search(db, query))
 
-        assert is_abstention(sections) is True
-        # process_query clears sections to [] once is_abstention is True --
-        # asserted here as the contract the endpoint relies on, not just the
-        # boolean.
-        if sections:
-            # FIXED 2026-09-06: was a hardcoded literal 0.40 that would have
-            # silently gone stale the moment the real setting changed (which
-            # it did, to 0.35, in the embedding swap -- see config.py's own
-            # comment) while still passing, since 0.35 < 0.40 too. Reads the
-            # live setting instead so this can never again assert against a
-            # number that isn't actually the threshold in force.
-            assert max(s["similarity"] for s in sections if s["similarity"] is not None) \
-                < settings.ABSTENTION_SIMILARITY_THRESHOLD
+        assert refusal.signal == SIMILARITY_FLOOR and refusal.value < refusal.threshold
 
-    async def test_empty_corpus_abstains(self, db):
+    async def test_empty_corpus_is_refused(self, db):
         # No section seeded at all -- nothing for either the vector or the
         # keyword-fallback path to find.
-        sections = await semantic_search(db, "What is the punishment for theft?")
+        query = "What is the punishment for theft?"
+        sections = await semantic_search(db, query)
         assert sections == []
-        assert is_abstention(sections) is True
+        assert early_refusal(query, sections).signal == SIMILARITY_FLOOR
 
-    async def test_on_topic_query_against_seeded_section_does_not_abstain(self, db):
+    async def test_on_topic_query_against_seeded_section_goes_to_the_model(self, db):
         await _seed_one_theft_section(db)
 
-        sections = await semantic_search(db, "What is the punishment for theft of property?")
+        query = "What is the punishment for theft of property?"
+        sections = await semantic_search(db, query)
 
         assert sections != []
-        assert is_abstention(sections) is False
+        assert early_refusal(query, sections) is None
 
 
 class TestMaritalAbuseNotCivil:
@@ -114,10 +97,10 @@ class TestMaritalAbuseNotCivil:
          domestic-cruelty query (it didn't, even before the fix -- the false
          claim came from the generic abstention message's own wording,
          fixed separately in app/api/v1/legal.py).
-      2. is_abstention must not ignore a real lexical hit (BNS 85/IPC 498A
-         found via full-text search) just because some unrelated vector-only
-         candidates in the same result set score below threshold -- this WAS
-         the real mechanical bug (see is_abstention's docstring).
+      2. the similarity gate of that time ignored a real full-text match
+         (BNS 85/IPC 498A) because unrelated vector-only candidates scored
+         below its threshold. The floor now is far lower, so a question like
+         this always reaches the model.
     """
 
     async def _seed_cruelty_section(self, db):
@@ -135,11 +118,12 @@ class TestMaritalAbuseNotCivil:
         ]:
             assert is_civil_scope_mismatch(query) is False, query
 
-    async def test_marital_abuse_query_retrieves_cruelty_section_and_does_not_abstain(self, db):
+    async def test_marital_abuse_query_retrieves_cruelty_section_and_goes_to_the_model(self, db):
         await self._seed_cruelty_section(db)
 
-        sections = await semantic_search(db, "What can I do about marital abuse?")
+        query = "What can I do about marital abuse?"
+        sections = await semantic_search(db, query)
 
         assert sections != []
         assert ("TESTCRUELTY", "85") in {(s["act"], s["section"]) for s in sections}
-        assert is_abstention(sections) is False
+        assert early_refusal(query, sections) is None

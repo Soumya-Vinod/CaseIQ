@@ -239,27 +239,28 @@ jobs:
         # the retrieval-side fix but not this downstream safety net.
         run: pytest tests/integration/test_grounding.py -m integration -v
 
-      - name: Golden set (Recall@5, out-of-scope catch, false positives)
-        # Thresholds are today's real measured baseline, not aspirational
-        # numbers -- see docs/evaluation.md for how each was arrived at.
-        # The out-of-scope floor allows one miss: 44/45 until four labels moved
-        # to borderline on 2026-12-27, 40/41 since.
+      - name: Golden set (Recall@5, refusals before the model)
+        # Thresholds are the measured baseline, see docs/evaluation.md.
+        # This job has no Groq key, so it scores only what the answer gate
+        # decides without the model: the similarity floor and the civil-law
+        # phrases. The model's verdict is measured by
+        # scripts/eval_answer_rate.py, which is run by hand.
         run: |
           python -m scripts.eval_golden_set | tee golden_set_output.txt
           python -c "
           import re, sys
           text = open('golden_set_output.txt').read()
           recall = float(re.search(r'Recall@5 = ([\d.]+)', text).group(1))
-          oos_num, oos_den = map(int, re.search(r'Out-of-scope abstain rate = (\d+)/(\d+)', text).groups())
-          fp_num, fp_den = map(int, re.search(r'Option E false positives.*?: (\d+)/(\d+)', text).groups())
-          print(f'Recall@5={recall} (floor 0.909), out-of-scope={oos_num}/{oos_den} (floor 40/41), false_positives={fp_num}/{fp_den} (ceiling 1/44)')
+          wrong, asked = map(int, re.search(r'In scope, refused before the model: (\d+)/(\d+)', text).groups())
+          caught, oos = map(int, re.search(r'Out of scope, refused before the model: (\d+)/(\d+)', text).groups())
+          print(f'Recall@5={recall} (floor 0.909), refused before the model: in scope={wrong}/{asked} (ceiling 0), out of scope={caught}/{oos} (floor 5)')
           failures = []
           if recall < 0.909:
               failures.append(f'Recall@5 {recall} < 0.909')
-          if oos_num < 40:
-              failures.append(f'out-of-scope catch {oos_num}/{oos_den} < 40/41')
-          if fp_num > 1:
-              failures.append(f'false positives {fp_num}/{fp_den} > 1/44')
+          if wrong > 0:
+              failures.append(f'in scope refused before the model {wrong}/{asked} > 0')
+          if caught < 5:
+              failures.append(f'out of scope refused before the model {caught}/{oos} < 5')
           if failures:
               print('FAILED:', '; '.join(failures))
               sys.exit(1)

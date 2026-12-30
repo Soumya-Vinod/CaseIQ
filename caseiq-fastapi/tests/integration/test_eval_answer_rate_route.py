@@ -19,7 +19,7 @@ pytestmark = pytest.mark.integration
 
 def _section(act, number):
     return {"act": act, "section": number, "title": "", "snippet": "s", "similarity": 0.6,
-            "lexical_hit": False, "top_hit_margin": 0.1, "classifier_in_scope_prob": 0.9}
+            "lexical_hit": False}
 
 
 @pytest.fixture

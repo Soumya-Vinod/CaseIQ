@@ -56,8 +56,7 @@ from sqlalchemy import or_, select
 from sqlalchemy.orm import selectinload
 
 # Fixed abstention response text -- deliberately not LLM-generated (see
-# is_abstention's docstring: the whole point is to skip the LLM call, not
-# just to prompt it more carefully). A considered "no" with a next step, not
+# app.services.answer_gate: a refused question never reaches the answer prompt). A considered "no" with a next step, not
 # an error message. Two variants: the scope one fires when is_civil_scope_mismatch
 # recognises the query as a named civil-law domain this corpus doesn't cover;
 # the generic one is the fallback for everything else that's weakly retrieved
@@ -66,8 +65,8 @@ from sqlalchemy.orm import selectinload
 _ABSTENTION_MESSAGE = (
     # FIXED 2026-08-31: this used to list example out-of-scope domains
     # ("property, contract, tenancy, family, inheritance") even though this
-    # generic path makes NO domain diagnosis at all -- it fires purely on low
-    # similarity (see is_abstention). A marital-cruelty query ("marital
+    # generic path makes NO domain diagnosis at all -- at the time it fired
+    # purely on low similarity. A marital-cruelty query ("marital
     # abuse") hit exactly this path (BNS s.85/IPC s.498A weren't retrieved,
     # unrelated to the civil-phrase check below) and the word "family" in
     # this message made a pure retrieval miss on a real criminal question
@@ -449,8 +448,7 @@ async def process_query(
     # field. Only the real-generation branch below can set this False.
     citations_grounded = True
     if abstained:
-        # No fabricated citations alongside a refusal -- see is_abstention's
-        # docstring for exactly what counts as "not enough evidence".
+        # No fabricated citations alongside a refusal.
         sections = []
     rag_context = build_rag_context(sections)
 
@@ -466,8 +464,7 @@ async def process_query(
         # Short-circuit BEFORE the LLM call -- letting it free-associate over
         # weak/irrelevant retrieved sections is exactly what produced a 0.709
         # confidence + 6 citations alongside "I can only help with legal
-        # questions" for an out-of-scope query (2026-08-30). See config.py's
-        # ABSTENTION_SIMILARITY_THRESHOLD for where the cutoff came from.
+        # questions" for an out-of-scope query (2026-08-30).
         # Fixed, non-user-supplied text -- no PII possible, so no redaction
         # map needed; restore_text/restore_deep are no-ops against {} anyway.
         result = {

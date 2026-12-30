@@ -1,6 +1,6 @@
 """app.services.answer_gate: the pure decision logic, with the LLM verdict
 stubbed. Live behaviour against the real corpus and model is measured by
-scripts/eval_answer_gate.py, not here."""
+scripts/eval_answer_rate.py, not here."""
 from __future__ import annotations
 
 import pytest
@@ -9,61 +9,31 @@ from app.core.config import settings
 from app.core.exceptions import LLMBusyError
 from app.services import answer_gate
 from app.services.answer_gate import (
-    AMBIGUOUS_TOP_HIT, CIVIL_SCOPE, DOMAIN_CLASSIFIER, LOW_SIMILARITY, RELEVANCE_VERDICT,
-    SIMILARITY_FLOOR, classifier_gate, decide, relevance_gate,
-)
-from app.services.retrieval import (
-    has_ambiguous_top_hit, has_classifier_flag, is_abstention, is_civil_scope_mismatch,
+    CIVIL_SCOPE, RELEVANCE_VERDICT, SIMILARITY_FLOOR, decide, early_refusal, relevance_gate,
 )
 
 CRIMINAL_Q = "Someone broke into my house"
 CIVIL_Q = "My neighbor blocks my right of way to the main road"
 
 
-def _sec(act="IPC", section="445", sim=0.52, lexical=False, margin=0.10, prob=0.80):
+def _sec(act="IPC", section="445", sim=0.52, lexical=False):
     return {"act": act, "section": section, "title": "t", "snippet": "s", "similarity": sim,
-            "lexical_hit": lexical, "top_hit_margin": margin, "classifier_in_scope_prob": prob}
+            "lexical_hit": lexical}
 
 
-def _old_or(query, sections):
-    # The exact expression app.api.v1.legal used before answer_gate existed.
-    return (is_abstention(sections) or is_civil_scope_mismatch(query)
-            or has_ambiguous_top_hit(sections) or has_classifier_flag(sections))
-
-
-@pytest.mark.parametrize("sections", [
-    [_sec()],
-    [_sec(prob=0.47)],
-    [_sec(sim=0.30)],
-    [_sec(sim=0.30, lexical=True)],
-    [_sec(margin=0.02)],
-    [_sec(sim=0.30, margin=0.02, prob=0.10)],
-    [_sec(sim=None, lexical=True, margin=None, prob=None)],
-    [],
+@pytest.mark.parametrize("query, sections, signal", [
+    (CRIMINAL_Q, [_sec()], None),
+    (CRIMINAL_Q, [_sec(sim=0.15), _sec(section="446", sim=0.21)], None),  # the best one counts
+    (CRIMINAL_Q, [_sec(sim=0.15)], SIMILARITY_FLOOR),
+    # A word in common with the statutes does not switch the floor off (RET-05).
+    (CRIMINAL_Q, [_sec(sim=0.15, lexical=True)], SIMILARITY_FLOOR),
+    (CRIMINAL_Q, [], SIMILARITY_FLOOR),
+    (CIVIL_Q, [_sec()], CIVIL_SCOPE),
+    (CIVIL_Q, [_sec(sim=0.15)], SIMILARITY_FLOOR),
 ])
-@pytest.mark.parametrize("query", [CRIMINAL_Q, CIVIL_Q])
-def test_classifier_gate_matches_the_old_or(query, sections):
-    assert classifier_gate(query, sections).abstained == _old_or(query, sections)
-
-
-def test_classifier_refusal_reports_the_value_that_fired():
-    d = classifier_gate(CRIMINAL_Q, [_sec(sim=0.52, prob=0.4747)])
-    assert [s.signal for s in d.fired] == [DOMAIN_CLASSIFIER]
-    assert d.fired[0].value == 0.4747
-    assert d.fired[0].threshold == 0.5
-
-
-def test_low_similarity_reports_max_similarity_and_threshold():
-    d = classifier_gate(CRIMINAL_Q, [_sec(sim=0.30), _sec(section="446", sim=0.31)])
-    sig = next(s for s in d.fired if s.signal == LOW_SIMILARITY)
-    assert sig.value == 0.31
-    assert sig.threshold == settings.ABSTENTION_SIMILARITY_THRESHOLD
-
-
-def test_all_four_signals_are_observed_even_when_answering():
-    d = classifier_gate(CRIMINAL_Q, [_sec()])
-    assert not d.abstained and d.fired == []
-    assert {s.signal for s in d.observed} == {LOW_SIMILARITY, CIVIL_SCOPE, AMBIGUOUS_TOP_HIT, DOMAIN_CLASSIFIER}
+def test_refusals_that_need_no_model(query, sections, signal):
+    refusal = early_refusal(query, sections)
+    assert (refusal and refusal.signal) == signal
 
 
 @pytest.fixture
@@ -86,14 +56,13 @@ def _reply(answerable=True, sections=("IPC 445",), missing=""):
             "sections": list(sections), "missing": missing}
 
 
-async def test_answerable_answers_even_when_classifier_would_refuse(verdict):
+async def test_answerable_answers_and_records_what_was_decided_on(verdict):
     verdict(_reply())
-    d = await relevance_gate(CRIMINAL_Q, [_sec(prob=0.30, margin=0.01)])
-    assert not d.abstained
+    d = await relevance_gate(CRIMINAL_Q, [_sec()])
+    assert not d.abstained and d.fired == []
     assert d.verdict["sections"] == ["IPC 445"]
     assert d.verdict["asks_for"] == "what the law says about it"
-    # Still observed for logging, just not a veto.
-    assert any(s.signal == DOMAIN_CLASSIFIER and s.value == 0.30 for s in d.observed)
+    assert {s.signal: s.value for s in d.observed} == {SIMILARITY_FLOOR: 0.52, RELEVANCE_VERDICT: None}
 
 
 async def test_not_answerable_refuses_and_reports_what_is_missing(verdict):
@@ -132,13 +101,13 @@ async def test_floor_short_circuits_without_calling_the_model(verdict):
     calls = verdict(_reply())
     d = await relevance_gate("boiling point of methane on Titan", [_sec(sim=0.15)])
     assert d.abstained and [s.signal for s in d.fired] == [SIMILARITY_FLOOR]
-    assert d.fired[0].value == 0.15
+    assert (d.fired[0].value, d.fired[0].threshold) == (0.15, settings.RELEVANCE_GATE_SIMILARITY_FLOOR)
     assert calls == []
 
 
 async def test_floor_skipped_when_every_row_is_full_text_only(verdict):
     verdict(_reply())
-    d = await relevance_gate(CRIMINAL_Q, [_sec(sim=None, lexical=True, margin=None, prob=None)])
+    d = await relevance_gate(CRIMINAL_Q, [_sec(sim=None, lexical=True)])
     assert not d.abstained
 
 
@@ -161,10 +130,8 @@ async def test_no_sections_refuses():
 ])
 async def test_unusable_verdict_is_an_outage_not_a_refusal(verdict, reply):
     verdict(reply)
-    # Whatever the classifier says -- it is never consulted.
-    for prob in (0.30, 0.90):
-        with pytest.raises(LLMBusyError):
-            await relevance_gate(CRIMINAL_Q, [_sec(prob=prob)])
+    with pytest.raises(LLMBusyError):
+        await relevance_gate(CRIMINAL_Q, [_sec()])
 
 
 async def test_decide_never_refuses_violence_and_asks_no_model(verdict):

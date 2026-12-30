@@ -56,14 +56,12 @@ def _row(act, sec, **kw):
 
 
 def test_merge_prepends_and_dedupes():
-    retrieved = [_row("BNS", "80", similarity=0.55, top_hit_margin=0.1, classifier_in_scope_prob=0.9),
+    retrieved = [_row("BNS", "80", similarity=0.55),
                  _row("BNS", "85", similarity=0.29)]
     out = merge([_row("BNS", "85", source="section_lookup"), _row("IPC", "498A", source="section_lookup")],
                 retrieved)
     assert [(s["act"], s["section"]) for s in out] == [("BNS", "85"), ("IPC", "498A"), ("BNS", "80")]
     assert out[0]["source"] == "section_lookup"
-    # query-level values copied from retrieval onto the looked-up head
-    assert out[0]["top_hit_margin"] == 0.1 and out[0]["classifier_in_scope_prob"] == 0.9
 
 
 def test_merge_without_lookup_is_identity():

@@ -60,7 +60,7 @@ async def _seed_section(db, act_code: str, section: str, text: str, label: str):
     sv = await _make_version(db, act, section, text, date(1862, 1, 1))
     sv.embedding = await embedder.embed(f"{label}. {text}")
     # This test drives the real HTTP app through its real lifespan (unlike test_abstention.py,
-    # which calls semantic_search()/is_abstention() directly) -- app.main's own startup event
+    # which calls semantic_search() and the gate directly) -- app.main's own startup event
     # runs assert_embedding_config_matches_corpus() against whatever's actually in the test DB,
     # and a seeded row with no embedding_model stamped reads as a real corpus/process mismatch,
     # not an empty corpus, and fails startup. Stamped to match the process's actual running

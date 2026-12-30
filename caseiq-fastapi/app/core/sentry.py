@@ -68,8 +68,8 @@ def _remove_user_text(event, _hint):
 def configure_sentry() -> None:
     """Call as the FIRST thing in app.main's lifespan, before
     configure_logging() and certainly before the startup assertions
-    (assert_embedding_config_matches_corpus / assert_domain_gate_matches_
-    embedder) -- those are deliberately allowed to crash the process (see
+    (assert_alembic_head_matches_db / assert_embedding_config_matches_
+    corpus) -- those are deliberately allowed to crash the process (see
     their own callers' comments: "must crash startup, not degrade to a
     logged warning nobody reads"), and Sentry has to already be initialised
     for the explicit capture wrapped around them (main.py's lifespan) to

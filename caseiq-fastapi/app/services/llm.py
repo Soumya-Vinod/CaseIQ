@@ -162,7 +162,7 @@ field rather than fill it from general expectation."""
 # safe to skip.
 # docs/retrieval-fix-brief.md step 3:
 # the answer/refuse decision asked of the model directly, instead of read off
-# a similarity score or a classifier trained on statutory-phrased questions.
+# a similarity score.
 # app.services.answer_gate validates the output -- this only asks.
 #
 # The model names the person's need BEFORE judging coverage. The earlier

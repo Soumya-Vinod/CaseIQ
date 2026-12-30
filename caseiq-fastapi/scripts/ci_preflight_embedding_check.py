@@ -1,5 +1,5 @@
-"""CI pre-flight for the golden-set job: runs both of app/main.py's own
-startup assertions standalone, against whatever corpus this job is about
+"""CI pre-flight for the golden-set job: runs app/main.py's own
+embedding check standalone, against whatever corpus this job is about
 to evaluate against.
 
 Why this exists as a separate step rather than just letting the golden-set
@@ -16,22 +16,20 @@ running app has always had, which it didn't before this script existed
 (grepped tests/ during CI scoping: zero coverage for this function).
 
 Usage: python -m scripts.ci_preflight_embedding_check
-Exits non-zero (the assertions' own exceptions propagate) on any mismatch.
+Exits non-zero (the assertion's own exception propagates) on a mismatch.
 """
 from __future__ import annotations
 
 import asyncio
 
 from app.db.base import SessionLocal
-from app.services.domain_classifier import assert_domain_gate_matches_embedder
 from app.services.embeddings import assert_embedding_config_matches_corpus, embedder
 
 
 async def main() -> None:
     async with SessionLocal() as db:
         await assert_embedding_config_matches_corpus(db, embedder)
-    assert_domain_gate_matches_embedder(embedder)
-    print("embedding config matches corpus and domain-gate classifier -- OK")
+    print("embedding config matches corpus -- OK")
 
 
 if __name__ == "__main__":

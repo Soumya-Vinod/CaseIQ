@@ -4,8 +4,8 @@ query, every number the answer/refuse decision is built from, side by side.
 Read-only and behaviour-neutral by construction: the candidate lists come
 from retrieval.py's OWN `_vector_candidates` / `_lexical_candidates` (so the
 ordering shown is production's ordering, not a re-implementation of it), the
-gate verdicts come from the SAME functions app.api.v1.legal.query calls, and
-the production `semantic_search` result is fetched alongside and compared
+refusals that need no model come from the SAME function the answer gate calls,
+and the production `semantic_search` result is fetched alongside and compared
 against the fusion recomputed here (`fusion_matches_production`). The only
 new SQL is a score lookup for rows the lexical ranker already returned --
 `_lexical_candidates` orders by ts_rank_cd but doesn't return the value.
@@ -24,14 +24,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
 from app.models.corpus import JudicialStatus, SectionVersion
-from app.services.domain_classifier import DOMAIN_GATE_THRESHOLD, in_scope_probability
+from app.services.answer_gate import best_similarity, early_refusal
 from app.services.embeddings import embedder
 from app.services.retrieval import (
-    _CANDIDATE_POOL, _RRF_K, AMBIGUOUS_TOP_HIT_MARGIN, _lexical_candidates, _lexical_query_text,
-    _top_hit_margin, _vector_candidates, expand_query_synonyms, has_ambiguous_top_hit,
-    has_classifier_flag, implies_past_incident, in_force, is_abstention, is_civil_scope_mismatch,
-    not_struck_down,
-    semantic_search, touches_violence_or_harm,
+    _CANDIDATE_POOL, _RRF_K, _lexical_candidates, _lexical_query_text, _vector_candidates,
+    expand_query_synonyms, implies_past_incident, in_force, not_struck_down, semantic_search,
+    touches_violence_or_harm,
 )
 
 
@@ -113,20 +111,10 @@ async def trace_retrieval(db: AsyncSession, query: str, show: int = 10) -> dict:
     prod_top = [f"{s['act']} {s['section']}" for s in sections]
     recomputed_top = [e["section"] for e in fused_list[:settings.RAG_TOP_K]]
 
-    sims = [s["similarity"] for s in sections if s["similarity"] is not None]
-    retrieval_strength = max(sims) if sims else 0.0
-    any_lexical = any(s["similarity"] is None or s.get("lexical_hit") for s in sections)
-    margin = _top_hit_margin(vector_hits)
-    prob = in_scope_probability(qvec)
-
-    signals = {
-        "is_abstention": is_abstention(sections),
-        "civil_scope_mismatch": is_civil_scope_mismatch(query),
-        "has_ambiguous_top_hit": has_ambiguous_top_hit(sections),
-        "has_classifier_flag": has_classifier_flag(sections),
-    }
+    best = best_similarity(sections)
+    refusal = early_refusal(query, sections)
     violence_bypass = touches_violence_or_harm(query)
-    abstained = any(signals.values()) and not violence_bypass
+    abstained = refusal is not None and not violence_bypass
 
     return {
         "query": query,
@@ -142,20 +130,13 @@ async def trace_retrieval(db: AsyncSession, query: str, show: int = 10) -> dict:
             # What the UI shows as "Match strength" / "Best match against the
             # statutory text": max cosine similarity over the fused top-k rows
             # that carry one (legal.py `retrieval_strength`, llm.py confidence).
-            "displayed_value": round(max(0.0, min(retrieval_strength, 1.0)), 3),
-            "is_abstention_inputs": {
-                "any_lexical_hit_in_top_k": any_lexical,
-                "max_similarity_in_top_k": retrieval_strength,
-                "threshold": settings.ABSTENTION_SIMILARITY_THRESHOLD,
-                "note": "similarity floor is skipped entirely when any_lexical_hit_in_top_k",
-            },
-            "top_hit_margin": {"value": margin, "threshold": AMBIGUOUS_TOP_HIT_MARGIN,
-                               "over": f"vector pool of {_CANDIDATE_POOL}: top1 - mean(rest)"},
-            "classifier_in_scope_prob": {"value": prob, "threshold": DOMAIN_GATE_THRESHOLD},
-            "signals": signals,
+            "displayed_value": round(max(0.0, min(best or 0.0, 1.0)), 3),
+            "similarity_floor": settings.RELEVANCE_GATE_SIMILARITY_FLOOR,
             "violence_or_harm_bypass": violence_bypass,
+            # Refused before the model is asked. False means the relevance
+            # verdict decides, and this trace doesn't ask for it.
             "abstained": abstained,
-            "fired": [k for k, v in signals.items() if v],
+            "fired": [refusal.signal] if refusal else [],
         },
     }
 

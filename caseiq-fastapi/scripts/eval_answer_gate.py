@@ -1,10 +1,12 @@
-"""Answer/refuse decision of the old classifier gate ("off") vs the relevance gate ("on"), side by side
-(docs/retrieval-fix-brief.md step 3). Read-only against the database; the "on"
-column makes one Groq call per query (app.services.llm.judge_answerability).
+"""The relevance gate's answer/refuse decision, on hybrid retrieval alone
+(docs/retrieval-fix-brief.md step 3). Read-only against the database; makes one
+Groq call per query (app.services.llm.judge_answerability), not cached.
 
 Measures the GATE decision only -- whether /legal/query would go on to
-generate an answer -- not the answer itself. Same violence/harm bypass as
-app.api.v1.legal. First-turn semantics: no history, so no carry-forward.
+generate an answer -- not the answer itself, and without the section lookup that
+production runs first. scripts/eval_answer_rate.py measures the whole route.
+Same violence/harm bypass as app.api.v1.legal. First-turn semantics: no history,
+so no carry-forward.
 
 Sets:
   must_answer   the five natural-language refusals traced in step 1
@@ -24,7 +26,7 @@ from pathlib import Path
 
 from app.core.exceptions import LLMBusyError
 from app.db.base import SessionLocal
-from app.services.answer_gate import GateDecision, classifier_gate, relevance_gate
+from app.services.answer_gate import GateDecision, relevance_gate
 from app.services.retrieval import semantic_search, touches_violence_or_harm
 from scripts.eval_sets import golden_label
 
@@ -60,21 +62,19 @@ async def _one(db, entry: dict) -> dict:
     q = entry["question"]
     sections = await semantic_search(db, q)
     bypass = touches_violence_or_harm(q)
-    off = classifier_gate(q, sections)
     try:
-        on = None if bypass else await relevance_gate(q, sections)
+        gate = None if bypass else await relevance_gate(q, sections)
     except LLMBusyError:
-        on = GateDecision(True, gate="relevance_unavailable")
+        gate = GateDecision(True, gate="relevance_unavailable")
     return {
         "question": q,
         "split": entry.get("split"), "domain": entry.get("domain"),
         "expected_sections": entry.get("sections"),
         "top_k": [f"{s['act']} {s['section']}" for s in sections],
         "violence_bypass": bypass,
-        "off": {"abstained": off.abstained and not bypass, "fired": [asdict(s) for s in off.fired]},
-        "on": ({"abstained": False, "gate": "violence_bypass"} if on is None else
-               {"abstained": on.abstained, "gate": on.gate, "fired": [asdict(s) for s in on.fired],
-                "verdict": on.verdict}),
+        "gate": ({"abstained": False, "gate": "violence_bypass"} if gate is None else
+                 {"abstained": gate.abstained, "gate": gate.gate, "fired": [asdict(s) for s in gate.fired],
+                  "verdict": gate.verdict}),
     }
 
 
@@ -92,7 +92,7 @@ async def main() -> None:
             Path(args.out).write_text(json.dumps(results, indent=2, default=str), encoding="utf-8")
 
     unavailable = [r["question"] for rows in results.values() for r in rows
-                   if r["on"].get("gate") == "relevance_unavailable"]
+                   if r["gate"]["gate"] == "relevance_unavailable"]
     if unavailable:
         print(f"\nWARNING: {len(unavailable)} verdict(s) unavailable (rate limit / bad output) -- "
               f"counted below as refusals no verdict made; re-run them:")
@@ -101,18 +101,16 @@ async def main() -> None:
     for name, rows in results.items():
         want_refuse = name in ("must_refuse", "oos")
         print(f"\n== {name} ({len(rows)}) -- {'refused' if want_refuse else 'answered'} counts ==")
-        for col in ("off", "on"):
-            n = sum(r[col]["abstained"] == want_refuse for r in rows)
-            print(f"  flag {col:3}: {n}/{len(rows)}")
-            if name == "oos":
-                for split in ("train", "heldout"):
-                    sub = [r for r in rows if r["split"] == split]
-                    print(f"      {split:7}: {sum(r[col]['abstained'] for r in sub)}/{len(sub)}")
+        n = sum(r["gate"]["abstained"] == want_refuse for r in rows)
+        print(f"  {n}/{len(rows)}")
+        if name == "oos":
+            for split in ("train", "heldout"):
+                sub = [r for r in rows if r["split"] == split]
+                print(f"      {split:7}: {sum(r['gate']['abstained'] for r in sub)}/{len(sub)}")
         for r in rows:
-            v = (r["on"].get("verdict") or {})
-            print(f"  off={'REFUSE' if r['off']['abstained'] else 'answer':6} "
-                  f"on={'REFUSE' if r['on']['abstained'] else 'answer':6} "
-                  f"[{r['on'].get('gate')}:{v.get('answerable', '-')}] {r['question'][:90]}")
+            v = (r["gate"].get("verdict") or {})
+            print(f"  {'REFUSE' if r['gate']['abstained'] else 'answer':6} "
+                  f"[{r['gate']['gate']}:{v.get('answerable', '-')}] {r['question'][:90]}")
 
 
 asyncio.run(main())

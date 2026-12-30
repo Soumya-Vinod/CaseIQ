@@ -20,8 +20,7 @@ pytestmark = pytest.mark.integration
 BUSY = {"error": {"code": "llm_temporarily_unavailable",
                   "message": "CaseIQ is busy, please try again in a minute."}}
 SECTION = {"act": "BNS", "section": "303", "title": "Theft", "snippet": "Whoever commits theft",
-           "similarity": 0.6, "lexical_hit": True, "top_hit_margin": 0.1,
-           "classifier_in_scope_prob": 0.9}
+           "similarity": 0.6, "lexical_hit": True}
 
 
 class FakeModel:
