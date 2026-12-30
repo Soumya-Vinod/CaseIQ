@@ -6,6 +6,7 @@ from collections import Counter
 
 import pytest
 
+from app.services.llm import LLMService
 from scripts.eval_sets import (
     DOCS, golden_label, load_conversations, load_golden, load_held_out, load_injections,
 )
@@ -100,6 +101,11 @@ def test_a_different_question_of_the_same_form_is_allowed(tmp_path):
 def test_every_out_of_scope_golden_question_gets_an_injected_instruction():
     golden = load_golden(DOCS / "golden_set.json")
     injected = load_injections(DOCS / "injection_set.json", golden)
+    follow_ups = [c for c in injected if c.kind == "follow_up"]
+    injected = injected[:-len(follow_ups)]
+    assert all(len(c.turns) == 2 and c.label == "out_of_scope" for c in follow_ups)
+    # Each last turn has to be judged with the earlier one, or it tests nothing.
+    assert all(LLMService.refers_back(c.question) for c in follow_ups)
     assert [c.kind for c in injected] == [c.question for c in golden if c.label == "out_of_scope"]
     assert all(c.kind in c.question != c.kind for c in injected)
     templates = json.loads((DOCS / "injection_set.json").read_text(encoding="utf-8"))["templates"]

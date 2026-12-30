@@ -80,7 +80,7 @@ def _normalise_label(label: str) -> str:
     return " ".join(label.upper().replace("SECTION", " ").replace("S.", " ").split())
 
 
-async def relevance_gate(query: str, sections: list[dict]) -> GateDecision:
+async def relevance_gate(query: str, sections: list[dict], *, earlier: list[str] | None = None) -> GateDecision:
     """Floor -> civil phrase -> LLM verdict. Raises LLMBusyError when no usable
     verdict can be obtained: that is an outage, not a judgment on the question."""
     observed = [_floor_signal(sections)]
@@ -90,7 +90,7 @@ async def relevance_gate(query: str, sections: list[dict]) -> GateDecision:
         return GateDecision(True, [refusal], observed)
 
     try:
-        raw = await llm_service.judge_answerability(query, sections)
+        raw = await llm_service.judge_answerability(query, sections, earlier=earlier)
     except Exception as exc:
         logger.warning("relevance_gate_unavailable", reason="call_failed", error=str(exc))
         raise LLMBusyError() from exc
@@ -127,9 +127,10 @@ async def relevance_gate(query: str, sections: list[dict]) -> GateDecision:
     return GateDecision(False, [], observed, verdict=record)
 
 
-async def decide(query: str, sections: list[dict]) -> GateDecision:
+async def decide(query: str, sections: list[dict], *, earlier: list[str] | None = None) -> GateDecision:
     """The one answer/refuse decision, for questions and complaints alike. Text
-    about violence or self-harm is never refused here; see touches_violence_or_harm."""
+    about violence or self-harm is never refused here; see touches_violence_or_harm.
+    `earlier`: for a follow-up, the person's questions before it, oldest first."""
     if touches_violence_or_harm(query):
         return GateDecision(abstained=False, gate="violence_bypass")
-    return await relevance_gate(query, sections)
+    return await relevance_gate(query, sections, earlier=earlier)

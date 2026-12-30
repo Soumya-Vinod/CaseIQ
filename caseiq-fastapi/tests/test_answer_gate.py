@@ -41,7 +41,7 @@ def verdict(monkeypatch):
     calls = []
 
     def set_reply(reply):
-        async def fake(query, sections):
+        async def fake(query, sections, **_kwargs):
             calls.append(query)
             if isinstance(reply, Exception):
                 raise reply

@@ -38,7 +38,7 @@ def model(monkeypatch, db):
             raise LLMBusyError()
         return {"sections": []}
 
-    async def judge(query, sections):
+    async def judge(query, sections, **_kwargs):
         if "judge down" in query:
             raise LLMBusyError()
         ok = "theft" in query or ("that" in query and sections[0]["section"] == "303")

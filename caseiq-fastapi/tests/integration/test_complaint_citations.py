@@ -25,7 +25,7 @@ def judge(client, monkeypatch):  # noqa: F811
         return [dict(SECTION)]
 
     def reply(value):
-        async def verdict(_narrative, _sections):
+        async def verdict(_narrative, _sections, **_kwargs):
             if isinstance(value, Exception):
                 raise value
             return value

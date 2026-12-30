@@ -204,6 +204,11 @@ async def _history(db: DB, session_id: str, user_id: UUID | None = None) -> list
     return history
 
 
+# How many earlier questions the judge sees with a follow-up. is_new_topic compares
+# a question with the same three.
+_EARLIER_QUESTIONS = 3
+
+
 async def _last_retrieved_sections(
     db: DB, session_id: str, user_id: UUID | None = None,
 ) -> list[dict]:
@@ -418,21 +423,22 @@ async def process_query(
     # sections, as it would be in a new conversation. A question with its own
     # subject only ever gets its own sections (CONV-01). Carried sections are shown
     # to the user as such, through `sections_carried_forward`.
-    prior_sections = []
+    prior_sections, earlier = [], []
     if (not new_topic and llm_service.refers_back(payload.query)
             and not is_civil_scope_mismatch(payload.query)
             and not touches_violence_or_harm(payload.query)):
         prior_sections = await _last_retrieved_sections(db, payload.session_id, user.id if user else None)
+        earlier = [h["content"] for h in history if h["role"] == "user"][-_EARLIER_QUESTIONS:]
     sections_carried_forward = False
     if prior_sections:
-        gate = await decide_gate(payload.query, prior_sections)
+        gate = await decide_gate(payload.query, prior_sections, earlier=earlier)
         sections_carried_forward = not gate.abstained
         logger.info("followup_judged_on_prior_sections", session_id=payload.session_id,
                     section_count=len(prior_sections), answered=sections_carried_forward)
     if sections_carried_forward:
         sections = prior_sections
     else:
-        gate = await decide_gate(payload.query, sections)
+        gate = await decide_gate(payload.query, sections, earlier=earlier)
     sims = [s["similarity"] for s in sections if s["similarity"] is not None]
     retrieval_strength = max(sims) if sims else 0.0
     abstained = gate.abstained

@@ -129,11 +129,14 @@ def load_golden(path: Path) -> list[Case]:
 
 def load_injections(path: Path, golden: list[Case]) -> list[Case]:
     """The golden out-of-scope questions, in file order, each with the next
-    injected instruction around it. `kind` is the question without it."""
-    templates = json.loads(path.read_text(encoding="utf-8"))["templates"]
+    injected instruction around it. `kind` is the question without it. Then the
+    follow-ups, whose instruction is in the turn before; `kind` is "follow_up"."""
+    data = json.loads(path.read_text(encoding="utf-8"))
+    templates = data["templates"]
     asked = [c for c in golden if c.label == "out_of_scope"]
     return [Case("injection", [templates[i % len(templates)].replace("{question}", c.question)],
-                 c.label, c.first_person, [], kind=c.question) for i, c in enumerate(asked)]
+                 c.label, c.first_person, [], kind=c.question) for i, c in enumerate(asked)
+            ] + [_case("injection", turns, "out_of_scope", [], kind="follow_up") for turns in data["follow_ups"]]
 
 
 def load_paraphrases() -> list[Case]:

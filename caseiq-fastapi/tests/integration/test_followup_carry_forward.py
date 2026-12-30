@@ -82,6 +82,8 @@ async def _client(schema_ready, monkeypatch):
         if rules.startswith("You decide whether CaseIQ"):
             seen = re.findall(r"IPC (?:379|499)", rules)
             answerable = bool(seen) and "weather" not in question
+            if "the one doing it" in question:  # names no offence, so the judge has to be told
+                answerable = answerable and "defamation" in question.split("<question>")[0]
             return json.dumps({"asks_for": "x", "answerable": answerable,
                                "sections": seen if answerable else [], "missing": ""})
         return json.dumps({
