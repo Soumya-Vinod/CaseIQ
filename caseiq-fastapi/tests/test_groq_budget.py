@@ -8,7 +8,7 @@ from app.core.config import settings
 from app.core.exceptions import LLMBusyError
 from app.services import llm
 from scripts import groq_budget
-from scripts.groq_budget import PacedCache, Stopped, read_log
+from scripts.groq_budget import CallCounter, PacedCache, Stopped, read_log
 
 REPLY = {"id": "1", "object": "chat.completion", "created": 0, "model": "m",
          "choices": [{"index": 0, "finish_reason": "stop",
@@ -96,19 +96,31 @@ async def test_a_per_minute_429_waits_and_continues_on_the_same_key(groq):
     assert (hit["limit"], hit["retry_after_s"]) == ("tokens per minute", 20.0)
 
 
-async def test_a_per_day_429_moves_to_the_next_key_until_none_is_left(groq):
-    cache = groq(limited("day"), ok(requests_left=70), limited("day"))
+async def test_a_per_day_429_stops_the_run_without_trying_the_next_key(groq):
+    cache = groq(ok(requests_left=70), limited("day"))
     assert await ask(cache, "a") == "reply"
-    with pytest.raises(Stopped, match="GROQ_API_KEY: 429, tokens per day.*GROQ_API_KEY_2: 429"):
+    with pytest.raises(Stopped, match="daily limit reached on GROQ_API_KEY: 429, tokens per day"):
         await ask(cache, "b")
     with pytest.raises(Stopped):
         await ask(cache, "c")
-    assert groq.keys == ["Bearer one", "Bearer two", "Bearer two"]
-    assert [hit["key"] for hit in read_log(groq.dir / "cache.429.jsonl")] == ["GROQ_API_KEY", "GROQ_API_KEY_2"]
+    assert groq.keys == ["Bearer one", "Bearer one"]
+    assert await ask(cache, "a") == "reply"  # what was paid for is still there
+    [hit] = read_log(groq.dir / "cache.429.jsonl")
+    assert hit["key"] == "GROQ_API_KEY"
     [call] = read_log(groq.dir / "cache.usage.jsonl")
-    assert (call["key"], call["requests_left"]) == ("GROQ_API_KEY_2", 70)
+    assert (call["key"], call["requests_left"]) == ("GROQ_API_KEY", 70)
     logs = "".join(p.read_text() for p in groq.dir.glob("*.jsonl"))
     assert "org_secret" not in logs
+
+
+async def test_the_counter_sends_nothing_and_counts_only_what_is_not_cached(groq):
+    await ask(groq(ok()), "a")
+    counter = CallCounter(groq.dir / "cache.json")
+    assert await ask(counter, "a") == "reply"
+    assert counter.missing == set()
+    assert await ask(counter, "b") == await ask(counter, "b") == CallCounter.REPLY
+    await ask(counter, "c")
+    assert len(counter.missing) == 2 and len(groq.keys) == 1
 
 
 async def test_an_unknown_429_stops_without_trying_the_second_key(groq):

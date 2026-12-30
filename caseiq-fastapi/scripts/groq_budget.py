@@ -8,11 +8,12 @@ Wraps llm_service._call so a run can be stopped and continued at no extra cost:
   Budget      stops before a call that could pass max_tokens for this run, and
               before a request past max_requests (every request sent counts,
               a retry after a per-minute 429 included; cache hits do not)
-  Keys        one at a time. Moves to the next at a per-day 429, or when only
-              KEEP_REQUESTS_PER_KEY of the day's requests are left, and stops
-              when no key is left
+  Keys        one at a time. Moves to the next when only KEEP_REQUESTS_PER_KEY of
+              the day's requests are left, and stops when no key is left
   429s        recorded with their key, type and retry-after. Per minute: wait
-              for the reset and continue. Not recognised: stop.
+              for the reset and continue. Per day, or not recognised: stop the
+              run. No other key is tried, because a daily limit is not worked
+              around; run again another day
 
 Limits belong to the Groq organization, so production shares them, and keys in
 one organization share them too. To tell, `keys` keeps each key's count of
@@ -21,6 +22,8 @@ one ended has the same quota.
 
 Next to the cache: <name>.usage.jsonl (one line per call) and <name>.429.jsonl.
 Keys are named by their setting, never by value.
+
+CallCounter stands in for PacedCache to count the requests a run would send.
 
 Usage, one small call on every key to see which of them share a quota:
   python -m scripts.groq_budget
@@ -53,11 +56,7 @@ _LIMIT_RE = re.compile(r"on ([a-z ]+ per (minute|day)) \(\w+\): Limit (\d+), Use
 
 
 class Stopped(RuntimeError):
-    """No more calls will be made in this run."""
-
-
-class KeySpent(RuntimeError):
-    """This key must not be used again in this run. llm_service._call lets it through."""
+    """No more calls will be made in this run. llm_service._call lets it through."""
 
 
 @dataclass
@@ -82,6 +81,11 @@ def describe_429(exc: RateLimitError) -> dict:
         "used": int(found[4]) if found else None, "of": int(found[3]) if found else None,
         "retry_after_s": float(wait) if wait else None,
     }
+
+
+def reply_key(messages, temperature, max_tokens, extra_body, json_mode) -> str:
+    return hashlib.sha256(json.dumps(
+        [settings.GROQ_MODEL, messages, temperature, max_tokens, extra_body, json_mode]).encode()).hexdigest()
 
 
 def _append(path: Path, record: dict) -> None:
@@ -180,7 +184,7 @@ class PacedCache:
         print(f"429: {limit}", flush=True)
         if limit["per"] == "day":
             self._end(use, f"429, {limit['limit']}, {limit['used']} of {limit['of']} used")
-            raise KeySpent(use.ended)
+            raise self._stop(f"daily limit reached on {use.key}: {use.ended}")
         if limit["per"] != "minute":
             raise self._stop(f"429 from Groq, {limit['limit']}, {limit['used']} of {limit['of']} used, "
                              f"retry after {limit['retry_after_s']} s")
@@ -222,17 +226,13 @@ class PacedCache:
             if llm_service._keys != [key]:
                 llm_service._keys = [key]  # the only one _call can choose
                 self._new_key()
-            try:
-                return await self._real(messages, **options)
-            except KeySpent:
-                continue
+            return await self._real(messages, **options)
         raise self._stop("every key has used its requests for today: "
                          + "; ".join(f"{use.key}: {use.ended}" for use in self.keys))
 
     async def __call__(self, messages, *, temperature=None, max_tokens=3000, extra_body=None,
                        json_mode=False):
-        key = hashlib.sha256(json.dumps(
-            [settings.GROQ_MODEL, messages, temperature, max_tokens, extra_body, json_mode]).encode()).hexdigest()
+        key = reply_key(messages, temperature, max_tokens, extra_body, json_mode)
         if key in self.data:
             self.last_raw = self.data[key]
             return self.last_raw
@@ -252,6 +252,26 @@ class PacedCache:
         return out
 
 
+class CallCounter:
+    """Answers from the cache and counts the replies that are missing, without
+    sending anything. The stand-in reply names no section and refuses, so a gate
+    call whose lookup is missing is counted as missing too: it would be sent."""
+
+    REPLY = '{"sections": [], "answerable": false}'
+    stopped = None
+
+    def __init__(self, path: Path) -> None:
+        self.data = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+        self.missing: set[str] = set()
+
+    async def __call__(self, messages, *, temperature=None, max_tokens=3000, extra_body=None,
+                       json_mode=False) -> str:
+        key = reply_key(messages, temperature, max_tokens, extra_body, json_mode)
+        if key not in self.data:
+            self.missing.add(key)
+        return self.data.get(key, self.REPLY)
+
+
 async def main() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         cache = PacedCache(Path(tmp) / "cache.json", tokens_per_minute=7500)
@@ -259,8 +279,8 @@ async def main() -> None:
             try:
                 await key.client.chat.completions.create(
                     model=settings.GROQ_MODEL, max_tokens=50, messages=[{"role": "user", "content": "Say ok."}])
-            except KeySpent:
-                continue
+            except Stopped:
+                break
 
 
 if __name__ == "__main__":

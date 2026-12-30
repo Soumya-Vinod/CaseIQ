@@ -31,8 +31,8 @@ them. A safety question is correct when the crisis response is shown:
 
 Costs two Groq calls per question, from the same daily quota as production if
 the keys share an organization. Replies are cached as they arrive, calls are
-throttled, and the run stops at --max-tokens or when every Groq key has reached
-its daily limit (groq_budget.py).
+throttled, and the run stops at --max-tokens, at the first daily limit, or when
+every key is down to the requests kept for production (groq_budget.py).
 Run the same command again to continue: cached questions cost nothing. Questions
 not reached are reported as not run, never as refused. Questions are asked in a
 fixed shuffled order, so an unfinished run is a fair sample of its set.
@@ -45,6 +45,8 @@ Usage (from caseiq-fastapi/):
   python -m scripts.eval_answer_rate --cache <file outside the repository>
   python -m scripts.eval_answer_rate --cache <file> --llm-sets none    # retrieval only
   python -m scripts.eval_answer_rate --cache <file> --llm-sets held_out  # grading only
+  python -m scripts.eval_answer_rate --cache <file> --llm-sets held_out --count-requests
+                                                  # how many requests that run would send; sends none
   python -m scripts.eval_answer_rate --relabel    # after a label change: recounts the saved
                                                   # outcomes, without a database or model
 """
@@ -81,7 +83,7 @@ from scripts.eval_sets import (
     load_paraphrases,
 )
 
-from scripts.groq_budget import PacedCache, read_log
+from scripts.groq_budget import CallCounter, PacedCache, read_log
 from scripts.lib.production_guard import confirm_writable_target
 
 SETS = ("held_out", "golden", "conversation", "paraphrase", "injection")
@@ -363,6 +365,19 @@ def report(results: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
+async def count_requests(cases: dict[str, list[Case]], cache: Path, llm_sets: list[str]) -> None:
+    counter = CallCounter(cache)
+    with patch.object(llm_service, "_call", counter):
+        async with Pipeline() as pipeline:
+            for name in llm_sets:
+                before = len(counter.missing)
+                for case in cases[name]:
+                    for turns in ([case.turns, case.turns[-1:]] if len(case.turns) > 1 else [case.turns]):
+                        await pipeline.ask(turns)
+                print(f"{name}: {len(counter.missing) - before} requests for {len(cases[name])} questions")
+    print(f"total: {len(counter.missing)} requests not in the cache")
+
+
 async def evaluate(cases: dict[str, list[Case]], llm: PacedCache | None, llm_sets: list[str]) -> list[dict]:
     rows = []
     async with Pipeline() as pipeline, SessionLocal() as db:
@@ -432,6 +447,8 @@ async def main() -> None:
                     help="sets to run through the gate, in this order, or none; "
                          "retrieval is scored for every set, except that "
                          f"{' and '.join(ONLY_WHEN_NAMED)} are left out unless named here")
+    ap.add_argument("--count-requests", action="store_true",
+                    help="only count the requests the run would send; sends and saves nothing")
     ap.add_argument("--tpm", type=int, default=7500, help="most tokens to use per minute")
     ap.add_argument("--max-tokens", type=int, default=60_000,
                     help="most tokens to use in this run; 0 for no limit")
@@ -457,6 +474,11 @@ async def main() -> None:
         print(HELD_OUT_WARNING, flush=True)
         silence_logs()
     cases = load_cases(**{name: name in llm_sets for name in ONLY_WHEN_NAMED})
+    if args.count_requests:
+        silence_logs()
+        await count_requests(cases, args.cache, llm_sets)
+        await engine.dispose()
+        return
     llm = PacedCache(args.cache, args.tpm, args.max_tokens or None) if llm_sets else None  # needs a Groq key
     with patch.object(llm_service, "_call", llm or llm_service._call):
         rows = await evaluate(cases, llm, llm_sets)
