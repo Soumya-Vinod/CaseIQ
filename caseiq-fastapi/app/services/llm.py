@@ -165,7 +165,10 @@ field rather than fill it from general expectation."""
 # a similarity score.
 # app.services.answer_gate validates the output -- this only asks.
 #
-# The model names the person's need BEFORE judging coverage. The earlier
+# The model names the person's need, and the offence or procedure it concerns,
+# BEFORE judging coverage. What a victim can do about an offence belongs to that
+# offence, so what is judged is whether the sections are about it, not whether
+# they spell out the steps. The earlier
 # yes/partial/no form let a criminal provision somewhere in the retrieved text
 # carry a question whose actual need it didn't meet, even when the model's own
 # reason said so. Deliberately no worked examples: none may be drawn from the
@@ -231,16 +234,20 @@ Work in this order.
 1. asks_for: one short phrase, in your own words, for what this person actually wants to know or \
 get done. Name the need itself, not the topic or offence the question mentions.
 
-2. answerable: true only if the listed sections themselves provide that -- the rule, offence, \
-punishment, procedure, power or remedy the person is asking for. A criminal provision merely being \
-present in the list, or an offence being involved somewhere in the person's situation, is not \
-sufficient: the question as asked must be answerable from the text below. If what the person wants \
-comes from some other body of law, answerable is false.
+2. about: the offence, the criminal procedure or the rule of evidence the question concerns, in a few \
+words. When a person describes something done to them, that is the offence it amounts to, whatever \
+they want done about it: reporting it, filing a complaint, getting help and making it stop are all \
+part of dealing with that offence. Write "other law" when what they want is decided outside criminal \
+law, even if an offence is part of the story.
 
-3. sections: the listed sections you would actually use to answer, written "<act> <section>". \
+3. answerable: does a listed section deal with exactly what you wrote in "about": define that \
+offence, punish it, or set out that procedure or rule? Always false for "other law". A section on a \
+different offence, or one that only shares words with the question, does not count.
+
+4. sections: the listed sections you would actually use to answer, written "<act> <section>". \
 Empty if answerable is false.
 
-4. missing: if answerable is false, one short phrase for what the listed sections lack. Empty \
+5. missing: if answerable is false, one short phrase for what the listed sections lack. Empty \
 string otherwise.
 
 The question may use everyday words rather than statutory ones. Judge what it means, not whether \
@@ -250,7 +257,7 @@ SECTIONS:
 {sections_block}
 
 Reply with JSON only, no other text:
-{{"asks_for": "...", "answerable": true or false, "sections": ["<act> <section>", ...], "missing": "..."}}"""
+{{"asks_for": "...", "about": "...", "answerable": true or false, "sections": ["<act> <section>", ...], "missing": "..."}}"""
 
 
 _SECTION_LOOKUP_PROMPT = """You map a person's question about Indian criminal law to the statutory \

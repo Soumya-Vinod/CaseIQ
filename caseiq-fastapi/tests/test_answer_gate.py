@@ -118,6 +118,14 @@ async def test_a_section_without_a_score_does_not_hide_the_others(verdict):
     assert not d.abstained
 
 
+@pytest.mark.parametrize("about, refused", [("theft", False), ("release on bail", False),
+                                            ("other law", True), (" Other Law ", True)])
+async def test_an_answer_about_other_law_is_refused(verdict, about, refused):
+    verdict({**_reply(), "about": about})
+    d = await relevance_gate(CRIMINAL_Q, [_sec()])
+    assert d.abstained == refused and d.verdict["about"] == about
+
+
 async def test_civil_phrase_refuses_without_calling_the_model(verdict):
     calls = verdict(_reply())
     d = await relevance_gate(CIVIL_Q, [_sec()])

@@ -23,6 +23,8 @@ CIVIL_SCOPE = "civil_scope"
 SIMILARITY_FLOOR = "similarity_floor"
 RELEVANCE_VERDICT = "relevance_verdict"
 
+OTHER_LAW = "other law"  # one of the values _ANSWERABILITY_PROMPT gives for "about"
+
 
 @dataclass(frozen=True)
 class GateSignal:
@@ -109,6 +111,7 @@ async def relevance_gate(query: str, sections: list[dict], *, earlier: list[str]
     used = [retrieved[_normalise_label(n)] for n in named if _normalise_label(n) in retrieved]
     record = {
         "asks_for": str(raw.get("asks_for", ""))[:300],
+        "about": str(raw.get("about", ""))[:300],
         "answerable": answerable,
         "sections": used,
         "named_not_retrieved": [n for n in named if _normalise_label(n) not in retrieved],
@@ -118,6 +121,11 @@ async def relevance_gate(query: str, sections: list[dict], *, earlier: list[str]
     # An answerable=true that can't name one retrieved section is not grounded.
     if answerable and not used:
         record["overridden"] = "no retrieved section named"
+        answerable = False
+
+    # The two parts of the verdict contradict each other. Refusing is the safe reading.
+    elif answerable and record["about"].strip().lower() == OTHER_LAW:
+        record["overridden"] = "about other law"
         answerable = False
 
     sig = GateSignal(RELEVANCE_VERDICT, None, None, record["missing"] or None)
