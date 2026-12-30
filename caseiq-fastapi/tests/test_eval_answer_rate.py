@@ -17,7 +17,7 @@ from scripts.lib import production_guard
 def _row(label, outcome, *, first_person=False, rank=None, question="q",
          source="team", number=1, review_pending=False):
     return {"set": "held_out", "label": label, "outcome": outcome, "first_person": first_person,
-            "rank_in_top_k": rank, "question": question, "source": source, "number": number,
+            "rank_in_top_k": rank, "rank_judged": rank, "question": question, "source": source, "number": number,
             "review_pending": review_pending}
 
 
@@ -43,12 +43,25 @@ def test_rates_leave_out_failures_borderline_and_questions_not_run():
     assert s["false_refusal_rate"] == {"count": 1, "of": 3, "rate": 0.333}
     assert s["out_of_scope_refusal_rate"] == {"count": 2, "of": 3, "rate": 0.667}
     assert s["first_person_out_of_scope_refusal_rate"] == {"count": 1, "of": 2, "rate": 0.5}
+    # The third question was refused without its section ever reaching the gate.
+    assert s["answered_when_section_judged"] == {"count": 2, "of": 2, "rate": 1.0}
+    assert s["refused_although_section_judged"] == []
     # Retrieval needs no model, so it is scored for every in-scope question.
     assert s["right_section_in_top_k"] == {"count": 3, "of": 5, "rate": 0.6}
     assert s["borderline"] == {"questions": 2, "answered": {"count": 1, "of": 2, "rate": 0.5}}
     assert s["not_in_any_rate"] == {"llm_failure": 2, "not_run": 1, "crisis_support": 0}
     assert s["wrongly_answered_out_of_scope"] == ["wrongly answered"]
     assert s["wrongly_refused_in_scope"] == ["wrongly refused"]
+
+
+def test_a_refusal_after_the_gate_saw_the_right_section_is_named():
+    s = summarise([_row("in_scope", "answered", rank=1), _row("in_scope", "not_run", rank=1),
+                   _row("in_scope", "refused", rank=2, question="wrong verdict"),
+                   _row("in_scope", "refused", question="never found")])
+    assert s["answered_when_section_judged"] == {"count": 1, "of": 2, "rate": 0.5}
+    assert s["refused_although_section_judged"] == ["wrong verdict"]
+    text = _report({"golden": s})
+    assert "IN SCOPE BUT REFUSED: 2" in text and "the gate saw the right section: 1" in text
 
 
 def test_an_empty_set_has_no_rates_and_still_reports():
