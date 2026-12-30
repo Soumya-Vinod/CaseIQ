@@ -361,7 +361,7 @@ def report(results: dict) -> str:
     for key in results["run"]["groq_keys"]:
         lines.append(f"{key['key']}: {key['requests']} requests, {key['tokens']} tokens this run; requests left "
                      f"today {key['left_at_first_reply']} at first reply, {key['left_at_last_reply']} at last, "
-                     f"of {key['requests_a_day']}; {key['ended'] or 'not ended'}")
+                     f"of {key['requests_a_day']}, reset at {key['requests_reset_at']}; {key['ended'] or 'not ended'}")
     lines += [f"429: {hit}" for hit in results["run"]["rate_limits_hit"]]
     return "\n".join(lines) + "\n"
 

@@ -1,6 +1,8 @@
 """scripts/groq_budget.py through the real Groq SDK, with a fake network and clock."""
 from __future__ import annotations
 
+from datetime import UTC, datetime, timedelta
+
 import httpx
 import pytest
 
@@ -16,10 +18,11 @@ REPLY = {"id": "1", "object": "chat.completion", "created": 0, "model": "m",
          "usage": {"prompt_tokens": 600, "completion_tokens": 400, "total_tokens": 1000}}
 
 
-def ok(*, tokens_left=7000, requests_left=90):
+def ok(*, tokens_left=7000, requests_left=90, resets_in="21h36m0s"):
     return httpx.Response(200, json=REPLY, headers={
         "x-ratelimit-limit-tokens": "8000", "x-ratelimit-remaining-tokens": str(tokens_left),
-        "x-ratelimit-limit-requests": "100", "x-ratelimit-remaining-requests": str(requests_left)})
+        "x-ratelimit-limit-requests": "100", "x-ratelimit-remaining-requests": str(requests_left),
+        "x-ratelimit-reset-requests": resets_in})
 
 
 def limited(per, retry_after="20"):
@@ -180,3 +183,40 @@ async def test_leaves_ten_requests_on_each_key_for_production(groq):
     assert groq.keys == ["Bearer one", "Bearer one", "Bearer two"]
     # The second key starts where the first ended, so they share a quota.
     assert [(k["left_at_first_reply"], k["left_at_last_reply"]) for k in cache.key_report()] == [(11, 10), (9, 9)]
+
+
+async def test_every_reply_saves_what_is_left_and_when_it_resets(groq):
+    cache = groq(ok(requests_left=70, resets_in="7h12m0.5s"), limited("minute"), ok(requests_left=69))
+    await ask(cache, "a")
+    await ask(cache, "b")
+    [first, second] = read_log(groq.dir / "cache.usage.jsonl")
+    assert (first["requests_left"], second["requests_left"]) == (70, 69)
+    in_time = datetime.fromisoformat(first["requests_reset_at"]) - datetime.now(UTC)
+    assert timedelta(hours=7, minutes=11) < in_time <= timedelta(hours=7, minutes=12, seconds=1)
+    [hit] = read_log(groq.dir / "cache.429.jsonl")
+    assert hit["requests_left"] is None and hit["requests_reset_at"] is None  # that reply had no headers
+    assert cache.key_report()[0]["requests_reset_at"] == second["requests_reset_at"]
+
+
+@pytest.mark.parametrize("first, next_keys", [
+    (ok(requests_left=10, resets_in="21h36m0s"), ["Bearer two"] * 2),  # at the reserve, not reset yet
+    (ok(requests_left=11, resets_in="21h21m36s"), ["Bearer two"] * 2),  # the other key has more left
+    (ok(requests_left=10, resets_in="0ms"), ["Bearer one"] * 2),       # at the reserve, but reset since
+])
+async def test_a_new_run_chooses_keys_from_the_last_saved_reply(groq, first, next_keys):
+    await ask(groq(first), "a")
+    cache = groq(ok(), ok())
+    await ask(cache, "b")
+    await ask(cache, "c")
+    assert groq.keys == ["Bearer one", *next_keys]
+
+
+async def test_a_key_at_its_reserve_is_never_asked_again_before_its_reset(groq):
+    await ask(groq(ok(requests_left=10)), "a")
+    cache = groq(ok(requests_left=10))
+    await ask(cache, "b")
+    with pytest.raises(Stopped, match="kept for production"):
+        await ask(cache, "c")
+    with pytest.raises(Stopped):
+        await ask(groq(), "c")
+    assert groq.keys == ["Bearer one", "Bearer two"]
