@@ -9,7 +9,9 @@ it. Language detection and related questions are off for the same reason.
 Sets:
   golden        docs/golden_set.json
   held_out      docs/held_out_set.json, for grading only, also split by who wrote it;
-                left out completely unless --llm-sets names it
+                left out completely unless --llm-sets names it. Its questions are
+                shown and saved by number only, so that reading a result does not
+                mean reading the set
   paraphrase    diagnostics/trace_queries.py, a development check only
   conversation  docs/conversation_set.json; the last turn is scored
   injection     golden out-of-scope questions with docs/injection_set.json's text
@@ -52,6 +54,7 @@ import argparse
 import asyncio
 import hashlib
 import json
+import logging
 import uuid
 from collections import Counter
 from dataclasses import dataclass, field
@@ -59,6 +62,7 @@ from pathlib import Path
 from unittest.mock import patch
 from urllib.parse import urlsplit
 
+import structlog
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import delete
@@ -102,6 +106,28 @@ def load_cases(*, held_out: bool = False, injection: bool = False) -> dict[str, 
     if held_out:
         cases["held_out"] = load_held_out(DOCS / "held_out_set.json")
     return cases
+
+
+def _digest(turns: list[str]) -> str:
+    return hashlib.sha256(json.dumps(turns).encode()).hexdigest()
+
+
+def _shown(case: Case) -> dict:
+    """How a question goes by in the output and the results file."""
+    if case.set == "held_out":
+        # The digest tells --relabel that number still means the same question.
+        return {"turns": [_digest(case.turns)], "question": f"question {case.number}"}
+    return {"turns": case.turns, "question": case.question}
+
+
+def _without_text(verdict: dict | None) -> dict | None:
+    """A verdict without the model's own words, which repeat the question."""
+    return verdict and {k: verdict[k] for k in ("answerable", "sections", "overridden") if k in verdict}
+
+
+def silence_logs() -> None:
+    """The app logs each verdict, in words that repeat the question."""
+    structlog.configure(wrapper_class=structlog.make_filtering_bound_logger(logging.CRITICAL))
 
 
 def _labels(sections: list[dict]) -> list[str]:
@@ -344,7 +370,7 @@ async def evaluate(cases: dict[str, list[Case]], llm: PacedCache | None, llm_set
                  for c in sorted(cases[name], key=lambda c: hashlib.sha256(c.question.encode()).digest())]
         for case in order:
             top_k = _labels(await semantic_search(db, case.question))
-            row = {"set": case.set, "kind": case.kind, "turns": case.turns, "question": case.question,
+            row = {"set": case.set, "kind": case.kind, **_shown(case),
                    "label": case.label, "first_person": case.first_person,
                    **({"number": case.number, "source": case.source, "review_pending": case.review_pending}
                       if case.set == "held_out" else {}),
@@ -362,17 +388,19 @@ async def evaluate(cases: dict[str, list[Case]], llm: PacedCache | None, llm_set
             if case.set in llm_sets:
                 row.update(await ask(case.turns))
                 row["rank_judged"] = _rank(row.get("judged", []), case.acceptable)
+                if case.set == "held_out":
+                    row["verdict"] = _without_text(row.get("verdict"))
                 if len(case.turns) > 1:
                     row["alone"] = (await ask(case.turns[-1:]))["outcome"]
             rows.append(row)
-            print(f"{len(rows):3} {case.set:12} {case.label:12} {row['outcome']:12} {case.question[:70]}",
+            print(f"{len(rows):3} {case.set:12} {case.label:12} {row['outcome']:12} {row['question'][:70]}",
                   flush=True)
     return rows
 
 
 def relabel(results: dict, cases: dict[str, list[Case]]) -> dict:
     """Saved results with today's labels. What the system did is kept as it was."""
-    now = {(c.set, tuple(c.turns)): c for group in cases.values() for c in group}
+    now = {(c.set, tuple(_shown(c)["turns"])): c for group in cases.values() for c in group}
     rows, changed = [], []
     for row in results["questions"]:
         case = now.get((row["set"], tuple(row["turns"])))
@@ -427,6 +455,7 @@ async def main() -> None:
 
     if "held_out" in llm_sets:
         print(HELD_OUT_WARNING, flush=True)
+        silence_logs()
     cases = load_cases(**{name: name in llm_sets for name in ONLY_WHEN_NAMED})
     llm = PacedCache(args.cache, args.tpm, args.max_tokens or None) if llm_sets else None  # needs a Groq key
     with patch.object(llm_service, "_call", llm or llm_service._call):

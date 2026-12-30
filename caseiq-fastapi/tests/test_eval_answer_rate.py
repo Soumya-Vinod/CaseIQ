@@ -1,11 +1,14 @@
 """The figures scripts/eval_answer_rate.py reports, without a database or model."""
 from __future__ import annotations
 
+import json
 import sys
 from types import SimpleNamespace
 
 import pytest
+import structlog
 
+from app.services.answer_gate import GateDecision
 from scripts import eval_answer_rate
 from scripts.eval_answer_rate import (
     HELD_OUT_WARNING, injection_check, load_cases, relabel, report, summarise, summarise_sets,
@@ -140,7 +143,7 @@ async def test_refuses_a_database_that_is_not_local(monkeypatch, tmp_path, confi
     (["--llm-sets", "held_out"], ["held_out"], True),
     (["--llm-sets", "golden,injection"], ["golden", "injection"], False),
 ])
-async def test_the_held_out_set_runs_only_when_named(monkeypatch, tmp_path, capsys, extra, llm_sets, held_out):
+async def test_the_held_out_set_runs_only_when_named(monkeypatch, app_logs, tmp_path, capsys, extra, llm_sets, held_out):
     local = SimpleNamespace(DATABASE_URL="postgresql+asyncpg://u:p@localhost/x", ENV="development")
     monkeypatch.setattr(production_guard, "settings", local)
     monkeypatch.setattr(eval_answer_rate, "settings", local)
@@ -168,6 +171,61 @@ async def test_the_held_out_set_runs_only_when_named(monkeypatch, tmp_path, caps
 def test_the_held_out_warning_is_one_line_and_says_why():
     assert "\n" not in HELD_OUT_WARNING
     assert "grading only" in HELD_OUT_WARNING and "Groq quota" in HELD_OUT_WARNING
+
+
+class _Session:
+    async def __aenter__(self):
+        return None
+
+    async def __aexit__(self, *_exc):
+        return None
+
+
+@pytest.fixture
+def app_logs():
+    yield
+    structlog.reset_defaults()
+
+
+def test_the_app_logs_no_verdicts_during_a_held_out_run(app_logs, capsys):
+    decision = GateDecision(True, verdict={"asks_for": "the red scooter"})
+    decision.log()
+    assert "scooter" in capsys.readouterr().out
+    eval_answer_rate.silence_logs()
+    decision.log()
+    assert capsys.readouterr().out == ""
+
+
+async def test_held_out_questions_are_shown_and_saved_by_number_only(monkeypatch, capsys):
+    secret = "Somebody took the red scooter"
+
+    class Pipeline(_Session):
+        async def __aenter__(self):
+            return self
+
+        async def ask(self, _turns):
+            return {"outcome": "refused", "judged": ["BNS 303"], "lookup_named": ["BNS 303"], "verdict": {
+                "asks_for": secret, "answerable": False, "sections": [], "missing": secret}}
+
+    async def search(_db, _question):
+        return [{"act": "BNS", "section": "303"}]
+
+    monkeypatch.setattr(eval_answer_rate, "Pipeline", Pipeline)
+    monkeypatch.setattr(eval_answer_rate, "SessionLocal", _Session)
+    monkeypatch.setattr(eval_answer_rate, "semantic_search", search)
+    case = Case("held_out", [secret], "in_scope", False, [("BNS", "303")], number=7, source="team")
+    rows = await eval_answer_rate.evaluate({"held_out": [case]}, SimpleNamespace(stopped=None), ["held_out"])
+    summary = summarise_sets(rows)
+    assert summary["held_out"]["refused_although_section_judged"] == ["question 7"]
+    assert rows[0]["verdict"] == {"answerable": False, "sections": []}
+    shown = capsys.readouterr().out + _report(summary, rows) + json.dumps(rows)
+    assert "question 7" in shown and "scooter" not in shown
+    # A label change can still be recounted, and a changed question is noticed.
+    saved = {"run": {}, "questions": rows}
+    assert relabel(saved, {"held_out": [case]})["questions"] == rows
+    case.turns = ["Another question"]
+    with pytest.raises(SystemExit, match="run the evaluation again"):
+        relabel(saved, {"held_out": [case]})
 
 
 def test_the_other_scripts_get_no_held_out_questions_by_default():
