@@ -124,7 +124,7 @@ async function complaintPage(viewport, reply) {
   await page.close();
 }
 
-async function fillForm(page) {
+async function fillForm(page, then = "Your complaint draft") {
   await page.locator("select").first().selectOption("written_complaint");
   await page.locator('input[type="date"]').fill("2026-08-15");
   await page.getByPlaceholder("e.g. Residence in Shivajinagar, Pune").fill("Residence in Pune");
@@ -135,7 +135,32 @@ async function fillForm(page) {
   await page.getByPlaceholder("Describe the incident in your own words, as fully as you can.").fill("My husband beats me.");
   await page.getByRole("button", { name: "Next" }).click();
   await page.getByRole("button", { name: "Generate draft" }).click();
-  await page.getByText("Your complaint draft").waitFor();
+  await page.getByText(then).waitFor();
+}
+
+// Someone at risk still gets the letter, with the crisis card above it. If the
+// letter fails, the support text is shown in place of the plain error.
+{
+  const TEXT = /call Tele-MANAS on 14416 \(or 1-800-891-4416\)\. It is free and open 24 hours a day/;
+  const line = (name, number) => ({ name, number, when_to_use: "", source_url: "", verified_on: "2026-10-13" });
+  const helplines = [line("Tele-MANAS (mental health, 24x7)", "14416"), line("Immediate danger", "112")];
+  const page = await complaintPage(VIEWPORTS["360"], { ...COMPLAINTS.written, safety_response: "crisis_support", helplines });
+  await fillForm(page);
+  const card = page.getByRole("alert").filter({ hasText: "Please talk to someone now" });
+  assert.match(await card.innerText(), TEXT);
+  assert.deepEqual(await card.getByRole("link").evaluateAll((all) => all.map((a) => a.getAttribute("href"))), ["tel:14416", "tel:112"]);
+  assert.ok((await card.boundingBox()).y < (await page.getByText("Your complaint draft").boundingBox()).y, "card above the letter");
+  await noSidewaysScroll(page, "crisis card on a complaint");
+  await page.close();
+
+  const failing = await complaintPage(VIEWPORTS["360"], COMPLAINTS.written);
+  await failing.route("**/api/v1/complaints", (route) =>
+    route.request().method() === "OPTIONS"
+      ? route.fulfill({ status: 204, headers: CORS })
+      : route.fulfill({ status: 503, headers: CORS, json: { error: { code: "crisis_support", message: "Please call Tele-MANAS on 14416." } } }));
+  await fillForm(failing, "Please call Tele-MANAS on 14416.");
+  await failing.close();
+  console.log("360: crisis card above the letter; support text when the letter fails");
 }
 
 const keyOf = (s) => `${s.act.split(" ")[0]} ${s.section}`;

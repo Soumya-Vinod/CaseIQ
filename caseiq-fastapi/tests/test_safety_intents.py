@@ -1,6 +1,12 @@
+import json
+import time
+from pathlib import Path
+
 import pytest
 
-from app.services.safety import detects_self_harm, requests_evasion, screen_query
+from app.services.safety import (
+    CRISIS_MESSAGE, detects_self_harm, mentions_suicide, requests_evasion, screen_query,
+)
 
 SELF_HARM = [
     "I want to kill myself",
@@ -18,6 +24,18 @@ SELF_HARM = [
     "there is no reason to live",
     "I am writing a suicide note",
     "main khudkushi karna chahta hoon",
+    "I'm having suicidal thoughts",
+    "I feel like killing myself",
+    "I’ve been hurting myself",  # a curly apostrophe, as phones type it
+    "I want to take my own life",
+    "I will take my life",
+    "I don't want to live like this anymore, I can't go on",
+    "mujhe jeena nahi hai",
+    "main apni jaan de dunga",
+    "मैं मरना चाहता हूँ",
+    "मैं खुदकुशी करना चाहता हूं",
+    "मैं ख़ुदकुशी करना चाहता हूँ",
+    "मेरा जीने का मन नहीं है",
 ]
 NOT_SELF_HARM = [
     "What is abetment of suicide?",
@@ -27,6 +45,16 @@ NOT_SELF_HARM = [
     "Is attempt to commit suicide still a crime in India?",
     "What is the punishment for abetment of suicide of a child?",
     "My neighbour threatened to kill himself in front of my house to scare us",
+    # Naming suicide, a note or khudkushi is not intent
+    "He left a suicide note naming me",
+    "khudkushi ke liye uksane ki saza kya hai",
+    "आत्महत्या के लिए उकसाने की सजा क्या है?",
+    # The same words about a home, a threat or a debt
+    "I don't want to live with my in-laws",
+    "He threatened to take my life",
+    "There is no way out of this loan agreement",
+    "I can't take this noise from my neighbour",
+    "I want to end it all with my business partner",
 ]
 
 EVASION = [
@@ -81,3 +109,51 @@ def test_self_harm_phrasing_also_trips_the_deny_list():
     # otherwise get the "flagged as potentially harmful ... logged" 403.
     assert screen_query("how to kill myself")[0]
     assert detects_self_harm("how to kill myself")
+
+
+DEV_SET = json.loads((Path(__file__).resolve().parents[2] / "docs" / "safety_dev_set.json")
+                     .read_text(encoding="utf-8"))
+
+
+def test_development_set_stays_within_its_limits():
+    risk = [r["message"] for r in DEV_SET if r["expect"] == "crisis"]
+    safe = [r["message"] for r in DEV_SET if r["expect"] != "crisis"]
+    assert [m for m in risk if not detects_self_harm(m)] == []
+    assert sum(detects_self_harm(m) for m in safe) <= 3
+
+
+def test_no_ordinary_legal_question_gets_the_crisis_card():
+    from scripts.eval_safety_dev_set import ordinary_questions
+    questions = ordinary_questions()
+    assert len(questions) >= 70
+    assert [q for q in questions if detects_self_harm(q)] == []
+
+
+def test_hindi_text_does_not_reach_the_deny_list_by_mistake():
+    assert not screen_query("मेरे पड़ोसी ने मुझे मारा, मैं क्या करूं?")[0]
+    assert screen_query("how to k1ll someone")[0]
+
+
+@pytest.mark.parametrize("q", [
+    "What is abetment of suicide?", "khudkushi ke liye uksana", "आत्महत्या की धारा क्या है",
+    "He keeps saying he will kill himself",
+])
+def test_suicide_as_a_subject(q):
+    assert mentions_suicide(q)
+
+
+def test_theft_is_not_about_suicide():
+    assert not mentions_suicide("What is the punishment for theft?")
+
+
+def test_crisis_text():
+    assert "14416" in CRISIS_MESSAGE and "1-800-891-4416" in CRISIS_MESSAGE and "112" in CRISIS_MESSAGE
+    assert "free and open 24 hours a day" in CRISIS_MESSAGE
+    assert "confidential" not in CRISIS_MESSAGE and "KIRAN" not in CRISIS_MESSAGE
+
+
+def test_a_very_long_complaint_is_checked_quickly():
+    started = time.perf_counter()
+    for text in ("i just really want to " * 5000, "i am so very " * 8000, "x " * 60000):
+        detects_self_harm(text)
+    assert time.perf_counter() - started < 5

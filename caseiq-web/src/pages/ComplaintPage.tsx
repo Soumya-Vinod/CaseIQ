@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { api } from "../api/client";
 import type { ComplaintIn, ComplaintOut, ComplaintType } from "../api/types";
 import { LetterEditor } from "../components/LetterEditor";
+import { SafetyCard } from "../components/SafetyCard";
 import { SourcesPanel } from "../components/SourcesPanel";
 import { citationsInText } from "../utils/citations";
 import { toFillIn } from "../utils/placeholders";
@@ -82,7 +83,12 @@ export function ComplaintPage() {
         body: { ...form, complaint_type: form.complaint_type as ComplaintType },
       });
       if (apiError) {
-        setError("Something went wrong drafting the complaint. Please try again.");
+        const { code, message } = (apiError as { error?: { code?: string; message?: string } }).error ?? {};
+        setError(
+          code === "crisis_support" && message
+            ? message
+            : "Something went wrong drafting the complaint. Please try again.",
+        );
         return;
       }
       setResult(data);
@@ -298,7 +304,7 @@ export function ComplaintPage() {
           </fieldset>
         )}
 
-        {error && <div className={styles.errorBox}>{error}</div>}
+        {error && <div className={styles.errorBox} role="alert">{error}</div>}
 
         <div className={styles.navRow}>
           {step > 0 && (
@@ -435,6 +441,9 @@ function ComplaintResult({
 
   return (
     <section className={styles.page}>
+      {result.safety_response && (
+        <SafetyCard kind={result.safety_response} helplines={result.helplines ?? []} />
+      )}
       <header className={styles.header}>
         <p className={styles.eyebrow}>Draft Ready</p>
         <h1 className={styles.title}>Your complaint draft</h1>
