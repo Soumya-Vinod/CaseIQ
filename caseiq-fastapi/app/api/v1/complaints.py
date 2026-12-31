@@ -14,11 +14,14 @@ from app.core.ratelimit import limiter
 from app.core.security import create_complaint_download_token, is_complaint_download_token
 from app.models.complaint import Complaint, ComplaintStatus
 from app.schemas.complaint import ComplaintIn, ComplaintOut, DraftEdit
+from app.schemas.legal import HelplineOut
 from app.services import complaint_letter
 from app.services.answer_gate import CIVIL_SCOPE, GateDecision, decide as decide_gate
+from app.services.helplines import crisis_helplines
 from app.services.llm import llm_service
 from app.services.pdf import generate_complaint_pdf
 from app.services.retrieval import semantic_search
+from app.services.safety import CRISIS_MESSAGE, detects_self_harm
 from app.services.section_lookup import lookup_sections, merge as merge_lookup, start_identification
 
 router = APIRouter(prefix="/complaints", tags=["Complaints"])
@@ -56,6 +59,13 @@ def _out(c: Complaint, *, download_url: str | None) -> ComplaintOut:
         download_url=download_url, disclaimer=_DISCLAIMERS.get(c.language, _DISCLAIMERS["en"]),
         legal_sections=c.retrieved_sections, grounded=bool(c.retrieved_sections),
     )
+
+
+def _may_self_harm(payload: ComplaintIn) -> bool:
+    """The same check as the Ask page, on each box the person writes freely in."""
+    return any(detects_self_harm(text) for text in (
+        payload.incident_description, payload.accused_details, payload.witnesses,
+        payload.evidence_description, payload.relief_sought))
 
 
 async def find_citations(db: DB, narrative: str) -> tuple[list[dict], GateDecision]:
@@ -105,6 +115,9 @@ async def create_complaint(
     if payload.incident_date > complaint_letter.today_in_india():
         raise AppError("The incident date can't be in the future.", code="incident_date_in_future",
                        status_code=status.HTTP_422_UNPROCESSABLE_ENTITY)
+    at_risk = _may_self_harm(payload)
+    if at_risk:
+        logger.info("safety_response", kind="crisis_support", endpoint="complaint")
     c = Complaint(user_id=user.id if user else None, **payload.model_dump())
     db.add(c)
     await db.flush()
@@ -160,9 +173,19 @@ async def create_complaint(
     except Exception as exc:
         c.status = ComplaintStatus.DRAFT
         logger.exception("complaint_generation_failed", error=str(exc))
+        if at_risk:
+            # Never just "busy, try again" to someone who may be in danger.
+            raise AppError(
+                f"{CRISIS_MESSAGE} Your letter could not be written just now. What you typed is "
+                "still here, and you can try again later.",
+                code="crisis_support", status_code=status.HTTP_503_SERVICE_UNAVAILABLE) from exc
         raise
 
-    return _out(c, download_url=_download_url(c))
+    out = _out(c, download_url=_download_url(c))
+    if at_risk:
+        out.safety_response = "crisis_support"
+        out.helplines = [HelplineOut(**h) for h in crisis_helplines()]
+    return out
 
 
 def _download_url(c: Complaint) -> str | None:

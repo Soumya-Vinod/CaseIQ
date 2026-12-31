@@ -15,7 +15,12 @@ export type SectionDetailOut = components["schemas"]["SectionDetailOut"];
 export type PreviousVersionOut = components["schemas"]["PreviousVersionOut"];
 export type NewsOut = components["schemas"]["NewsOut"];
 export type ComplaintIn = components["schemas"]["ComplaintIn"];
-export type ComplaintOut = components["schemas"]["ComplaintOut"];
+// The two crisis fields are newer than the generated schema. Once it is
+// regenerated, the plain alias is enough.
+export type ComplaintOut = components["schemas"]["ComplaintOut"] & {
+  safety_response?: "crisis_support" | null;
+  helplines?: components["schemas"]["HelplineOut"][];
+};
 export type ComplaintType = components["schemas"]["ComplaintType"];
 export type HelplineOut = components["schemas"]["HelplineOut"];
 export type AbstentionSignalOut = components["schemas"]["AbstentionSignalOut"];
