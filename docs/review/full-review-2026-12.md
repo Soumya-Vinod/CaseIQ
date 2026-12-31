@@ -192,12 +192,12 @@ Severity: **P0** breaks core function, **P1** serious, **P2** should fix, **P3**
 |---|---|---|---|---|---|---|---|---|---|
 | CORP-01 | P1 | Open (PR 6) | `app/legal_corpus/parsing/gazette_parser.py` | BNSS side headings are mixed into the sentences | BNSS 35: "without a When police warrant, arrest any person— may arrest without"; 307 of 531 rows have text before the section number | Users are shown garbled law as official text | Re-source BNSS/BSA from India Code, or split columns by page position | L | **Rebuild** |
 | CORP-02 | P1 | Open (PR 6) | same | Page headers are left in section text | "THE GAZETTE OF INDIA EXTRAORDINARY" in 105 BNSS rows; a similar pattern matches 32 BSA rows | Visible junk, polluted search | Strip by page position; fail ingest if found | S | Fix |
-| CORP-03 | P1 | Temporary display fix (#16); replaced by PR 6 | `app/legal_corpus/versioning.py`; `documents/provenance.json` | Validity dates use document dates, not commencement | BNS starts 2025-10-06 and BNSS/BSA 2023-12-25; all three commenced 2024-07-01. `as_of=2024-08-01` for theft returned no BNS at all. Live, 2026-12-17: every BNS card shows "In force from 2025-10-06", next to old-law cards labelled "Replaced by BNS from 1 July 2024". | "Law on a past date" gives wrong answers, and the page now contradicts itself | Separate commencement from content date; close IPC/CrPC at 2024-06-30 for new offences | M | Fix |
+| CORP-03 | P1 | Temporary display fix (#16); replaced by PR 6 | `app/legal_corpus/versioning.py`; `documents/provenance.json` | Validity dates use document dates, not commencement | BNS starts 2025-10-06 and BNSS/BSA 2023-12-25; all three commenced 2024-07-01. `as_of=2024-08-01` for theft returned no BNS at all. Live, 2026-12-17: every BNS card shows "In force from 2025-10-06", next to old-law cards labelled "Replaced by BNS from 1 July 2024". | "Law on a past date" gives wrong answers, and the page now contradicts itself | Separate commencement from content date; keep IPC and CrPC searchable, labelled as repealed from 1 July 2024 (decided on 2026-12-31, see PR 6) | M | Fix |
 | CORP-04 | P1 | Open (PR 6) | `app/legal_corpus/parsing/gazette_parser.py` | All 1,059 BNS/BNSS/BSA rows have no title | `marginal_note` empty in every row | Weak embeddings, prompts and source cards for current law | Fill titles as part of CORP-01 | M | Rebuild with CORP-01 |
 | CORP-05 | P1 | Open (PR 14) | BNSS First Schedule parser | The "92%" hides key offences | 398 of 434 rows is correct, but BNS **303 theft, 356 defamation, 78 stalking**, 77, 105, 110 have no bail/cognizable data. Live, 2026-12-17: in the break-in answer, the IPC 445 and BNS 330 cards both show "No row in our classification data". Both only define house-breaking, so the First Schedule has no row for them. The punishment sections, IPC 453 and BNS 331, do have rows. | Missing for the most-asked offences | Transcribe the 36 missing rows by hand with page references. For a definition section, say that it is one and point to the punishment section, because transcribing rows will not change its card. | S | Fix |
 | CORP-06 | P2 | Open (PR 6) | BNSS 531, CrPC 484 | The last section absorbs the schedules | BNSS 531 is exactly 20,000 characters and contains the First Schedule | Ranks top for unrelated FIR queries | Stop at "THE FIRST SCHEDULE" | S | Fix |
 | CORP-07 | P2 | Open (PR 14) | IPC, CrPC rows | State amendments are merged into national text | "STATE AMENDMENT" in 51 CrPC and 16 IPC rows; CrPC 156 ends with a Maharashtra amendment | Reads as all-India law | Store separately and label | M | Fix |
-| CORP-08 | P2 | Open (PR 13) | `app/legal_corpus/ingest.py:106,138` | A 0.7 s sleep per section, left from Gemini limits | 2,155 × 0.7 s ≈ 25 minutes | Most of the nightly job is waiting | Delete both sleeps | S | Fix |
+| CORP-08 | P2 | Open (PR 6) | `app/legal_corpus/ingest.py:106,138` | A 0.7 s sleep per section, left from Gemini limits | 2,155 × 0.7 s ≈ 25 minutes | Most of the nightly job is waiting | Delete both sleeps | S | Fix |
 | CORP-09 | P2 | Open (PR 6) | `app/api/v1/admin_corpus.py:76` | Admin approval embeds text without the title prefix | Ingest embeds `title. text`, admin embeds `staged_text[:2000]` | Edited rows embed differently | Share one function | S | Fix |
 | CORP-10 | P3 | Open (PR 16) | `app/legal_corpus/change_detection.py` | Update detection is a stub | `poll_sources()` returns `[]` | Can be mistaken for a working feature | Remove or label | S | Fix |
 | CORP-11 | P2 | Temporary display fix (#16); replaced by PR 6 | `scripts/parse_bnss_schedule.py` `_boundaries_from_peaks`, `extract_lines` | BNSS First Schedule text loses words, because they are put in the neighbouring column | Live, 2026-12-17: the BNS 85 card reads "given officer in charge police station person aggrieved offence or by person related blood, marriage adoption". The PDF text is complete, and nothing deletes the words. The parser splits columns halfway between their left edges, so the right-hand words of a wide column fall into the next one. The missing "to an of a by the" sits in the row's bailable text. The same fault puts punishment words in the cognizable text, such as "10 years Cognizable.", in most rows: 366 of the 398 stored rows hold more than a plain value or "ditto" there, a few of them correctly. | Garbled official text about arrest and bail, on cards for the most-asked offences | Split just before each column's left edge. A trial cut the 366 to 13, but three more rows (65(1), 65(2) and 233) then failed the checks, so compare every row before and after. `scripts/parse_crpc_schedule.py` uses the same split and must be checked too. | M | Fix |
@@ -335,7 +335,7 @@ The README and model card were corrected in #23 (DOC-01). This table shows what 
 
 ## 5. Remaining plan
 
-Rewritten on 2026-12-26 for main at `e9cd4632`. Small PRs, each mergeable alone, in this order. Each commit lists the finding it closes, and the test for a fix goes in the same commit.
+Rewritten on 2026-12-26 for main at `e9cd4632`. On 2026-12-31 PR 6 moved ahead of PR 9b. Small PRs, each mergeable alone, in this order. Each commit lists the finding it closes, and the test for a fix goes in the same commit.
 
 Commit scopes: `api`, `web`, `corpus`, `eval`, `ci`, `ops`, and `review` for changes to this report only.
 
@@ -362,8 +362,8 @@ Commit scopes: `api`, `web`, `corpus`, `eval`, `ci`, `ops`, and `review` for cha
 |---|---|---|---|---|---|---|
 | 1 | Held-out set | `feat/held-out-questions` | 0.5–1 | 0 | Supplies the final file | Confirms the labels; settles four golden labels |
 | 2 | 5b | `refactor/remove-domain-classifier` | 2.5–3.5 | 460–1,270 | Reviews wrong answers | Consulted on disputed answers |
-| 3 | 9b | `perf/fewer-model-calls` | 2–3 | 340–610 | Says which organization owns each production key | – |
-| 4 | 6 | `refactor/corpus-parsing` | 3–4 | 250–500 | Migration and **re-ingest** | Checks 20 sections against the PDFs |
+| 3 | 6 | `refactor/corpus-parsing` | 5–6 | 250–500 | Saves the commencement Gazette; **re-ingest** | Confirms the CrPC label; checks 20 sections, the eight wrong ones and the changed schedule rows against the PDFs |
+| 4 | 9b | `perf/fewer-model-calls` | 2–3 | 340–610 | Says which organization owns each production key | – |
 | 5 | 7 | `feat/current-law-first` | 3.5–4.5 | 570–1,140 | Loads the mapping | **Reviews the mapping** |
 | 6 | 7b | `feat/it-act-2000` | 4–6 | 300–600 | Downloads three PDFs; **re-ingest** | **Checks each amended section**; labels the cyber questions |
 | 7 | 8 | `feat/retrieval-comparison` | 1.5–2.5 | 0–250 | **Re-ingest**, only if the setup changes | – |
@@ -375,7 +375,7 @@ Commit scopes: `api`, `web`, `corpus`, `eval`, `ci`, `ops`, and `review` for cha
 | 13 | 14 | `fix/corpus-schedules` | 1–2 | 50–250 | **Re-ingest** | Checks 36 schedule rows and the state amendments |
 | 14 | 15 | `feat/web-complaints-and-urls` | 1.5–2.5 | 0 | – | – |
 | 15 | 16 | `docs/refresh-claims` | 0.5–1 | 0 | – | – |
-| | **Total** | | **27–40** | **about 2,400–5,400** | | |
+| | **Total** | | **29–42** | **about 2,400–5,400** | | |
 
 **About the working days:** they are rough, and cover building, testing and the owner's review. They do not include the data lead's time or days spent waiting for quota. The larger held-out set adds half a day each to PRs 5b and 7, for reading more verdicts. Elsewhere it mainly adds waiting time.
 
@@ -384,14 +384,15 @@ Commit scopes: `api`, `web`, `corpus`, `eval`, `ci`, `ops`, and `review` for cha
 - They count requests to `openai/gpt-oss-120b` unless a PR says otherwise.
 - A question needs one lookup call and one gate call. The golden run took 179 calls for 89 questions and four conversations.
 - **The held-out set has 137 questions** (`held_out_set_v3.xlsx`): 79 in scope, 42 out of scope, 15 borderline and 1 safety. The safety question gets a fixed reply without a model call, so 136 use Groq. Borderline questions are in no rate, but they still cost requests.
-- One held-out run is 272 requests in PRs 5b and 7, which need a new lookup and a new verdict. It is 136 in PRs 9b, 6, 8 and 9a, where lookup replies are cached.
+- One held-out run is 272 requests in PRs 5b and 7, which need a new lookup and a new verdict. It is 136 in PRs 6, 9b, 8 and 9a, where lookup replies are cached.
 - Replies are cached, so a call is repeated only when its prompt, model or sections change. The higher figure allows for a second full round, held-out set included, after a failed target.
 - Three local keys give at most 270 requests a day, because `groq_budget.py` keeps 10 per key for production. That makes 9 to 20 days of quota in total, if production uses none of it. PR 5b alone needs 2 to 5 of those days, and PR 7 needs 3 to 5.
 - **Tokens may be the tighter limit from PR 9b on.** Gate calls use about 1,000 tokens, but answer calls are longer and have not been measured. Each key has 200,000 tokens a day.
 
 ### Order dependencies
 
-- PRs 5b, 9b, 6, 7, 7b, 8 and 9a are judged on the held-out set, so it comes first.
+- PRs 5b, 6, 9b, 7, 7b, 8 and 9a are judged on the held-out set, so it comes first.
+- **PR 6 comes before PR 9b** (changed on 2026-12-31). Eight sections currently serve the wrong text, including BNS 4, and BNS 106(2) is shown as current law although it is not in force. PR 9b stores answers, so it would store answers built on that text. The evidence is in `corpus-rebuild-plan.md`. The cost is that daily answer capacity stays at about 20 per key for one PR longer.
 - PR 9b needs PR 5b's model comparison. PRs 7 and 9a change prompts after it, so both must re-check the PR 5b targets and keep PR 9b's call limit.
 - PR 6 comes before PR 7, which needs section titles, and before PR 8, which compares models on clean text.
 - PR 7b comes after PR 6, which rebuilds the corpus, and PR 7, which prefers current law. It comes before PR 8, so that the comparison uses the final corpus.
@@ -555,6 +556,57 @@ The patched prompts were run on 2026-12-17, before #13 was merged. The replies a
 - `refactor(eval): remove the domain classifier and its training` (EVAL-03)
 - `docs(eval): compare lookup and gate on a smaller model` (CAP-01)
 
+### PR 6: `refactor/corpus-parsing`
+
+**Title:** `refactor(corpus): rebuild bnss and bsa parsing`
+
+**Effort:** 5–6 working days. It was 3–4 before the findings of 2026-12-31.
+
+**Detailed plan:** `corpus-rebuild-plan.md`, with measurements, causes and commit order.
+
+**Goal:** CORP-01 to CORP-04, CORP-06, CORP-08, CORP-09, CORP-11, and two findings from the detailed plan:
+
+- **CORP-12:** eight sections hold the wrong text (BNS 4, BNSS 150, and IPC 2, 3, 7, 8, 11 and 69).
+- **CORP-13:** BNS 106(2) is shown as current law, but is not in force.
+
+**Groq requests:** 250–500. The sections change, so each golden, held-out and conversation question needs a new verdict, and the complaint narratives are checked again. Lookup replies stay cached. Parsing and retrieval scores need none.
+
+**Needs the owner:** saves the commencement Gazette, and runs the production re-ingest after the merge. No migration is needed unless a chapter title column is added. A local test database may be used for the trial re-ingest and the golden set, never production.
+
+**Needs the data lead:** confirms the CrPC repeal label, and checks 20 sampled sections, the eight wrong sections and the schedule rows that changed against the source PDFs.
+
+**Heading recovery:** the earlier script is lost, so this PR rebuilds it. The readiness doc describes the method: read the BNSS and BSA margin notes, and the chapter titles of all five Acts, from the PDFs by position. BNS headings are already inline in the section text.
+
+**Two known effects:** `search_vector` is generated from `marginal_note`, so filling titles also changes full-text search. Measure that separately from the embedding change. A chapter title column needs a migration, so the detailed plan leaves it out.
+
+**Closing the old codes (CORP-03):** undated questions and questions with an old incident date both search the law in force today. If IPC and CrPC simply end on 2024-06-30, both stop finding them. **Decided on 2026-12-31:** they stay searchable, labelled as repealed from 1 July 2024. The exact labels are in the detailed plan. Preferring current law is PR 7's job.
+
+**Commencement source (CORP-03):** S.O. 848(E) for BNSS, 849(E) for BSA and 850(E) for BNS, all dated 23 February 2024 and appointing 1 July 2024, in Gazette CG-DL-E-24022024-252353.
+
+**Acceptance:** headings are recovered for **531 of 531 BNSS and 170 of 170 BSA sections**, matching the earlier recorded result, including BSA 148 and 157. No page headers or mixed headings remain, every BNS, BNSS and BSA row has a title, and 20 of 20 sampled sections match the source PDF. Golden Recall@5 is no lower than 0.909, and held-out results are no worse than in PR 5b. At least 43 of the 44 golden in-scope questions are answered (41 now). The recovery check is a committed script that prints these counts.
+
+**"What is a dying declaration?" (CORP-04):** the right section, BSA 26, must be in the top 6. It was missing in the PR 3 run, so the gate refused the question. The title from CORP-04 is expected to fix it, but that is not certain: the printed heading is "Cases in which statement of relevant fact by person who is dead or cannot be found, etc., is relevant", and neither it nor the section text says "dying declaration". If the title is not enough, add the common name as a search alias for BSA 26, as its own commit.
+
+**Acceptance for CORP-03:** a theft search with `as_of=2024-08-01` returns BNS 303, and one with `as_of=2024-06-01` does not. The stored start date of every BNS, BNSS and BSA section is 2024-07-01, except a section that really changed later. A question with a pre-July 2024 incident date still finds the old sections.
+
+**Acceptance for CORP-12:** each of the eight sections matches the source PDF, and the ingest fails if a section is read out of printed order.
+
+**Acceptance for CORP-13:** BNS 106(2) and its First Schedule row are shown as "enacted, not yet in force", and are never used or cited as current law. A hit-and-run question gets 106(1).
+
+**Acceptance for CORP-11:** the BNS 85 text matches the PDF word for word. No row holds words from a neighbouring column, and none of the 398 rows is lost. A committed script checks this for the BNSS and CrPC schedules.
+
+- `refactor(corpus): parse bnss and bsa by page position` (CORP-01)
+- `fix(corpus): strip page headers and fail ingest if found` (CORP-02)
+- `feat(corpus): store section titles for the new codes` (CORP-04)
+- `fix(corpus): stop the last section before the schedules` (CORP-06)
+- `fix(corpus): share embedding text between ingest and admin` (CORP-09)
+- `fix(corpus): use commencement dates for validity` (CORP-03)
+- `fix(corpus): keep schedule words in their own column` (CORP-11)
+- `fix(corpus): read sections in printed order and drop footnotes` (CORP-12)
+- `perf(corpus): remove leftover ingest sleeps` (CORP-08)
+- `fix(api): never serve bns 106(2) as current law` (CORP-13)
+- `feat(web): label repealed acts and provisions not in force` (CORP-03, CORP-13)
+
 ### PR 9b: `perf/fewer-model-calls`
 
 **Title:** `perf(api): reduce model calls and reuse stored answers`
@@ -597,42 +649,6 @@ The patched prompts were run on 2026-12-17, before #13 was merged. The replies a
 - `feat(api): reuse stored answers for repeated questions` (CAP-01)
 - `fix(ops): set query limits from measured usage` (OPS-04)
 - `fix(api): rotate only between keys with separate quotas` (OPS-09)
-
-### PR 6: `refactor/corpus-parsing`
-
-**Title:** `refactor(corpus): rebuild bnss and bsa parsing`
-
-**Effort:** 3–4 working days
-
-**Goal:** CORP-01 to CORP-04, CORP-06, CORP-09, CORP-11.
-
-**Groq requests:** 250–500. The sections change, so each golden, held-out and conversation question needs a new verdict, and the complaint narratives are checked again. Lookup replies stay cached. Parsing and retrieval scores need none.
-
-**Needs the owner:** runs the migration, then the production re-ingest after the merge. Stored answers from PR 9b expire with the new corpus version.
-
-**Needs the data lead:** checks 20 sampled sections, and the schedule rows that changed, against the source PDFs.
-
-**Heading recovery:** the earlier script is lost, so this PR rebuilds it. The readiness doc describes the method: read the BNSS and BSA margin notes, and the chapter titles of all five Acts, from the PDFs by position. BNS headings are already inline in the section text.
-
-**Two known effects:** `search_vector` is generated from `marginal_note`, so filling titles also changes full-text search. Measure that separately from the embedding change. A chapter title column needs a migration.
-
-**Closing the old codes (CORP-03):** undated questions and questions with an old incident date both search the law in force today. If IPC and CrPC simply end on 2024-06-30, both stop finding them. This PR must keep them findable. Preferring current law is PR 7's job.
-
-**Acceptance:** headings are recovered for **531 of 531 BNSS and 170 of 170 BSA sections**, matching the earlier recorded result, including BSA 148 and 157. No page headers or mixed headings remain, every BNS, BNSS and BSA row has a title, and 20 of 20 sampled sections match the source PDF. Golden Recall@5 is no lower than 0.909, and held-out results are no worse than in PR 9b. At least 43 of the 44 golden in-scope questions are answered (41 now). The recovery check is a committed script that prints these counts.
-
-**"What is a dying declaration?" (CORP-04):** the right section, BSA 26, must be in the top 6. It was missing in the PR 3 run, so the gate refused the question. The title from CORP-04 is expected to fix it, but that is not certain: the printed heading is "Cases in which statement of relevant fact by person who is dead or cannot be found, etc., is relevant", and neither it nor the section text says "dying declaration". If the title is not enough, add the common name as a search alias for BSA 26, as its own commit.
-
-**Acceptance for CORP-03:** a theft search with `as_of=2024-08-01` returns BNS 303, and one with `as_of=2024-06-01` does not. The stored start date of every BNS, BNSS and BSA section is 2024-07-01, except a section that really changed later. A question with a pre-July 2024 incident date still finds the old sections.
-
-**Acceptance for CORP-11:** the BNS 85 text matches the PDF word for word. No row holds words from a neighbouring column, and none of the 398 rows is lost. A committed script checks this for the BNSS and CrPC schedules.
-
-- `refactor(corpus): parse bnss and bsa by page position` (CORP-01)
-- `fix(corpus): strip page headers and fail ingest if found` (CORP-02)
-- `feat(corpus): store section titles for the new codes` (CORP-04)
-- `fix(corpus): stop the last section before the schedules` (CORP-06)
-- `fix(corpus): share embedding text between ingest and admin` (CORP-09)
-- `fix(corpus): use commencement dates for validity` (CORP-03)
-- `fix(corpus): keep schedule words in their own column` (CORP-11)
 
 ### PR 7: `feat/current-law-first`
 
@@ -925,7 +941,7 @@ An IPC or CrPC marker passes if the section appears **either as a cited section 
 
 **Effort:** 1–1.5 working days
 
-**Goal:** EVAL-01, EVAL-04, EVAL-06, CORP-08, OPS-07, OPS-08, TEST-06.
+**Goal:** EVAL-01, EVAL-04, EVAL-06, OPS-07, OPS-08, TEST-06.
 
 **Groq requests:** about 50 to fill the nightly cache. After that a night costs nothing, unless the prompts or corpus changed, and then up to 40.
 
@@ -938,7 +954,6 @@ An IPC or CrPC marker passes if the section appears **either as a cited section 
 - `ci(eval): run the production gate in nightly checks` (EVAL-01)
 - `ci(eval): set pipefail for the golden set step` (EVAL-04)
 - `feat(eval): gate citation accuracy and latency` (EVAL-06)
-- `perf(corpus): remove leftover ingest sleeps` (CORP-08)
 - `test(corpus): compare ingest dates in utc` (TEST-06)
 - `docs(ops): document required sentry alerts` (OPS-07)
 - `docs(ops): document backend deploy paths` (OPS-08)
