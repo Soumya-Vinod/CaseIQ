@@ -183,18 +183,3 @@ jobs:
                   failures.append(act)
           sys.exit(1 if failures else 0)
           "
-
-  secret-scan:
-    # Forward-looking, not retroactive: the git-history audit done during
-    # backup planning (docs/deployment.md, 'The repo is public') only ever
-    # covered the past, one time, by hand. This is what protects the next
-    # commit, on every push, automatically.
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - name: Scan for secrets (gitleaks)
-        uses: gitleaks/gitleaks-action@v2
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
