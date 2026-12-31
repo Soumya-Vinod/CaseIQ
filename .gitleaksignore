@@ -1,0 +1,28 @@
+# GitHub Actions cache keys (corpus-src- plus a SHA-256 of the corpus source) in old CI logs and docs, not secrets.
+2232623d9beeced6712102eac2f88848007ce102:files/logs_93995657179/0_golden-set.txt:generic-api-key:833
+2232623d9beeced6712102eac2f88848007ce102:files/logs_93995657179/0_golden-set.txt:generic-api-key:860
+2232623d9beeced6712102eac2f88848007ce102:files/logs_94003361365/0_golden-set.txt:generic-api-key:833
+2232623d9beeced6712102eac2f88848007ce102:files/logs_94003361365/0_golden-set.txt:generic-api-key:860
+2232623d9beeced6712102eac2f88848007ce102:files/logs_94110933021/0_golden-set.txt:generic-api-key:833
+2232623d9beeced6712102eac2f88848007ce102:files/logs_94110933021/0_golden-set.txt:generic-api-key:860
+2232623d9beeced6712102eac2f88848007ce102:files/logs_94138803350/0_golden-set.txt:generic-api-key:835
+2232623d9beeced6712102eac2f88848007ce102:files/logs_94138803350/0_golden-set.txt:generic-api-key:862
+2232623d9beeced6712102eac2f88848007ce102:files/logs_94138803350/golden-set/9_Try restoring a cached corpus matching today's source.txt:generic-api-key:32
+2232623d9beeced6712102eac2f88848007ce102:files/logs_94138803350/golden-set/9_Try restoring a cached corpus matching today's source.txt:generic-api-key:5
+2232623d9beeced6712102eac2f88848007ce102:files/logs_94139464635/0_golden-set.txt:generic-api-key:831
+2232623d9beeced6712102eac2f88848007ce102:files/logs_94139464635/0_golden-set.txt:generic-api-key:858
+2232623d9beeced6712102eac2f88848007ce102:files/logs_94139464635/golden-set/9_Try restoring a cached corpus matching today's source.txt:generic-api-key:32
+2232623d9beeced6712102eac2f88848007ce102:files/logs_94139464635/golden-set/9_Try restoring a cached corpus matching today's source.txt:generic-api-key:5
+372ae52501e223ffd689917b318ac72d34922f0f:docs/evaluation.md:generic-api-key:3908
+372ae52501e223ffd689917b318ac72d34922f0f:files/logs_94150516751/0_golden-set.txt:generic-api-key:1350
+372ae52501e223ffd689917b318ac72d34922f0f:files/logs_94150516751/0_golden-set.txt:generic-api-key:1372
+372ae52501e223ffd689917b318ac72d34922f0f:files/logs_94150516751/0_golden-set.txt:generic-api-key:831
+372ae52501e223ffd689917b318ac72d34922f0f:files/logs_94150516751/0_golden-set.txt:generic-api-key:852
+372ae52501e223ffd689917b318ac72d34922f0f:files/logs_94150516751/golden-set/13_Save the corpus cache (cache miss only).txt:generic-api-key:27
+372ae52501e223ffd689917b318ac72d34922f0f:files/logs_94150516751/golden-set/13_Save the corpus cache (cache miss only).txt:generic-api-key:5
+372ae52501e223ffd689917b318ac72d34922f0f:files/logs_94150516751/golden-set/9_Try restoring a cached corpus matching today's source.txt:generic-api-key:26
+372ae52501e223ffd689917b318ac72d34922f0f:files/logs_94150516751/golden-set/9_Try restoring a cached corpus matching today's source.txt:generic-api-key:5
+372ae52501e223ffd689917b318ac72d34922f0f:files/logs_94154708403/0_golden-set.txt:generic-api-key:834
+372ae52501e223ffd689917b318ac72d34922f0f:files/logs_94154708403/0_golden-set.txt:generic-api-key:861
+372ae52501e223ffd689917b318ac72d34922f0f:files/logs_94154708403/golden-set/9_Try restoring a cached corpus matching today's source.txt:generic-api-key:32
+372ae52501e223ffd689917b318ac72d34922f0f:files/logs_94154708403/golden-set/9_Try restoring a cached corpus matching today's source.txt:generic-api-key:5
