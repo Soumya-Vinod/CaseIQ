@@ -54,6 +54,35 @@ async function askPage(replies) {
   return { page, requests, box: page.locator("textarea") };
 }
 
+const line = (name, number) => ({ name, number, when_to_use: "", source_url: "", verified_on: "2026-10-13" });
+const TELE_MANAS = line("Tele-MANAS (mental health, 24x7)", "14416");
+// The crisis card: the page's own text, whatever the API sends.
+{
+  const { page } = await askPage([[200, {
+    ...ANSWER, safety_response: "crisis_support", structured_data: {}, legal_sections: [],
+    conversational_summary: "Old text naming another helpline, free and confidential.",
+    helplines: [TELE_MANAS, line("Immediate danger", "112")],
+  }]]);
+  const card = page.getByRole("alert").filter({ hasText: "Please talk to someone now" });
+  await card.waitFor();
+  const text = await card.innerText();
+  assert.ok(text.includes("It is free and open 24 hours a day") && !/confidential|another helpline/.test(text), text);
+  assert.equal(await page.getByText("If this is affecting you").count(), 0, "support line on the crisis card");
+  await page.close();
+}
+// A legal question about suicide: the answer, then one quiet line.
+for (const others of [[], [line("Women's Helpline", "181")]]) {
+  const { page } = await askPage([[200, { ...ANSWER, helplines: [TELE_MANAS, ...others] }]]);
+  await page.getByText("This is the answer.").waitFor();
+  const support = page.getByText("If this is affecting you or someone close to you, Tele-MANAS is free and open 24x7: 14416.");
+  assert.equal(await support.count(), 1);
+  assert.equal(await support.getByRole("link").getAttribute("href"), "tel:14416");
+  assert.equal(await page.getByText("Need help now?").count(), others.length, "urgent numbers");
+  await noSidewaysScroll(page, "support line");
+  await page.close();
+}
+console.log("Crisis card and the support line with a legal answer: checked");
+
 const BUSY = "CaseIQ is busy, please try again in a minute.";
 const failures = [
   [503, error("llm_temporarily_unavailable", BUSY), "No answer yet", BUSY, true],

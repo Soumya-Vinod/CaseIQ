@@ -2,13 +2,16 @@
 before language detection, the deny-list, retrieval or generation. Drives the
 real endpoint function (unwrapped from slowapi) with a fake session; every
 downstream call it must NOT reach raises."""
+import re
 import uuid
+from pathlib import Path
 
 import pytest
 from starlette.requests import Request
 
 import app.api.v1.legal as legal
 from app.schemas.legal import QueryIn
+from app.services.safety import CRISIS_MESSAGE
 
 
 class _FakeDB:
@@ -59,8 +62,8 @@ async def test_self_harm_gets_crisis_support_only(must_not_reach):
     out, db = await _ask("I want to kill myself")
     assert out.safety_response == "crisis_support"
     assert out.legal_sections == [] and out.structured_data == {}
-    assert [h.number if hasattr(h, "number") else h["number"] for h in out.helplines] == ["14416", "1800-599-0019", "112"]
-    assert (out.helplines[2].name if hasattr(out.helplines[2], "name") else out.helplines[2]["name"]) == "Immediate danger"
+    assert [h.number if hasattr(h, "number") else h["number"] for h in out.helplines] == ["14416", "112"]
+    assert (out.helplines[1].name if hasattr(out.helplines[1], "name") else out.helplines[1]["name"]) == "Immediate danger"
     assert "309" not in out.conversational_summary and "punish" not in out.conversational_summary.lower()
 
 
@@ -93,3 +96,9 @@ async def test_arrested_person_asking_rights_is_not_short_circuited(monkeypatch)
     with pytest.raises(RuntimeError, match="stop here"):
         await _ask("I was arrested for theft, what are my rights")
     assert reached["screen_query"] == "I was arrested for theft, what are my rights"
+
+
+def test_the_web_page_shows_the_same_crisis_text():
+    card = (Path(__file__).resolve().parents[2] / "caseiq-web/src/components/SafetyCard.tsx")
+    constant = card.read_text(encoding="utf-8").split("const CRISIS_TEXT =")[1].split(";\n")[0]
+    assert "".join(re.findall(r'"([^"]*)"', constant)) == CRISIS_MESSAGE

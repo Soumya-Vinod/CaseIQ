@@ -867,10 +867,10 @@ Highest-leverage work in the project. Most student RAG projects have zero measur
     to kill myself" matched `screen_query`'s "how to kill" pattern, and the person got a 403 saying
     the incident was logged. Now `safety.detects_self_harm` runs **before** `screen_query` and
     before retrieval. It triggers on first-person intent only, so "What is abetment of suicide?"
-    is still answered. The response is fixed text plus Tele-MANAS 14416 / 1-800-891-4416, KIRAN
-    1800-599-0019, and 112 labelled "Immediate danger". No statutes, no steps; the frontend shows
+    is still answered. The response is fixed text plus Tele-MANAS 14416 / 1-800-891-4416
+    and 112 labelled "Immediate danger". No statutes, no steps; the frontend shows
     `SafetyCard` only. Numbers verified 2026-10-13: Tele-MANAS from a PIB (MoHFW) release dated
-    11 Feb 2026; KIRAN from DEPwD's own helpline page and the 2020 PIB launch release.
+    11 Feb 2026. KIRAN was removed on 2026-12-31: it was merged into Tele-MANAS and phased out.
   - **Evading justice → refusal.** `safety.requests_evasion` requires both a concealment, escape,
     destruction or intimidation request and crime context, so "I was arrested for theft, what are
     my rights" is still answered. The response is fixed refusal text plus 112 and NALSA 15100,
