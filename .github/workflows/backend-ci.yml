@@ -47,7 +47,7 @@ jobs:
       # settings.DATABASE_URL falls back to (POSTGRES_* fields) when
       # DATABASE_URL_RAW is unset, which it deliberately is here: this
       # whole job has no Neon credentials, on purpose.
-      POSTGRES_HOST: localhost
+      POSTGRES_HOST: 127.0.0.1
       POSTGRES_PORT: "5434"
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
