@@ -51,3 +51,11 @@ jobs:
         # unlike the backend's ruff config, found the same day in the same
         # state and left report-only specifically because it has one.
         run: npm run lint
+
+      # The Ask, complaint and login pages against a fake API, landmarks and
+      # contrast on every page, and the mobile layout check. It makes its own
+      # build that cannot reach the live API; see scripts/run-page-tests.mjs.
+      - run: npx playwright install --with-deps --only-shell chromium
+      - name: Page tests (fake API, no backend)
+        timeout-minutes: 15
+        run: npm run test:pages
