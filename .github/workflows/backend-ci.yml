@@ -16,10 +16,9 @@ on:
     paths:
       - "caseiq-fastapi/**"
       - ".github/workflows/backend-ci.yml"
+  # No path filter: these checks are required on main, and a required check
+  # that never starts blocks the pull request.
   pull_request:
-    paths:
-      - "caseiq-fastapi/**"
-      - ".github/workflows/backend-ci.yml"
 
 jobs:
   test:
