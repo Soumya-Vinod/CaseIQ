@@ -17,15 +17,15 @@ from app.models.mixins import Timestamped, UUIDPk
 class CitationVerificationStats(UUIDPk, Timestamped, Base):
     __tablename__ = "citation_verification_stats"
 
-    citations_total: Mapped[int] = mapped_column(Integer, default=0)
+    citations_total: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     # Cited a section number that doesn't exist in the corpus at all (for
     # that act, as-of today) -- pure fabrication, same failure class as the
     # invented "BNS 2023, Section 499" incident this whole project traces
     # back to.
-    citations_stripped_nonexistent: Mapped[int] = mapped_column(Integer, default=0)
+    citations_stripped_nonexistent: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     # Cited a section that IS real and in force, but was never in THIS
     # query's own retrieved set -- the model pulled a real section number
     # from memory and got lucky that it exists, which is still ungrounded:
     # nothing in this specific answer's evidence supports it being the
     # right citation for this specific question.
-    citations_stripped_not_retrieved: Mapped[int] = mapped_column(Integer, default=0)
+    citations_stripped_not_retrieved: Mapped[int] = mapped_column(Integer, default=0, server_default="0")

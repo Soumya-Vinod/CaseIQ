@@ -17,6 +17,10 @@
 // That class is guarded separately, statically, by
 // check-css-media-queries.mjs against the built CSS text itself. Run both;
 // neither substitutes for the other.
+//
+//   node scripts/check-mobile-layout.mjs [url]
+//
+// Without a url it serves dist/ itself.
 
 import { chromium } from "playwright";
 import { spawn } from "node:child_process";
@@ -25,7 +29,8 @@ import { setTimeout as delay } from "node:timers/promises";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const PORT = 4174; // distinct from a dev `vite preview` a contributor might already have open
-const BASE_URL = `http://localhost:${PORT}`;
+const givenUrl = process.argv[2];
+const BASE_URL = givenUrl ?? `http://localhost:${PORT}`;
 const WIDTHS = [360, 390, 414];
 const MOBILE_UA =
   "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36";
@@ -121,7 +126,7 @@ async function checkWidth(browser, width) {
 // `shell: true` rather than resolving npx.cmd/npx by hand -- the more
 // portable option across Windows/macOS/Linux CI runners for spawning a
 // package-manager-provided binary.
-const previewProcess = spawn("npx vite preview --port " + PORT + " --strictPort", {
+const previewProcess = givenUrl ? null : spawn("npx vite preview --port " + PORT + " --strictPort", {
   cwd: root,
   stdio: "pipe",
   shell: true,
@@ -140,7 +145,7 @@ try {
     await browser.close();
   }
 } finally {
-  previewProcess.kill();
+  previewProcess?.kill();
 }
 
 if (allFailures.length > 0) {

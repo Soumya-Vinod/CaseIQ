@@ -208,7 +208,8 @@ The site runs at http://localhost:5173 and calls the backend at http://localhost
 (`VITE_API_BASE_URL` in `caseiq-web/.env.development`).
 
 **Tests:** `pytest -q` in `caseiq-fastapi` (integration tests need the database above), and
-`npm run build` and `npm run lint` in `caseiq-web`.
+`npm run build`, `npm run lint` and `npm run test:pages` in `caseiq-web` (the page tests need
+`npx playwright install chromium` once).
 
 ## More documentation
 
