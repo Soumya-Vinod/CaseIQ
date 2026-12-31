@@ -20,14 +20,14 @@ from app.models.mixins import Timestamped, UUIDPk
 class PunishmentVerificationStats(UUIDPk, Timestamped, Base):
     __tablename__ = "punishment_verification_stats"
 
-    punishments_total: Mapped[int] = mapped_column(Integer, default=0)
+    punishments_total: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     # A real, extracted statute figure DISAGREES with the claim -- IPC
     # 408/409's own failure shape. The only outcome this layer suppresses.
-    punishments_suppressed_mismatch: Mapped[int] = mapped_column(Integer, default=0)
+    punishments_suppressed_mismatch: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     # Either side (the statute text or the model's own claim string)
     # couldn't be parsed at all -- NEVER suppressed, see
     # app.services.punishment_verification's own module docstring for why
     # treating this the same as a mismatch would be the vacuous-pass shape
     # this project keeps finding in other layers, just inverted.
-    punishments_unverifiable: Mapped[int] = mapped_column(Integer, default=0)
-    punishments_grounded: Mapped[int] = mapped_column(Integer, default=0)
+    punishments_unverifiable: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    punishments_grounded: Mapped[int] = mapped_column(Integer, default=0, server_default="0")

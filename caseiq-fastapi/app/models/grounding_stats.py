@@ -24,16 +24,16 @@ class GroundingStats(UUIDPk, Timestamped, Base):
 
     # Every non-abstained, non-incident-date-prompt LLM generation --
     # the denominator for the two counters below.
-    responses_total: Mapped[int] = mapped_column(Integer, default=0)
+    responses_total: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     # laws_applicable was empty in the RAW generation, before citation
     # verification even ran -- the model never attempted a citation, while
     # conversational_summary/situation_overview may still assert a
     # conclusion. Tracked separately from the counter below because the two
     # have different likely causes (still-truncated context vs. something
     # else) and conflating them would hide which one is actually recurring.
-    responses_ungrounded_never_cited: Mapped[int] = mapped_column(Integer, default=0)
+    responses_ungrounded_never_cited: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     # laws_applicable was non-empty from generation, but verify_citations
     # (C5) stripped every entry -- the model cited something real-but-not-
     # retrieved or outright nonexistent, for all of its citations.
-    responses_ungrounded_stripped_to_zero: Mapped[int] = mapped_column(Integer, default=0)
-    responses_grounded: Mapped[int] = mapped_column(Integer, default=0)
+    responses_ungrounded_stripped_to_zero: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    responses_grounded: Mapped[int] = mapped_column(Integer, default=0, server_default="0")

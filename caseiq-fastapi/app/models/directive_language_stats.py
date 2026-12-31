@@ -20,12 +20,12 @@ class DirectiveLanguageStats(UUIDPk, Timestamped, Base):
 
     # Every real (non-abstained, non-incident-date-prompt) generation
     # checked -- the denominator.
-    responses_total: Mapped[int] = mapped_column(Integer, default=0)
+    responses_total: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     # At least one directive-phrase hit in a scoped free-text field.
-    responses_flagged: Mapped[int] = mapped_column(Integer, default=0)
+    responses_flagged: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     # Total individual hits across all flagged responses -- a single
     # response can hit more than once ("you should file an FIR and you
     # must preserve evidence" is two hits, one response) -- tracked
     # separately from responses_flagged so neither number silently stands
     # in for the other.
-    hits_total: Mapped[int] = mapped_column(Integer, default=0)
+    hits_total: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
