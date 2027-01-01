@@ -1,4 +1,4 @@
-// Checks the Ask page against a fake API: error messages, keeping the question,
+// Checks the Ask page against a fake API: the refusal card, error messages, keeping the question,
 // Retry, the optional incident date, the old-law labels, the answer layout
 // at 360 px and desktop widths with saved answers (scripts/fixtures), and the
 // messages for a slow answer with the early /health call (FE-03). Any
@@ -82,6 +82,33 @@ for (const others of [[], [line("Women's Helpline", "181")]]) {
   await page.close();
 }
 console.log("Crisis card and the support line with a legal answer: checked");
+
+// The refusal card: one reason for each check that refused. The best match is
+// left out when the reason already gives it. A check this page does not know,
+// from an older or newer API, gets a general line.
+for (const [signal, reason, showsMatch] of [
+  [{ signal: "similarity_floor", value: 0.12, threshold: 0.2 }, "matched at only 12%, under the 20% minimum", false],
+  [{ signal: "civil_scope" }, "reads as a civil-law matter", true],
+  [{ signal: "relevance_verdict", detail: "no civil remedy" }, "Missing: no civil remedy.", true],
+  [{ signal: "relevance_verdict" }, "they don't answer this question.", true],
+  [{ signal: "domain_classifier", value: 0.3, threshold: 0.5 }, "Refused by the domain_classifier check.", true],
+]) {
+  const { page } = await askPage([[200, {
+    ...ANSWER, abstained: true, conversational_summary: "CaseIQ covers criminal law only.",
+    confidence_score: 0.43, structured_data: {}, legal_sections: [], offer_incident_date: false,
+    abstention_signals: [{ value: null, threshold: null, detail: null, ...signal }],
+    helplines: [line("Legal aid (NALSA)", "15100")],
+  }]]);
+  const card = page.getByRole("region", { name: "No confident answer" });
+  await card.waitFor();
+  const text = await card.innerText();
+  assert.ok(text.includes("CaseIQ covers criminal law only.") && text.includes("15100"), text);
+  assert.ok(text.includes(reason), `${signal.signal}: ${text}`);
+  assert.equal(text.includes("Closest statutory match: 43%."), showsMatch, `${signal.signal}: best match`);
+  await noSidewaysScroll(page, `refusal card, ${signal.signal}`);
+  await page.close();
+}
+console.log("Refusal card: checked");
 
 const BUSY = "CaseIQ is busy, please try again in a minute.";
 const failures = [
