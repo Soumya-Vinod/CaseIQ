@@ -50,6 +50,15 @@ class LLMBusyError(AppError):
         super().__init__("CaseIQ is busy, please try again in a minute.")
 
 
+class TooManyLoginsError(AppError):
+    status_code = status.HTTP_429_TOO_MANY_REQUESTS
+    code = "too_many_logins"
+
+    def __init__(self, minutes: int) -> None:
+        wait = "1 minute" if minutes == 1 else f"{minutes} minutes"
+        super().__init__(f"Too many failed login attempts. Please try again in {wait}.")
+
+
 class BlockedQueryError(AppError):
     status_code = status.HTTP_403_FORBIDDEN
     code = "query_blocked"

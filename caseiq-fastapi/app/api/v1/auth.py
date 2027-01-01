@@ -5,8 +5,9 @@ from fastapi import APIRouter, Request, Response, status
 from sqlalchemy import delete, select
 from sqlalchemy.orm import selectinload
 
-from app.api.deps import CurrentUser, DB, client_ip
+from app.api.deps import CurrentUser, DB
 from app.core.exceptions import AuthError
+from app.core.login_limit import check_login_allowed, record_failed_login
 from app.core.security import (
     create_access_token, create_refresh_token, decode_token, hash_password, verify_password,
 )
@@ -44,7 +45,11 @@ async def register(payload: RegisterIn, db: DB):
 @router.post("/login", response_model=AuthOut)
 async def login(payload: LoginIn, db: DB, request: Request):
     user = await db.scalar(select(User).where(User.email == payload.email))
+    # No await from here to record_failed_login: that is what stops a burst of
+    # parallel guesses all passing the check before any of them is counted.
+    check_login_allowed(request, payload.email)
     if not user or not verify_password(payload.password, user.hashed_password) or not user.is_active:
+        record_failed_login(request, payload.email)
         raise AuthError("Invalid credentials or inactive account.")
     return AuthOut(user=UserOut.model_validate(user), tokens=_tokens(user))
 
