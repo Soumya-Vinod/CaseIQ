@@ -196,9 +196,9 @@ def _download_url(c: Complaint) -> str | None:
 
 
 async def _accessible(db: DB, complaint_id: UUID, user, token: str) -> Complaint:
-    """The complaint, for its owner's login or the signed link returned at
-    creation. Every refusal is a 404, so an ID alone does not reveal that a
-    complaint exists."""
+    """The complaint, for its owner's login or a signed link: the one returned
+    at creation, or one from the owner's history. Every refusal is a 404, so an
+    ID alone does not reveal that a complaint exists."""
     c = await db.get(Complaint, complaint_id)
     is_owner = c is not None and user is not None and c.user_id == user.id
     if c is None or not (is_owner or is_complaint_download_token(token, complaint_id)):
@@ -246,4 +246,6 @@ async def history(user: CurrentUser, db: DB):
         select(Complaint).where(Complaint.user_id == user.id)
         .order_by(Complaint.created_at.desc()).limit(20)
     )).scalars().all()
-    return [_out(c, download_url=None) for c in rows]
+    # A new link each time: the one returned at creation lasts an hour, and
+    # this is how the owner gets the PDF after that (FE-12).
+    return [_out(c, download_url=_download_url(c)) for c in rows]

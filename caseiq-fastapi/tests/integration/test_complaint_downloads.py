@@ -147,6 +147,39 @@ async def test_expired_link_is_refused(client, db, monkeypatch):
     _assert_pdf(await client.get(complaint["download_url"], headers=headers))
 
 
+async def test_history_gives_the_owner_a_new_link(client, db, monkeypatch):
+    headers = await _user(db)
+    with monkeypatch.context() as expired:
+        expired.setattr(security, "DOWNLOAD_LINK_LIFETIME", timedelta(seconds=-1))
+        first, second = await _create(client, headers), await _create(client, headers)
+    assert (await client.get(first["download_url"])).status_code == 404
+
+    r = await client.get("/api/v1/complaints/history", headers=headers)
+    assert r.status_code == 200
+    assert [c["id"] for c in r.json()] == [second["id"], first["id"]]  # newest first
+    for complaint in r.json():
+        assert complaint["download_url"].startswith(_path(complaint) + "?token=")
+        _assert_pdf(await client.get(complaint["download_url"]))
+
+
+async def test_history_has_only_your_own_complaints(client, db):
+    await _create(client)
+    await _create(client, await _user(db))
+    r = await client.get("/api/v1/complaints/history", headers=await _user(db))
+    assert r.json() == []
+    assert (await client.get("/api/v1/complaints/history")).status_code == 401
+
+
+async def test_history_has_no_link_without_a_pdf(client, db):
+    headers = await _user(db)
+    complaint = await _create(client, headers)
+    row = await db.get(Complaint, UUID(complaint["id"]))
+    row.pdf_path = None
+    await db.commit()
+    (only,) = (await client.get("/api/v1/complaints/history", headers=headers)).json()
+    assert (only["pdf_available"], only["download_url"]) == (False, None)
+
+
 async def test_download_link_is_not_a_login(client):
     token = (await _create(client))["download_url"].split("token=")[1]
     r = await client.get("/api/v1/complaints/history", headers={"authorization": f"Bearer {token}"})
