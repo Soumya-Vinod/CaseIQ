@@ -2,10 +2,11 @@ import json
 from datetime import UTC, datetime
 
 from fastapi import APIRouter, Request, Response, status
-from sqlalchemy import delete, select
+from sqlalchemy import and_, delete, or_, select
 from sqlalchemy.orm import selectinload
 
 from app.api.deps import CurrentUser, DB
+from app.api.v1.conversations import owned_session_ids
 from app.core.exceptions import AuthError
 from app.core.login_limit import check_login_allowed, record_failed_login
 from app.core.security import (
@@ -168,6 +169,10 @@ async def delete_account(payload: DeleteAccountIn, user: CurrentUser, db: DB):
     data, not just to unlink it, so both are deleted outright here rather
     than relying on the FK's default behaviour.
 
+    Questions asked before logging in go too (API-03): they have no user_id,
+    but belong to this account if it owns their session, the same rule the
+    history page uses. Rows of another account in that session are kept.
+
     No separate token-revocation step needed: current_user/optional_user
     (app.api.deps) re-fetch the user row by id on every authenticated
     request rather than trusting the JWT payload alone, so an access token
@@ -176,6 +181,11 @@ async def delete_account(payload: DeleteAccountIn, user: CurrentUser, db: DB):
     """
     if not verify_password(payload.password, user.hashed_password):
         raise AuthError("Incorrect password.", code="bad_password", status_code=400)
-    await db.execute(delete(LegalQuery).where(LegalQuery.user_id == user.id))
+    # One statement: ownership is read from this user's own rows, so they must
+    # not be deleted first.
+    await db.execute(delete(LegalQuery).where(or_(
+        LegalQuery.user_id == user.id,
+        and_(LegalQuery.user_id.is_(None), LegalQuery.session_id.in_(owned_session_ids(user.id))),
+    )).execution_options(synchronize_session=False))
     await db.execute(delete(Complaint).where(Complaint.user_id == user.id))
     await db.delete(user)
