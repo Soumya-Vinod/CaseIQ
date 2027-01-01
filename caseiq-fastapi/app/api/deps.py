@@ -62,5 +62,12 @@ OptionalUser = Annotated[User | None, Depends(optional_user)]
 
 
 def client_ip(request: Request) -> str | None:
+    """The address the request says it came from. Used by the rate limits, the
+    login limits and the audit log, so they all agree.
+
+    NOT PROOF of who sent it (SEC-01, still open): this is the first value in
+    X-Forwarded-For, and a client can send that header itself. Someone who does
+    can choose any address, including another person's.
+    """
     xff = request.headers.get("x-forwarded-for")
     return xff.split(",")[0].strip() if xff else (request.client.host if request.client else None)
