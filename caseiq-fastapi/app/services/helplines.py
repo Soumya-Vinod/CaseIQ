@@ -7,8 +7,7 @@ the incident. This module is what putting it back honestly looks like.
 
 Every number below was checked directly against the stated official source
 (fetched 2026-09-02) before being entered here -- none filled in from
-memory. Kept deliberately small: seven numbers (two of them crisis lines used only
-on the self-harm path), not a directory. A number
+memory. Kept deliberately small: six numbers, not a directory. A number
 this project could not independently verify against an official source is
 left out entirely rather than included on the strength of being
 "well-known" -- see the module's own history for what "well-known" got
@@ -19,6 +18,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from app.services.retrieval import touches_violence_or_harm
+from app.services.safety import mentions_suicide, without_suicide
 
 
 @dataclass(frozen=True)
@@ -90,32 +90,20 @@ HELPLINES: tuple[Helpline, ...] = (
         source_url="https://www.childlineindia.org",
         verified_on="2026-09-02",
     ),
-    # Crisis lines (readiness E13), shown ONLY on the self-harm path -- see
-    # crisis_helplines(). Verified 2026-10-13:
+    # Crisis line (readiness E13), shown on the self-harm path (crisis_helplines)
+    # and with a legal answer about suicide. Verified 2026-10-13:
     #   - Tele-MANAS: PIB release by the Ministry of Health & Family Welfare,
     #     posted 11 Feb 2026, states "Launched on October 10, 2022, as a 24x7
     #     toll-free helpline (14416 or 1-800-891-4416)". telemanas.mohfw.gov.in
     #     itself failed TLS certificate verification on the day, so the PIB
     #     release is the cited source.
-    #   - KIRAN: the Department of Empowerment of Persons with Disabilities
-    #     (Ministry of Social Justice & Empowerment), which runs it, lists
-    #     "KIRAN | 1800-5990019 | Mental health support & rehabilitation" on
-    #     its helpline page, separately from Tele-MANAS; the 2020 PIB launch
-    #     release gives the same number as 1800-599-0019. (One secondary
-    #     source claims it merged into Tele-MANAS; the owning department's own
-    #     page still lists it, so it stays.)
+    # KIRAN (1800-599-0019) was removed on 2026-12-31: it was merged into
+    # Tele-MANAS and phased out.
     Helpline(
         name="Tele-MANAS (mental health, 24x7)",
         number="14416",
-        when_to_use="Free, confidential mental-health support at any hour -- also on 1-800-891-4416",
+        when_to_use="Free mental-health support at any hour -- also on 1-800-891-4416",
         source_url="https://www.pib.gov.in/PressReleasePage.aspx?PRID=2226319",
-        verified_on="2026-10-13",
-    ),
-    Helpline(
-        name="KIRAN mental health helpline",
-        number="1800-599-0019",
-        when_to_use="Free mental-health support and rehabilitation, 24x7, in 13 languages",
-        source_url="https://depwd.gov.in/en/others-helplines/",
         verified_on="2026-10-13",
     ),
 )
@@ -168,7 +156,8 @@ def select_helplines(query: str, *, fallback_on_empty: str | None = None) -> lis
     reads as a live code path when it isn't one.
 
     Priority, most specific first, each additive up to the two-item cap:
-    cyber fraud (1930) -> woman-context (181) -> child-context (1098) ->
+    suicide as a legal subject (14416, which the web page shows as one line of
+    support; the question's other violence still adds 112) -> cyber fraud (1930) -> woman-context (181) -> child-context (1098) ->
     immediate danger/violence (112, added whenever the query names violence
     or self-harm, even alongside a more specific match -- a scam that's
     also a live threat still needs 112). If nothing above matched at all,
@@ -187,13 +176,15 @@ def select_helplines(query: str, *, fallback_on_empty: str | None = None) -> lis
     q = query.lower()
     selected: list[dict] = []
 
+    if mentions_suicide(query):
+        selected.append(_helpline("14416"))
     if any(p in q for p in _CYBER_FRAUD_PHRASES):
         selected.append(_helpline("1930"))
     if any(p in q for p in _WOMAN_CONTEXT_PHRASES) and len(selected) < 2:
         selected.append(_helpline("181"))
     if any(p in q for p in _CHILD_CONTEXT_PHRASES) and len(selected) < 2:
         selected.append(_helpline("1098"))
-    if touches_violence_or_harm(query) and len(selected) < 2:
+    if touches_violence_or_harm(without_suicide(query)) and len(selected) < 2:
         selected.append(_helpline("112"))
 
     if not selected and fallback_on_empty:
@@ -203,12 +194,12 @@ def select_helplines(query: str, *, fallback_on_empty: str | None = None) -> lis
 
 
 def crisis_helplines() -> list[dict]:
-    """The self-harm path's only content (readiness E13): Tele-MANAS, KIRAN,
+    """The self-harm path's only content (readiness E13): Tele-MANAS,
     then 112 relabelled for immediate danger -- the same verified number,
     named for what it's for on this screen."""
     emergency = {**_helpline("112"), "name": "Immediate danger",
                  "when_to_use": "If you or someone else is in immediate danger right now"}
-    return [_helpline("14416"), _helpline("1800-599-0019"), emergency]
+    return [_helpline("14416"), emergency]
 
 
 def evasion_refusal_helplines() -> list[dict]:

@@ -1,5 +1,6 @@
 import re
 from datetime import date
+from typing import Literal
 from uuid import UUID
 
 from pydantic import BaseModel, Field, field_validator
@@ -7,7 +8,7 @@ from pydantic_core import PydanticCustomError
 
 from app.models.complaint import ComplaintType
 from app.schemas.common import ORMModel
-from app.schemas.legal import RetrievedSection
+from app.schemas.legal import HelplineOut, RetrievedSection
 
 
 class ComplaintIn(BaseModel):
@@ -55,6 +56,11 @@ class ComplaintOut(ORMModel):
     # complaint form isn't a yes/no legal question), but cites no sections and
     # says so plainly, rather than the LLM inventing a plausible one.
     grounded: bool = True
+    # Set when the form's own words suggest the person may harm themselves. The
+    # letter is still written: what drove someone to that point is often the very
+    # thing they are reporting. The page shows support above the letter.
+    safety_response: Literal["crisis_support"] | None = None
+    helplines: list[HelplineOut] = []
 
 
 # About five pages of letter: room for a long account, not for a document dump.
@@ -74,8 +80,8 @@ class DraftEdit(BaseModel):
     @classmethod
     def _letter(cls, v: str) -> str:
         v = v.replace("\r\n", "\n").replace("\r", "\n")
-        # PydanticCustomError, not ValueError: the error reply is JSON, and a
-        # ValueError inside it cannot be written as JSON.
+        # PydanticCustomError, not ValueError: its text is shown to the person, a
+        # ValueError's is not (app.core.exceptions).
         if _CONTROL.search(v):
             raise PydanticCustomError("letter_unprintable",
                                       "The letter contains characters that cannot be printed.")

@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { api } from "../api/client";
 import type { ConversationDetailOut, ConversationSummaryOut } from "../api/types";
+import { Link } from "../components/Link";
 import { useAuth } from "../contexts/AuthContext";
 import { dismissRedactionNote, isRedactionNoteDismissed } from "../utils/preferences";
+import { goBack, navigate, PATHS } from "../utils/router";
 import { setSessionId } from "../utils/session";
 import styles from "./AccountPage.module.css";
 
@@ -25,7 +27,7 @@ const LANGUAGE_OPTIONS: { value: string; label: string }[] = [
 
 /**
  * Terms/Privacy/Account are reachable only from the footer, not the primary
- * eight-tab nav -- see App.tsx's own comment on FooterPage. This is also
+ * eight-tab nav -- see App.tsx's own comment on PAGES. This is also
  * where checklist item 6, Phase C's history surface lives: a logged-in
  * user's own past conversations, listed, resumable, and deletable.
  *
@@ -46,14 +48,9 @@ const LANGUAGE_OPTIONS: { value: string; label: string }[] = [
  * own dismiss button below) -- see utils/preferences.ts for why those two
  * specifically never needed a server round-trip.
  */
-export function AccountPage({
-  onBack,
-  onGoToAsk,
-}: {
-  onBack: () => void;
-  onGoToAsk: () => void;
-}) {
-  const { user, loading, login, register, logout, deleteAccount, updatePreferences } = useAuth();
+export function AccountPage() {
+  const { user, loading, loginUnchecked, retryLogin, login, register, logout, deleteAccount, updatePreferences } =
+    useAuth();
   const [mode, setMode] = useState<"login" | "register">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -158,7 +155,7 @@ export function AccountPage({
 
   function handleResume(sessionId: string) {
     setSessionId(sessionId);
-    onGoToAsk();
+    navigate(PATHS.ask);
   }
 
   async function handleExport() {
@@ -182,9 +179,8 @@ export function AccountPage({
     const result = await deleteAccount(deletePassword);
     setDeleting(false);
     if (result.error) setDeleteError(result.error);
-    // Deliberately not an immediate onBack() -- that would silently drop
-    // whoever just deleted their account back onto whatever sidebar tab was
-    // showing underneath, with nothing on screen confirming it worked.
+    // Deliberately not an immediate change of page -- that would leave whoever
+    // just deleted their account with nothing on screen confirming it worked.
     else setAccountDeleted(true);
   }
 
@@ -217,18 +213,18 @@ export function AccountPage({
 
   return (
     <section className={styles.page}>
-      <button type="button" className={styles.backLink} onClick={onBack}>
+      <button type="button" className={styles.backLink} onClick={goBack}>
         ← Back
       </button>
 
       <p className={styles.eyebrow}>Account</p>
       <h1 className={styles.title}>
-        {accountDeleted ? "Account deleted" : user ? "Your account" : "Log in or create an account"}
+        {accountDeleted ? "Account deleted" : user || loginUnchecked ? "Your account" : "Log in or create an account"}
       </h1>
       <p className={styles.subtitle}>
         {accountDeleted
           ? "You can create a new account at any time -- CaseIQ works fully without one too."
-          : user
+          : user || loginUnchecked
             ? "Manage your CaseIQ account."
             : "An account isn't required to use CaseIQ — everything works fully without one. Creating one will let you save and revisit your question history."}
       </p>
@@ -236,12 +232,27 @@ export function AccountPage({
 
       {loading && <p className={styles.comingSoon}>Checking your session…</p>}
 
+      {!loading && loginUnchecked && (
+        <div className={styles.noteBox} role="alert">
+          <p>
+            Couldn't check your login: the server can't be reached. You are still logged in on this
+            device.
+          </p>
+          <button type="button" className={styles.linkButton} onClick={retryLogin}>
+            Try again
+          </button>
+          <button type="button" className={styles.linkButton} onClick={logout}>
+            Log out
+          </button>
+        </div>
+      )}
+
       {accountDeleted && (
         <>
           <p className={styles.noteBox}>
             Your account and saved conversations have been permanently deleted.
           </p>
-          <button type="button" className={styles.submit} onClick={onBack}>
+          <button type="button" className={styles.submit} onClick={() => navigate(PATHS.ask)}>
             Continue
           </button>
         </>
@@ -328,6 +339,11 @@ export function AccountPage({
             Prefills the Nearby Stations search when location access isn't available, instead of
             defaulting to Mumbai. You can still search a different city any time — this only sets
             the starting point.
+          </p>
+
+          <h2 className={styles.sectionTitle}>Your complaints</h2>
+          <p className={styles.retentionLine}>
+            <Link to={PATHS.myComplaints}>See your past complaints</Link> and download them again.
           </p>
 
           <h2 className={styles.sectionTitle}>Your question history</h2>
@@ -461,7 +477,7 @@ export function AccountPage({
         </>
       )}
 
-      {!accountDeleted && !loading && !user && (
+      {!accountDeleted && !loading && !user && !loginUnchecked && (
         <>
           <div className={styles.guestCard}>
             <p className={styles.guestEyebrow}>Guest</p>

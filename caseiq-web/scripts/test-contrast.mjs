@@ -98,7 +98,7 @@ async function audit(page, label) {
 async function openTab(page, name) {
   const menu = page.getByRole("button", { name: "Open navigation menu" });
   if (await menu.isVisible()) await menu.click();
-  await page.getByRole("button", { name, exact: true }).first().click();
+  await page.getByRole("link", { name, exact: true }).first().click();
 }
 
 const TABS = ["Ask", "Look up a section", "Browse by act", "Arrest & bail", "Your rights", "Situation guides", "File a complaint", "News", "Nearby stations"];
@@ -127,10 +127,10 @@ for (const [name, viewport] of Object.entries(VIEWPORTS)) {
   counts.push(`answer ${await audit(page, `${name}, answer`)}`);
   // An open situation guide.
   await openTab(page, "Situation guides");
-  await page.locator("main button, main a").filter({ hasText: /\w/ }).nth(1).click();
+  await page.locator("main li a").nth(1).click();
   counts.push(`guide ${await audit(page, `${name}, guide`)}`);
   // The account form.
-  const guest = page.getByRole("button", { name: /Guest|Account/ }).first();
+  const guest = page.getByRole("link", { name: /Guest|Account/ }).first();
   const menu = page.getByRole("button", { name: "Open navigation menu" });
   if (await menu.isVisible()) await menu.click();
   await guest.click();

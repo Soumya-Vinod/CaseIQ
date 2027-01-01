@@ -33,8 +33,9 @@ from app.models.mixins import Timestamped, UUIDPk
 
 class Act(UUIDPk, Timestamped, Base):
     __tablename__ = "acts"
+    __table_args__ = (UniqueConstraint("act_code", name="uq_acts_act_code"),)
 
-    act_code: Mapped[str] = mapped_column(String(20), unique=True, index=True)  # 'BNS', 'IPC', ...
+    act_code: Mapped[str] = mapped_column(String(20), index=True)  # 'BNS', 'IPC', ...
     short_title: Mapped[str] = mapped_column(String(255))
     year: Mapped[int | None] = mapped_column(Integer)
     enacted_on: Mapped[date | None] = mapped_column(Date)
@@ -55,6 +56,7 @@ class SectionVersion(UUIDPk, Timestamped, Base):
     __table_args__ = (
         UniqueConstraint("act_id", "section_number", "version_no", name="uq_act_section_version"),
         Index("ix_section_versions_lookup", "act_id", "section_number", "valid_from", "valid_to"),
+        Index("ix_section_versions_search_vector", "search_vector", postgresql_using="gin"),
     )
 
     act_id: Mapped[PgUUID] = mapped_column(
@@ -65,7 +67,7 @@ class SectionVersion(UUIDPk, Timestamped, Base):
     marginal_note: Mapped[str] = mapped_column(String(500), default="")
     section_text: Mapped[str] = mapped_column(Text)
     simplified_text: Mapped[str] = mapped_column(Text, default="")
-    category: Mapped[str] = mapped_column(String(255), default="", index=True)
+    category: Mapped[str] = mapped_column(String(255), default="")
     keywords: Mapped[list] = mapped_column(JSONB, default=list)
     is_repealed: Mapped[bool] = mapped_column(default=False)
 

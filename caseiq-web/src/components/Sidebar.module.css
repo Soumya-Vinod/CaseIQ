@@ -126,6 +126,7 @@
   font-size: 0.86rem;
   font-weight: 600;
   text-align: left;
+  text-decoration: none;
   cursor: pointer;
   white-space: nowrap;
   overflow: hidden;
@@ -216,6 +217,7 @@
   font-size: 0.86rem;
   font-weight: 600;
   text-align: left;
+  text-decoration: none;
   cursor: pointer;
   white-space: nowrap;
   overflow: hidden;

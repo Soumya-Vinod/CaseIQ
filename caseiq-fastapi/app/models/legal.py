@@ -7,7 +7,6 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.dialects.postgresql import UUID as PgUUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.core.config import settings
 from app.db.base import Base
 from app.models.mixins import Timestamped, UUIDPk
 
@@ -34,8 +33,9 @@ class LegalSection(UUIDPk, Timestamped, Base):
     category: Mapped[str] = mapped_column(String(255), default="", index=True)
     keywords: Mapped[list] = mapped_column(JSONB, default=list)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
-    # The fix: a real vector column. Nullable so ingestion can backfill embeddings.
-    embedding: Mapped[list[float] | None] = mapped_column(Vector(settings.EMBEDDING_DIM))
+    # 768, not settings.EMBEDDING_DIM: migration 0009 resized section_versions only
+    # and left this unused table as it was.
+    embedding: Mapped[list[float] | None] = mapped_column(Vector(768))
 
 
 class LegalQuery(UUIDPk, Timestamped, Base):
@@ -98,7 +98,9 @@ class QueryResponse(UUIDPk, Timestamped, Base):
     # exactly the failure shape this project keeps finding (see app.api.v1.legal's own
     # carry-forward logic for the trigger condition and app.services.llm.is_new_topic's own
     # comment for the bug this depends on being fixed first).
-    sections_carried_forward: Mapped[bool] = mapped_column(Boolean, default=False)
+    sections_carried_forward: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default="false"
+    )
     # Part K / K4: which corpus snapshot was live when this answer was generated,
     # so any past answer can be reproduced/audited. Nullable -- responses
     # generated before Part K landed have no snapshot to point at.

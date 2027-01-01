@@ -1,6 +1,6 @@
 import pytest
 
-from app.services.helplines import select_helplines
+from app.services.helplines import HELPLINES, crisis_helplines, select_helplines
 
 
 def _numbers(query, **kw):
@@ -55,3 +55,19 @@ def test_cyber_fraud_plus_violence_caps_at_two_and_keeps_112():
 def test_no_fallback_means_empty_list_not_nalsa():
     # an ordinary answered query never silently gets NALSA -- only abstention does
     assert _numbers("what is the punishment for theft", fallback_on_empty=None) == []
+
+
+def test_legal_question_about_suicide_gets_tele_manas_not_an_emergency_number():
+    assert _numbers("What is abetment of suicide?") == ["14416"]
+    assert _numbers("आत्महत्या के लिए उकसाने की सजा क्या है?") == ["14416"]
+
+
+def test_suicide_question_keeps_one_other_number_that_applies():
+    assert _numbers("My sister died by suicide after dowry demands from her husband") == ["14416", "181"]
+    assert _numbers("He attacked me and then said he would kill himself") == ["14416", "112"]
+
+
+def test_kiran_is_gone_and_no_line_is_called_confidential():
+    assert [h["number"] for h in crisis_helplines()] == ["14416", "112"]
+    assert not any("KIRAN" in h.name or "599" in h.number for h in HELPLINES)
+    assert not any("confidential" in h.when_to_use.lower() for h in HELPLINES)

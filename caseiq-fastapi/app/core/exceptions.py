@@ -1,8 +1,12 @@
 """Domain exceptions + a single JSON error envelope for the whole API."""
+from collections.abc import Sequence
+from typing import get_args
+
 import sentry_sdk
 from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from pydantic_core.core_schema import ErrorType
 
 from app.core.logging import logger
 
@@ -46,6 +50,15 @@ class LLMBusyError(AppError):
         super().__init__("CaseIQ is busy, please try again in a minute.")
 
 
+class TooManyLoginsError(AppError):
+    status_code = status.HTTP_429_TOO_MANY_REQUESTS
+    code = "too_many_logins"
+
+    def __init__(self, minutes: int) -> None:
+        wait = "1 minute" if minutes == 1 else f"{minutes} minutes"
+        super().__init__(f"Too many failed login attempts. Please try again in {wait}.")
+
+
 class BlockedQueryError(AppError):
     status_code = status.HTTP_403_FORBIDDEN
     code = "query_blocked"
@@ -58,6 +71,60 @@ def _envelope(code: str, message: str, *, details: object = None) -> dict:
     return body
 
 
+# What was wrong, by pydantic error type, in our own words. Pydantic's messages are
+# not passed on: some quote what was typed (an email's, or a validator's own
+# ValueError text), and the reply must never repeat a password. The values filled
+# in here are limits from our schemas, not input.
+_REASONS = {
+    "missing": "is required",
+    "string_type": "must be text",
+    "string_too_short": "must be at least {min_length} characters",
+    "string_too_long": "must be at most {max_length} characters",
+    "enum": "must be one of: {expected}",
+    "literal_error": "must be one of: {expected}",
+    "int_type": "must be a whole number",
+    "int_parsing": "must be a whole number",
+    "greater_than": "must be more than {gt}",
+    "greater_than_equal": "must be at least {ge}",
+    "less_than": "must be less than {lt}",
+    "less_than_equal": "must be at most {le}",
+    "uuid_parsing": "is not a valid id",
+    "date_type": "must be a date, as YYYY-MM-DD",
+    "date_parsing": "must be a date, as YYYY-MM-DD",
+    "date_from_datetime_parsing": "must be a date, as YYYY-MM-DD",
+}
+_BUILT_IN_ERRORS = set(get_args(ErrorType))
+
+
+def _validation_problem(error: dict) -> dict:
+    """One pydantic error as {"loc", "type", "msg"}, without the input."""
+    kind, ctx = error["type"], error.get("ctx") or {}
+    # Under extra="forbid" the last part of the location is a name the client made up.
+    loc = [*error["loc"][:-1]] if kind == "extra_forbidden" else [*error["loc"]]
+    names = [part for part in loc[1:] if isinstance(part, str)]
+    field = names[-1].replace("_", " ").capitalize() if names else "The request"
+
+    if kind == "json_invalid":
+        msg = "The request is not valid JSON."
+    elif kind in _REASONS:
+        msg = f"{field} {_REASONS[kind].format(**ctx)}."
+    elif error["msg"].startswith("value is not a valid email address"):
+        msg = f"{field} must be a valid email address."
+    elif kind not in _BUILT_IN_ERRORS and not ctx:
+        # PydanticCustomError from one of our validators. With no ctx its text is
+        # fixed, so it is safe to show. This is how a validator gives a reason.
+        msg = error["msg"]
+    else:
+        msg = f"{field} is not valid."
+    return {"loc": loc, "type": kind, "msg": msg}
+
+
+def _validation_body(errors: Sequence[dict]) -> dict:
+    problems = [_validation_problem(e) for e in errors]
+    message = " ".join(dict.fromkeys(p["msg"] for p in problems))
+    return _envelope("validation_error", message or "Invalid request.", details=problems)
+
+
 def register_exception_handlers(app: FastAPI) -> None:
     @app.exception_handler(AppError)
     async def _app_error(_: Request, exc: AppError) -> JSONResponse:
@@ -67,7 +134,7 @@ def register_exception_handlers(app: FastAPI) -> None:
     async def _validation(_: Request, exc: RequestValidationError) -> JSONResponse:
         return JSONResponse(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            content=_envelope("validation_error", "Invalid request.", details=exc.errors()),
+            content=_validation_body(exc.errors()),
         )
 
     @app.exception_handler(Exception)

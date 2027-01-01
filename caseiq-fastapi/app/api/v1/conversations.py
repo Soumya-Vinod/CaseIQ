@@ -75,7 +75,7 @@ is narrower than what their own history page shows them.
 from uuid import UUID
 
 from fastapi import APIRouter
-from sqlalchemy import delete, or_, select
+from sqlalchemy import Select, delete, or_, select
 from sqlalchemy.orm import selectinload
 
 from app.api.deps import CurrentUser, DB
@@ -99,14 +99,16 @@ async def _session_owner(db: DB, session_id: str) -> UUID | None:
     )
 
 
-@router.get("", response_model=list[ConversationSummaryOut])
-async def list_conversations(user: CurrentUser, db: DB):
+def owned_session_ids(user_id: UUID) -> Select:
+    """Every session this user owns, by the same rule as _session_owner. Sessions
+    with an empty id are never owned: "" is shared by everyone who sent none.
+    """
     # DISTINCT ON (session_id), ordered by created_at -- Postgres's own idiom
     # for "the first row per group by this order", computed in one query
     # rather than fetching every row and picking earliest-per-session in
     # Python. This IS the ownership check, run for every session this user
     # has ever touched at once, not just the ones where they happen to be
-    # first -- the WHERE below is what actually filters to theirs.
+    # first -- the final WHERE is what actually filters to theirs.
     owner_subq = (
         select(LegalQuery.session_id, LegalQuery.user_id.label("owner_id"))
         .distinct(LegalQuery.session_id)
@@ -114,9 +116,12 @@ async def list_conversations(user: CurrentUser, db: DB):
         .order_by(LegalQuery.session_id, LegalQuery.created_at)
         .subquery()
     )
-    owned_ids = (await db.execute(
-        select(owner_subq.c.session_id).where(owner_subq.c.owner_id == user.id)
-    )).scalars().all()
+    return select(owner_subq.c.session_id).where(owner_subq.c.owner_id == user_id)
+
+
+@router.get("", response_model=list[ConversationSummaryOut])
+async def list_conversations(user: CurrentUser, db: DB):
+    owned_ids = (await db.execute(owned_session_ids(user.id))).scalars().all()
     if not owned_ids:
         return []
 

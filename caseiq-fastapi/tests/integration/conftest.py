@@ -65,8 +65,11 @@ _REQUIRED_TEST_DB_NAME = "caseiq_integration_test"
 
 TEST_DATABASE_URL = os.environ.get(
     "TEST_DATABASE_URL",
-    f"postgresql+asyncpg://postgres:postgres@localhost:5434/{_REQUIRED_TEST_DB_NAME}",
-)
+    f"postgresql+asyncpg://postgres:postgres@127.0.0.1:5434/{_REQUIRED_TEST_DB_NAME}",
+).replace("@localhost:", "@127.0.0.1:")
+# "localhost" tries IPv6 (::1) first. On Windows, when the container listens on
+# IPv4 only, each new connection then waits about 2 seconds before falling back.
+# test_ratelimit.py opens 82 connections per test, so it looked like a hang.
 _SYNC_DATABASE_URL = TEST_DATABASE_URL.replace("postgresql+asyncpg://", "postgresql+psycopg2://")
 
 

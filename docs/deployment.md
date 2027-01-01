@@ -169,6 +169,34 @@ port was specified."
 - Migrations run from a local machine against `DATABASE_URL_DIRECT`, deliberately NOT as part of
   the container start command. See "Startup command race risk" below for why.
 
+### Build filter: which changes redeploy the backend
+
+Every deploy restarts the service and wipes its disk. With only the root directory set, any change
+under `caseiq-fastapi/` triggers one, including scripts and tests that the running app never uses.
+
+Set these in the Render dashboard: the backend service → **Settings** → **Build** → **Build Filters**
+→ **Edit** → **+ Add Included Path**, one line each. Leave **Ignored Paths** empty.
+
+```
+caseiq-fastapi/app/**/*
+caseiq-fastapi/alembic/**/*
+caseiq-fastapi/alembic.ini
+caseiq-fastapi/requirements.txt
+caseiq-fastapi/Dockerfile
+caseiq-fastapi/.dockerignore
+```
+
+- The paths start at the repository root, even though the service has a root directory.
+- Once one included path is set, everything else is ignored.
+- `alembic/` is included because the app compares its latest migration with the database at startup.
+- `requirements-dev.txt` is left out because the image does not install it.
+- A change to `scripts/` alone no longer updates the copy inside the running container. Scripts are
+  run from a local machine, so nothing depends on that copy.
+- Manual deploys and environment variable changes still deploy as before.
+- If the image starts to need a file outside these paths, add it here and in the dashboard.
+
+Rules: [Render, Monorepo Support](https://render.com/docs/monorepo-support).
+
 ### Dockerfile change required
 
 `CMD` was hardcoded to `--port 8000`. Render injects its own `$PORT` env var and proxies to
@@ -198,6 +226,14 @@ CI step that runs once) before this goes beyond a spike.
 - Root Directory: `caseiq-web` (the frontend lives in a subdirectory of this monorepo, not at the
   repo root).
 - Framework preset: Vite, auto-detected once Root Directory is correct.
+- **`VITE_API_BASE_URL`** is the API's address, built into the site. It is the bare origin, such as
+  `https://api.example.com`, with no `/api/v1`. `caseiq-web/.env.production` supplies it, and a
+  variable of that name in Vercel's settings replaces it, per environment (Production, Preview).
+  The build fails if the result is missing, empty or not an origin. A wrong but well-formed address
+  still builds.
+- `caseiq-web/vercel.json` sends page addresses such as `/stations` to `index.html`. It leaves out
+  `/api`, `/assets` and any path with a dot in it, so a missing file is a 404 and not a page. A new
+  page's address must therefore not contain a dot.
 
 ### GitHub integration was never actually working — found and fixed 2026-09-19
 

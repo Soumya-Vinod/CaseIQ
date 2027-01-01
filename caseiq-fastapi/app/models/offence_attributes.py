@@ -53,7 +53,7 @@ class OffenceAttributes(UUIDPk, Timestamped, Base):
     act: Mapped[str] = mapped_column(String(20))
     section_number: Mapped[str] = mapped_column(String(20))
     offence_description: Mapped[str] = mapped_column(Text)
-    punishment_text: Mapped[str] = mapped_column(Text, default="")
+    punishment_text: Mapped[str] = mapped_column(Text, default="", server_default="")
 
     cognizable_raw: Mapped[str] = mapped_column(Text)  # schedule's own wording, always present
     cognizable: Mapped[bool | None] = mapped_column(Boolean)  # NULL = genuinely conditional, not unresolved
@@ -68,5 +68,5 @@ class OffenceAttributes(UUIDPk, Timestamped, Base):
     triable_by: Mapped[str] = mapped_column(Text)
 
     source: Mapped[str] = mapped_column(String(255))  # e.g. "CrPC 1973 First Schedule, p.221"
-    source_sha256: Mapped[str] = mapped_column(String(64), default="")
-    parser_version: Mapped[str] = mapped_column(String(20), default="")
+    source_sha256: Mapped[str] = mapped_column(String(64), default="", server_default="")
+    parser_version: Mapped[str] = mapped_column(String(20), default="", server_default="")

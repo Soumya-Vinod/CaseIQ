@@ -153,6 +153,12 @@ async def client(_schema_ready, monkeypatch):
     await engine.dispose()  # explicit, awaited, still inside this test's own loop
 
 
+def test_database_address_skips_the_slow_ipv6_attempt():
+    """The tests below open 82 connections each. Through "localhost" on Windows
+    that took 3 minutes per test and looked like a hang; see conftest.py."""
+    assert "@localhost" not in TEST_DATABASE_URL
+
+
 class TestDecoratedRouteEnforcement:
     """/legal/query carries @limiter.limit("40/hour") -- see app/api/v1/legal.py.
     RAISED from 8/hour, 2026-09-20 (docs/evaluation.md) for a live demo

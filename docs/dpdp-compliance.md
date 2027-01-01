@@ -51,7 +51,7 @@ user viewed or agreed to them. Worth closing before this handles real registered
 | A `/legal/query` question | Retrieving statutory sections and generating an answer | No. Sent to Groq (redacted — see §5) to generate the answer; used internally to build follow-up suggestions. Never used to profile the user, target advertising (there is none), or train a model. |
 | A complaint form's fields | Drafting a complaint letter grounded in the same corpus | No. The narrative fields are sent to Groq (redacted) for drafting only. |
 | Account registration fields | Authenticating the user, personalising `preferred_language`/`state`/`district` | No secondary use. `state`/`district` are stored fields with no consumer yet (`app/models/user.py`) — collected ahead of a feature (state-specific amendment surfacing, checklist item C9) that doesn't exist yet. Named here as a live gap: these fields shouldn't be collected until the feature that uses them ships, per purpose limitation. |
-| Client IP address | Abuse/rate-limiting investigation | `AuditLog.ip_hash` is a keyed HMAC, never the raw address (`app/core/security.py:hash_ip`) — not reversible, but still correlatable across rows for the same visitor. **`LegalQuery.ip_address` is a separate column that DOES store the raw IP** (`app/models/legal.py`) — flagged directly in the code (`app/api/v1/legal.py`'s own comment) as a known, unresolved DPDP gap, not discovered fresh here. IP address is personal data under the Act; this should be hashed the same way audit logs are, or dropped. |
+| Client IP address | Abuse/rate-limiting investigation | `AuditLog.ip_hash` is a keyed HMAC, never the raw address (`app/core/security.py:hash_ip`) — not reversible, but still correlatable across rows for the same visitor. It is the forwarded address, which a client can fake (SEC-01), so it is a hint and not evidence. **`LegalQuery.ip_address` is a separate column that DOES store the raw IP** (`app/models/legal.py`) — flagged directly in the code (`app/api/v1/legal.py`'s own comment) as a known, unresolved DPDP gap, not discovered fresh here. IP address is personal data under the Act; this should be hashed the same way audit logs are, or dropped. |
 
 ## 4. What's stored, concretely (verified against the schema; storage behaviour updated 2026-09-06)
 
@@ -200,7 +200,10 @@ access/portability rows below; everything else predates it):
 - `DELETE /auth/me` (password-confirmed) erases the account, its conversations, and its complaint
   drafts outright — a genuine hard delete, not merely unlinking the rows from the account (verified
   directly against the live schema's foreign-key behaviour before relying on it; see that
-  endpoint's own docstring). No soft-delete, no grace period, no recovery.
+  endpoint's own docstring). No soft-delete, no grace period, no recovery. Questions asked before
+  logging in are erased too, in every session the account owns. Three things are not, because nothing
+  links them to the account: questions from a session never used while logged in, complaint drafts
+  made before logging in, and audit log rows, which are unlinked and then expire after 90 days.
 
 **What is NOT self-service today, stated plainly rather than glossed over**:
 - **Anonymous data has no account to attach an access/erasure request to.** A query or complaint

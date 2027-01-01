@@ -156,7 +156,11 @@ cited only from the code in force on the incident date: IPC before 1 July 2024, 
 ## Safety behaviour
 
 - **Self-harm.** Questions suggesting self-harm get a fixed crisis response with verified
-  helplines, never generated text.
+  helplines, never generated text. On the complaint form the same check shows that response above
+  the letter, which is still written. The check is a word list
+  ([`scripts/eval_safety_dev_set.py`](../caseiq-fastapi/scripts/eval_safety_dev_set.py)): it catches
+  30 of the 30 messages it was tuned on but only 11 of 19 it was not, so it misses people at risk.
+- **Legal questions about suicide** get the legal answer and one line giving Tele-MANAS, 14416.
 - **Harm and evasion.** Requests for help evading the law, and questions matching a harm pattern
   ([`app/services/safety.py`](../caseiq-fastapi/app/services/safety.py)), are refused with a fixed
   message before retrieval or generation, and logged for abuse review.

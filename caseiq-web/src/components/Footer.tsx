@@ -1,4 +1,6 @@
 import { useAuth } from "../contexts/AuthContext";
+import { PATHS } from "../utils/router";
+import { Link } from "./Link";
 import styles from "./Footer.module.css";
 
 /**
@@ -10,15 +12,7 @@ import styles from "./Footer.module.css";
  * (Sidebar.tsx's NAV_ITEMS) -- reached only from here. See AccountPage's
  * own docstring for why login lives here rather than as a ninth tab.
  */
-export function Footer({
-  onOpenPrivacy,
-  onOpenTerms,
-  onOpenAccount,
-}: {
-  onOpenPrivacy: () => void;
-  onOpenTerms: () => void;
-  onOpenAccount: () => void;
-}) {
+export function Footer() {
   const { user } = useAuth();
   return (
     <footer className={styles.footer}>
@@ -29,15 +23,15 @@ export function Footer({
         legal aid clinic.
       </p>
       <div className={styles.links}>
-        <button type="button" className={styles.link} onClick={onOpenAccount}>
+        <Link to={PATHS.account} className={styles.link}>
           {user ? user.full_name : "Log in"}
-        </button>
-        <button type="button" className={styles.link} onClick={onOpenPrivacy}>
+        </Link>
+        <Link to={PATHS.privacy} className={styles.link}>
           Privacy Policy
-        </button>
-        <button type="button" className={styles.link} onClick={onOpenTerms}>
+        </Link>
+        <Link to={PATHS.terms} className={styles.link}>
           Terms of Use
-        </button>
+        </Link>
       </div>
     </footer>
   );

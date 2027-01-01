@@ -53,7 +53,7 @@ class Complaint(UUIDPk, Timestamped, Base):
     # and the frontend "sources" panel can be rebuilt from this row alone --
     # Render's disk is ephemeral, so a later /download call may hit a
     # container that never ran the original retrieval.
-    retrieved_sections: Mapped[list] = mapped_column(JSONB, default=list)
+    retrieved_sections: Mapped[list] = mapped_column(JSONB, default=list, server_default="[]")
     generated_draft: Mapped[str | None] = mapped_column(Text)
     pdf_path: Mapped[str | None] = mapped_column(String(500))
     language: Mapped[str] = mapped_column(String(5), default="en")
