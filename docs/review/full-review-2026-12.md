@@ -141,8 +141,8 @@ Severity: **P0** breaks core function, **P1** serious, **P2** should fix, **P3**
 | Fixed | 39 | Done in the PR named |
 | Partly fixed | 5 | Some of it is done; the row says what is left |
 | Temporary display fix | 4 | The page hides or relabels the problem, but the data or answer is still wrong |
-| Open | 49 | Not started, or tried and not adopted |
-| **Total** | **97** | |
+| Open | 52 | Not started, or tried and not adopted |
+| **Total** | **100** | |
 
 **Live answers of 2026-12-17:** rows marked "Live, 2026-12-17" quote answers the owner saw on the production site that day. They are single observations, not measurements.
 
@@ -171,6 +171,8 @@ Severity: **P0** breaks core function, **P1** serious, **P2** should fix, **P3**
 | LLM-06 | P2 | Open (PR 9b) | `app/services/punishment_verification.py:60-145` | Punishments that cannot be checked are kept without a label | `unverifiable` branches append the entry | Looks as trustworthy as a verified one | Label it or drop it | S | Fix |
 | LLM-07 | P2 | Open (PR 9b) | `app/api/v1/legal.py` `process_query` | About five sequential Groq calls per answer | Production answers took 15–48 s | Slow, and burns the free quota | Remove language detection; merge lookup and judge; load related questions later | M | Fix |
 | LLM-08 | P1 | Open (PR 9a) | `app/services/llm.py:99,104` | Answers pad "What applies" with provisions the facts do not meet, and steps can rest on Acts outside the corpus | Readiness doc E14: "My husband is asking for dowry" also lists the dowry **death** provisions BNS 80 and IPC 304B with punishment cards, and gives steps under the Domestic Violence Act 2005. The prompt demands "3-5 laws" and "5-7 steps". E14 names the minimum count as the likely cause; that is not yet isolated by a measurement. Live, 2026-12-17: the break-in answer showed punishment cards for "up to 14 years" and "life imprisonment". IPC 458 needs preparation to cause hurt and IPC 459 needs grievous hurt, and the question mentions neither. Another answer relied on protection orders under the Domestic Violence Act, which is not in the corpus. | Frightens the user with offences that did not happen, and gives advice nothing in the corpus supports | Change only the count first, with no minimum. Do not repeat the fact-matching rule: it was tried on 2026-10-14 and reverted, because it cut defamation from five sections to one and dropped valid sections for abetment and cheating. Handle steps outside the corpus with LLM-02. | M | Fix |
+| LLM-09 | P2 | Open (PR 5c) | `app/services/llm.py` `related_questions` | Follow-up suggestions are written as questions to the person, not as questions the person would ask next | Added 2027-01-01, seen by the owner: "Have you reported the threat?" The prompt asks only for "3 follow-up questions" and does not say who asks them. | Clicking one sends CaseIQ a question about the person, which it can't answer | Ask for questions the person would put to CaseIQ next, in the first person where it fits | S | Fix |
+| LLM-10 | P1 | Open (PR 6, with CORP-11) | `app/services/llm.py` `_STRUCTURED_PROMPT` | The model states whether an offence is cognizable or bailable, and can be wrong | Added 2027-01-01, seen by the owner: an answer said BNS 351, criminal intimidation, is cognizable. The BNSS First Schedule and our own stored rows for 351(2), 351(3) and 351(4) say non-cognizable and bailable, state amendments aside. The prompt contradicts itself: one paragraph forbids the classification unless the section text gives it, the next asks for it. | Someone may expect the police to act without a Magistrate's order, or misjudge bail | Take the status only from the schedule data, never from the model. If the data is missing, say so | S | Fix |
 
 ### Complaints
 
@@ -239,6 +241,7 @@ Severity: **P0** breaks core function, **P1** serious, **P2** should fix, **P3**
 | API-06 | P1 | Open (PR 11) | `app/api/v1/legal.py:380-392`; `app/db/base.py` `get_db` | Blocked queries are probably never recorded | Code read, not run: the audit and query rows are added, then an exception is raised, and `get_db` rolls back on any exception. The failed-complaint status is lost the same way. | The abuse log is empty when it matters | Commit before raising, and store the redacted text | S | Fix |
 | API-07 | P2 | Fixed (PR B, `fix/account-safety`) | `app/core/exceptions.py` `_validation` | A validator that raises `ValueError` turns a 422 into a 500 | Added 2026-12-26. Reproduced with a one-field test app: `TypeError: Object of type ValueError is not JSON serializable`, status 500. The handler puts the raw error object in its JSON reply. The one validator on main avoids it by raising `PydanticCustomError` (`app/schemas/complaint.py`). | The usual way to write a validator crashes, so each new input check can add a 500 | Turn the error details into plain text in the handler, without repeating the user's input, and test it with a validator that raises `ValueError` | S | Fix |
 | API-08 | P3 | Fixed (PR B, `fix/account-safety`) | `app/core/exceptions.py` `_validation`; `caseiq-web/src/contexts/AuthContext.tsx` `register` | A rejected sign-up says only "Invalid request." | Added 2026-12-26. Reproduced: every 422 has that message, and the sign-up form shows the server's message as it is. | A person with a short password or a mistyped email is not told what to change | Name the field and the reason in the message | S | Fix |
+| API-09 | P3 | Open (PR 11) | `app/main.py` `SlowAPIMiddleware`; `app/core/ratelimit.py` | Successful replies and 422s carry a `Retry-After` header. Only a 429 should | Added 2027-01-01. The owner saw about 21 minutes on production replies, including a 422. Reproduced locally on `/health` (200), `/legal/query` (200) and `/auth/login` (422). A 422 from `/legal/query` and a 404 did not carry it. | Clients and proxies may wait, or treat a good reply as a limit | Send `Retry-After` only with a 429; the `X-RateLimit-*` headers can stay | S | Fix |
 | API-03 | P2 | Fixed (PR B, `fix/account-safety`) | `app/api/v1/auth.py` `delete_account` | Questions asked before login in the same session are kept | Deletes only rows with `user_id` | Incomplete erasure | Delete by owned session too | S | Fix |
 | API-04 | P3 | Open (PR 16) | `app/core/config.py` | `DEBUG=True` by default; `RAG_MIN_SIMILARITY` and `SYNC_DATABASE_URL` unused by the app | grep | Confusing, unsafe default | Default false, delete the rest | S | Fix |
 | API-05 | P3 | Open (PR 16) | `app/models/legal.py`; `app/services/embeddings.py`; `app/tasks/worker.py` | Dead code: `legal_sections`, Gemini and hash embedders, the undeployed worker | No live caller; the worker docstring says it was never deployed | More to maintain | Delete | S | Rebuild |
@@ -362,6 +365,7 @@ Commit scopes: `api`, `web`, `corpus`, `eval`, `ci`, `ops`, and `review` for cha
 |---|---|---|---|---|---|---|
 | 1 | Held-out set | `feat/held-out-questions` | 0.5–1 | 0 | Supplies the final file | Confirms the labels; settles four golden labels |
 | 2 | 5b | `refactor/remove-domain-classifier` | 2.5–3.5 | 460–1,270 | Reviews wrong answers | Consulted on disputed answers |
+| 2a | 5c | `fix/follow-up-suggestions` | under 0.5 | about 10 | – | – |
 | 3 | 6 | `refactor/corpus-parsing` | 5–6 | 250–500 | Saves the commencement Gazette; **re-ingest** | Confirms the CrPC label; checks 20 sections, the eight wrong ones and the changed schedule rows against the PDFs |
 | 4 | 9b | `perf/fewer-model-calls` | 2–3 | 340–610 | Says which organization owns each production key | – |
 | 5 | 7 | `feat/current-law-first` | 3.5–4.5 | 570–1,140 | Loads the mapping | **Reviews the mapping** |
@@ -590,6 +594,22 @@ The patched prompts were run on 2026-12-17, before #13 was merged. The replies a
 - `refactor(eval): remove the domain classifier and its training` (EVAL-03)
 - `docs(eval): compare lookup and gate on a smaller model` (CAP-01)
 
+### PR 5c: `fix/follow-up-suggestions`
+
+**Title:** `fix(api): suggest questions the person would ask next`
+
+**Effort:** under half a day, straight after PR 5b.
+
+**Goal:** LLM-09.
+
+**Where:** the prompt in `related_questions`, in `app/services/llm.py`. It is a separate call from the answer, so the gate and the answer do not change. PR 9b moves the suggestions into the answer call and must keep the new wording.
+
+**Groq requests:** about 10, to read the suggestions for a few golden questions.
+
+**Acceptance:** for each golden question tried, all three suggestions are questions a person would ask CaseIQ, and none asks the person about their own case.
+
+**Commits:** `fix(api): suggest questions the person would ask next` (LLM-09)
+
 ### PR 6: `refactor/corpus-parsing`
 
 **Title:** `refactor(corpus): rebuild bnss and bsa parsing`
@@ -598,7 +618,7 @@ The patched prompts were run on 2026-12-17, before #13 was merged. The replies a
 
 **Detailed plan:** `corpus-rebuild-plan.md`, with measurements, causes and commit order.
 
-**Goal:** CORP-01 to CORP-04, CORP-06, CORP-08, CORP-09, CORP-11, and two findings from the detailed plan:
+**Goal:** CORP-01 to CORP-04, CORP-06, CORP-08, CORP-09, CORP-11, LLM-10, and two findings from the detailed plan:
 
 - **CORP-12:** eight sections hold the wrong text (BNS 4, BNSS 150, and IPC 2, 3, 7, 8, 11 and 69).
 - **CORP-13:** BNS 106(2) is shown as current law, but is not in force.
@@ -629,6 +649,8 @@ The patched prompts were run on 2026-12-17, before #13 was merged. The replies a
 
 **Acceptance for CORP-11:** the BNS 85 text matches the PDF word for word. No row holds words from a neighbouring column, and none of the 398 rows is lost. A committed script checks this for the BNSS and CrPC schedules.
 
+**Acceptance for LLM-10:** every cognizable or bailable status in an answer comes from the stored schedule row for the cited section. An answer about BNS 351 says non-cognizable and bailable. Where there is no row, such as BNS 303 until PR 14, the answer says the data is missing. A test with a model reply that states a wrong status shows that it never reaches the person.
+
 - `refactor(corpus): parse bnss and bsa by page position` (CORP-01)
 - `fix(corpus): strip page headers and fail ingest if found` (CORP-02)
 - `feat(corpus): store section titles for the new codes` (CORP-04)
@@ -636,6 +658,7 @@ The patched prompts were run on 2026-12-17, before #13 was merged. The replies a
 - `fix(corpus): share embedding text between ingest and admin` (CORP-09)
 - `fix(corpus): use commencement dates for validity` (CORP-03)
 - `fix(corpus): keep schedule words in their own column` (CORP-11)
+- `fix(api): take cognizable and bailable status only from the schedule` (LLM-10)
 - `fix(corpus): read sections in printed order and drop footnotes` (CORP-12)
 - `perf(corpus): remove leftover ingest sleeps` (CORP-08)
 - `fix(api): never serve bns 106(2) as current law` (CORP-13)
@@ -943,7 +966,7 @@ An IPC or CrPC marker passes if the section appears **either as a cited section 
 
 **Effort:** 2–3 working days
 
-**Goal:** SEC-01, SEC-02, SEC-05, SEC-08, SEC-09, API-01, API-02, API-06, COMP-04, TEST-03.
+**Goal:** SEC-01, SEC-02, SEC-05, SEC-08, SEC-09, API-01, API-02, API-06, API-09, COMP-04, TEST-03.
 
 **Done separately in PR B (`fix/account-safety`):** SEC-03, SEC-07, API-03, API-07 and API-08. SEC-01 matters more since then: until it is fixed, someone faking the forwarded address can get past the per-address login limit, and can keep one account blocked for as long as they keep trying.
 
@@ -956,6 +979,7 @@ An IPC or CrPC marker passes if the section appears **either as a cited section 
 **Acceptance:**
 
 - Changing the forwarded header does not reset the limit. Old tokens fail after a password change.
+- Only a 429 carries `Retry-After`, checked on a 200, a 422 and a 429.
 - Bad input, blank questions and oversized complaint fields return 422, and so does a validator that raises `ValueError`.
 - `/health` is reduced but still contains the exact text `"status":"ok"`, checked by a test on the raw response, because the uptime monitor looks for it. It still shows the commit, gate mode and model.
 - Production answers only `https://caseiq-web.vercel.app` in CORS checks. `alembic check` passes, and backend CI runs it.
@@ -971,6 +995,7 @@ An IPC or CrPC marker passes if the section appears **either as a cited section 
 - `fix(ops): reduce health output and keep status text` (SEC-08)
 - `fix(ops): reject localhost origins in production` (SEC-09)
 - `fix(api): persist audit rows for blocked queries` (API-06)
+- `fix(api): send retry-after only with a 429` (API-09)
 - `fix(api): register all models for migrations` (TEST-03)
 
 ### PR 12: `chore/dependency-upgrades`
