@@ -80,8 +80,8 @@ class DraftEdit(BaseModel):
     @classmethod
     def _letter(cls, v: str) -> str:
         v = v.replace("\r\n", "\n").replace("\r", "\n")
-        # PydanticCustomError, not ValueError: the error reply is JSON, and a
-        # ValueError inside it cannot be written as JSON.
+        # PydanticCustomError, not ValueError: its text is shown to the person, a
+        # ValueError's is not (app.core.exceptions).
         if _CONTROL.search(v):
             raise PydanticCustomError("letter_unprintable",
                                       "The letter contains characters that cannot be printed.")

@@ -1,6 +1,6 @@
 // FE-05: a failed login or sign-up says what went wrong. For login only a 401
-// means the details were wrong; for sign-up a 409 or 422 shows the server's
-// own message. A request that never reaches the server, or a 5xx, says so,
+// means the details were wrong, and a 429 shows the server's message, which says
+// how long to wait; for sign-up a 409 or 422 shows the server's own message. A request that never reaches the server, or a 5xx, says so,
 // and the form is ready to try again either way. The message is announced
 // (role="alert"). Checked at 360/768/1024/1366 against a fake API. Needs no
 // backend.
@@ -16,7 +16,8 @@ const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers
 const WRONG = "Incorrect email or password.";
 const UNREACHABLE = "Can't reach the server, try again.";
 const TAKEN = "Email already registered.";
-const INVALID = "Invalid request.";
+const INVALID = "Password must be at least 8 characters.";
+const BLOCKED = "Too many failed login attempts. Please try again in 7 minutes.";
 const envelope = (code, message) => ({ error: { code, message } });
 const SERVER_DOWN = [
   [[500, envelope("internal_error", "Something went wrong.")], UNREACHABLE],
@@ -34,7 +35,8 @@ const FORMS = {
       [[401, envelope("unauthorized", "Invalid credentials or inactive account.")], WRONG],
       ...SERVER_DOWN,
       [[422, envelope("validation_error", INVALID)], "Check the email address and password, then try again."],
-      [[429, envelope("rate_limited", "Too many requests")], "Could not log in. Please try again in a moment."],
+      [[429, envelope("too_many_logins", BLOCKED)], BLOCKED],
+      [[429, "Too Many Requests"], "Could not log in. Please try again in a moment."],
     ],
   },
   register: {
@@ -91,7 +93,7 @@ for (const [name, viewport] of Object.entries(VIEWPORTS)) {
     }
   }
   console.log(
-    `${name}: login 401 > "${WRONG}"; register 409 and 422 > the server's message; ` +
+    `${name}: login 401 > "${WRONG}"; login 429, register 409 and 422 > the server's message; ` +
       `500, 502, 503 and no connection > "${UNREACHABLE}" on both; the form recovers each time`,
   );
   await page.close();

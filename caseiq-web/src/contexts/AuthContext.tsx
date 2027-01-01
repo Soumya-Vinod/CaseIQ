@@ -94,6 +94,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (response.status === 401) return { error: "Incorrect email or password." };
       if (response.status >= 500) return { error: CANT_REACH_SERVER };
       if (response.status === 422) return { error: "Check the email address and password, then try again." };
+      // Too many attempts: the server's message says how long to wait.
+      const message = (reply.error as { error?: { message?: string } } | undefined)?.error?.message;
+      if (response.status === 429 && message) return { error: message };
       return { error: "Could not log in. Please try again in a moment." };
     }
     setTokens(data.tokens.access, data.tokens.refresh);

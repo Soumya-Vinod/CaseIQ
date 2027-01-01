@@ -1,7 +1,9 @@
 """Adds a request_id to every request, binds it to structlog, returns it as a header,
 and writes one async audit-log row per /api/ call WITHOUT blocking the response --
 except Swagger/ReDoc/OpenAPI-schema requests (_AUDIT_EXCLUDED_PREFIXES), which carry
-no audit signal and were previously logged on every docs-page load. The client IP is
+no audit signal and were previously logged on every docs-page load. The address is the
+forwarded one, not the proxy's; a client can still fake it (SEC-01, see
+app.api.deps.client_ip), so treat a row's ip_hash as a hint, not as evidence. It is
 never stored raw, only a keyed hash (see app.core.security.hash_ip), and rows older
 than settings.AUDIT_LOG_RETENTION_DAYS are deleted by scripts.retention_cleanup
 (.github/workflows/retention-cleanup.yml, daily) -- moved off app.tasks.worker's
@@ -16,6 +18,7 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
 from starlette.responses import Response
 
+from app.api.deps import client_ip
 from app.core.logging import logger
 from app.core.security import hash_ip
 from app.db.base import SessionLocal
@@ -74,7 +77,7 @@ class RequestContextMiddleware(BaseHTTPMiddleware):
                         "status": response.status_code, "took_ms": took_ms,
                         "user_agent": request.headers.get("user-agent", "")[:500],
                     },
-                    ip_hash=hash_ip(request.client.host if request.client else None),
+                    ip_hash=hash_ip(client_ip(request)),
                     request_id=request_id,
                 ))
                 await db.commit()

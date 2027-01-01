@@ -8,7 +8,7 @@ not the whole session, unlike app.api.v1.conversations) scope.
 from __future__ import annotations
 
 import json
-from datetime import date
+from datetime import UTC, date, datetime, timedelta
 
 import pytest
 from sqlalchemy import select
@@ -103,6 +103,39 @@ async def test_delete_account_does_not_touch_another_users_data(db):
     assert await db.get(User, keep.id) is not None
     still_there = (await db.execute(select(LegalQuery).where(LegalQuery.id == q.id))).scalars().all()
     assert len(still_there) == 1
+
+
+async def test_delete_account_removes_questions_asked_before_login(db):
+    """API-03. Only in sessions this account owns: never another account's
+    questions, an anonymous visitor's, or those sent with no session id."""
+    user = await _make_user(db, "delete-me@example.com")
+    other = await _make_user(db, "other@example.com")
+    start = datetime(2026, 1, 1, tzinfo=UTC)
+    rows = [  # session, who asked, status, kept?
+        ("mine", None, QueryStatus.PROCESSED, False),
+        ("mine", None, QueryStatus.BLOCKED, False),
+        ("mine", user, QueryStatus.PROCESSED, False),
+        ("mine", other, QueryStatus.PROCESSED, True),
+        ("theirs", None, QueryStatus.PROCESSED, True),
+        ("theirs", other, QueryStatus.PROCESSED, True),
+        ("theirs", user, QueryStatus.PROCESSED, False),
+        ("never-logged-in", None, QueryStatus.PROCESSED, True),
+        ("", None, QueryStatus.PROCESSED, True),
+        ("", user, QueryStatus.PROCESSED, False),
+    ]
+    for i, (session, who, status, kept) in enumerate(rows):
+        db.add(LegalQuery(
+            user_id=who.id if who else None, session_id=session, status=status,
+            original_query=f"{i} {'keep' if kept else 'delete'}",
+            created_at=start + timedelta(minutes=i),
+        ))
+    await db.commit()
+
+    await delete_account(DeleteAccountIn(password=_PASSWORD), user, db)
+    await db.commit()
+
+    left = (await db.execute(select(LegalQuery.original_query))).scalars().all()
+    assert sorted(left) == ["3 keep", "4 keep", "5 keep", "7 keep", "8 keep"]
 
 
 async def test_export_my_data_excludes_shared_session_anonymous_turns(db):
