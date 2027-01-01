@@ -19,7 +19,6 @@ import styles from "./AbstentionCard.module.css";
  * floor when nothing more specific matched, never an empty list here.
  */
 const pct = (v: number | null | undefined) => `${Math.round((v ?? 0) * 100)}%`;
-const pts = (v: number | null | undefined) => `${Math.round((v ?? 0) * 100)} points`;
 
 /**
  * One line per gate signal that actually refused, with the value it read
@@ -30,14 +29,8 @@ const pts = (v: number | null | undefined) => `${Math.round((v ?? 0) * 100)} poi
  */
 function reasonText(s: AbstentionSignalOut): string {
   switch (s.signal) {
-    case "domain_classifier":
-      return `CaseIQ's topic check rated this ${pct(s.value)} likely to be a criminal-law question; it needs ${pct(s.threshold)}.`;
-    case "low_similarity":
-      return `The closest statutory text matched at ${pct(s.value)}; CaseIQ needs ${pct(s.threshold)} when no section matches the question's words directly.`;
     case "similarity_floor":
       return `The closest statutory text matched at only ${pct(s.value)}, under the ${pct(s.threshold)} minimum.`;
-    case "ambiguous_top_hit":
-      return `No section stood out: the best match led the others by ${pts(s.value)}; CaseIQ needs ${pts(s.threshold)}.`;
     case "civil_scope":
       return "The question reads as a civil-law matter, which CaseIQ's statutes don't cover.";
     case "relevance_verdict":
@@ -48,9 +41,6 @@ function reasonText(s: AbstentionSignalOut): string {
       return `Refused by the ${s.signal} check.`;
   }
 }
-
-/** Signals whose own value is the best-match number, so showing it again is noise. */
-const SHOWS_BEST_MATCH = new Set(["low_similarity", "similarity_floor"]);
 
 export function AbstentionCard({
   message,
@@ -73,7 +63,7 @@ export function AbstentionCard({
           Why: {reasonText(s)}
         </p>
       ))}
-      {!signals.some((s) => SHOWS_BEST_MATCH.has(s.signal)) && (
+      {!signals.some((s) => s.signal === "similarity_floor") && (
         <p className={styles.matchStrength}>
           Closest statutory match: {pct(confidence)}.
         </p>

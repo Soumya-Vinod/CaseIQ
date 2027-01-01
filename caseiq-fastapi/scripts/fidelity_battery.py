@@ -3,7 +3,7 @@ sections it cites say, not just whether it cited something real and
 retrieved (that's already `app.services.citation_verification`, C5).
 
 Scope, agreed before this was built (see docs/evaluation.md): retrieval is
-well-measured (Recall@5, out-of-scope catch, the domain-classifier gate).
+well-measured (Recall@5, the answer gate).
 What the LLM does with what it retrieves was only ever checked for
 EXISTENCE and RETRIEVAL-MEMBERSHIP (C5), never for whether the claim
 attached to a correct citation is actually true of that section's text.

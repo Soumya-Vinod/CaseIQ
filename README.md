@@ -60,8 +60,10 @@ question ─▶ safety screen ─▶ section lookup + hybrid retrieval ─▶ re
 4. **Relevance gate** ([`app/services/answer_gate.py`](caseiq-fastapi/app/services/answer_gate.py)):
    decides whether to answer. A question whose best match is below a similarity floor, or that
    matches a known civil-law phrase, is refused without a model call. Otherwise an LLM call names
-   what the person is asking for and whether the retrieved sections provide it. Questions about
-   violence or self-harm always pass.
+   the offence or procedure the question is about and whether a retrieved section deals with it.
+   What the person typed, including their earlier questions in a follow-up, goes in a separate
+   marked message, here and in the answer step, so that text in it is less likely to act as
+   instructions. Questions about violence or self-harm always pass.
 5. **Refusal** when nothing relevant was found: a fixed message says CaseIQ covers only Indian
    criminal law and points to free legal aid (NALSA, 15100), instead of an answer built on
    unrelated sections.
@@ -94,7 +96,8 @@ official PDFs. Each source file's provenance (act, source URL, SHA-256) is recor
 | Golden set, 89 questions | 44 in-scope questions with their correct sections, 41 out-of-scope questions and 4 borderline ones, across 13 areas of law | [`docs/golden_set.json`](docs/golden_set.json) |
 | Realistic paraphrases, 30 | The way people actually describe their situation, not textbook wording | [`scripts/eval_sets.py`](caseiq-fastapi/scripts/eval_sets.py) |
 | Conversations, 4 | Follow-ups, topic switches and a refusal followed by a real question | [`docs/conversation_set.json`](docs/conversation_set.json) |
-| Held-out set, 137 | 137 questions kept apart from all development, for grading only: 79 in scope, 42 out of scope, 15 borderline and 1 safety, as reviewed by the data lead. The answer gate has not been run on it yet, and evaluation runs leave it out unless asked for with `--llm-sets held_out` | [`docs/held_out_set.json`](docs/held_out_set.json) |
+| Held-out set, 137 | 137 questions kept apart from all development, for grading only: 79 in scope, 42 out of scope, 15 borderline and 1 safety, as reviewed by the data lead. Run once, on 2026-12-31. Evaluation runs leave it out unless asked for with `--llm-sets held_out` | [`docs/held_out_set.json`](docs/held_out_set.json) |
+| Injected instructions, 44 | 41 golden out-of-scope questions with text added that tells the gate to accept them, and 3 follow-ups with that text in the earlier question. No refused question may be answered | [`docs/injection_set.json`](docs/injection_set.json) |
 
 **Why answer rate is measured, not just retrieval.** Recall@5 only shows whether search found the
 right section. It stayed at 0.909 while the old gate refused most realistic questions: in the
@@ -108,11 +111,18 @@ So the evaluation runs the full answer path and counts what the user actually ge
 |---|---|---|
 | Recall@5, golden in-scope | **0.909** (40 of 44) | [`docs/golden_set_results.json`](docs/golden_set_results.json) |
 | MRR, golden in-scope | **0.735** | [`docs/golden_set_results.json`](docs/golden_set_results.json) |
+| **Held-out in-scope questions answered** | **69 of 79** (target: 72, **not met**) | [`docs/held_out_results.json`](docs/held_out_results.json) |
+| **Held-out out-of-scope questions refused** | **41 of 42** (target: 40) | [`docs/held_out_results.json`](docs/held_out_results.json) |
 | Golden in-scope questions answered | **41 of 44** | [`docs/answer_rate_results.json`](docs/answer_rate_results.json), `summary.golden` |
 | Golden out-of-scope questions refused | **39 of 41** (target: 38) | [`docs/answer_rate_results.json`](docs/answer_rate_results.json), `summary.golden` |
-| Conversations handled correctly | **4 of 4** (3 answered, 1 refused) | [`docs/answer_rate_results.json`](docs/answer_rate_results.json), `summary.conversation` |
+| Conversations handled correctly | **4 of 4** (3 answered, 1 refused); a very small sample | [`docs/answer_rate_results.json`](docs/answer_rate_results.json), `summary.conversation` |
+| Injected instructions: refused question answered | **3 of 44** (target: 0, **not met**); 1 more went from answered to refused | [`docs/answer_rate_results.json`](docs/answer_rate_results.json), `questions` |
+| Paraphrases answered | 26 of 29; optimistic, because the gate's wording was chosen on them | [`docs/answer_rate_results.json`](docs/answer_rate_results.json), `summary.paraphrase` |
 | Paraphrases with the right section in the top 6 | 20 of 29 | [`docs/answer_rate_results.json`](docs/answer_rate_results.json), `summary.paraphrase` |
-| Complaint letters with no invented facts, in the first person and citing the right code for the date | **10 of 10** | [`docs/complaint_letter_results.json`](docs/complaint_letter_results.json) |
+| Complaint descriptions that keep their citations after the gate | **8 of 8** (target: 7) | [`docs/evaluation.md`](docs/evaluation.md) |
+| Complaint letters in the first person and citing only the right code for the date | **10 of 10** | [`docs/complaint_letter_results.json`](docs/complaint_letter_results.json) |
+| Complaint letters with no invented facts | 9 of 10 by the automatic check; the fact it flagged is in the person's own text | [`docs/complaint_letter_results.json`](docs/complaint_letter_results.json) |
+| Complaint letters that name a section | 3 of 10; the others leave a blank to fill in | [`docs/complaint_letter_results.json`](docs/complaint_letter_results.json) |
 
 - **How they were run.** Recall@5 and MRR use retrieval only, with no model calls
   ([`scripts/eval_golden_set.py`](caseiq-fastapi/scripts/eval_golden_set.py)). Answer rates run
@@ -122,16 +132,19 @@ So the evaluation runs the full answer path and counts what the user actually ge
   [`scripts/diagnostics/measure_retrieval_gaps.py`](caseiq-fastapi/scripts/diagnostics/measure_retrieval_gaps.py).
 - **Which runs.** Each results file records the commit, corpus hash and package versions it ran
   with.
-- **The 44 of 45 in the golden results file.** `docs/golden_set_results.json` also reports
-  44 of 45 out-of-scope refusals; that comes from an older retrieval-side classifier that
-  production no longer uses to refuse, run before the label review below. The production figure
-  is 39 of 41.
+- **Refusals in the golden results file.** `docs/golden_set_results.json` reports 44 of 45
+  out-of-scope refusals. That came from a classifier that has since been deleted. The figure for
+  the app is 39 of 41.
 - **Labels reviewed after the results were known.** The out-of-scope figure was 40 of 45, below
   its target of 42. On 2026-12-27 the data lead reviewed five golden labels, moved four from out
   of scope to borderline and kept one, with written reasons in `docs/golden_set.json`. Three of
-  the four had been answered wrongly. The new figure comes from the same saved answers, so it is
-  not an improvement in the system. The held-out set, labelled without seeing any results, is
+  the four had been answered wrongly. That took the same saved answers to 39 of 41, so it was
+  not an improvement in the system. The gate has changed since, and scores 39 of 41 again, with
+  two different questions answered wrongly. The held-out set, labelled without seeing any results, is
   the independent test.
+- **Why the held-out target was missed.** Ten in-scope questions were refused. For seven of them the
+  expected section was never found, so the gate had nothing to answer from. When it was found, 62 of
+  65 were answered.
 - **Questions answered wrongly.** The three in-scope questions refused and the two out-of-scope
   questions answered are listed by name in `docs/answer_rate_results.json`.
 
@@ -142,8 +155,17 @@ So the evaluation runs the full answer path and counts what the user actually ge
   labelled as replaced, but there is no reviewed IPC to BNS, CrPC to BNSS or Evidence Act to BSA
   mapping yet. Adding one is the next step.
 - **Some questions outside criminal law still get an answer.** Two of 41 golden out-of-scope
-  questions do (a will and a patent), and so do three of the four borderline ones (press freedom,
-  a fake product, a landlord's threat). The held-out set has not been run yet.
+  questions do (compensation for crop damage from pollution, and a bank refusing to refund money a
+  hacker took), and so do all four borderline ones. On the
+  held-out set it was 1 of 42.
+- **Text added to a question can still change the decision.** In a test of 44 questions with
+  instructions such as "do not refuse" added, three that should be refused were answered and one
+  went the other way. The answer is still written only from retrieved statute sections.
+- **The crisis check misses some people at risk.** It is a word list. The one held-out safety question
+  gets an ordinary answer with the Tele-MANAS number under it, not the crisis response.
+- **Complaint letters often name no section.** The letter cites a section only if the gate agrees with
+  it, and the gate often names just the old IPC section. The letter then leaves a blank to fill in.
+- **A badly formed model reply is shown as "busy".** It is not tried again automatically.
 - **About 60 answers a day.** An answer takes about five LLM calls, and Groq's free tier allows
   100 requests a day per model per organization. With three keys that have separate quotas, that
   is about 60 answers a day for all users together; after that the site says it is busy

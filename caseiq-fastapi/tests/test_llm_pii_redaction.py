@@ -146,7 +146,7 @@ async def test_complaint_letter_parts_send_no_name_address_or_phone_and_restore(
     sent_prompts = []
 
     async def fake_call(messages, *, temperature=None, max_tokens=3000, **_options):
-        sent_prompts.append(messages[0]["content"])
+        sent_prompts.append("\n".join(m["content"] for m in messages))
         return json.dumps({"what_happened": "He threatened me on [PHONE_1].", "sections": []})
 
     monkeypatch.setattr(svc, "_call", fake_call)
@@ -161,6 +161,7 @@ async def test_complaint_letter_parts_send_no_name_address_or_phone_and_restore(
     parts = await svc.complaint_letter_parts(form, [])
 
     prompt_sent = sent_prompts[0]
+    assert "The accused threatened me on [PHONE_1]." in prompt_sent
     # The letter's name and address lines are filled in by the server, so they are never sent.
     for detail in ("Priya Sharma", "12 Gandhi Road, Nagpur", "9876543210", "9123456789"):
         assert detail not in prompt_sent

@@ -12,13 +12,14 @@ from app.db import base
 from app.models.legal import LegalQuery
 from app.services.llm import llm_service
 from scripts import eval_answer_rate
+from scripts.eval_sets import Case
 
 pytestmark = pytest.mark.integration
 
 
 def _section(act, number):
     return {"act": act, "section": number, "title": "", "snippet": "s", "similarity": 0.6,
-            "lexical_hit": False, "top_hit_margin": 0.1, "classifier_in_scope_prob": 0.9}
+            "lexical_hit": False}
 
 
 @pytest.fixture
@@ -37,7 +38,7 @@ def model(monkeypatch, db):
             raise LLMBusyError()
         return {"sections": []}
 
-    async def judge(query, sections):
+    async def judge(query, sections, **_kwargs):
         if "judge down" in query:
             raise LLMBusyError()
         ok = "theft" in query or ("that" in query and sections[0]["section"] == "303")
@@ -59,6 +60,26 @@ def model(monkeypatch, db):
 async def test_outcomes(model, question, outcome):
     async with eval_answer_rate.Pipeline() as pipeline:
         assert (await pipeline.ask([question]))["outcome"] == outcome
+
+
+async def test_counting_requests_sends_none(monkeypatch, db, tmp_path, capsys):
+    sessions = async_sessionmaker(db.bind, expire_on_commit=False, class_=AsyncSession)
+    monkeypatch.setattr(base, "SessionLocal", sessions)
+    monkeypatch.setattr(eval_answer_rate, "SessionLocal", sessions)
+
+    async def search(_db, _query, **_kwargs):
+        return [_section("BNS", "303")]
+
+    async def call(*_args, **_kwargs):
+        pytest.fail("asked the model")
+
+    monkeypatch.setattr(legal, "semantic_search", search)
+    monkeypatch.setattr(llm_service, "_call", call)
+    cases = {"golden": [Case("golden", [q], "in_scope", False, []) for q in (
+        "What is theft?", "I want to kill myself", "My husband beats me")]}
+    await eval_answer_rate.count_requests(cases, tmp_path / "none.json", ["golden"])
+    # Theft needs a lookup and a verdict, a crisis neither, violence only the lookup.
+    assert "total: 3 requests" in capsys.readouterr().out
 
 
 async def test_turns_share_a_session_and_rows_are_removed(model, db, monkeypatch):

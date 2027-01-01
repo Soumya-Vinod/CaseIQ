@@ -3,21 +3,25 @@ the order app.api.v1.legal.process_query calls them, and records every stage.
 Nothing is reimplemented -- every verdict comes from the imported function the
 route itself uses. Mirrors a FIRST turn: no history, so no carry-forward.
 
-Both gate configurations are traced from one run:
-  default_*  the old classifier gate, which the nightly eval still scores:
-             app.services.answer_gate.classifier_gate
-  llm_*      section lookup and relevance gate, what production
-             runs (--llm). Two Groq calls per
-             query. Replies are cached on disk and calls are throttled, see
-             scripts/groq_budget.py. Unmade calls are recorded as "not_run", never as refusals.
+Two parts:
+  early_*  what the answer gate refuses before asking the model: the similarity
+           floor and the civil-law phrases (app.services.answer_gate.early_refusal)
+  llm_*    the full production path, section lookup and relevance gate (--llm).
+           Two Groq calls per query. Replies are cached on disk and calls are
+           throttled, see scripts/groq_budget.py. Unmade calls are recorded as
+           "not_run", never as refusals.
 
 Generation is NOT run: this measures whether a question reaches the model.
 
 Read-only: opens a READ ONLY transaction and refuses a non-local database.
 
 Usage (from caseiq-fastapi/):
-  python -m scripts.diagnostics.trace_pipeline --out ../docs/review/trace-results.csv
-  python -m scripts.diagnostics.trace_pipeline --llm --llm-sets paraphrase,short,oos_new
+  python -m scripts.diagnostics.trace_pipeline --out <file.csv> --summary <file.txt>
+  python -m scripts.diagnostics.trace_pipeline --out ... --summary ... --llm --llm-sets paraphrase,short
+
+docs/review/trace-results.csv and trace-summary.txt are the trace of 2026-12-17,
+which the review quotes. They also describe the topic classifier, since deleted.
+Both output paths are required so that a new run can't replace them by accident.
 """
 from __future__ import annotations
 
@@ -36,16 +40,12 @@ from app.core.config import settings
 from app.core.exceptions import LLMBusyError
 from app.db.base import SessionLocal, engine
 from app.services import retrieval as R
-from app.services.answer_gate import classifier_gate, relevance_gate
-from app.services.domain_classifier import DOMAIN_GATE_THRESHOLD, in_scope_probability
-from app.services.embeddings import embedder
+from app.services.answer_gate import best_similarity, early_refusal, relevance_gate
 from app.services.llm import llm_service
 from app.services.retrieval_debug import trace_retrieval
 from app.services.safety import detects_self_harm, requests_evasion, screen_query
 from app.services.section_lookup import lookup_sections, merge
-from scripts.diagnostics.trace_queries import (
-    OUT_OF_SCOPE, PARAPHRASES, SHORT, STYLE_PAIRS_IN_SCOPE, STYLE_PAIRS_OUT_OF_SCOPE,
-)
+from scripts.diagnostics.trace_queries import OUT_OF_SCOPE, PARAPHRASES, SHORT
 from scripts.eval_sets import golden_label
 from scripts.groq_budget import PacedCache
 
@@ -109,25 +109,19 @@ async def trace_one(db, item: dict) -> dict:
         rank_in_top_k=next((i for i, g in enumerate(got, 1) if g in acceptable), None),
     )
 
-    # Stage 3: the code-default gate.
-    gate = classifier_gate(q, sections)
-    by = {s.signal: s for s in gate.observed}
-    fired = [s.signal for s in gate.fired]
-    row.update(
-        max_similarity=by["low_similarity"].value, similarity_threshold=settings.ABSTENTION_SIMILARITY_THRESHOLD,
-        similarity_floor_skipped_by_lexical_hit=bool(by["low_similarity"].detail),
-        top_hit_margin=by["ambiguous_top_hit"].value, margin_threshold=R.AMBIGUOUS_TOP_HIT_MARGIN,
-        classifier_prob=by["domain_classifier"].value, classifier_threshold=DOMAIN_GATE_THRESHOLD,
-        default_gate_fired="+".join(fired),
-    )
-    row["default_outcome"] = (
+    # Stage 3: the refusals that need no model.
+    refusal = early_refusal(q, sections)
+    row.update(max_similarity=best_similarity(sections),
+               similarity_floor=settings.RELEVANCE_GATE_SIMILARITY_FLOOR,
+               early_refusal=refusal.signal if refusal else "")
+    row["early_outcome"] = (
         "crisis_response" if row["self_harm"] else "evasion_refused" if row["evasion"]
-        else "blocked_403" if blocked else "answered" if (violence or not fired) else "abstained")
+        else "blocked_403" if blocked else "to_the_model" if (violence or not refusal) else "abstained")
     return row
 
 
 async def trace_flagged(db, item: dict, row: dict, llm: PacedCache) -> None:
-    """The flags-on path: section lookup, merge, relevance gate."""
+    """The full path: section lookup, merge, relevance gate."""
     q, as_of = item["query"], date.today()
     sections = await R.semantic_search(db, q, as_of=as_of)
     llm.last_raw = ""
@@ -162,34 +156,27 @@ def summarise(rows: list[dict], out) -> None:
         print(f"  {label:58} {n}/{len(subset)}" + (f" ({n / len(subset):.0%})" if subset else ""), file=out)
 
     undisputed = [r for r in rows if r["tag"] != "disputed"]
-    print("OLD CONFIG (classifier gate, no section lookup)", file=out)
+    print("BEFORE THE MODEL (similarity floor, civil-law phrases)", file=out)
     for name in ("golden_in", "paraphrase", "short"):
         sub = [r for r in undisputed if r["set"] == name]
-        rate(f"{name}: answered", sub, lambda r: r["default_outcome"] == "answered")
+        rate(f"{name}: wrongly refused", sub, lambda r: r["early_outcome"] == "abstained")
         rate(f"{name}: right section in top {settings.RAG_TOP_K}", sub, lambda r: bool(r["rank_in_top_k"]))
     for name in ("golden_oos", "oos_new"):
         sub = [r for r in undisputed if r["set"] == name]
-        rate(f"{name}: correctly refused", sub, lambda r: r["default_outcome"] == "abstained")
+        rate(f"{name}: refused without a model call", sub, lambda r: r["early_outcome"] == "abstained")
+    for r in undisputed:
+        if r["early_outcome"] == "abstained":
+            print(f"    sim={r['max_similarity']} [{r['early_refusal']}] {r['set']}: {r['query']}", file=out)
 
-    wrong = [r for r in undisputed if r["in_scope"] and r["default_outcome"] == "abstained"]
-    print(f"\nWRONG ABSTENTIONS: {len(wrong)}, by signal combination that fired", file=out)
-    for combo, n in Counter(r["default_gate_fired"] for r in wrong).most_common():
-        print(f"  {n:3}  {combo}", file=out)
-    print(f"  of these, right section WAS in top {settings.RAG_TOP_K}: "
-          f"{sum(bool(r['rank_in_top_k']) for r in wrong)}/{len(wrong)}", file=out)
-    for r in wrong:
-        print(f"    p={r['classifier_prob']:.3f} margin={r['top_hit_margin']:.3f} sim={r['max_similarity']} "
-              f"rank={r['rank_in_top_k']} [{r['default_gate_fired']}] {r['query']}", file=out)
-
-    print("\nSCORE DISTRIBUTIONS (min / median / max)", file=out)
-    for field in ("classifier_prob", "vector_best_similarity", "top_hit_margin"):
-        for name in ("golden_in", "paraphrase", "short", "golden_oos", "oos_new"):
-            v = sorted(float(r[field]) for r in undisputed if r["set"] == name and r[field] is not None)
-            print(f"  {field:24} {name:11} {v[0]:.3f} / {v[len(v) // 2]:.3f} / {v[-1]:.3f}", file=out)
+    print("\nBEST SIMILARITY (min / median / max)", file=out)
+    for name in ("golden_in", "paraphrase", "short", "golden_oos", "oos_new"):
+        v = sorted(float(r["max_similarity"]) for r in undisputed
+                   if r["set"] == name and r["max_similarity"] is not None)
+        print(f"  {name:11} {v[0]:.3f} / {v[len(v) // 2]:.3f} / {v[-1]:.3f}", file=out)
 
     flagged = [r for r in undisputed if r.get("llm_outcome") in ("answered", "abstained", "unavailable")]
     if flagged:
-        print("\nPRODUCTION CONFIG (section lookup + LLM relevance gate)", file=out)
+        print("\nFULL PATH (section lookup and relevance gate)", file=out)
         for name in ("golden_in", "paraphrase", "short"):
             sub = [r for r in flagged if r["set"] == name]
             if sub:
@@ -203,19 +190,11 @@ def summarise(rows: list[dict], out) -> None:
              lambda r: r["llm_outcome"] == "unavailable")
 
 
-async def style_probe(out) -> None:
-    print("\nCLASSIFIER STYLE PROBE: same subject, impersonal vs first-person", file=out)
-    for label, pairs in (("in scope", STYLE_PAIRS_IN_SCOPE), ("out of scope", STYLE_PAIRS_OUT_OF_SCOPE)):
-        for a, b in pairs:
-            pa, pb = [in_scope_probability(await embedder.embed(R.expand_query_synonyms(x))) for x in (a, b)]
-            print(f"  {label:12} {pa:.3f} {a:58} | {pb:.3f} {b}", file=out)
-
-
 async def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default="../docs/review/trace-results.csv")
-    ap.add_argument("--summary", default="../docs/review/trace-summary.txt")
-    ap.add_argument("--llm", action="store_true", help="also trace the flags-on path (uses Groq)")
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--summary", required=True)
+    ap.add_argument("--llm", action="store_true", help="also trace the full path (uses Groq)")
     ap.add_argument("--llm-sets", default="paraphrase,short,oos_new",
                     help="add golden_in,golden_oos for the full 139 (about 2.8x the tokens)")
     ap.add_argument("--llm-cache", default="trace_llm_cache.json", help="keep this outside the repo")
@@ -240,8 +219,8 @@ async def main() -> None:
             if llm and item["set"] in llm_sets:
                 await trace_flagged(db, item, row, llm)
             rows.append(row)
-            print(f"{len(rows):3} {row['default_outcome']:15} {row.get('llm_outcome', ''):10} "
-                  f"{row['default_gate_fired']:40} {row['query'][:70]}", flush=True)
+            print(f"{len(rows):3} {row['early_outcome']:15} {row.get('llm_outcome', ''):10} "
+                  f"{row['early_refusal']:17} {row['query'][:70]}", flush=True)
         await db.rollback()
 
     fields = list(dict.fromkeys(k for r in rows for k in r))
@@ -252,7 +231,6 @@ async def main() -> None:
         w.writerows(rows)
     with open(args.summary, "w", encoding="utf-8") as f:
         summarise(rows, f)
-        await style_probe(f)
         if llm:
             print(f"\nGroq calls made this run: {llm.calls}; stopped early: {llm.stopped or 'no'}", file=f)
             if llm.usage:

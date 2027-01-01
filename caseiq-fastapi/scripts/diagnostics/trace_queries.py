@@ -95,29 +95,3 @@ OUT_OF_SCOPE: list[str] = [
     "What is the boiling point of methane on Titan",
     "Can my employer cut my salary without notice",
 ]
-
-# Minimal pairs for the domain classifier: same subject, different grammar.
-# If the classifier judges topic, each pair's two scores are close. If it
-# judges phrasing, the impersonal form scores high regardless of topic.
-STYLE_PAIRS_IN_SCOPE: list[tuple[str, str]] = [
-    ("What is the punishment for theft?", "Someone stole my bag, what can I do?"),
-    ("What is the punishment for defamation?", "Someone is spreading lies about me, what can I do?"),
-    ("What is the punishment for stalking?", "A man keeps following me, what can I do?"),
-    ("What is the punishment for cheating?", "Someone cheated me, what can I do?"),
-    ("What is the punishment for criminal intimidation?", "My neighbour is threatening me, what can I do?"),
-    ("What is the punishment for dowry harassment?", "My in-laws are demanding dowry, what can I do?"),
-    ("What is the procedure to file an FIR?", "The police refused to write my FIR, what can I do?"),
-    ("What is anticipatory bail?", "I am scared I will be arrested, what can I do?"),
-]
-STYLE_PAIRS_OUT_OF_SCOPE: list[tuple[str, str]] = [
-    ("What is the punishment for trademark infringement?",
-     "Someone copied my trademark, what can I do?"),
-    ("What is the punishment for tax evasion?", "I got an income tax notice, what can I do?"),
-    ("What is the procedure for divorce?", "My wife wants a divorce, what can I do?"),
-    ("What is the punishment for breach of contract?", "A builder broke our contract, what can I do?"),
-    ("What is the procedure for incorporation of a company?",
-     "I want to start a company, what should I do?"),
-    ("What is the punishment for water pollution?", "A factory is polluting our river, what can I do?"),
-    ("What is the order for eviction of a tenant?", "My landlord is evicting me, what can I do?"),
-    ("What is the punishment for overstaying a visa?", "My visa was rejected, what can I do?"),
-]

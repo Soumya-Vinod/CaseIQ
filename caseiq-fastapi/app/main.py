@@ -19,7 +19,6 @@ from app.core.sentry import configure_sentry
 from app.db.base import SessionLocal
 from app.db.migration_check import assert_alembic_head_matches_db
 from app.middleware.request_context import RequestContextMiddleware
-from app.services.domain_classifier import assert_domain_gate_matches_embedder
 from app.services.embeddings import assert_embedding_config_matches_corpus, embedder
 
 
@@ -81,16 +80,6 @@ async def lifespan(app: FastAPI):
             # hadn't been run, with nothing watching for that gap.
             await assert_alembic_head_matches_db(db)
             await assert_embedding_config_matches_corpus(db, embedder)
-        # Option B, shipped 2026-09-08 (docs/evaluation.md): the domain-gate
-        # classifier's weights are only meaningful against the exact
-        # embedding space they were trained on -- same failure shape as the
-        # check just above, one layer up (a swapped embedder produces a
-        # confident, wrong classifier verdict, not an exception, for the
-        # identical reason a swapped embedder produces a confident, wrong
-        # similarity score). No DB needed for this one -- a pure in-process
-        # identity comparison against the artifact's own stamped
-        # embedding_model_id.
-        assert_domain_gate_matches_embedder(embedder)
     except Exception:
         sentry_sdk.capture_exception()
         sentry_sdk.flush(timeout=5)

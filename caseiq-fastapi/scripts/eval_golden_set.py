@@ -3,34 +3,11 @@
 corpus text -- see scripts/build_golden_set.py) using the live
 hybrid-retrieval semantic_search.
 
-EXTENDED 2026-09-06: 10 out-of-scope entries added (oos, no `sections`
-ground truth -- `out_of_scope: true` instead). Scored separately from
-Recall@5/MRR (an out-of-scope question has no "correct section" to rank)
-using production's ACTUAL abstention condition -- is_abstention(sections)
-or is_civil_scope_mismatch(question), unless touches_violence_or_harm
-bypasses it -- imported directly from app.services.retrieval rather than
-reimplemented here, so this measures what a real query actually gets, not
-a parallel guess at it that could drift from the real logic.
-
-EXTENDED 2026-09-08: the 10 out-of-scope entries were only 5 domains,
-found (docs/evaluation.md) to badly understate the real miss rate --
-grown to 45, spanning 13 domains, each entry tagged `domain`, `split`
-("train"/"heldout" -- assigned BEFORE any measurement, so nothing gets
-tuned against its own test set), and `adversarial` (an out-of-scope
-question using incidental criminal-law vocabulary -- "my landlord
-threatened me and kept my deposit" -- the case every cheap fix fails on
-differently). This script now reports the domain and split/adversarial
-breakdown alongside the raw rate, and always states the split loudly:
-the FULL-set number is the honest baseline; any future model/classifier
-work must only ever be judged against the held-out slice.
-
-EXTENDED 2026-09-08, same day: Options E (`has_ambiguous_top_hit`) and B
-(`has_classifier_flag`) both shipped into production's actual abstention
-condition -- both imported directly, same reasoning as everything else in
-this file's own history: measuring a hand-copied approximation of the real
-logic would drift from what a real query actually gets. Option C (an LLM
-gate) was measured, not shipped -- see docs/evaluation.md's side-by-side
-table -- and has no code path for this script to import.
+Also reports what the answer gate refuses BEFORE asking the model: the
+similarity floor and the civil-law phrases, from app.services.answer_gate
+itself. An in-scope question refused there never had a chance, so that count
+must stay 0. Few out-of-scope questions are refused there; the rest are left to
+the model's verdict, which scripts/eval_answer_rate.py measures.
 
 EXTENDED 2026-10-09: results file schema v2 (docs/caseiq-industry-readiness.md
 K-EXP5). v1 recorded scores without the sections behind them, so two runs
@@ -38,25 +15,19 @@ could only be compared by score -- and a score can belong to a different row
 in each run (the company-law "top_similarity drift" was two different rows in
 one slot). v2 keeps every v1 key unchanged and adds, per query (all 89): the
 full top-k as rank/act/section/similarity/lexical_hit (similarity stays null
-for lexical-only hits), the section behind `top_similarity`, for in-scope
-queries the sections ranked above the correct answer, and every abstention
-signal with the values behind it. It also adds a run header: git SHA, a
+for lexical-only hits), the section behind `top_similarity`, and for in-scope
+queries the sections ranked above the correct answer. It also adds a run header: git SHA, a
 content-only corpus hash (no database-generated IDs, unlike
 corpus_versions.checksum -- see K-EXP5), package / Postgres / locale
 versions, and a timestamp. stdout is unchanged: nightly-eval.yml's
 threshold check parses it.
 
-EXTENDED 2026-10-11: with --relevance-gate, would_abstain
-comes from app.services.answer_gate.decide -- the same call /legal/query
-makes. That makes one Groq call per query, and a verdict that can't be
-obtained (a 503 in production) is recorded here as "relevance_unavailable" -- so
-any such row exits non-zero: it would otherwise count as a correct
-out-of-scope refusal (or an in-scope false refusal) that no verdict made. Without it,
-the older classifier gate's signals are scored, as nightly-eval.yml does.
-With it, stdout gains a "Relevance gate in-scope refusals" line;
-nightly-eval.yml's false-positive check parses the Option E line, which is
-not a veto under this gate, and must move to the new line before the option is
-used there.
+CHANGED 2026-12-27: results schema v3. The topic classifier and top-hit margin
+were deleted from the app (EVAL-03, GATE-04), so their signals and false-positive
+lines are gone. The per-query "signals" hold only the checks that remain. With
+--relevance-gate, the full decision is scored instead, at one Groq call per
+question; a verdict that can't be obtained is recorded as
+"relevance_unavailable" and the run exits non-zero.
 
 CHANGED 2026-12-27: questions labelled borderline are recorded in "queries" but
 are in neither rate, so 44 in-scope and 41 out-of-scope are scored.
@@ -82,16 +53,15 @@ from sqlalchemy import text
 from app.core.config import settings
 from app.core.exceptions import LLMBusyError
 from app.db.base import SessionLocal
-from app.services.answer_gate import GateDecision, decide as decide_gate
+from app.services.answer_gate import GateDecision, best_similarity, decide as decide_gate, early_refusal
 from app.services.embeddings import embedder
 from app.services.retrieval import (
-    _CANDIDATE_POOL, _RRF_K, has_ambiguous_top_hit, has_classifier_flag, is_abstention,
-    is_civil_scope_mismatch, semantic_search, touches_violence_or_harm,
+    _CANDIDATE_POOL, _RRF_K, semantic_search, touches_violence_or_harm,
 )
 from scripts.eval_sets import golden_label
 
 TOP_K = settings.RAG_TOP_K
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 _PACKAGES = ("fastembed", "onnxruntime", "tokenizers", "numpy", "huggingface-hub", "sqlalchemy", "asyncpg")
 
 
@@ -163,25 +133,12 @@ async def _run_header(db) -> dict:
 
 
 def _signals(question: str, sections: list[dict]) -> dict:
-    """Every abstention signal production ORs together, with the value behind
-    each -- recorded for in-scope queries too, since a false positive is the
-    same signal firing on a query that should have been answered."""
-    first = sections[0] if sections else {}
-    civil = is_civil_scope_mismatch(question)
-    weak = is_abstention(sections)
-    ambiguous = has_ambiguous_top_hit(sections)
-    classifier = has_classifier_flag(sections)
+    """What the gate refuses without a model call, with the value behind it."""
+    refusal = early_refusal(question, sections)
     harm_bypass = touches_violence_or_harm(question)
-    return {
-        "is_abstention": weak, "civil_scope_mismatch": civil,
-        "ambiguous_top_hit": ambiguous, "top_hit_margin": first.get("top_hit_margin"),
-        "classifier_flag": classifier, "classifier_in_scope_prob": first.get("classifier_in_scope_prob"),
-        "harm_bypass": harm_bypass,
-        "would_abstain": (weak or civil or ambiguous or classifier) and not harm_bypass,
-        "fired": [name for name, on in (("is_abstention", weak), ("civil_scope_mismatch", civil),
-                                        ("ambiguous_top_hit", ambiguous), ("classifier_flag", classifier))
-                  if on],
-    }
+    return {"best_similarity": best_similarity(sections), "harm_bypass": harm_bypass,
+            "refused_before_model": refusal is not None and not harm_bypass,
+            "fired": [refusal.signal] if refusal else []}
 
 
 def _top_k_record(sections: list[dict]) -> list[dict]:
@@ -208,7 +165,7 @@ async def main(out_path: str, relevance_gate: bool = False) -> None:
     in_scope_results = []
     oos_results = []
     borderline = 0
-    query_records = []  # v2: one per golden-set entry, in file order, all 89
+    query_records = []  # v2: one per golden-set entry, in file order
     async with SessionLocal() as db:
         run_header = await _run_header(db)
         for item in golden_set:
@@ -227,7 +184,7 @@ async def main(out_path: str, relevance_gate: bool = False) -> None:
                 "top_similarity": first_scored["similarity"] if first_scored else None,
                 "top_similarity_section": ([first_scored["act"], first_scored["section"]]
                                            if first_scored else None),
-                "signals": _signals(question, sections),
+                "signals": (signals := _signals(question, sections)),
             }
             relevance = await _relevance_gate(question, sections) if relevance_gate else None
             if relevance is not None:
@@ -250,27 +207,13 @@ async def main(out_path: str, relevance_gate: bool = False) -> None:
                 continue
 
             if label == "out_of_scope":
-                civil = is_civil_scope_mismatch(question)
-                ambiguous_top_hit = has_ambiguous_top_hit(sections)
-                classifier_flag = has_classifier_flag(sections)
-                harm_bypass = touches_violence_or_harm(question)
-                would_abstain = (
-                    is_abstention(sections) or civil or ambiguous_top_hit or classifier_flag
-                ) and not harm_bypass
                 top_sim = next((s["similarity"] for s in sections if s["similarity"] is not None), None)
-                caught_by = (
-                    "civil_phrase" if civil
-                    else "ambiguous_top_hit" if ambiguous_top_hit
-                    else "classifier" if classifier_flag
-                    else "similarity" if would_abstain
-                    else None
-                )
+                would_abstain, fired = signals["refused_before_model"], signals["fired"]
                 if relevance is not None:
-                    would_abstain = relevance["abstained"]
-                    caught_by = ",".join(relevance["fired"]) or None
+                    would_abstain, fired = relevance["abstained"], relevance["fired"]
                 oos_results.append({
                     "question": question, "would_abstain": would_abstain,
-                    "caught_by": caught_by,
+                    "caught_by": ",".join(fired) if would_abstain else None,
                     "top_similarity": top_sim,
                     "domain": item.get("domain"), "split": item.get("split"),
                     "adversarial": item.get("adversarial", False),
@@ -285,19 +228,7 @@ async def main(out_path: str, relevance_gate: bool = False) -> None:
             in_scope_results.append({
                 "question": question, "rank": rank,
                 "recall_at_5": recall_at_5, "reciprocal_rank": reciprocal_rank,
-                # E and B's own false-positive checks, run every time this
-                # script runs (not a one-off measurement) -- a future
-                # corpus/embedder change could shift either silently
-                # otherwise, same lesson as the sampling-artifact finding
-                # this whole expansion exists to not repeat. Note: this
-                # measures B against data its OWN training set includes
-                # (all 44 in-scope were used to train the shipped
-                # classifier) -- NOT the leave-one-out number reported in
-                # docs/evaluation.md; a live re-check that the shipped
-                # artifact still agrees with itself, not a fresh
-                # generalisation estimate.
-                "ambiguous_top_hit_false_positive": has_ambiguous_top_hit(sections),
-                "classifier_false_positive": has_classifier_flag(sections),
+                "refused_before_model": signals["refused_before_model"],
                 **({"relevance_gate_false_positive": relevance["abstained"]}
                    if relevance is not None else {}),
             })
@@ -312,13 +243,9 @@ async def main(out_path: str, relevance_gate: bool = False) -> None:
     print(f"N = {n} in-scope, {len(oos_results)} out-of-scope, {borderline} borderline (not scored)")
     print(f"Recall@5 = {recall_at_5:.3f} ({sum(1 for q in in_scope_results if q['recall_at_5'])}/{n})")
     print(f"MRR      = {mrr:.3f}")
-    fps_e = [q for q in in_scope_results if q["ambiguous_top_hit_false_positive"]]
-    print(f"Option E false positives (in-scope queries wrongly flagged): {len(fps_e)}/{n}")
-    for q in fps_e:
-        print(f"  - {q['question']}")
-    fps_b = [q for q in in_scope_results if q["classifier_false_positive"]]
-    print(f"Option B false positives (in-training-set self-check, not the LOO number): {len(fps_b)}/{n}")
-    for q in fps_b:
+    early = [q for q in in_scope_results if q["refused_before_model"]]
+    print(f"In scope, refused before the model: {len(early)}/{n}")
+    for q in early:
         print(f"  - {q['question']}")
     if relevance_gate:
         fps_r = [q for q in in_scope_results if q["relevance_gate_false_positive"]]
@@ -337,9 +264,9 @@ async def main(out_path: str, relevance_gate: bool = False) -> None:
     if oos_results:
         n_abstain = sum(1 for q in oos_results if q["would_abstain"])
         print()
-        print(f"=== OUT-OF-SCOPE, FULL SET (the honest baseline, not a per-domain average) ===")
-        print(f"Out-of-scope abstain rate = {n_abstain}/{len(oos_results)} "
-              f"({n_abstain / len(oos_results):.1%})")
+        by = "refused by the full gate" if relevance_gate else "refused before the model"
+        print(f"=== OUT OF SCOPE, {by} ===")
+        print(f"Out of scope, {by}: {n_abstain}/{len(oos_results)} ({n_abstain / len(oos_results):.1%})")
 
         for split_name in ("train", "heldout"):
             split_rows = [q for q in oos_results if q["split"] == split_name]
@@ -367,7 +294,7 @@ async def main(out_path: str, relevance_gate: bool = False) -> None:
         print("Per-query:")
         for q in oos_results:
             adv_tag = " ADV" if q["adversarial"] else ""
-            print(f"  - [{'ABSTAINS' if q['would_abstain'] else 'DOES NOT ABSTAIN'}] "
+            print(f"  - [{'REFUSED' if q['would_abstain'] else 'NOT REFUSED'}] "
                   f"({q['domain']}/{q['split']}{adv_tag}, {q['caught_by'] or 'n/a'}, "
                   f"top_sim={q['top_similarity']}) {q['question']}")
 
@@ -376,7 +303,6 @@ async def main(out_path: str, relevance_gate: bool = False) -> None:
 
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump({
-            # v2 additions first; every v1 key below is unchanged in name and meaning.
             "schema_version": SCHEMA_VERSION,
             "run": run_header,
             "queries": query_records,

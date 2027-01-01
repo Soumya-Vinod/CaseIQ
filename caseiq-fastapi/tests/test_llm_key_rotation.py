@@ -172,6 +172,25 @@ async def test_retry_after_header_parsed_onto_cold_until(monkeypatch):
     assert 10 <= primary.cold_until - before <= 14
 
 
+async def test_a_daily_limit_moves_to_the_next_key_and_stays_there(monkeypatch):
+    """The live app, unlike the evaluation scripts (scripts/groq_budget.py), moves
+    on when a key has used its requests for the day, and leaves that key alone
+    until Groq says it can be used again."""
+    svc = _service(monkeypatch)
+    used_up, fresh = svc._groq_keys
+    request = httpx.Request("POST", "https://api.groq.com/openai/v1/chat/completions")
+    used_up.client.chat.completions.create = AsyncMock(side_effect=GroqRateLimitError(
+        message="Rate limit reached for model `m` on requests per day (RPD): Limit 100, Used 100, Requested 1.",
+        response=httpx.Response(429, request=request, headers={"retry-after": "864"}), body=None))
+    fresh.client.chat.completions.create = AsyncMock(return_value=_fake_completion("served"))
+
+    for _ in range(3):
+        assert await svc._call([{"role": "user", "content": "hi"}]) == "served"
+
+    used_up.client.chat.completions.create.assert_awaited_once()
+    assert fresh.client.chat.completions.create.await_count == 3
+
+
 class TestThreeKeyPoolGeneralization:
     """Coverage for the 2026-09-20 generalization itself -- proving the pool
     is genuinely N-wide, not just that the old two-key contract survived."""

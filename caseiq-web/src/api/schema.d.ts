@@ -560,10 +560,9 @@ export interface components {
         /**
          * AbstentionSignalOut
          * @description One signal that caused a refusal (app.services.answer_gate.GateSignal).
-         *     `signal` is one of low_similarity, civil_scope, ambiguous_top_hit,
-         *     domain_classifier, similarity_floor, relevance_verdict. `value`/`threshold`
-         *     are what it compared (null where it compares no number); `detail` carries
-         *     the verdict or a note.
+         *     `signal` is one of similarity_floor, civil_scope, relevance_verdict.
+         *     `value`/`threshold` are what it compared (null where it compares no
+         *     number); `detail` carries the verdict or a note.
          */
         AbstentionSignalOut: {
             /** Signal */

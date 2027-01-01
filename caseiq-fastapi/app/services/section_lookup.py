@@ -271,13 +271,11 @@ async def lookup_sections(db: AsyncSession, query: str, as_of: date,
 
 def merge(looked_up: list[dict], retrieved: list[dict]) -> list[dict]:
     """Looked-up sections first, in the model's order, then the hybrid
-    results not already present. The query-level values semantic_search
-    attaches to every row (top_hit_margin, classifier_in_scope_prob) are
-    copied onto the looked-up rows, so signals that read sections[0] still
-    read retrieval's numbers, not a missing key."""
+    results not already present. A section found by both keeps the similarity
+    search gave it, which the similarity floor and the match strength read."""
     if not looked_up:
         return retrieved
-    query_level = {k: retrieved[0].get(k) for k in ("top_hit_margin", "classifier_in_scope_prob")} if retrieved else {}
-    head = [{**s, **query_level} for s in looked_up]
+    scores = {(s["act"], s["section"]): s["similarity"] for s in retrieved}
+    head = [{**s, "similarity": scores.get((s["act"], s["section"]), s["similarity"])} for s in looked_up]
     have = {(s["act"], s["section"]) for s in head}
     return head + [s for s in retrieved if (s["act"], s["section"]) not in have]

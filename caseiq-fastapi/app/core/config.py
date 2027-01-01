@@ -322,93 +322,12 @@ class Settings(BaseSettings):
     RAG_TOP_K: int = 6
     RAG_MIN_SIMILARITY: float = 0.25  # cosine similarity floor for a "match"
 
-    # Below this, the top VECTOR-similarity match is treated as too weak to
-    # answer from -- see app.services.retrieval.is_abstention. Chosen from a
-    # small, real sample against the live LocalEmbedder corpus (2026-08-30),
-    # NOT tuned or validated against a golden set (none exists yet -- see
-    # docs/evaluation.md Priority 2):
-    #   garbage  ("boiling point of methane on Titan"): max similarity 0.386-0.398
-    #   legit    ("dowry harassment punishment"):        max similarity 0.489
-    #   legit    ("file an FIR for cybercrime fraud"):    max similarity 0.252
-    # That last row is the honest problem with this cutoff: ANY single
-    # threshold that catches the garbage query above also catches this real,
-    # in-scope one -- 0.252 < 0.398, so no cutoff separates them correctly.
-    # The relationship INVERTS: nonsense retrieved better than a real
-    # question. See docs/evaluation.md's "similarity does not separate
-    # in-scope from out-of-scope" finding.
-    #
-    # Raised 0.20 -> 0.40 (2026-08-30, later same day). 0.20 caught NOTHING --
-    # a civil easement/right-of-way question (not in this corpus at all) came
-    # back at 66% confidence, cited against IPC 376/BNS 64 (rape), IPC 466
-    # (forgery) -- nonsense citations presented as an answer. Before changing
-    # the number, tested 0.55 and 0.60 (as asked) against real queries on the
-    # live corpus:
-    #   civil   ("right of way" / easement, OUT of scope):    max similarity 0.4768
-    #   garbage ("boiling point of methane on Titan"):         max similarity 0.398
-    #   legit   ("punishment for theft"):                      max similarity 0.478
-    #   legit   ("punishment for defamation"):                 max similarity 0.478
-    #   legit   ("dowry harassment punishment"):                max similarity 0.489
-    #   legit   ("FIR filing procedure"):                       max similarity 0.535
-    # Both 0.55 and 0.60 are ABOVE every one of those in-scope, legitimate
-    # queries -- they would abstain on theft, defamation, dowry, AND the FIR
-    # question, the most basic criminal-law queries this product exists to
-    # answer. Evidence says don't use either value; a threshold that high
-    # breaks the product, it doesn't fix the easement case.
-    #
-    # The harder finding: the civil easement question (0.4768) sits BETWEEN
-    # the garbage query (0.398) and the legitimate ones (0.478-0.535) --
-    # closer to "theft" (0.478, a 0.0012 gap) than to Titan. No single
-    # threshold value separates "in-scope" from "out-of-scope" here; this
-    # embedder's similarity score is not a scope signal for this specific
-    # kind of case. Settled on 0.40 -- restores catching pure gibberish
-    # (Titan, 0.398) without abstaining on any tested legitimate query -- and
-    # added a SEPARATE, independent signal for cases like the easement one:
-    # see is_civil_scope_mismatch in retrieval.py. Neither signal alone is
-    # adequate; both together are still a heuristic, not a classifier. A real
-    # embedding model remains the actual fix -- a concrete argument for the
-    # Gemini/hybrid retrieval work in Priority 4. Still not tuned or
-    # validated against a golden set -- none exists yet.
-    #
-    # RE-DERIVED 2026-09-06 for the embedding swap (LocalOnnxEmbedder,
-    # all-MiniLM-L6-v2 -- see app/services/embeddings.py), against the
-    # golden set (44 real queries, docs/golden_set.json) plus the same
-    # out-of-scope cases above, exactly as instructed -- NOT carried over
-    # from the old value on the assumption a "real" embedder needs the same
-    # number. The similarity scale is fundamentally different now, and the
-    # separation is no longer razor-thin:
-    #   garbage ("boiling point of methane on Titan"):  max similarity 0.1469
-    #     (down from 0.398 under LocalEmbedder -- the canonical false-
-    #     positive this whole mechanism exists to catch now scores far
-    #     BELOW threshold instead of drifting above it)
-    #   civil   ("right of way" / easement, OUT of scope): max similarity 0.4609
-    #     (still NOT separable from real queries by similarity alone -- see
-    #     below; is_civil_scope_mismatch still does real work here)
-    #   golden set (44 real, in-scope queries): minimum observed 0.4805,
-    #     spread 0.48-0.90, mean well above 0.70 -- measured via
-    #     scripts/calibrate_confidence.py, which also confirms this
-    #     embedder produces the monotonic confidence/correctness
-    #     relationship LocalEmbedder structurally couldn't (23 of 44 queries
-    #     landing in ONE bucket regardless of correctness, previously --
-    #     see docs/evaluation.md's confidence-calibration entry). Now
-    #     correctness rate climbs from 0.00 (0.45-0.50 bucket, n=1, one real
-    #     miss) to 1.00 (0.75+ buckets), with only small-N noise below 0.65.
-    # 0.35 sits with real margin on both sides: ~0.20 above Titan, ~0.13
-    # below the weakest of all 44 real golden-set queries -- not a
-    # razor-thin gap the way 0.40-vs-0.398 was under the old embedder. The
-    # civil-easement case (0.4609) still sits ABOVE this threshold, same as
-    # before: pure similarity was never going to catch that specific
-    # failure mode, real embeddings or not -- is_civil_scope_mismatch
-    # remains a necessary second signal, not a legacy crutch this swap
-    # retires. Still not validated against a dedicated out-of-scope golden
-    # set (docs/golden_set.json's 44 entries are all in-scope, zero
-    # negative examples -- a real gap, named in docs/evaluation.md, not
-    # silently worked around here).
-    ABSTENTION_SIMILARITY_THRESHOLD: float = 0.35
-
-    # app.services.answer_gate.relevance_gate: gibberish short-circuit only,
-    # read against the same max-similarity value the UI shows. Titan's methane
-    # question measured 0.1469 (see above); the lowest real query in the step-1
-    # trace was 0.362.
+    # app.services.answer_gate.early_refusal: gibberish short-circuit only,
+    # read against the same max-similarity value the UI shows. "What is the
+    # boiling point of methane on Titan" measured 0.1469; the lowest real query
+    # in the step-1 trace was 0.362. Similarity does not separate criminal from
+    # civil questions, so this is not a scope check. How the older, higher
+    # threshold was tried and dropped is in docs/evaluation.md.
     RELEVANCE_GATE_SIMILARITY_FLOOR: float = 0.20
     # Readiness E12 (app.services.section_lookup): before retrieval, one Groq call
     # names the sections a question's situation falls under; each is looked up

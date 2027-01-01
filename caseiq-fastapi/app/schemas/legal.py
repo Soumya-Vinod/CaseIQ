@@ -117,10 +117,9 @@ class HelplineOut(BaseModel):
 
 class AbstentionSignalOut(BaseModel):
     """One signal that caused a refusal (app.services.answer_gate.GateSignal).
-    `signal` is one of low_similarity, civil_scope, ambiguous_top_hit,
-    domain_classifier, similarity_floor, relevance_verdict. `value`/`threshold`
-    are what it compared (null where it compares no number); `detail` carries
-    the verdict or a note."""
+    `signal` is one of similarity_floor, civil_scope, relevance_verdict.
+    `value`/`threshold` are what it compared (null where it compares no
+    number); `detail` carries the verdict or a note."""
     signal: str
     value: float | None = None
     threshold: float | None = None
@@ -144,8 +143,8 @@ class QueryOut(BaseModel):
     # presenting them as freshly retrieved for this exact query.
     sections_carried_forward: bool = False
     processing_time_ms: int
-    # True when app.services.retrieval.is_abstention short-circuited this query
-    # before the LLM was ever called -- confidence_score and legal_sections are
+    # True when app.services.answer_gate refused this query, so no answer was
+    # generated -- confidence_score and legal_sections are
     # deliberately not fabricated in that case (empty sections, low confidence).
     # A designed refusal, not an error: render it as one, not as a failure state.
     abstained: bool = False

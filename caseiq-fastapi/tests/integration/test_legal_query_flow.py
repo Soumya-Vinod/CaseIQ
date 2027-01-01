@@ -20,8 +20,7 @@ pytestmark = pytest.mark.integration
 BUSY = {"error": {"code": "llm_temporarily_unavailable",
                   "message": "CaseIQ is busy, please try again in a minute."}}
 SECTION = {"act": "BNS", "section": "303", "title": "Theft", "snippet": "Whoever commits theft",
-           "similarity": 0.6, "lexical_hit": True, "top_hit_margin": 0.1,
-           "classifier_in_scope_prob": 0.9}
+           "similarity": 0.6, "lexical_hit": True}
 
 
 class FakeModel:
@@ -42,7 +41,7 @@ class FakeModel:
     async def identify_sections(self, _query):
         return await self._reply(self.sections)
 
-    async def judge_answerability(self, query, sections):
+    async def judge_answerability(self, query, sections, **_kwargs):
         self.judged.append([s["section"] for s in sections])
         verdict = self.verdict(query, sections) if callable(self.verdict) else self.verdict
         return await self._reply(verdict)

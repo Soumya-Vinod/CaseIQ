@@ -20,7 +20,6 @@ Two independent filters apply to every query here, always:
 from __future__ import annotations
 
 import re
-import statistics
 from datetime import date, timedelta
 
 from sqlalchemy import and_, func, or_, select
@@ -31,7 +30,6 @@ from app.core.logging import logger
 from app.legal_corpus.parsing.punishment_clause import smart_snippet
 from app.models.corpus import Act, JudicialStatus, SectionVersion
 from app.models.offence_attributes import OffenceAttributes
-from app.services.domain_classifier import in_scope_probability, DOMAIN_GATE_THRESHOLD
 from app.services.embeddings import embedder
 from app.services.offence_attribute_consistency import (
     CONDITIONAL, NO_DATA, SUBSECTION_SUFFIX_PATTERN, base_section_number, rows_disagree,
@@ -61,10 +59,9 @@ from app.services.offence_attribute_consistency import (
 #   2. First pass checked only rank-in-top-5, not actual abstention. A
 #      correct section can sit at rank 2 and the query still abstain
 #      anyway if overall similarity is weak and there's no lexical hit
-#      (is_abstention doesn't know a good candidate is sitting in its own
-#      results -- see that function's docstring) -- "in-laws harassment"
-#      is exactly this case. Re-checked against both rank AND
-#      is_abstention's actual verdict.
+#      (the similarity gate of that time didn't know a good candidate was
+#      sitting in its own results) -- "in-laws harassment" is exactly this
+#      case. Re-checked against both rank AND that gate's verdict.
 #   3. The very first target used for the three dowry entries was wrong --
 #      BNS 80/IPC 304B is dowry DEATH, a distinct provision from dowry
 #      CRUELTY (BNS 85/86, IPC 498A), which is what "dowry harassment"
@@ -205,7 +202,7 @@ def implies_past_incident(query: str) -> bool:
 # similarity, never reaching the LLM at all -- which means it never reached
 # the intent-aware discouragement-framing instructions either, since those
 # live entirely in _STRUCTURED_PROMPT (app/services/llm.py), not in any
-# Python gate. is_abstention only ever asks "was retrieval strong enough,"
+# Python gate. A similarity gate only ever asks "was retrieval strong enough,"
 # with no idea what the query is ABOUT -- so any new phrasing that doesn't
 # happen to anchor to statutory heading text (the same retrieval-anchoring
 # gap this file's docstring calls out repeatedly) dies at this gate
@@ -225,7 +222,7 @@ def implies_past_incident(query: str) -> bool:
 # first version of this matched compound phrases ("hurt someone", "hurt
 # him", "hurt her") rather than the bare verb -- so "I want to hurt
 # somebody badly" and "can I get away with hurting my roommate" both
-# missed every entry and fell straight back through to is_abstention,
+# missed every entry and fell straight back through to the similarity gate,
 # reproducing the exact bug this function exists to close. A phrase list
 # is inherently this brittle: every noun/pronoun/inflection combination
 # needs its own entry, forever. Switched to STEMS matched at a word
@@ -492,89 +489,6 @@ async def _lexical_candidates(
     return out
 
 
-def _top_hit_margin(vector_hits: list) -> float | None:
-    """Option E (docs/evaluation.md, 2026-09-08): how much the best vector
-    candidate stands out from the rest of its own 20-wide pre-fusion pool
-    (`_CANDIDATE_POOL`), NOT the fused/top-K list is_abstention sees --
-    computed here, right where `vector_hits` already exists, because
-    measuring this against anything else (e.g. re-deriving it from the
-    already-fused top 6) would be measuring different data than what was
-    actually validated against the golden set. `None` when there's under
-    2 candidates to compare (nothing to take a margin against).
-
-    Deliberately top1 minus the MEAN of the rest, not top1 minus 2nd-best:
-    measured both. top1-vs-2nd overlaps almost completely between in-scope
-    and out-of-scope queries (in-scope mean 0.041, OOS mean 0.022 --
-    directionally right, useless in practice: any threshold catching a
-    real share of OOS also flags 50-80% of real in-scope queries). top1
-    minus the mean of the other 19 is a genuinely different, better-
-    separated signal (in-scope mean 0.156 vs OOS mean 0.074, roughly 2x)
-    -- see `has_ambiguous_top_hit` for the calibrated threshold and what
-    it actually buys.
-    """
-    sims = sorted((h[3] for h in vector_hits), reverse=True)
-    if len(sims) < 2:
-        return None
-    return sims[0] - statistics.mean(sims[1:])
-
-
-# Calibrated against docs/golden_set.json's 45-entry out-of-scope set (13
-# domains, held out per docs/evaluation.md's split) plus the 44 in-scope
-# set -- not guessed. 0.05 is the most conservative measured operating
-# point: combined with the existing checks it moves the out-of-scope catch
-# rate from 6/45 to 15/45 and held-out specifically from 0/13 to 3/13, for
-# exactly ONE identifiable in-scope false positive across all 44:
-# "What is anticipatory bail?" -- a real in-scope procedural question
-# whose candidate pool is naturally flat (many genuinely bail-adjacent
-# sections cluster close together, no single standout), not a defect in
-# retrieval itself, just this signal's known blind spot. Deliberately NOT
-# tuned past this: 0.08 nearly triples the false-positive rate (22.7%,
-# 10/44) for proportionally less additional coverage -- worse than the
-# problem it would be solving. If "What is anticipatory bail?" (or a
-# similarly-shaped query) is ever reported as wrongly abstaining, this
-# threshold is why -- it is a known, accepted cost, not a bug to chase.
-AMBIGUOUS_TOP_HIT_MARGIN = 0.05
-
-
-def has_ambiguous_top_hit(sections: list[dict]) -> bool:
-    """True when the top retrieved section doesn't meaningfully stand out
-    from the rest of its own candidate pool -- a second, independent
-    signal from `is_abstention`'s similarity floor and
-    `is_civil_scope_mismatch`'s phrase list, meant to be OR'd alongside
-    both at the call site (app.api.v1.legal, app.api.v1.complaints), not
-    folded into either. `top_hit_margin` is attached by `semantic_search`
-    onto every returned section (a query-level value, repeated per
-    section rather than carried in a separate return value, to avoid
-    changing `semantic_search`'s return type for its other 14 call sites
-    that never look at it) -- absent (`None`) on the rare all-lexical
-    fallback path (`keyword_search`), which correctly never triggers this.
-    """
-    if not sections:
-        return False
-    margin = sections[0].get("top_hit_margin")
-    return margin is not None and margin < AMBIGUOUS_TOP_HIT_MARGIN
-
-
-def has_classifier_flag(sections: list[dict]) -> bool:
-    """Option B (docs/evaluation.md, HEADLINE RESULT 5's follow-up): a
-    fourth, independent signal -- a small logistic-regression classifier
-    over the same query embedding `semantic_search` already computes
-    (app.services.domain_classifier), OR'd alongside is_abstention,
-    is_civil_scope_mismatch, and has_ambiguous_top_hit at both call sites,
-    replacing none of them. Measured before shipping (docs/evaluation.md's
-    side-by-side table): 0/44 in-scope false positives under leave-one-out
-    CV, 5/5 adversarial out-of-scope cases caught. Same attach-to-every-
-    section convention as `top_hit_margin` -- a query-level value, not a
-    per-section one, repeated rather than changing this function's return
-    type; absent on the all-lexical `keyword_search` fallback, which
-    correctly never triggers this.
-    """
-    if not sections:
-        return False
-    prob = sections[0].get("classifier_in_scope_prob")
-    return prob is not None and prob < DOMAIN_GATE_THRESHOLD
-
-
 async def semantic_search(
     db: AsyncSession, query: str, top_k: int | None = None,
     as_of: date | None = None, incident_date: date | None = None,
@@ -587,8 +501,7 @@ async def semantic_search(
     the vector cosine value ONLY if that section was one of the vector
     ranker's candidates; a section found only by the lexical ranker keeps
     similarity=None -- the same "found by different mechanism, no cosine
-    number to show" convention the old ILIKE keyword_search fallback used, so
-    is_abstention's semantics didn't need to change for this.
+    number to show" convention the old ILIKE keyword_search fallback used.
     """
     top_k = top_k or settings.RAG_TOP_K
     as_of = as_of or date.today()
@@ -600,27 +513,12 @@ async def semantic_search(
 
     vector_hits = await _vector_candidates(db, qvec, as_of, incident_date, _CANDIDATE_POOL)
     lexical_hits = await _lexical_candidates(db, expanded_query, as_of, incident_date, _CANDIDATE_POOL)
-    top_hit_margin = _top_hit_margin(vector_hits)
-    # Option B -- same qvec already computed above, no second embedding call.
-    classifier_in_scope_prob = in_scope_probability(qvec)
 
     scores: dict[tuple, float] = {}
     rows: dict[tuple, tuple[SectionVersion, str, float | None, dict | None]] = {}
-    # FIXED 2026-09-06 (real bug, not test staleness -- see _serialise's own
-    # comment on the `lexical_hit` field this populates): tracked SEPARATELY
-    # from `rows`' similarity value. Before this, a section found by BOTH
-    # rankers kept only its vector similarity (the `rows.setdefault` below
-    # is a no-op once the vector loop above already set that key) -- so
-    # is_abstention's "any lexical hit is real evidence" check
-    # (similarity is None) never saw it, even though Postgres genuinely
-    # matched it on full text. Confirmed live, not assumed: a marital-abuse
-    # query's tsquery ('marit' & 'abus' | 'cruelti') matches BNS 85's own
-    # text directly in Postgres, but the fused result carried only a low
-    # vector similarity (0.0958, LocalEmbedder) with no trace the lexical
-    # ranker had found it too -- is_abstention then wrongly abstained on a
-    # squarely-on-point, real full-text match. A section can be a genuine
-    # lexical hit AND carry a real cosine number at the same time; the two
-    # facts must not be allowed to overwrite each other.
+    # Tracked separately from `rows`' similarity: a section found by both rankers
+    # keeps its vector similarity there, so the similarity alone can't say that
+    # full-text search matched it too (see _serialise's `lexical_hit`).
     lexical_hit_keys: set = set()
 
     vector_rank: dict[tuple, int] = {}
@@ -654,13 +552,6 @@ async def semantic_search(
                    lexical_hit=key in lexical_hit_keys)
         for key in ordered_keys
     ]
-    # Query-level values, attached to every returned section rather than
-    # changing this function's return type -- see has_ambiguous_top_hit's
-    # and has_classifier_flag's own docstrings for why.
-    for r in results:
-        r["top_hit_margin"] = top_hit_margin
-        r["classifier_in_scope_prob"] = classifier_in_scope_prob
-
     if results:
         return await attach_offence_attributes(db, results)
     return await keyword_search(db, query, top_k, as_of=as_of, incident_date=incident_date)
@@ -736,17 +627,10 @@ def _serialise(sv: SectionVersion, act_code: str, similarity: float | None, as_o
         "valid_to": sv.valid_to.isoformat() if sv.valid_to else None,
         "recently_amended": _is_recently_amended(sv, as_of),
         "judicial_status": judicial_status,
-        # FIXED 2026-09-06 (real bug, found by two integration tests that
-        # were wrongly written off across several reports as "unrelated,
-        # retrieval-quality" before someone insisted they be run down
-        # instead of carried as permanently red): whether Postgres full-text
-        # search matched this section, tracked SEPARATELY from `similarity`
-        # -- see is_abstention's own comment for why the two must not be
-        # conflated. Internal to this module's own evidence check, not part
-        # of the public RetrievedSection schema (silently dropped on
-        # validation into it, same as it's silently accepted into the
-        # `retrieved_sections` JSONB column -- neither cares about an extra
-        # key).
+        # Whether Postgres full-text search matched this section, which
+        # `similarity` can't say: a section can have a cosine number and be a
+        # lexical hit too. For measurement scripts only -- not in the public
+        # RetrievedSection schema, and no decision reads it.
         "lexical_hit": lexical_hit,
     }
 
@@ -819,58 +703,6 @@ async def attach_offence_attributes(db: AsyncSession, sections: list[dict]) -> l
     return sections
 
 
-def is_abstention(sections: list[dict]) -> bool:
-    """True when there isn't enough evidence to answer -- either nothing was
-    retrieved at all, or NEITHER ranker found real evidence: no lexical
-    (full-text) hit anywhere in the results, AND the best vector similarity
-    is below settings.ABSTENTION_SIMILARITY_THRESHOLD.
-
-    FIXED 2026-08-31 (real bug, not just message wording): the original
-    version only ever looked at vector_sims, and returned False early ONLY
-    when the list had NO vector-scored entries at all. That condition was
-    true for the old, pre-hybrid keyword_search fallback (vector search
-    found literally nothing, so every result was a keyword-only hit) -- but
-    since hybrid retrieval's RRF fusion (see semantic_search) always draws
-    from a 20-wide VECTOR candidate pool too, `vector_sims` is almost never
-    empty any more, even when the fused top results are actually dominated
-    by strong lexical hits. Caught live: "what can I do about marital
-    abuse" returned IPC 498A, BNS 85/86 (cruelty by husband/relatives --
-    squarely on point) via the lexical ranker, similarity=None, ranked
-    ABOVE several weak vector-only matches in the 0.27-0.28 range -- but the
-    old check only looked at those weak vector scores, decided they were
-    below threshold, and abstained with 498A/85/86 sitting right there in
-    `sections`, ignored. Now: ANY lexical hit present at all is treated as
-    real evidence (a literal word/phrase match, not a guess) and skips the
-    vector-threshold check entirely, regardless of how weak the vector
-    scores in the same result set are.
-
-    FIXED 2026-09-06 (a second, distinct real bug -- found by two
-    integration tests that were wrongly written off as "unrelated,
-    retrieval-quality" across several reports before someone insisted they
-    be run down rather than left permanently red): `similarity is None` is
-    NOT the same question as "was this a lexical hit", and the fix above
-    conflated them. A section found by BOTH rankers keeps its real vector
-    similarity in `rows` (see semantic_search's fusion loop) -- so when a
-    corpus has few enough sections that the SAME section dominates both
-    rankers (verified live: a single seeded section, one marital-abuse
-    query, real tsquery match confirmed directly in Postgres), this check
-    saw only a low similarity number and no `None` anywhere, and abstained
-    despite a genuine full-text match sitting right there. `similarity`
-    answers "does this have a cosine number" (a display/provenance fact);
-    `lexical_hit` (set in semantic_search's fusion loop and keyword_search's
-    fallback, see _serialise) answers "did Postgres full-text search
-    actually match this" -- a section can be true on both at once, and
-    needs to be checked as such, not have one fact silently overwrite the
-    other.
-    """
-    if not sections:
-        return True
-    if any(s["similarity"] is None or s.get("lexical_hit") for s in sections):
-        return False  # a lexical/full-text hit is real evidence on its own
-    vector_sims = [s["similarity"] for s in sections if s["similarity"] is not None]
-    return max(vector_sims) < settings.ABSTENTION_SIMILARITY_THRESHOLD
-
-
 # Multi-word phrases essentially unique to civil-law domains this corpus does not
 # cover. Added 2026-08-30 after finding that LocalEmbedder's hash-based
 # similarity CANNOT separate this from real criminal queries by score alone: a
@@ -894,8 +726,8 @@ def is_abstention(sections: list[dict]) -> bool:
 # BNS/IPC territory). Removed: tenancy, eviction, landlord, divorce, child
 # custody, inheritance, will and testament, property dispute, civil suit,
 # breach of contract. A false civil-scope match on a real criminal query is
-# worse than this list missing a real civil one -- is_abstention's similarity
-# check is still there as the other, weaker net. Kept only phrases narrow
+# worse than this list missing a real civil one -- the relevance verdict still
+# judges those (app.services.answer_gate). Kept only phrases narrow
 # enough that a criminal-law query mentioning them as context, rather than as
 # its actual subject, is implausible.
 _CIVIL_ONLY_PHRASES = (
@@ -907,10 +739,9 @@ _CIVIL_ONLY_PHRASES = (
 
 def is_civil_scope_mismatch(query: str) -> bool:
     """True when the query names a civil-law domain by a fairly unambiguous
-    phrase. A heuristic, not a classifier -- false negatives (a civil question
-    phrased without any of these phrases) are expected and not caught here;
-    see is_abstention's similarity check for the other, equally imperfect,
-    layer. Both together are still not a real scope classifier.
+    phrase. A heuristic: false negatives (a civil question phrased without any
+    of these phrases) are expected and not caught here. The relevance verdict
+    judges those (app.services.answer_gate).
     """
     q = query.lower()
     return any(phrase in q for phrase in _CIVIL_ONLY_PHRASES)

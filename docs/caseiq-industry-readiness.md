@@ -2,6 +2,9 @@
 
 **Purpose:** eliminate the "AI wrapper" label and make CaseIQ a genuinely deployable system.
 
+**Note, 2026-12-27:** the domain classifier, the top-hit margin check and `train_domain_classifier.py`
+have been deleted. The steps below that retrain or re-check them (E11, K-EXP3) no longer apply.
+
 Legend: `[ ]` todo · `[~]` in progress · `[x]` done · 🚩 blocking · ⭐ high signal to reviewers
 
 ---

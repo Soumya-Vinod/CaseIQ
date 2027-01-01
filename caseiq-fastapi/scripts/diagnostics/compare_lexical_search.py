@@ -13,7 +13,7 @@ Figures:
                            and the last question of each conversation on its own
   golden Recall@5 and MRR  at production depth, as in eval_golden_set.py
   no lexical hits          questions that full-text search finds nothing for
-  below floor              questions is_abstention's similarity floor refuses
+  below floor              questions the answer gate's similarity floor refuses
 
 The held-out set is for grading a finished choice, never for making one, so it is
 left out unless --held-out is given. Questions are then shown and saved by number
@@ -36,6 +36,7 @@ from sqlalchemy import and_, func, select
 
 from app.db.base import SessionLocal, engine
 from app.services import retrieval as R
+from app.services.answer_gate import SIMILARITY_FLOOR, early_refusal
 from scripts.diagnostics.trace_queries import SHORT
 from scripts.eval_answer_rate import _labels, _rank, load_cases
 from scripts.eval_golden_set import _run_header
@@ -107,11 +108,16 @@ VERSIONS = {
 }
 
 
+def _below_floor(question: str, sections: list[dict]) -> bool:
+    refusal = early_refusal(question, sections)
+    return refusal is not None and refusal.signal == SIMILARITY_FLOOR
+
+
 async def look(db, case: Case, candidates) -> dict:
     with patch.object(R, "_lexical_candidates", candidates):
         sections = await R.semantic_search(db, case.question)
     top = _labels(sections)
-    return {"top": top, "rank": _rank(top, case.acceptable), "below_floor": R.is_abstention(sections),
+    return {"top": top, "rank": _rank(top, case.acceptable), "below_floor": _below_floor(case.question, sections),
             "lexical_hits": bool(await candidates(db, R.expand_query_synonyms(case.question), date.today(), None, 1))}
 
 
