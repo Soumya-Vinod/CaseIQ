@@ -16,6 +16,7 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 const outDir = "node_modules/.page-tests";
 const port = 4175;
 const TESTS = [
+  "test-build-address.mjs",
   "test-query-page.mjs",
   "test-complaint-page.mjs",
   "test-login-page.mjs",

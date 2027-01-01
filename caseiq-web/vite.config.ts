@@ -1,9 +1,39 @@
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv, type Plugin } from 'vite'
+
+/**
+ * FE-11: the site is useless without the API's address, and nothing in a
+ * finished build shows that it is missing. So stop here instead. The address
+ * is the bare origin: the generated API paths already start with /api/v1.
+ * The message never repeats the value.
+ */
+function requireApiAddress(): Plugin {
+  return {
+    name: 'require-api-address',
+    config(_, { mode, isPreview }) {
+      // `vite preview` only serves a build that has already passed this.
+      if (isPreview) return
+      const value = loadEnv(mode, import.meta.dirname).VITE_API_BASE_URL
+      let origin: string | null = null
+      try {
+        const url = new URL(value ?? '')
+        if (/^https?:$/.test(url.protocol)) origin = url.origin
+      } catch {
+        // Not an address at all: reported below.
+      }
+      if (origin !== null && origin === value.replace(/\/$/, '')) return
+      throw new Error(
+        `VITE_API_BASE_URL is ${value?.trim() ? 'not a valid address' : 'missing or empty'}. ` +
+          'Set it to the address of the API with nothing after the host name, ' +
+          'for example https://api.example.com',
+      )
+    },
+  }
+}
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), requireApiAddress()],
   build: {
     // Vite 8 defaults CSS minification to lightningcss with NO compatibility
     // target, which lets it rewrite every `min-width`/`max-width` media

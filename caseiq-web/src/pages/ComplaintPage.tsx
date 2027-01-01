@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { api } from "../api/client";
+import { api, API_BASE_URL } from "../api/client";
 import type { ComplaintIn, ComplaintOut, ComplaintType } from "../api/types";
 import { LetterEditor } from "../components/LetterEditor";
 import { SafetyCard } from "../components/SafetyCard";
@@ -348,7 +348,6 @@ function ComplaintResult({
   result: ComplaintOut;
   onStartOver: () => void;
 }) {
-  const baseUrl = import.meta.env.VITE_API_BASE_URL ?? "http://127.0.0.1:8000";
   const inline = useInlineSources();
   const [complaint, setComplaint] = useState(result);
   const [letter, setLetter] = useState(result.generated_draft ?? "");
@@ -416,7 +415,7 @@ function ComplaintResult({
     try {
       const current = unsaved ? await save() : complaint;
       if (!current?.download_url) return;
-      const res = await fetch(`${baseUrl}${current.download_url}`);
+      const res = await fetch(`${API_BASE_URL}${current.download_url}`);
       if (!res.ok) {
         setMessage({
           error: true,

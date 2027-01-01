@@ -6,10 +6,11 @@ import type { paths } from "./schema";
 // type keys already include the full "/api/v1/..." prefix from the OpenAPI
 // schema, so baseUrl + path would double it if baseUrl included the prefix
 // too. Set per environment via VITE_API_BASE_URL (.env.development locally,
-// a Vercel env var for the deployed build).
-const baseUrl = import.meta.env.VITE_API_BASE_URL ?? "http://127.0.0.1:8000";
+// .env.production or a Vercel env var for the deployed build). There is no
+// fallback: vite.config.ts refuses to build or start without it.
+export const API_BASE_URL: string = import.meta.env.VITE_API_BASE_URL.replace(/\/$/, "");
 
-export const api = createClient<paths>({ baseUrl });
+export const api = createClient<paths>({ baseUrl: API_BASE_URL });
 
 // Phase B: attach the access token when one exists. Every OTHER call in this
 // app already worked fine with no Authorization header at all (OptionalUser
