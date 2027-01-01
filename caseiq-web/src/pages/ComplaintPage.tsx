@@ -1,25 +1,18 @@
 import { useMemo, useState } from "react";
-import { api, API_BASE_URL } from "../api/client";
+import { api } from "../api/client";
 import type { ComplaintIn, ComplaintOut, ComplaintType } from "../api/types";
 import { LetterEditor } from "../components/LetterEditor";
+import { Link } from "../components/Link";
 import { SafetyCard } from "../components/SafetyCard";
 import { SourcesPanel } from "../components/SourcesPanel";
+import { useAuth } from "../contexts/AuthContext";
 import { citationsInText } from "../utils/citations";
+import { TYPE_LABELS } from "../utils/complaintTypes";
+import { downloadPdf } from "../utils/downloadPdf";
 import { toFillIn } from "../utils/placeholders";
-import { useLeaveWarning } from "../utils/router";
+import { PATHS, useLeaveWarning } from "../utils/router";
 import { useInlineSources } from "../utils/useWideLayout";
 import styles from "./ComplaintPage.module.css";
-
-// "fir" stays readable so stored complaints still load, but it is not offered:
-// a citizen gives information or makes a complaint, and the police register
-// the FIR.
-const TYPE_LABELS: Record<ComplaintType, string> = {
-  fir: "First Information Report (FIR)",
-  written_complaint: "Written Complaint",
-  magistrate_complaint: "Magistrate Complaint",
-  consumer_complaint: "Consumer Complaint",
-  cyber_complaint: "Cyber Complaint",
-};
 
 const OFFERED_TYPES = (Object.keys(TYPE_LABELS) as ComplaintType[]).filter((t) => t !== "fir");
 
@@ -61,6 +54,7 @@ const STEPS = [
 ] satisfies { key: string; label: string; required: readonly (keyof FormState)[] }[];
 
 export function ComplaintPage() {
+  const { user } = useAuth();
   const [step, setStep] = useState(0);
   const [form, setForm] = useState<FormState>(EMPTY);
   const [loading, setLoading] = useState(false);
@@ -121,6 +115,11 @@ export function ComplaintPage() {
           sections it cites are the sections it actually found, never invented. Review with a
           qualified advocate before filing.
         </p>
+        {user && (
+          <p className={styles.subtitle}>
+            <Link to={PATHS.myComplaints}>See your past complaints</Link>
+          </p>
+        )}
       </header>
       <div className={styles.rule} aria-hidden="true" />
 
@@ -350,6 +349,7 @@ function ComplaintResult({
   onStartOver: () => void;
 }) {
   const inline = useInlineSources();
+  const { user } = useAuth();
   const [complaint, setComplaint] = useState(result);
   const [letter, setLetter] = useState(result.generated_draft ?? "");
   const [saved, setSaved] = useState(result.generated_draft ?? "");
@@ -410,22 +410,12 @@ function ComplaintResult({
     try {
       const current = unsaved ? await save() : complaint;
       if (!current?.download_url) return;
-      const res = await fetch(`${API_BASE_URL}${current.download_url}`);
-      if (!res.ok) {
+      if ((await downloadPdf(current.id, current.download_url)) !== "saved") {
         setMessage({
           error: true,
           text: "The PDF could not be downloaded: the link lasts one hour. Copy your letter instead.",
         });
-        return;
       }
-      const file = URL.createObjectURL(await res.blob());
-      const link = document.createElement("a");
-      link.href = file;
-      link.download = `CaseIQ_Complaint_${current.id}.pdf`;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      setTimeout(() => URL.revokeObjectURL(file), 60_000);
     } catch {
       setMessage({ error: true, text: "Could not reach the server. Check your connection and try again." });
     } finally {
@@ -515,7 +505,14 @@ function ComplaintResult({
                   {busy === "downloading" ? "Preparing PDF…" : "Download PDF"}
                 </button>
                 <p className={styles.downloadNote}>
-                  This download link works for 1 hour. Save the PDF now.
+                  {user ? (
+                    <>
+                      You can download it again later from{" "}
+                      <Link to={PATHS.myComplaints}>your past complaints</Link>.
+                    </>
+                  ) : (
+                    "This download link works for 1 hour. Save the PDF now."
+                  )}
                 </p>
               </>
             ) : (

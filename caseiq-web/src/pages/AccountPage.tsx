@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api } from "../api/client";
 import type { ConversationDetailOut, ConversationSummaryOut } from "../api/types";
+import { Link } from "../components/Link";
 import { useAuth } from "../contexts/AuthContext";
 import { dismissRedactionNote, isRedactionNoteDismissed } from "../utils/preferences";
 import { goBack, navigate, PATHS } from "../utils/router";
@@ -338,6 +339,11 @@ export function AccountPage() {
             Prefills the Nearby Stations search when location access isn't available, instead of
             defaulting to Mumbai. You can still search a different city any time — this only sets
             the starting point.
+          </p>
+
+          <h2 className={styles.sectionTitle}>Your complaints</h2>
+          <p className={styles.retentionLine}>
+            <Link to={PATHS.myComplaints}>See your past complaints</Link> and download them again.
           </p>
 
           <h2 className={styles.sectionTitle}>Your question history</h2>

@@ -9,6 +9,7 @@ import { AccountPage } from "./pages/AccountPage";
 import { BrowseByActPage } from "./pages/BrowseByActPage";
 import { CognizabilityPage } from "./pages/CognizabilityPage";
 import { ComplaintPage } from "./pages/ComplaintPage";
+import { MyComplaintsPage } from "./pages/MyComplaintsPage";
 import { NewsPage } from "./pages/NewsPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { PrivacyPage } from "./pages/PrivacyPage";
@@ -30,7 +31,8 @@ const SITE_TITLE = "CaseIQ — Indian Law, Cited";
 
 // Terms, Privacy and Account are not in the sidebar's list of pages
 // (NAV_ITEMS is a deliberate, curated list -- see
-// docs/caseiq-industry-readiness.md); the footer links to them.
+// docs/caseiq-industry-readiness.md); the footer links to them. Past
+// complaints are reached from the Account and File a complaint pages.
 const PAGES = new Map<string, { title: string; Page: ComponentType }>([
   [PATHS.ask, { title: "", Page: QueryPage }],
   [PATHS.lookup, { title: "Look up a section", Page: SectionLookupPage }],
@@ -39,6 +41,7 @@ const PAGES = new Map<string, { title: string; Page: ComponentType }>([
   [PATHS.rights, { title: "Your rights on arrest", Page: RightsOnArrestPage }],
   [PATHS.guides, { title: "Situation guides", Page: SituationGuidesPage }],
   [PATHS.complaint, { title: "File a complaint", Page: ComplaintPage }],
+  [PATHS.myComplaints, { title: "Your past complaints", Page: MyComplaintsPage }],
   [PATHS.news, { title: "News", Page: NewsPage }],
   [PATHS.stations, { title: "Nearby stations", Page: PoliceStationsPage }],
   [PATHS.account, { title: "Account", Page: AccountPage }],

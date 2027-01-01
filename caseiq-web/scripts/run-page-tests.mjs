@@ -25,6 +25,7 @@ const TESTS = [
   "test-build-address.mjs",
   "test-query-page.mjs",
   "test-complaint-page.mjs",
+  "test-past-complaints.mjs",
   "test-login-page.mjs",
   "test-page-urls.mjs",
   "test-stations-on-demand.mjs",

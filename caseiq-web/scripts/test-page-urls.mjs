@@ -25,6 +25,7 @@ const PAGES = [
   ["/guides", "What you're entitled to, step by step", "Situation guides — CaseIQ", "Situation guides"],
   ["/guides/fir-refused", null, /— CaseIQ$/, "Situation guides"],
   ["/file-complaint", "File a complaint", "File a complaint — CaseIQ", "File a complaint"],
+  ["/my-complaints", "Your past complaints", "Your past complaints — CaseIQ", null],
   ["/news", "News", "News — CaseIQ", "News"],
   ["/stations", "Nearest police stations", "Nearby stations — CaseIQ", "Nearby stations"],
   ["/account", "Log in or create an account", "Account — CaseIQ", "Guest"],
