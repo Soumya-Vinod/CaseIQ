@@ -227,19 +227,19 @@ Severity: **P0** breaks core function, **P1** serious, **P2** should fix, **P3**
 |---|---|---|---|---|---|---|---|---|---|
 | SEC-01 | P1 | Open (PR 11) | `app/api/deps.py:64` | Trusts the first `X-Forwarded-For` value | Local test: changing the header reset the limit each time. Not tried on production. | Rate limits and the Groq budget can be bypassed | Use the address Render's proxy adds | S | Fix |
 | SEC-02 | P1 | Open (PR 11) | `app/api/v1/auth.py` | Changing a password does not end old sessions | Old access and refresh tokens still worked afterwards | A stolen token survives the fix | Add a token version to the user row | S | Fix |
-| SEC-03 | P1 | Open (PR 11) | `app/api/v1/auth.py` `login` | No login-specific rate limit | 25 wrong passwords, all 401, none blocked | Password guessing, worse with SEC-01 | 5 per minute per IP and per account | S | Fix |
+| SEC-03 | P1 | Fixed (PR B, `fix/account-safety`) | `app/api/v1/auth.py` `login` | No login-specific rate limit | 25 wrong passwords, all 401, none blocked | Password guessing, worse with SEC-01 | Built: 10 failures per address and 20 per account, each in 10 minutes. The address half can be bypassed until SEC-01 | S | Fix |
 | SEC-04 | P1 | Open (PR 12) | `requirements.txt` | Known-vulnerable packages | pip-audit: starlette 0.41.3, pyjwt 2.10.1, python-multipart 0.0.20, anyio 4.7.0, pillow 12.3.0, pdfminer-six 20231228 | Several sit on the request path | Upgrade FastAPI/Starlette together, then the rest | M | Fix |
 | SEC-05 | P1 | Open (PR 11) | `app/api/v1/legal.py:365` (evasion path) | Raw query text is stored in the audit log | Code read; `LegalQuery` is redacted, the audit row is not | Breaks the privacy promise | Store the redacted text | S | Fix |
 | SEC-06 | P1 | Fixed (#8) | `app/core/sentry.py` | Error reports can contain the user's question | Local tests: the query text appeared in database error messages, request bodies and local variables, and download tokens in the query string | Sends legal questions to a third party | Turn off local variables and request bodies, and use a `before_send` scrubber for query strings and database or Groq messages (PR 1) | S | Fix |
-| SEC-07 | P2 | Open (PR 11) | `app/middleware/request_context.py` | The audit log hashes the proxy's IP | Uses `request.client.host`, not `client_ip` | Abuse cannot be traced | Share one helper with SEC-01 | S | Fix |
+| SEC-07 | P2 | Fixed (PR B, `fix/account-safety`) | `app/middleware/request_context.py` | The audit log hashes the proxy's IP | Uses `request.client.host`, not `client_ip` | Abuse cannot be traced | Share one helper with SEC-01 | S | Fix |
 | SEC-08 | P3 | Open (PR 11) | `app/main.py` | `/health` publishes environment, origins and key count; docs are configured as public | Seen on production `/health` | Small information leak | Reduce to `status`, commit, gate mode and model (OPS-01). **Keep the exact text `"status":"ok"`**, because the uptime monitor checks for it; pin it with a test. | S | Fix |
 | SEC-09 | P2 | Partly fixed (Render setting, no PR): the startup check is missing (PR 11) | Render `ALLOWED_ORIGINS` setting; `app/core/config.py:72` | **Settings fixed on 2026-12-17.** Production accepted browser requests from local development origins | Production `/health` listed `http://localhost:5173` and `http://localhost:3000` beside the live site. After the owner removed them from `ALLOWED_ORIGINS` in Render on 2026-12-17, it lists only `https://caseiq-web.vercel.app`. | Any page served on those ports on a user's machine could call the API with credentials allowed | The setting is done. Still open (PR 11): reject localhost origins at startup when `ENV=production`. | S | Fix |
 | API-01 | P1 | Open (PR 11) | `app/schemas/legal.py`; `app/api/v1/knowledge.py` | Bad input returns 500 | 200-character `session_id`, `top_k="abc"`, bad `as_of` and `limit=-1` all gave 500 | Looks broken, fills Sentry | Typed bodies with limits | S | Fix |
 | API-02 | P2 | Open (PR 11) | `app/schemas/legal.py` | A blank question is processed | `"    "` returned 200 with a refusal | Wastes work | Strip, then require 3 characters | S | Fix |
 | API-06 | P1 | Open (PR 11) | `app/api/v1/legal.py:380-392`; `app/db/base.py` `get_db` | Blocked queries are probably never recorded | Code read, not run: the audit and query rows are added, then an exception is raised, and `get_db` rolls back on any exception. The failed-complaint status is lost the same way. | The abuse log is empty when it matters | Commit before raising, and store the redacted text | S | Fix |
-| API-07 | P2 | Open (PR 11) | `app/core/exceptions.py` `_validation` | A validator that raises `ValueError` turns a 422 into a 500 | Added 2026-12-26. Reproduced with a one-field test app: `TypeError: Object of type ValueError is not JSON serializable`, status 500. The handler puts the raw error object in its JSON reply. The one validator on main avoids it by raising `PydanticCustomError` (`app/schemas/complaint.py`). | The usual way to write a validator crashes, so each new input check can add a 500 | Turn the error details into plain text in the handler, without repeating the user's input, and test it with a validator that raises `ValueError` | S | Fix |
-| API-08 | P3 | Open (PR 11) | `app/core/exceptions.py` `_validation`; `caseiq-web/src/contexts/AuthContext.tsx` `register` | A rejected sign-up says only "Invalid request." | Added 2026-12-26. Reproduced: every 422 has that message, and the sign-up form shows the server's message as it is. | A person with a short password or a mistyped email is not told what to change | Name the field and the reason in the message | S | Fix |
-| API-03 | P2 | Open (PR 11) | `app/api/v1/auth.py` `delete_account` | Questions asked before login in the same session are kept | Deletes only rows with `user_id` | Incomplete erasure | Delete by owned session too | S | Fix |
+| API-07 | P2 | Fixed (PR B, `fix/account-safety`) | `app/core/exceptions.py` `_validation` | A validator that raises `ValueError` turns a 422 into a 500 | Added 2026-12-26. Reproduced with a one-field test app: `TypeError: Object of type ValueError is not JSON serializable`, status 500. The handler puts the raw error object in its JSON reply. The one validator on main avoids it by raising `PydanticCustomError` (`app/schemas/complaint.py`). | The usual way to write a validator crashes, so each new input check can add a 500 | Turn the error details into plain text in the handler, without repeating the user's input, and test it with a validator that raises `ValueError` | S | Fix |
+| API-08 | P3 | Fixed (PR B, `fix/account-safety`) | `app/core/exceptions.py` `_validation`; `caseiq-web/src/contexts/AuthContext.tsx` `register` | A rejected sign-up says only "Invalid request." | Added 2026-12-26. Reproduced: every 422 has that message, and the sign-up form shows the server's message as it is. | A person with a short password or a mistyped email is not told what to change | Name the field and the reason in the message | S | Fix |
+| API-03 | P2 | Fixed (PR B, `fix/account-safety`) | `app/api/v1/auth.py` `delete_account` | Questions asked before login in the same session are kept | Deletes only rows with `user_id` | Incomplete erasure | Delete by owned session too | S | Fix |
 | API-04 | P3 | Open (PR 16) | `app/core/config.py` | `DEBUG=True` by default; `RAG_MIN_SIMILARITY` and `SYNC_DATABASE_URL` unused by the app | grep | Confusing, unsafe default | Default false, delete the rest | S | Fix |
 | API-05 | P3 | Open (PR 16) | `app/models/legal.py`; `app/services/embeddings.py`; `app/tasks/worker.py` | Dead code: `legal_sections`, Gemini and hash embedders, the undeployed worker | No live caller; the worker docstring says it was never deployed | More to maintain | Delete | S | Rebuild |
 
@@ -883,37 +883,33 @@ An IPC or CrPC marker passes if the section appears **either as a cited section 
 
 **Effort:** 2–3 working days
 
-**Goal:** SEC-01 to SEC-03, SEC-05, SEC-07 to SEC-09, API-01 to API-03, API-06 to API-08, COMP-04, TEST-03.
+**Goal:** SEC-01, SEC-02, SEC-05, SEC-08, SEC-09, API-01, API-02, API-06, COMP-04, TEST-03.
+
+**Done separately in PR B (`fix/account-safety`):** SEC-03, SEC-07, API-03, API-07 and API-08. SEC-01 matters more since then: until it is fixed, someone faking the forwarded address can get past the per-address login limit, and can keep one account blocked for as long as they keep trying.
 
 **Groq requests:** 0. Tests use mocks.
 
 **Needs the owner:** runs the migration for the token version, which signs every user out once. Before merging, checks that `ALLOWED_ORIGINS` in Render still has no localhost entries, because the new startup check stops the deploy if one returns. After the deploy, confirms which address Render's proxy adds (SEC-01).
 
-**Validation errors (API-07):** fix the handler itself, so that any validator can raise `ValueError`. Its error details must be turned into plain text, and must not repeat what the user typed. Test it with a validator that raises `ValueError`. Do this commit first, because API-01, API-02 and COMP-04 add validators.
+**Validation errors:** the 422 handler (API-07) never shows a `ValueError`'s text, because it may quote the input. A validator for API-01, API-02 or COMP-04 that should tell the person what to change raises `PydanticCustomError` with fixed text instead.
 
 **Acceptance:**
 
 - Changing the forwarded header does not reset the limit. Old tokens fail after a password change.
 - Bad input, blank questions and oversized complaint fields return 422, and so does a validator that raises `ValueError`.
-- The sign-up form says which field is wrong and why, for example a password that is too short.
 - `/health` is reduced but still contains the exact text `"status":"ok"`, checked by a test on the raw response, because the uptime monitor looks for it. It still shows the commit, gate mode and model.
 - Production answers only `https://caseiq-web.vercel.app` in CORS checks. `alembic check` passes, and backend CI runs it.
 
 **Commits:**
 
-- `fix(api): return 422 when a validator raises an error` (API-07)
 - `fix(api): return 422 for invalid query inputs` (API-01)
 - `fix(api): reject blank questions` (API-02)
 - `fix(api): limit complaint field lengths` (COMP-04)
-- `fix(api): say which sign-up field is invalid` (API-08)
 - `fix(api): derive client ip from the trusted proxy` (SEC-01)
 - `fix(api): revoke tokens on password change` (SEC-02)
-- `fix(api): rate limit login attempts` (SEC-03)
 - `fix(api): redact queries in audit logs` (SEC-05)
-- `fix(api): hash the real client ip in audit logs` (SEC-07)
 - `fix(ops): reduce health output and keep status text` (SEC-08)
 - `fix(ops): reject localhost origins in production` (SEC-09)
-- `fix(api): delete pre-login questions with the account` (API-03)
 - `fix(api): persist audit rows for blocked queries` (API-06)
 - `fix(api): register all models for migrations` (TEST-03)
 
