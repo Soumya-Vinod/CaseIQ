@@ -1,6 +1,7 @@
-import { useEffect, type ComponentType } from "react";
+import { lazy, useEffect, type ComponentType } from "react";
 import styles from "./App.module.css";
 import { Footer } from "./components/Footer";
+import { PageLoader } from "./components/PageLoader";
 import { Sidebar } from "./components/Sidebar";
 import { AuthProvider } from "./contexts/AuthContext";
 import { SITUATION_GUIDES } from "./data/situationGuides";
@@ -10,7 +11,6 @@ import { CognizabilityPage } from "./pages/CognizabilityPage";
 import { ComplaintPage } from "./pages/ComplaintPage";
 import { NewsPage } from "./pages/NewsPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
-import { PoliceStationsPage } from "./pages/PoliceStationsPage";
 import { PrivacyPage } from "./pages/PrivacyPage";
 import { QueryPage } from "./pages/QueryPage";
 import { RightsOnArrestPage } from "./pages/RightsOnArrestPage";
@@ -19,6 +19,12 @@ import { SituationGuideDetail } from "./pages/SituationGuideDetail";
 import { SituationGuidesPage } from "./pages/SituationGuidesPage";
 import { TermsPage } from "./pages/TermsPage";
 import { guidePath, PATHS, usePath } from "./utils/router";
+
+// In its own file: it brings the map library and the list of stations, which
+// no other page needs (FE-10).
+const PoliceStationsPage = lazy(() =>
+  import("./pages/PoliceStationsPage").then((m) => ({ default: m.PoliceStationsPage })),
+);
 
 const SITE_TITLE = "CaseIQ — Indian Law, Cited";
 
@@ -60,7 +66,9 @@ function App() {
       <div className={styles.shell}>
         <Sidebar />
         <main className={styles.content}>
-          <Page />
+          <PageLoader key={path}>
+            <Page />
+          </PageLoader>
           <Footer />
         </main>
       </div>
