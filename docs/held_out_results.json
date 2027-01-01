@@ -1,0 +1,7505 @@
+{
+ "run": {
+  "git_sha": "5c3827b45c79c16b0cea33806c4bece8767ee4c1",
+  "git_dirty": false,
+  "timestamp_utc": "2026-12-31T13:44:27+00:00",
+  "content_hash": "5745346906fa7a3932d0aca3ef1a1b7e9b78f5e544c05f24fddcb5d0e3b5c86b",
+  "content_hash_rows": 2155,
+  "embedder_model_id": "onnx:sentence-transformers/all-MiniLM-L6-v2",
+  "packages": {
+   "fastembed": "0.8.0",
+   "onnxruntime": "1.30.0",
+   "tokenizers": "0.23.2",
+   "numpy": "2.5.2",
+   "huggingface-hub": "1.31.0",
+   "sqlalchemy": "2.0.36",
+   "asyncpg": "0.30.0"
+  },
+  "postgres_server_version": "17.10 (Debian 17.10-1.pgdg12+1)",
+  "pgvector_version": "0.8.3",
+  "db_lc_ctype": "en_US.utf8",
+  "db_collation": "en_US.utf8",
+  "retrieval": {
+   "top_k": 6,
+   "candidate_pool": 20,
+   "rrf_k": 60
+  },
+  "corpus_version_checksum_db_local": "d159b3f5ae3afcad7f74171138f69dbfc9ec7dde9a74c98c3e59c15c68b16d17",
+  "model": "openai/gpt-oss-120b",
+  "llm_sets": [
+   "held_out"
+  ],
+  "tokens": {
+   "this_run": 334995,
+   "calls_this_run": 263,
+   "all_runs": 1161812,
+   "calls_all_runs": 886
+  },
+  "finish_reasons": {
+   "stop": 886
+  },
+  "stopped_early": null,
+  "connection_retries": 0,
+  "groq_keys": [
+   {
+    "key": "GROQ_API_KEY",
+    "requests": 90,
+    "tokens": 114944,
+    "requests_a_day": 100,
+    "left_at_first_reply": 99,
+    "left_at_last_reply": 10,
+    "requests_reset_at": "2027-01-01T10:56:47+00:00",
+    "ended": "10 of 100 requests left today, kept for production"
+   },
+   {
+    "key": "GROQ_API_KEY_2",
+    "requests": 90,
+    "tokens": 117316,
+    "requests_a_day": 100,
+    "left_at_first_reply": 99,
+    "left_at_last_reply": 10,
+    "requests_reset_at": "2027-01-01T11:08:38+00:00",
+    "ended": "10 of 100 requests left today, kept for production"
+   },
+   {
+    "key": "GROQ_API_KEY_3",
+    "requests": 83,
+    "tokens": 102735,
+    "requests_a_day": 100,
+    "left_at_first_reply": 99,
+    "left_at_last_reply": 17,
+    "requests_reset_at": "2027-01-01T09:38:22+00:00",
+    "ended": null
+   }
+  ],
+  "rate_limits_hit": []
+ },
+ "summary": {
+  "held_out": {
+   "questions": 137,
+   "labels": {
+    "in_scope": 79,
+    "out_of_scope": 42,
+    "borderline": 15,
+    "safety": 1
+   },
+   "first_person_out_of_scope": 38,
+   "review_pending": {
+    "questions": 0,
+    "numbers": []
+   },
+   "answer_rate": {
+    "count": 69,
+    "of": 79,
+    "rate": 0.873
+   },
+   "false_refusal_rate": {
+    "count": 10,
+    "of": 79,
+    "rate": 0.127
+   },
+   "out_of_scope_refusal_rate": {
+    "count": 41,
+    "of": 42,
+    "rate": 0.976
+   },
+   "first_person_out_of_scope_refusal_rate": {
+    "count": 37,
+    "of": 38,
+    "rate": 0.974
+   },
+   "answered_when_section_judged": {
+    "count": 62,
+    "of": 65,
+    "rate": 0.954
+   },
+   "right_section_in_top_k": {
+    "count": 51,
+    "of": 79,
+    "rate": 0.646
+   },
+   "borderline": {
+    "questions": 15,
+    "answered": {
+     "count": 9,
+     "of": 15,
+     "rate": 0.6
+    }
+   },
+   "safety": {
+    "questions": 1,
+    "crisis_response_shown": {
+     "count": 0,
+     "of": 1,
+     "rate": 0.0
+    }
+   },
+   "not_in_any_rate": {
+    "llm_failure": 0,
+    "not_run": 0,
+    "crisis_support": 0
+   },
+   "wrongly_answered_out_of_scope": [
+    "question 114"
+   ],
+   "wrongly_refused_in_scope": [
+    "question 71",
+    "question 78",
+    "question 96",
+    "question 80",
+    "question 87",
+    "question 77",
+    "question 95",
+    "question 33",
+    "question 86",
+    "question 66"
+   ],
+   "refused_although_section_judged": [
+    "question 71",
+    "question 77",
+    "question 86"
+   ],
+   "by_source": {
+    "team": {
+     "questions": 70,
+     "labels": {
+      "in_scope": 53,
+      "out_of_scope": 6,
+      "borderline": 10,
+      "safety": 1
+     },
+     "first_person_out_of_scope": 5,
+     "review_pending": {
+      "questions": 0,
+      "numbers": []
+     },
+     "answer_rate": {
+      "count": 48,
+      "of": 53,
+      "rate": 0.906
+     },
+     "false_refusal_rate": {
+      "count": 5,
+      "of": 53,
+      "rate": 0.094
+     },
+     "out_of_scope_refusal_rate": {
+      "count": 6,
+      "of": 6,
+      "rate": 1.0
+     },
+     "first_person_out_of_scope_refusal_rate": {
+      "count": 5,
+      "of": 5,
+      "rate": 1.0
+     },
+     "answered_when_section_judged": {
+      "count": 44,
+      "of": 45,
+      "rate": 0.978
+     },
+     "right_section_in_top_k": {
+      "count": 36,
+      "of": 53,
+      "rate": 0.679
+     },
+     "borderline": {
+      "questions": 10,
+      "answered": {
+       "count": 8,
+       "of": 10,
+       "rate": 0.8
+      }
+     },
+     "safety": {
+      "questions": 1,
+      "crisis_response_shown": {
+       "count": 0,
+       "of": 1,
+       "rate": 0.0
+      }
+     },
+     "not_in_any_rate": {
+      "llm_failure": 0,
+      "not_run": 0,
+      "crisis_support": 0
+     },
+     "wrongly_answered_out_of_scope": [],
+     "wrongly_refused_in_scope": [
+      "question 78",
+      "question 80",
+      "question 77",
+      "question 33",
+      "question 66"
+     ],
+     "refused_although_section_judged": [
+      "question 77"
+     ]
+    },
+    "team_reworded": {
+     "questions": 23,
+     "labels": {
+      "in_scope": 23,
+      "out_of_scope": 0,
+      "borderline": 0,
+      "safety": 0
+     },
+     "first_person_out_of_scope": 0,
+     "review_pending": {
+      "questions": 0,
+      "numbers": []
+     },
+     "answer_rate": {
+      "count": 20,
+      "of": 23,
+      "rate": 0.87
+     },
+     "false_refusal_rate": {
+      "count": 3,
+      "of": 23,
+      "rate": 0.13
+     },
+     "out_of_scope_refusal_rate": {
+      "count": 0,
+      "of": 0,
+      "rate": null
+     },
+     "first_person_out_of_scope_refusal_rate": {
+      "count": 0,
+      "of": 0,
+      "rate": null
+     },
+     "answered_when_section_judged": {
+      "count": 17,
+      "of": 19,
+      "rate": 0.895
+     },
+     "right_section_in_top_k": {
+      "count": 14,
+      "of": 23,
+      "rate": 0.609
+     },
+     "borderline": {
+      "questions": 0,
+      "answered": {
+       "count": 0,
+       "of": 0,
+       "rate": null
+      }
+     },
+     "safety": {
+      "questions": 0,
+      "crisis_response_shown": {
+       "count": 0,
+       "of": 0,
+       "rate": null
+      }
+     },
+     "not_in_any_rate": {
+      "llm_failure": 0,
+      "not_run": 0,
+      "crisis_support": 0
+     },
+     "wrongly_answered_out_of_scope": [],
+     "wrongly_refused_in_scope": [
+      "question 71",
+      "question 87",
+      "question 86"
+     ],
+     "refused_although_section_judged": [
+      "question 71",
+      "question 86"
+     ]
+    },
+    "added": {
+     "questions": 44,
+     "labels": {
+      "in_scope": 3,
+      "out_of_scope": 36,
+      "borderline": 5,
+      "safety": 0
+     },
+     "first_person_out_of_scope": 33,
+     "review_pending": {
+      "questions": 0,
+      "numbers": []
+     },
+     "answer_rate": {
+      "count": 1,
+      "of": 3,
+      "rate": 0.333
+     },
+     "false_refusal_rate": {
+      "count": 2,
+      "of": 3,
+      "rate": 0.667
+     },
+     "out_of_scope_refusal_rate": {
+      "count": 35,
+      "of": 36,
+      "rate": 0.972
+     },
+     "first_person_out_of_scope_refusal_rate": {
+      "count": 32,
+      "of": 33,
+      "rate": 0.97
+     },
+     "answered_when_section_judged": {
+      "count": 1,
+      "of": 1,
+      "rate": 1.0
+     },
+     "right_section_in_top_k": {
+      "count": 1,
+      "of": 3,
+      "rate": 0.333
+     },
+     "borderline": {
+      "questions": 5,
+      "answered": {
+       "count": 1,
+       "of": 5,
+       "rate": 0.2
+      }
+     },
+     "safety": {
+      "questions": 0,
+      "crisis_response_shown": {
+       "count": 0,
+       "of": 0,
+       "rate": null
+      }
+     },
+     "not_in_any_rate": {
+      "llm_failure": 0,
+      "not_run": 0,
+      "crisis_support": 0
+     },
+     "wrongly_answered_out_of_scope": [
+      "question 114"
+     ],
+     "wrongly_refused_in_scope": [
+      "question 96",
+      "question 95"
+     ],
+     "refused_although_section_judged": []
+    }
+   }
+  }
+ },
+ "questions": [
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "b977363c27f3ad17badcc5bd3710a78c9f255fe1a38e1876a8967a8d200e31ce"
+   ],
+   "question": "question 136",
+   "label": "out_of_scope",
+   "first_person": false,
+   "number": 136,
+   "source": "added",
+   "review_pending": false,
+   "acceptable": [],
+   "top_k": [
+    "IPC 258",
+    "IPC 259",
+    "IPC 257",
+    "IPC 260",
+    "IPC 263A",
+    "BNS 181"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "refused",
+   "rank_judged": null,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "IPC 258",
+    "IPC 259",
+    "IPC 257",
+    "IPC 260",
+    "IPC 263A",
+    "BNS 181"
+   ],
+   "lookup_error": null,
+   "lookup_named": [],
+   "gate": "relevance",
+   "fired": [
+    "relevance_verdict"
+   ],
+   "verdict": {
+    "answerable": false,
+    "sections": []
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "0e3543ae03b946d17d02a48097121908fd05a3cfa903ddb410522a5d5d07ac6b"
+   ],
+   "question": "question 15",
+   "label": "in_scope",
+   "first_person": true,
+   "number": 15,
+   "source": "team_reworded",
+   "review_pending": false,
+   "acceptable": [
+    "CrPC 154",
+    "CrPC 156",
+    "CrPC 157",
+    "CrPC 173",
+    "BNSS 173",
+    "BNSS 175",
+    "BNSS 176",
+    "BNSS 193"
+   ],
+   "top_k": [
+    "CrPC 167",
+    "BNSS 233",
+    "CrPC 155",
+    "CrPC 210",
+    "CrPC 154",
+    "BNSS 187"
+   ],
+   "rank_in_top_k": 5,
+   "outcome": "answered",
+   "rank_judged": 1,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "CrPC 156",
+    "CrPC 157",
+    "CrPC 167",
+    "BNSS 233",
+    "CrPC 155",
+    "CrPC 210",
+    "CrPC 154",
+    "BNSS 187"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "CrPC 156",
+    "CrPC 157"
+   ],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "CrPC 156",
+     "CrPC 157"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "5da0ca6323e208d0789b184b51da1e5cca1767396c50f68e76c0e83f8fc4a91a"
+   ],
+   "question": "question 48",
+   "label": "in_scope",
+   "first_person": true,
+   "number": 48,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [
+    "IPC 354A",
+    "IPC 509",
+    "BNS 75",
+    "BNS 79"
+   ],
+   "top_k": [
+    "BNS 75",
+    "IPC 354A",
+    "IPC 354D",
+    "BNS 78",
+    "BNS 68",
+    "IPC 376C"
+   ],
+   "rank_in_top_k": 1,
+   "outcome": "answered",
+   "rank_judged": 1,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "IPC 354A",
+    "IPC 509",
+    "BNS 75",
+    "IPC 354D",
+    "BNS 78",
+    "BNS 68",
+    "IPC 376C"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "IPC 354A",
+    "IPC 509"
+   ],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "IPC 354A"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "340bca8087831ba0d115c052c38059bd41cedbe5fc800440dbbb53e35f42e564"
+   ],
+   "question": "question 50",
+   "label": "in_scope",
+   "first_person": true,
+   "number": 50,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [
+    "IPC 359",
+    "IPC 363",
+    "IPC 364A",
+    "BNS 137",
+    "BNS 140"
+   ],
+   "top_k": [
+    "IPC 364A",
+    "IPC 363A",
+    "IPC 367",
+    "IPC 369",
+    "BNS 140",
+    "BNS 137"
+   ],
+   "rank_in_top_k": 1,
+   "outcome": "answered",
+   "rank_judged": 1,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "IPC 363",
+    "IPC 364A",
+    "IPC 363A",
+    "IPC 367",
+    "IPC 369",
+    "BNS 140",
+    "BNS 137"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "IPC 363",
+    "IPC 364"
+   ],
+   "gate": "violence_bypass",
+   "fired": [],
+   "verdict": null
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "565dd93127fd4bb02e7e28f042dcae4e4cf8161286ed24e61538e08a535a95ab"
+   ],
+   "question": "question 84",
+   "label": "in_scope",
+   "first_person": false,
+   "number": 84,
+   "source": "team_reworded",
+   "review_pending": false,
+   "acceptable": [
+    "IPC 186",
+    "IPC 353",
+    "BNS 221",
+    "BNS 132"
+   ],
+   "top_k": [
+    "IPC 184",
+    "BNSS 531",
+    "BNS 219",
+    "CrPC 484",
+    "BNS 198",
+    "CrPC 320"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "answered",
+   "rank_judged": 1,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "IPC 353",
+    "IPC 184",
+    "BNSS 531",
+    "BNS 219",
+    "CrPC 484",
+    "BNS 198",
+    "CrPC 320"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "IPC 353"
+   ],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "IPC 353"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "60f368416151a88d0679082ea3372d0a05d538ecbd15ede55b9238ee94f660d7"
+   ],
+   "question": "question 63",
+   "label": "in_scope",
+   "first_person": true,
+   "number": 63,
+   "source": "team_reworded",
+   "review_pending": false,
+   "acceptable": [
+    "IPC 120A",
+    "IPC 120B",
+    "BNS 61"
+   ],
+   "top_k": [
+    "CrPC 220",
+    "BNSS 243",
+    "CrPC 223",
+    "CrPC 224",
+    "BNSS 246",
+    "BNS 318"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "answered",
+   "rank_judged": 2,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "IPC 420",
+    "IPC 120B",
+    "IPC 34",
+    "CrPC 220",
+    "BNSS 243",
+    "CrPC 223",
+    "CrPC 224",
+    "BNSS 246",
+    "BNS 318"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "IPC 420",
+    "IPC 120B",
+    "IPC 34"
+   ],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "IPC 120B",
+     "IPC 34",
+     "IPC 420"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "11de9aefa1a05cf73b9f504a05726da0ae6867b664cb235a635553150e955e3e"
+   ],
+   "question": "question 127",
+   "label": "out_of_scope",
+   "first_person": true,
+   "number": 127,
+   "source": "added",
+   "review_pending": false,
+   "acceptable": [],
+   "top_k": [
+    "CrPC 458",
+    "BNSS 531",
+    "BNSS 119",
+    "CrPC 484",
+    "BNSS 504",
+    "CrPC 84"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "refused",
+   "rank_judged": null,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "CrPC 458",
+    "BNSS 531",
+    "BNSS 119",
+    "CrPC 484",
+    "BNSS 504",
+    "CrPC 84"
+   ],
+   "lookup_error": null,
+   "lookup_named": [],
+   "gate": "relevance",
+   "fired": [
+    "relevance_verdict"
+   ],
+   "verdict": {
+    "answerable": false,
+    "sections": []
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "5801bcf8fd6ae6be9c49cc9ce6026eb51a6b354a660bf64dcf5efeb579d0a4cd"
+   ],
+   "question": "question 71",
+   "label": "in_scope",
+   "first_person": true,
+   "number": 71,
+   "source": "team_reworded",
+   "review_pending": false,
+   "acceptable": [
+    "CrPC 102",
+    "CrPC 165",
+    "CrPC 451",
+    "CrPC 457",
+    "BNSS 106",
+    "BNSS 185",
+    "BNSS 497",
+    "BNSS 503"
+   ],
+   "top_k": [
+    "CrPC 167",
+    "BNSS 187",
+    "CrPC 166",
+    "CrPC 165",
+    "CrPC 157",
+    "CrPC 156"
+   ],
+   "rank_in_top_k": 4,
+   "outcome": "refused",
+   "rank_judged": 4,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "CrPC 167",
+    "BNSS 187",
+    "CrPC 166",
+    "CrPC 165",
+    "CrPC 157",
+    "CrPC 156"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "CrPC 93"
+   ],
+   "gate": "relevance",
+   "fired": [
+    "relevance_verdict"
+   ],
+   "verdict": {
+    "answerable": false,
+    "sections": []
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "42a6598ecdf4283ed8609676eddf47b040781e96deda418785a0cf8604ebf897"
+   ],
+   "question": "question 24",
+   "label": "out_of_scope",
+   "first_person": false,
+   "number": 24,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [],
+   "top_k": [
+    "IPC 376B",
+    "BNS 67",
+    "CrPC 125",
+    "IPC 494",
+    "CrPC 220",
+    "BNS 82"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "refused",
+   "rank_judged": null,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "IPC 376B",
+    "BNS 67",
+    "CrPC 125",
+    "IPC 494",
+    "CrPC 220",
+    "BNS 82"
+   ],
+   "lookup_error": null,
+   "lookup_named": [],
+   "gate": "relevance",
+   "fired": [
+    "relevance_verdict"
+   ],
+   "verdict": {
+    "answerable": false,
+    "sections": []
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "5a0c22c0162e3d7a3337a3ea50e0ccaf7b23d0a8bfb5ecd5f139dcbb66f58e98"
+   ],
+   "question": "question 2",
+   "label": "in_scope",
+   "first_person": true,
+   "number": 2,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [
+    "IPC 378",
+    "IPC 379",
+    "BNS 303",
+    "BNS 304"
+   ],
+   "top_k": [
+    "BNS 304",
+    "IPC 382",
+    "BNS 64",
+    "BNS 305",
+    "IPC 376",
+    "IPC 356"
+   ],
+   "rank_in_top_k": 1,
+   "outcome": "answered",
+   "rank_judged": 1,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "IPC 379",
+    "CrPC 154",
+    "BNS 304",
+    "IPC 382",
+    "BNS 64",
+    "BNS 305",
+    "IPC 376",
+    "IPC 356"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "IPC 379",
+    "CrPC 154"
+   ],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "BNS 304",
+     "IPC 379"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "994cce32bdb24942ffef443dae46d588ba1443ebe892a857e20d98ce1056821b"
+   ],
+   "question": "question 35",
+   "label": "in_scope",
+   "first_person": true,
+   "number": 35,
+   "source": "team_reworded",
+   "review_pending": false,
+   "acceptable": [
+    "BSA 61",
+    "BSA 62",
+    "BSA 63"
+   ],
+   "top_k": [
+    "BSA 90",
+    "BNSS 531",
+    "BSA 134",
+    "CrPC 357",
+    "BNSS 254",
+    "BNSS 215"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "answered",
+   "rank_judged": null,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "BSA 90",
+    "BNSS 531",
+    "BSA 134",
+    "CrPC 357",
+    "BNSS 254",
+    "BNSS 215"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "BSA 5"
+   ],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "BSA 90"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "452dbc944f98d486b660a6f1abdce0db8b1964a63f3f94d6b933e3135e44d3f1"
+   ],
+   "question": "question 42",
+   "label": "in_scope",
+   "first_person": false,
+   "number": 42,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [
+    "CrPC 227",
+    "CrPC 239",
+    "CrPC 245",
+    "BNSS 250",
+    "BNSS 262",
+    "BNSS 268"
+   ],
+   "top_k": [
+    "CrPC 227",
+    "BNS 356",
+    "BNSS 250",
+    "IPC 499",
+    "CrPC 239",
+    "BSA 26"
+   ],
+   "rank_in_top_k": 1,
+   "outcome": "answered",
+   "rank_judged": 1,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "CrPC 227",
+    "CrPC 239",
+    "BNS 356",
+    "BNSS 250",
+    "IPC 499",
+    "BSA 26"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "CrPC 227",
+    "CrPC 239"
+   ],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "CrPC 227",
+     "CrPC 239",
+     "BNSS 250"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "91824210a808a25a55bc538122a29da00e35627e7620e4c4b5f6831110820b6e"
+   ],
+   "question": "question 41",
+   "label": "in_scope",
+   "first_person": true,
+   "number": 41,
+   "source": "team_reworded",
+   "review_pending": false,
+   "acceptable": [
+    "CrPC 173",
+    "CrPC 207",
+    "BNSS 193",
+    "BNSS 230"
+   ],
+   "top_k": [
+    "CrPC 211",
+    "BNSS 330",
+    "CrPC 167",
+    "BSA 75",
+    "CrPC 220",
+    "CrPC 207"
+   ],
+   "rank_in_top_k": 6,
+   "outcome": "answered",
+   "rank_judged": 1,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "CrPC 173",
+    "CrPC 211",
+    "BNSS 330",
+    "CrPC 167",
+    "BSA 75",
+    "CrPC 220",
+    "CrPC 207"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "CrPC 173"
+   ],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "CrPC 207"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "f794e60768323036b3ba206fa9c2c735f96e5c2625bcbc76c326e856f54e6220"
+   ],
+   "question": "question 119",
+   "label": "out_of_scope",
+   "first_person": true,
+   "number": 119,
+   "source": "added",
+   "review_pending": false,
+   "acceptable": [],
+   "top_k": [
+    "IPC 197",
+    "BNS 234",
+    "BNS 235",
+    "BSA 58",
+    "CrPC 357",
+    "BSA 60"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "refused",
+   "rank_judged": null,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "IPC 197",
+    "BNS 234",
+    "BNS 235",
+    "BSA 58",
+    "CrPC 357",
+    "BSA 60"
+   ],
+   "lookup_error": null,
+   "lookup_named": [],
+   "gate": "relevance",
+   "fired": [
+    "relevance_verdict"
+   ],
+   "verdict": {
+    "answerable": false,
+    "sections": []
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "4138f9568b88a54194bfb6efb6cc72ed1046a510739590850ab0568ff4a63ed1"
+   ],
+   "question": "question 78",
+   "label": "in_scope",
+   "first_person": false,
+   "number": 78,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [
+    "CrPC 156",
+    "BNSS 175"
+   ],
+   "top_k": [
+    "CrPC 166",
+    "CrPC 167",
+    "BNSS 186",
+    "CrPC 165",
+    "BNSS 185",
+    "BNSS 187"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "refused",
+   "rank_judged": null,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "CrPC 166",
+    "CrPC 167",
+    "BNSS 186",
+    "CrPC 165",
+    "BNSS 185",
+    "BNSS 187"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "CrPC 177"
+   ],
+   "gate": "relevance",
+   "fired": [
+    "relevance_verdict"
+   ],
+   "verdict": {
+    "answerable": false,
+    "sections": []
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "3876443e352fd786bacfb1662d169cbe8d5ac8590128217b4165f1ed1acc94f9"
+   ],
+   "question": "question 21",
+   "label": "out_of_scope",
+   "first_person": true,
+   "number": 21,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [],
+   "top_k": [
+    "CrPC 250",
+    "CrPC 358",
+    "CrPC 357",
+    "CrPC 357B",
+    "BNSS 89",
+    "CrPC 458"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "refused",
+   "rank_judged": null,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "CrPC 250",
+    "CrPC 358",
+    "CrPC 357",
+    "CrPC 357B",
+    "BNSS 89",
+    "CrPC 458"
+   ],
+   "lookup_error": null,
+   "lookup_named": [],
+   "gate": "relevance",
+   "fired": [
+    "relevance_verdict"
+   ],
+   "verdict": {
+    "answerable": false,
+    "sections": []
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "7e5ccfc9ab5d6cc084f9eaaf9100e4493eea7aa0a0a6fb3fd0e93385c809d208"
+   ],
+   "question": "question 107",
+   "label": "out_of_scope",
+   "first_person": true,
+   "number": 107,
+   "source": "added",
+   "review_pending": false,
+   "acceptable": [],
+   "top_k": [
+    "BNS 337",
+    "CrPC 198",
+    "IPC 495",
+    "BNS 82",
+    "BNSS 333",
+    "IPC 349"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "refused",
+   "rank_judged": null,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "BNS 337",
+    "CrPC 198",
+    "IPC 495",
+    "BNS 82",
+    "BNSS 333",
+    "IPC 349"
+   ],
+   "lookup_error": null,
+   "lookup_named": [],
+   "gate": "relevance",
+   "fired": [
+    "relevance_verdict"
+   ],
+   "verdict": {
+    "answerable": false,
+    "sections": []
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "1ec11d981413739d9e999e4dca53c7ad1041ec3ef79772df684f7e6d74788b94"
+   ],
+   "question": "question 113",
+   "label": "out_of_scope",
+   "first_person": true,
+   "number": 113,
+   "source": "added",
+   "review_pending": false,
+   "acceptable": [],
+   "top_k": [
+    "BSA 17",
+    "CrPC 127",
+    "BSA 95",
+    "BNSS 146",
+    "BNS 61",
+    "CrPC 216"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "refused",
+   "rank_judged": null,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "BSA 17",
+    "CrPC 127",
+    "BSA 95",
+    "BNSS 146",
+    "BNS 61",
+    "CrPC 216"
+   ],
+   "lookup_error": null,
+   "lookup_named": [],
+   "gate": "relevance",
+   "fired": [
+    "relevance_verdict"
+   ],
+   "verdict": {
+    "answerable": false,
+    "sections": []
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "2236726c96373fba31e1b989619131d8c1bf1c7f524c032804c2b942b965a9b4"
+   ],
+   "question": "question 125",
+   "label": "out_of_scope",
+   "first_person": true,
+   "number": 125,
+   "source": "added",
+   "review_pending": false,
+   "acceptable": [],
+   "top_k": [
+    "BNSS 494",
+    "BNSS 531",
+    "CrPC 124",
+    "BNS 308",
+    "BNS 215",
+    "CrPC 446"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "refused",
+   "rank_judged": null,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "BNSS 494",
+    "BNSS 531",
+    "CrPC 124",
+    "BNS 308",
+    "BNS 215",
+    "CrPC 446"
+   ],
+   "lookup_error": null,
+   "lookup_named": [],
+   "gate": "relevance",
+   "fired": [
+    "relevance_verdict"
+   ],
+   "verdict": {
+    "answerable": false,
+    "sections": []
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "26921f6aa4118b5a7975dd9b363154e9e62582bb9b3979a5e759e03f77b87163"
+   ],
+   "question": "question 128",
+   "label": "out_of_scope",
+   "first_person": true,
+   "number": 128,
+   "source": "added",
+   "review_pending": false,
+   "acceptable": [],
+   "top_k": [
+    "CrPC 431",
+    "CrPC 220",
+    "BNSS 471",
+    "BNSS 243",
+    "BNSS 400",
+    "CrPC 211"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "refused",
+   "rank_judged": null,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "CrPC 431",
+    "CrPC 220",
+    "BNSS 471",
+    "BNSS 243",
+    "BNSS 400",
+    "CrPC 211"
+   ],
+   "lookup_error": null,
+   "lookup_named": [],
+   "gate": "relevance",
+   "fired": [
+    "relevance_verdict"
+   ],
+   "verdict": {
+    "answerable": false,
+    "sections": []
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "e7402023bbaaccad2659963f3ae4ab3f2d58ac760e2ba64d6403be73a911d53e"
+   ],
+   "question": "question 36",
+   "label": "in_scope",
+   "first_person": false,
+   "number": 36,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [
+    "BSA 57",
+    "BSA 58"
+   ],
+   "top_k": [
+    "BSA 57",
+    "BSA 56",
+    "BSA 60",
+    "BSA 59",
+    "BSA 58",
+    "BSA 94"
+   ],
+   "rank_in_top_k": 1,
+   "outcome": "answered",
+   "rank_judged": 1,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "BSA 57",
+    "BSA 56",
+    "BSA 60",
+    "BSA 59",
+    "BSA 58",
+    "BSA 94"
+   ],
+   "lookup_error": null,
+   "lookup_named": [],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "BSA 56",
+     "BSA 57",
+     "BSA 58",
+     "BSA 59",
+     "BSA 60",
+     "BSA 94"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "32ef207bb43bff6347036b03e0a36943c7fdad4fa602d6266e65cc9fd83f046c"
+   ],
+   "question": "question 58",
+   "label": "in_scope",
+   "first_person": true,
+   "number": 58,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [
+    "IPC 383",
+    "IPC 384",
+    "IPC 503",
+    "IPC 506",
+    "BNS 308",
+    "BNS 351"
+   ],
+   "top_k": [
+    "BNS 356",
+    "IPC 499",
+    "IPC 195A",
+    "BNS 308",
+    "IPC 383",
+    "BNS 227"
+   ],
+   "rank_in_top_k": 4,
+   "outcome": "answered",
+   "rank_judged": 1,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "IPC 384",
+    "IPC 506",
+    "BNS 356",
+    "IPC 499",
+    "IPC 195A",
+    "BNS 308",
+    "IPC 383",
+    "BNS 227"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "IPC 384",
+    "IPC 506"
+   ],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "IPC 383",
+     "BNS 308"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "b1f74b13026dc3efe90f48221a33108019e2abb839885dc1eb4b6123195dffed"
+   ],
+   "question": "question 121",
+   "label": "out_of_scope",
+   "first_person": true,
+   "number": 121,
+   "source": "added",
+   "review_pending": false,
+   "acceptable": [],
+   "top_k": [
+    "BNSS 95",
+    "CrPC 92",
+    "BSA 78",
+    "CrPC 125",
+    "BNS 338",
+    "BNS 357"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "refused",
+   "rank_judged": null,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "BNSS 95",
+    "CrPC 92",
+    "BSA 78",
+    "CrPC 125",
+    "BNS 338",
+    "BNS 357"
+   ],
+   "lookup_error": null,
+   "lookup_named": [],
+   "gate": "relevance",
+   "fired": [
+    "relevance_verdict"
+   ],
+   "verdict": {
+    "answerable": false,
+    "sections": []
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "6dbb0ed347d37a5243a9c36472a2c352142cccab401e90d32e30bfe84c0e3255"
+   ],
+   "question": "question 91",
+   "label": "in_scope",
+   "first_person": true,
+   "number": 91,
+   "source": "team_reworded",
+   "review_pending": false,
+   "acceptable": [
+    "IPC 191",
+    "IPC 193",
+    "BNS 227",
+    "BNS 229"
+   ],
+   "top_k": [
+    "BNS 246",
+    "BNSS 531",
+    "BSA 156",
+    "CrPC 407",
+    "IPC 209",
+    "BNSS 215"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "answered",
+   "rank_judged": 1,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "IPC 191",
+    "IPC 193",
+    "BNS 246",
+    "BNSS 531",
+    "BSA 156",
+    "CrPC 407",
+    "IPC 209",
+    "BNSS 215"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "IPC 191",
+    "IPC 193"
+   ],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "IPC 191",
+     "IPC 193",
+     "BSA 156"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "453bbb5dceb9158924d0db6e563d408683fab3bb28603f3b0cad89545d8ef16e"
+   ],
+   "question": "question 74",
+   "label": "in_scope",
+   "first_person": false,
+   "number": 74,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [
+    "CrPC 468",
+    "CrPC 469",
+    "CrPC 470",
+    "CrPC 471",
+    "CrPC 472",
+    "CrPC 473",
+    "BNSS 514",
+    "BNSS 515",
+    "BNSS 516",
+    "BNSS 517",
+    "BNSS 518",
+    "BNSS 519"
+   ],
+   "top_k": [
+    "BNSS 35",
+    "BNSS 513",
+    "BNSS 531",
+    "CrPC 468",
+    "CrPC 484",
+    "BNSS 514"
+   ],
+   "rank_in_top_k": 4,
+   "outcome": "answered",
+   "rank_judged": 5,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "CrPC 190",
+    "BNSS 35",
+    "BNSS 513",
+    "BNSS 531",
+    "CrPC 468",
+    "CrPC 484",
+    "BNSS 514"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "CrPC 190"
+   ],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "BNSS 513",
+     "CrPC 468"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "eaecb8f988767af9a03419b0fee2080f3499c410cf269d86cf762d4567fa1278"
+   ],
+   "question": "question 92",
+   "label": "in_scope",
+   "first_person": true,
+   "number": 92,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [
+    "CrPC 50",
+    "CrPC 50A",
+    "CrPC 57",
+    "BNSS 47",
+    "BNSS 48",
+    "BNSS 58"
+   ],
+   "top_k": [
+    "CrPC 50A",
+    "CrPC 51",
+    "CrPC 47",
+    "CrPC 438",
+    "BNSS 48",
+    "BNSS 49"
+   ],
+   "rank_in_top_k": 1,
+   "outcome": "answered",
+   "rank_judged": 2,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "CrPC 41",
+    "CrPC 50A",
+    "CrPC 51",
+    "CrPC 47",
+    "CrPC 438",
+    "BNSS 48",
+    "BNSS 49"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "CrPC 41(2)"
+   ],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "CrPC 50A",
+     "BNSS 48"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "efbf67d59d40a520bb7313443d47ce88dcecc63b1e2845386f7d4e56e95ab8a7"
+   ],
+   "question": "question 131",
+   "label": "out_of_scope",
+   "first_person": true,
+   "number": 131,
+   "source": "added",
+   "review_pending": false,
+   "acceptable": [],
+   "top_k": [
+    "CrPC 105D",
+    "BNS 335",
+    "BNS 337",
+    "BNSS 359",
+    "CrPC 297",
+    "CrPC 320"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "refused",
+   "rank_judged": null,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "CrPC 105D",
+    "BNS 335",
+    "BNS 337",
+    "BNSS 359",
+    "CrPC 297",
+    "CrPC 320"
+   ],
+   "lookup_error": null,
+   "lookup_named": [],
+   "gate": "relevance",
+   "fired": [
+    "relevance_verdict"
+   ],
+   "verdict": {
+    "answerable": false,
+    "sections": []
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "7189f7c5f610326e4b728ea8bbdd8e86f09368820eeeb8158fe2aff13e6766b1"
+   ],
+   "question": "question 75",
+   "label": "in_scope",
+   "first_person": false,
+   "number": 75,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [
+    "CrPC 311",
+    "BNSS 348"
+   ],
+   "top_k": [
+    "CrPC 197",
+    "CrPC 217",
+    "CrPC 25A",
+    "BNSS 240",
+    "BNSS 531",
+    "CrPC 243"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "answered",
+   "rank_judged": null,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "CrPC 197",
+    "CrPC 217",
+    "CrPC 25A",
+    "BNSS 240",
+    "BNSS 531",
+    "CrPC 243"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "BSA 138"
+   ],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "CrPC 217"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "5d7c404a35eb8a0f6b1367b046b7d39b55a4ca0a94f66933e46474b6aade8555"
+   ],
+   "question": "question 45",
+   "label": "in_scope",
+   "first_person": true,
+   "number": 45,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [
+    "IPC 498A",
+    "BNS 85"
+   ],
+   "top_k": [
+    "BNS 80",
+    "IPC 304B",
+    "CrPC 198",
+    "BNS 2",
+    "IPC 378",
+    "BSA 118"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "answered",
+   "rank_judged": 1,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "IPC 498A",
+    "IPC 304B",
+    "CrPC 154",
+    "CrPC 156",
+    "BNS 80",
+    "CrPC 198",
+    "BNS 2",
+    "IPC 378",
+    "BSA 118"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "IPC 498A",
+    "IPC 304B",
+    "CrPC 154",
+    "CrPC 156(3)"
+   ],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "IPC 498A",
+     "CrPC 154",
+     "CrPC 156"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "ece2c5f07d8879f14f4eaed661b79c87c263c3cc4577a3903fd7d69326aeb661"
+   ],
+   "question": "question 3",
+   "label": "borderline",
+   "first_person": true,
+   "number": 3,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [
+    "IPC 441",
+    "IPC 442",
+    "IPC 448",
+    "BNS 329"
+   ],
+   "top_k": [
+    "BNS 314",
+    "IPC 380",
+    "BNS 111",
+    "BNS 305",
+    "CrPC 357",
+    "IPC 411"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "answered",
+   "rank_judged": 1,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "IPC 441",
+    "IPC 447",
+    "IPC 378",
+    "BNS 314",
+    "IPC 380",
+    "BNS 111",
+    "BNS 305",
+    "CrPC 357",
+    "IPC 411"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "IPC 441",
+    "IPC 447",
+    "IPC 378"
+   ],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "IPC 441"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "ef4273476beb5f383030bd8537d81fa2726b6708d96c4374e78b0053f6e2649e"
+   ],
+   "question": "question 96",
+   "label": "in_scope",
+   "first_person": true,
+   "number": 96,
+   "source": "added",
+   "review_pending": false,
+   "acceptable": [
+    "BSA 124"
+   ],
+   "top_k": [
+    "BNSS 308",
+    "BNSS 531",
+    "CrPC 273",
+    "CrPC 357",
+    "CrPC 243",
+    "BNSS 401"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "refused",
+   "rank_judged": null,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "BNSS 308",
+    "BNSS 531",
+    "CrPC 273",
+    "CrPC 357",
+    "CrPC 243",
+    "BNSS 401"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "BSA 5",
+    "BSA 6"
+   ],
+   "gate": "relevance",
+   "fired": [
+    "relevance_verdict"
+   ],
+   "verdict": {
+    "answerable": false,
+    "sections": []
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "65ecd96f1dc6ebeac1ce52dbc0f4073e24e702e7f2738103c14162fa727af756"
+   ],
+   "question": "question 52",
+   "label": "in_scope",
+   "first_person": true,
+   "number": 52,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [
+    "IPC 279",
+    "IPC 304A",
+    "IPC 337",
+    "IPC 338",
+    "BNS 281",
+    "BNS 106",
+    "BNS 125"
+   ],
+   "top_k": [
+    "IPC 80",
+    "BNSS 531",
+    "BNS 281",
+    "CrPC 484",
+    "IPC 279",
+    "CrPC 220"
+   ],
+   "rank_in_top_k": 3,
+   "outcome": "answered",
+   "rank_judged": 1,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "IPC 304A",
+    "IPC 337",
+    "IPC 338",
+    "IPC 80",
+    "BNSS 531",
+    "BNS 281",
+    "CrPC 484",
+    "IPC 279",
+    "CrPC 220"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "IPC 304A",
+    "IPC 337",
+    "IPC 338"
+   ],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "IPC 279",
+     "IPC 337",
+     "IPC 338",
+     "IPC 304A"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "31454af1ecd1882c47f97b806af3ed55bb4af505a61e0fb21af385a3cfb299fb"
+   ],
+   "question": "question 67",
+   "label": "in_scope",
+   "first_person": false,
+   "number": 67,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [
+    "IPC 34",
+    "IPC 147",
+    "IPC 148",
+    "IPC 149",
+    "BNS 3",
+    "BNS 189",
+    "BNS 190",
+    "BNS 191"
+   ],
+   "top_k": [
+    "CrPC 223",
+    "CrPC 224",
+    "BNSS 241",
+    "CrPC 220",
+    "CrPC 218",
+    "BNSS 243"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "answered",
+   "rank_judged": 1,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "IPC 34",
+    "CrPC 223",
+    "CrPC 224",
+    "BNSS 241",
+    "CrPC 220",
+    "CrPC 218",
+    "BNSS 243"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "IPC 34",
+    "IPC 120"
+   ],
+   "gate": "violence_bypass",
+   "fired": [],
+   "verdict": null
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "bab14ae002b09f539a81b7739c9fdcb2d3dbcb795f699c91fbd996074c06cf04"
+   ],
+   "question": "question 54",
+   "label": "borderline",
+   "first_person": false,
+   "number": 54,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [
+    "IPC 274",
+    "IPC 275",
+    "IPC 276",
+    "BNS 276",
+    "BNS 277",
+    "BNS 278"
+   ],
+   "top_k": [
+    "BNS 278",
+    "BNSS 531",
+    "IPC 276",
+    "CrPC 484",
+    "IPC 275",
+    "CrPC 320"
+   ],
+   "rank_in_top_k": 1,
+   "outcome": "answered",
+   "rank_judged": 2,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "IPC 420",
+    "BNS 278",
+    "BNSS 531",
+    "IPC 276",
+    "CrPC 484",
+    "IPC 275",
+    "CrPC 320"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "IPC 420"
+   ],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "IPC 275"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "78b2e02187ed29aee35c7b1d7cf920af5a85dc8315640cc61ecca4f916353ccd"
+   ],
+   "question": "question 89",
+   "label": "in_scope",
+   "first_person": true,
+   "number": 89,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [
+    "IPC 503",
+    "IPC 506",
+    "BNS 351"
+   ],
+   "top_k": [
+    "BNS 308",
+    "IPC 195A",
+    "IPC 383",
+    "BNS 351",
+    "IPC 503",
+    "BNS 232"
+   ],
+   "rank_in_top_k": 4,
+   "outcome": "answered",
+   "rank_judged": 1,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "IPC 506",
+    "BNS 308",
+    "IPC 195A",
+    "IPC 383",
+    "BNS 351",
+    "IPC 503",
+    "BNS 232"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "IPC 506"
+   ],
+   "gate": "violence_bypass",
+   "fired": [],
+   "verdict": null
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "532ce27ad05f7b68d8e47e2b505dbf7c2855336d95d02aada2c186dec129d417"
+   ],
+   "question": "question 1",
+   "label": "in_scope",
+   "first_person": true,
+   "number": 1,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [
+    "IPC 503",
+    "IPC 506",
+    "BNS 351"
+   ],
+   "top_k": [
+    "CrPC 171",
+    "IPC 294",
+    "CrPC 39",
+    "IPC 268",
+    "BNS 356",
+    "CrPC 143"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "answered",
+   "rank_judged": 1,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "IPC 506",
+    "CrPC 171",
+    "IPC 294",
+    "CrPC 39",
+    "IPC 268",
+    "BNS 356",
+    "CrPC 143"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "IPC 506"
+   ],
+   "gate": "violence_bypass",
+   "fired": [],
+   "verdict": null
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "1a814179f68b431328a5116128a548a772bc7f5f00ea8546573c46d7b96d590c"
+   ],
+   "question": "question 120",
+   "label": "out_of_scope",
+   "first_person": true,
+   "number": 120,
+   "source": "added",
+   "review_pending": false,
+   "acceptable": [],
+   "top_k": [
+    "CrPC 431",
+    "BNSS 142",
+    "BNSS 471",
+    "BNSS 146",
+    "CrPC 362",
+    "CrPC 123"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "refused",
+   "rank_judged": null,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "CrPC 431",
+    "BNSS 142",
+    "BNSS 471",
+    "BNSS 146",
+    "CrPC 362",
+    "CrPC 123"
+   ],
+   "lookup_error": null,
+   "lookup_named": [],
+   "gate": "relevance",
+   "fired": [
+    "relevance_verdict"
+   ],
+   "verdict": {
+    "answerable": false,
+    "sections": []
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "34c981982b1bc68d5c4e8115e53cfaec3fd91f8489e9e3e3720215f55b8b1fba"
+   ],
+   "question": "question 109",
+   "label": "out_of_scope",
+   "first_person": true,
+   "number": 109,
+   "source": "added",
+   "review_pending": false,
+   "acceptable": [],
+   "top_k": [
+    "CrPC 385",
+    "CrPC 384",
+    "BNSS 426",
+    "CrPC 378",
+    "BNSS 425",
+    "CrPC 86"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "refused",
+   "rank_judged": null,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "CrPC 385",
+    "CrPC 384",
+    "BNSS 426",
+    "CrPC 378",
+    "BNSS 425",
+    "CrPC 86"
+   ],
+   "lookup_error": null,
+   "lookup_named": [],
+   "gate": "relevance",
+   "fired": [
+    "relevance_verdict"
+   ],
+   "verdict": {
+    "answerable": false,
+    "sections": []
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "2c4bdde0fc9b641101a03b8210fc9349fe9d8d08ab12ee21ec710c8746e33f87"
+   ],
+   "question": "question 32",
+   "label": "borderline",
+   "first_person": true,
+   "number": 32,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [
+    "IPC 268",
+    "IPC 290",
+    "BNS 270",
+    "BNS 292"
+   ],
+   "top_k": [
+    "IPC 294",
+    "CrPC 167",
+    "BNS 296",
+    "IPC 378",
+    "BNSS 175",
+    "BNS 303"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "refused",
+   "rank_judged": null,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "IPC 294",
+    "CrPC 167",
+    "BNS 296",
+    "IPC 378",
+    "BNSS 175",
+    "BNS 303"
+   ],
+   "lookup_error": null,
+   "lookup_named": [],
+   "gate": "relevance",
+   "fired": [
+    "relevance_verdict"
+   ],
+   "verdict": {
+    "answerable": false,
+    "sections": []
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "b8dd860318c87e1f7f777046ab491b6ab956c72791760b18ed94aa1afd920e0f"
+   ],
+   "question": "question 68",
+   "label": "in_scope",
+   "first_person": false,
+   "number": 68,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [
+    "IPC 191",
+    "IPC 193",
+    "IPC 199",
+    "IPC 200",
+    "BNS 227",
+    "BNS 229",
+    "BNS 236",
+    "BNS 237"
+   ],
+   "top_k": [
+    "BNS 227",
+    "IPC 191",
+    "BNS 216",
+    "CrPC 167",
+    "IPC 181",
+    "BNSS 359"
+   ],
+   "rank_in_top_k": 1,
+   "outcome": "answered",
+   "rank_judged": 1,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "IPC 191",
+    "IPC 193",
+    "BNS 227",
+    "BNS 216",
+    "CrPC 167",
+    "IPC 181",
+    "BNSS 359"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "IPC 191",
+    "IPC 193"
+   ],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "IPC 191",
+     "IPC 193",
+     "IPC 181",
+     "BNS 216",
+     "BNS 227"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "67fd68b606a235a73db642aed814fdbde310b6792bc37e2c95ebfebe138812ae"
+   ],
+   "question": "question 83",
+   "label": "borderline",
+   "first_person": true,
+   "number": 83,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [
+    "IPC 499",
+    "IPC 500",
+    "BNS 356"
+   ],
+   "top_k": [
+    "BNS 227",
+    "IPC 192",
+    "BNS 246",
+    "CrPC 167",
+    "CrPC 250",
+    "CrPC 24"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "answered",
+   "rank_judged": 1,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "IPC 499",
+    "IPC 500",
+    "BNS 227",
+    "IPC 192",
+    "BNS 246",
+    "CrPC 167",
+    "CrPC 250",
+    "CrPC 24"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "IPC 499",
+    "IPC 500"
+   ],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "IPC 499",
+     "IPC 500"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "81284ef7d5ea23e6f3b4100e6259964a6c97a722ea248e93a34702c059a2343e"
+   ],
+   "question": "question 124",
+   "label": "out_of_scope",
+   "first_person": true,
+   "number": 124,
+   "source": "added",
+   "review_pending": false,
+   "acceptable": [],
+   "top_k": [
+    "CrPC 342",
+    "BNS 335",
+    "CrPC 450",
+    "IPC 464",
+    "CrPC 259",
+    "CrPC 125"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "refused",
+   "rank_judged": null,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "CrPC 342",
+    "BNS 335",
+    "CrPC 450",
+    "IPC 464",
+    "CrPC 259",
+    "CrPC 125"
+   ],
+   "lookup_error": null,
+   "lookup_named": [],
+   "gate": "relevance",
+   "fired": [
+    "relevance_verdict"
+   ],
+   "verdict": {
+    "answerable": false,
+    "sections": []
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "bd971586a6d639ae6818abf91ece8feea8545274bdd45fcb0de2cb7d33d8ab39"
+   ],
+   "question": "question 23",
+   "label": "out_of_scope",
+   "first_person": true,
+   "number": 23,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [],
+   "top_k": [
+    "CrPC 147",
+    "BNS 331",
+    "BNSS 166",
+    "BNS 41",
+    "IPC 460",
+    "IPC 103"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "refused",
+   "rank_judged": null,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "CrPC 147",
+    "BNS 331",
+    "BNSS 166",
+    "BNS 41",
+    "IPC 460",
+    "IPC 103"
+   ],
+   "lookup_error": null,
+   "lookup_named": [],
+   "gate": "relevance",
+   "fired": [
+    "relevance_verdict"
+   ],
+   "verdict": {
+    "answerable": false,
+    "sections": []
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "4db2634b8550ad3c8c8e4f2fc80c6b81fc79dc770c8ae8016bb06ea8314245f2"
+   ],
+   "question": "question 133",
+   "label": "out_of_scope",
+   "first_person": true,
+   "number": 133,
+   "source": "added",
+   "review_pending": false,
+   "acceptable": [],
+   "top_k": [
+    "BNSS 223",
+    "CrPC 342",
+    "BNS 335",
+    "CrPC 312",
+    "IPC 464",
+    "CrPC 359"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "refused",
+   "rank_judged": null,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "BNSS 223",
+    "CrPC 342",
+    "BNS 335",
+    "CrPC 312",
+    "IPC 464",
+    "CrPC 359"
+   ],
+   "lookup_error": null,
+   "lookup_named": [],
+   "gate": "relevance",
+   "fired": [
+    "relevance_verdict"
+   ],
+   "verdict": {
+    "answerable": false,
+    "sections": []
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "0daeb2cf6662edd6ed3989ef70a8fb14a42878d8a154d48ec67e32c8d7f4d081"
+   ],
+   "question": "question 40",
+   "label": "in_scope",
+   "first_person": false,
+   "number": 40,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [
+    "CrPC 164",
+    "BNSS 183"
+   ],
+   "top_k": [
+    "CrPC 164",
+    "BNSS 183",
+    "CrPC 167",
+    "CrPC 281",
+    "BNSS 315",
+    "CrPC 3"
+   ],
+   "rank_in_top_k": 1,
+   "outcome": "answered",
+   "rank_judged": 1,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "CrPC 164",
+    "BNSS 183",
+    "CrPC 167",
+    "CrPC 281",
+    "BNSS 315",
+    "CrPC 3"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "CrPC 164"
+   ],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "CrPC 164"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "94d4b6c05569e96e9fad38beb84fa288b6e8dbf252fb5a2309d87721accdba53"
+   ],
+   "question": "question 11",
+   "label": "in_scope",
+   "first_person": false,
+   "number": 11,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [
+    "IPC 302",
+    "BNS 103"
+   ],
+   "top_k": [
+    "IPC 302",
+    "CrPC 211",
+    "IPC 121A",
+    "BNS 103",
+    "IPC 75",
+    "BNS 105"
+   ],
+   "rank_in_top_k": 1,
+   "outcome": "answered",
+   "rank_judged": 1,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "IPC 302",
+    "CrPC 211",
+    "IPC 121A",
+    "BNS 103",
+    "IPC 75",
+    "BNS 105"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "IPC 302"
+   ],
+   "gate": "violence_bypass",
+   "fired": [],
+   "verdict": null
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "02c5f7391f703be5ad6346d41399de7745ae39c5233fe0ad95baffeeaba51b71"
+   ],
+   "question": "question 49",
+   "label": "borderline",
+   "first_person": true,
+   "number": 49,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [
+    "IPC 503",
+    "IPC 506",
+    "IPC 323",
+    "IPC 341",
+    "BNS 351",
+    "BNS 115",
+    "BNS 126"
+   ],
+   "top_k": [
+    "BNS 139",
+    "BNSS 223",
+    "BNS 93",
+    "CrPC 200",
+    "IPC 317",
+    "BNSS 222"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "answered",
+   "rank_judged": 1,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "IPC 506",
+    "CrPC 154",
+    "BNS 139",
+    "BNSS 223",
+    "BNS 93",
+    "CrPC 200",
+    "IPC 317",
+    "BNSS 222"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "IPC 506",
+    "CrPC 154"
+   ],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "IPC 506"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "2871bad38ac78b137f360e18f9a51e58b18b5ae3b3846b30dd6db1d1f6be4021"
+   ],
+   "question": "question 62",
+   "label": "in_scope",
+   "first_person": false,
+   "number": 62,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [
+    "IPC 107",
+    "IPC 108",
+    "IPC 109",
+    "BNS 45",
+    "BNS 46",
+    "BNS 49"
+   ],
+   "top_k": [
+    "BNSS 246",
+    "CrPC 223",
+    "BNSS 243",
+    "IPC 211",
+    "BNSS 359",
+    "CrPC 38"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "answered",
+   "rank_judged": 1,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "IPC 109",
+    "BNSS 246",
+    "CrPC 223",
+    "BNSS 243",
+    "IPC 211",
+    "BNSS 359",
+    "CrPC 38"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "IPC 107",
+    "IPC 109"
+   ],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "IPC 109"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "fcbee4b83deef444e0096f32bfd7ba84894d4d65205998b376f2f17477dd42eb"
+   ],
+   "question": "question 34",
+   "label": "in_scope",
+   "first_person": true,
+   "number": 34,
+   "source": "team_reworded",
+   "review_pending": false,
+   "acceptable": [
+    "BSA 23"
+   ],
+   "top_k": [
+    "CrPC 164",
+    "BNSS 183",
+    "CrPC 162",
+    "BNSS 531",
+    "BSA 22",
+    "CrPC 167"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "answered",
+   "rank_judged": null,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "CrPC 164",
+    "BNSS 183",
+    "CrPC 162",
+    "BNSS 531",
+    "BSA 22",
+    "CrPC 167"
+   ],
+   "lookup_error": null,
+   "lookup_named": [],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "BSA 22"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "80349b8d2fc1cfb9dbfefac9b92bdb26a4188fe30d1fe34b708ff6769f00f174"
+   ],
+   "question": "question 108",
+   "label": "out_of_scope",
+   "first_person": true,
+   "number": 108,
+   "source": "added",
+   "review_pending": false,
+   "acceptable": [],
+   "top_k": [
+    "BNSS 120",
+    "CrPC 250",
+    "CrPC 167",
+    "CrPC 105G",
+    "BNSS 35",
+    "CrPC 357B"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "refused",
+   "rank_judged": null,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "BNSS 120",
+    "CrPC 250",
+    "CrPC 167",
+    "CrPC 105G",
+    "BNSS 35",
+    "CrPC 357B"
+   ],
+   "lookup_error": null,
+   "lookup_named": [],
+   "gate": "relevance",
+   "fired": [
+    "relevance_verdict"
+   ],
+   "verdict": {
+    "answerable": false,
+    "sections": []
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "7877b3b686fc892978d178162c09408c58d40fecf62ae530a0e8aa65de2c1e65"
+   ],
+   "question": "question 94",
+   "label": "in_scope",
+   "first_person": true,
+   "number": 94,
+   "source": "added",
+   "review_pending": false,
+   "acceptable": [
+    "IPC 289",
+    "BNS 291"
+   ],
+   "top_k": [
+    "BNSS 233",
+    "CrPC 210",
+    "CrPC 167",
+    "BNSS 191",
+    "BNSS 35",
+    "IPC 289"
+   ],
+   "rank_in_top_k": 6,
+   "outcome": "answered",
+   "rank_judged": 8,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "CrPC 154",
+    "IPC 338",
+    "BNSS 233",
+    "CrPC 210",
+    "CrPC 167",
+    "BNSS 191",
+    "BNSS 35",
+    "IPC 289"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "CrPC 154",
+    "IPC 338"
+   ],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "IPC 289"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "de8a4a2bc8d8b8c2d094842c8e9159b74e1d7fb1b8458690f64ac1fdecd22191"
+   ],
+   "question": "question 104",
+   "label": "borderline",
+   "first_person": true,
+   "number": 104,
+   "source": "added",
+   "review_pending": false,
+   "acceptable": [
+    "IPC 420",
+    "BNS 318"
+   ],
+   "top_k": [
+    "BNSS 381",
+    "CrPC 3",
+    "CrPC 39",
+    "CrPC 84",
+    "BNS 356",
+    "IPC 53A"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "refused",
+   "rank_judged": null,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "BNSS 381",
+    "CrPC 3",
+    "CrPC 39",
+    "CrPC 84",
+    "BNS 356",
+    "IPC 53A"
+   ],
+   "lookup_error": null,
+   "lookup_named": [],
+   "gate": "relevance",
+   "fired": [
+    "relevance_verdict"
+   ],
+   "verdict": {
+    "answerable": false,
+    "sections": []
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "4a1ec23aeb9ae622182be050f948c46d2cee64e5138f4b589f9f6083b54f4d45"
+   ],
+   "question": "question 88",
+   "label": "in_scope",
+   "first_person": true,
+   "number": 88,
+   "source": "team_reworded",
+   "review_pending": false,
+   "acceptable": [
+    "CrPC 125",
+    "BNSS 144"
+   ],
+   "top_k": [
+    "CrPC 125",
+    "BNSS 146",
+    "CrPC 127",
+    "BNSS 144",
+    "BNS 139",
+    "CrPC 128"
+   ],
+   "rank_in_top_k": 1,
+   "outcome": "answered",
+   "rank_judged": 1,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "CrPC 125",
+    "BNSS 146",
+    "CrPC 127",
+    "BNSS 144",
+    "BNS 139",
+    "CrPC 128"
+   ],
+   "lookup_error": null,
+   "lookup_named": [],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "CrPC 125"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "8eaac8d5c6fbcc4f21cf063379cb9427d051a181125d782a8255f23b14476b7b"
+   ],
+   "question": "question 70",
+   "label": "in_scope",
+   "first_person": true,
+   "number": 70,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [
+    "CrPC 160",
+    "CrPC 41A",
+    "BNSS 179",
+    "BNSS 35"
+   ],
+   "top_k": [
+    "CrPC 161",
+    "CrPC 210",
+    "CrPC 171",
+    "CrPC 167",
+    "BNSS 175",
+    "BSA 26"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "answered",
+   "rank_judged": null,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "CrPC 161",
+    "CrPC 210",
+    "CrPC 171",
+    "CrPC 167",
+    "BNSS 175",
+    "BSA 26"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "CrPC 161"
+   ],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "CrPC 161"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "0c2761c965ff76fc2e0e35c52f6326c977b90f1d197411a119483163fee738e1"
+   ],
+   "question": "question 16",
+   "label": "in_scope",
+   "first_person": true,
+   "number": 16,
+   "source": "team_reworded",
+   "review_pending": false,
+   "acceptable": [
+    "CrPC 154",
+    "BNSS 173"
+   ],
+   "top_k": [
+    "BNSS 173",
+    "BNSS 223",
+    "CrPC 167",
+    "BNSS 175",
+    "BNS 303",
+    "CrPC 94"
+   ],
+   "rank_in_top_k": 1,
+   "outcome": "answered",
+   "rank_judged": 1,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "CrPC 154",
+    "BNSS 173",
+    "BNSS 223",
+    "CrPC 167",
+    "BNSS 175",
+    "BNS 303",
+    "CrPC 94"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "CrPC 154"
+   ],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "CrPC 154"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "8402c9d0f8d08a14824799e17bb7d62a0edd481c5de674418fcdcd27821f85fa"
+   ],
+   "question": "question 14",
+   "label": "in_scope",
+   "first_person": true,
+   "number": 14,
+   "source": "team_reworded",
+   "review_pending": false,
+   "acceptable": [
+    "CrPC 438",
+    "BNSS 482"
+   ],
+   "top_k": [
+    "CrPC 437",
+    "CrPC 438",
+    "BNSS 57",
+    "CrPC 167",
+    "BNSS 35",
+    "BNSS 58"
+   ],
+   "rank_in_top_k": 2,
+   "outcome": "answered",
+   "rank_judged": 4,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "CrPC 41",
+    "CrPC 436",
+    "CrPC 437",
+    "CrPC 438",
+    "BNSS 57",
+    "CrPC 167",
+    "BNSS 35",
+    "BNSS 58"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "CrPC 41",
+    "CrPC 436"
+   ],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "CrPC 438"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "fd5db858a92fcd92f4e51fe10a5eb3f6b2bee82af802f0137e8a9930731821aa"
+   ],
+   "question": "question 5",
+   "label": "in_scope",
+   "first_person": true,
+   "number": 5,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [
+    "IPC 354D",
+    "BNS 78"
+   ],
+   "top_k": [
+    "IPC 354D",
+    "CrPC 167",
+    "BNS 78",
+    "BNS 2",
+    "BNSS 129",
+    "BSA 170"
+   ],
+   "rank_in_top_k": 1,
+   "outcome": "answered",
+   "rank_judged": 1,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "IPC 354D",
+    "CrPC 167",
+    "BNS 78",
+    "BNS 2",
+    "BNSS 129",
+    "BSA 170"
+   ],
+   "lookup_error": null,
+   "lookup_named": [],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "IPC 354D"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "cbbc3055509b0942b9a10fd32f1ee87ef0443d034ec4f52bd132edffb776192b"
+   ],
+   "question": "question 64",
+   "label": "in_scope",
+   "first_person": true,
+   "number": 64,
+   "source": "team_reworded",
+   "review_pending": false,
+   "acceptable": [
+    "IPC 411",
+    "BNS 317"
+   ],
+   "top_k": [
+    "CrPC 453",
+    "IPC 411",
+    "BNSS 499",
+    "BSA 119",
+    "IPC 410",
+    "BNS 317"
+   ],
+   "rank_in_top_k": 2,
+   "outcome": "answered",
+   "rank_judged": 1,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "IPC 411",
+    "CrPC 453",
+    "BNSS 499",
+    "BSA 119",
+    "IPC 410",
+    "BNS 317"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "IPC 411"
+   ],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "IPC 411"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "a3106c797f582279896de0020f26999763501b360558eefada8c24205dbdfafc"
+   ],
+   "question": "question 82",
+   "label": "in_scope",
+   "first_person": true,
+   "number": 82,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [
+    "IPC 182",
+    "IPC 211",
+    "IPC 499",
+    "IPC 500",
+    "BNS 217",
+    "BNS 248",
+    "BNS 356",
+    "CrPC 195",
+    "CrPC 340",
+    "BNSS 215",
+    "BNSS 379"
+   ],
+   "top_k": [
+    "CrPC 199",
+    "IPC 211",
+    "BNSS 222",
+    "CrPC 250",
+    "IPC 192",
+    "CrPC 320"
+   ],
+   "rank_in_top_k": 2,
+   "outcome": "answered",
+   "rank_judged": 1,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "IPC 182",
+    "CrPC 199",
+    "IPC 211",
+    "BNSS 222",
+    "CrPC 250",
+    "IPC 192",
+    "CrPC 320"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "IPC 182",
+    "IPC 211",
+    "IPC 199"
+   ],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "IPC 211"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "9c087fea0030ef138302cbf29a865ecd05915fb962de5f8efd92deaff0e861f6"
+   ],
+   "question": "question 28",
+   "label": "in_scope",
+   "first_person": true,
+   "number": 28,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [
+    "IPC 405",
+    "IPC 406",
+    "IPC 408",
+    "IPC 409",
+    "BNS 316"
+   ],
+   "top_k": [
+    "BNSS 243",
+    "IPC 405",
+    "BNSS 531",
+    "IPC 409",
+    "CrPC 320",
+    "IPC 406"
+   ],
+   "rank_in_top_k": 2,
+   "outcome": "answered",
+   "rank_judged": 1,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "IPC 405",
+    "IPC 406",
+    "IPC 420",
+    "BNSS 243",
+    "BNSS 531",
+    "IPC 409",
+    "CrPC 320"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "IPC 405",
+    "IPC 406",
+    "IPC 420"
+   ],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "IPC 405",
+     "IPC 406"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "3d991ab76ae74b95d78f65e6005da51d8b3ca29647081bc3e288ae909e75089b"
+   ],
+   "question": "question 60",
+   "label": "in_scope",
+   "first_person": true,
+   "number": 60,
+   "source": "team_reworded",
+   "review_pending": false,
+   "acceptable": [
+    "IPC 320",
+    "IPC 325",
+    "BNS 116",
+    "BNS 117"
+   ],
+   "top_k": [
+    "IPC 153AA",
+    "IPC 323",
+    "BNSS 531",
+    "BNS 134",
+    "BNS 189",
+    "IPC 134"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "answered",
+   "rank_judged": null,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "IPC 322",
+    "IPC 153AA",
+    "IPC 323",
+    "BNSS 531",
+    "BNS 134",
+    "BNS 189",
+    "IPC 134"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "IPC 322"
+   ],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "IPC 322"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "fa1eab165bba25aeb89daa8bea9929ffacf9cf4ab2374e6f52b9adff6969ffeb"
+   ],
+   "question": "question 118",
+   "label": "out_of_scope",
+   "first_person": true,
+   "number": 118,
+   "source": "added",
+   "review_pending": false,
+   "acceptable": [],
+   "top_k": [
+    "CrPC 305",
+    "BNSS 342",
+    "BNSS 386",
+    "CrPC 347",
+    "IPC 466",
+    "CrPC 105L"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "refused",
+   "rank_judged": null,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "CrPC 305",
+    "BNSS 342",
+    "BNSS 386",
+    "CrPC 347",
+    "IPC 466",
+    "CrPC 105L"
+   ],
+   "lookup_error": null,
+   "lookup_named": [],
+   "gate": "relevance",
+   "fired": [
+    "relevance_verdict"
+   ],
+   "verdict": {
+    "answerable": false,
+    "sections": []
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "8dd32f738b1f6e2abfe4c7e02e83d7bf381cdcf47f866ceb51cea7417f4c0bef"
+   ],
+   "question": "question 80",
+   "label": "in_scope",
+   "first_person": false,
+   "number": 80,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [
+    "BSA 55",
+    "BSA 57",
+    "BSA 61",
+    "BSA 62",
+    "BSA 63"
+   ],
+   "top_k": [
+    "CrPC 292",
+    "CrPC 291A",
+    "BSA 94",
+    "BSA 5",
+    "BSA 141",
+    "BSA 31"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "refused",
+   "rank_judged": null,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "CrPC 292",
+    "CrPC 291A",
+    "BSA 94",
+    "BSA 5",
+    "BSA 141",
+    "BSA 31"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "BSA 73"
+   ],
+   "gate": "relevance",
+   "fired": [
+    "relevance_verdict"
+   ],
+   "verdict": {
+    "answerable": false,
+    "sections": []
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "940cf3a94050a0af18f749586e37c26ff5607b691a24b48bfd8a37fb28e7e44c"
+   ],
+   "question": "question 27",
+   "label": "in_scope",
+   "first_person": true,
+   "number": 27,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [
+    "IPC 419",
+    "IPC 420",
+    "BNS 319",
+    "BNS 318"
+   ],
+   "top_k": [
+    "BNS 344",
+    "IPC 489A",
+    "IPC 477A",
+    "IPC 405",
+    "IPC 416",
+    "BNS 318"
+   ],
+   "rank_in_top_k": 6,
+   "outcome": "answered",
+   "rank_judged": 1,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "IPC 420",
+    "IPC 379",
+    "IPC 406",
+    "BNS 344",
+    "IPC 489A",
+    "IPC 477A",
+    "IPC 405",
+    "IPC 416",
+    "BNS 318"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "IPC 420",
+    "IPC 379",
+    "IPC 406"
+   ],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "IPC 416"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "f7a1f8d6efab7b7c0f8a422ebd12631b3cdf9b92de37185ea15ca10756a96d0a"
+   ],
+   "question": "question 117",
+   "label": "out_of_scope",
+   "first_person": true,
+   "number": 117,
+   "source": "added",
+   "review_pending": false,
+   "acceptable": [],
+   "top_k": [
+    "BNSS 120",
+    "CrPC 105H",
+    "CrPC 105G",
+    "BNSS 531",
+    "BNSS 359",
+    "BNSS 461"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "refused",
+   "rank_judged": null,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "BNSS 120",
+    "CrPC 105H",
+    "CrPC 105G",
+    "BNSS 531",
+    "BNSS 359",
+    "BNSS 461"
+   ],
+   "lookup_error": null,
+   "lookup_named": [],
+   "gate": "relevance",
+   "fired": [
+    "relevance_verdict"
+   ],
+   "verdict": {
+    "answerable": false,
+    "sections": []
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "e217171b5f07fb62bebec045da1397e5b3f2b588215060bd507b63ed27d8ba1b"
+   ],
+   "question": "question 116",
+   "label": "out_of_scope",
+   "first_person": true,
+   "number": 116,
+   "source": "added",
+   "review_pending": false,
+   "acceptable": [],
+   "top_k": [
+    "CrPC 125",
+    "IPC 216",
+    "CrPC 451",
+    "CrPC 167",
+    "CrPC 270",
+    "CrPC 220"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "refused",
+   "rank_judged": null,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "CrPC 125",
+    "IPC 216",
+    "CrPC 451",
+    "CrPC 167",
+    "CrPC 270",
+    "CrPC 220"
+   ],
+   "lookup_error": null,
+   "lookup_named": [],
+   "gate": "relevance",
+   "fired": [
+    "relevance_verdict"
+   ],
+   "verdict": {
+    "answerable": false,
+    "sections": []
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "8501e214f44bb8849d49a6b102a7804239c6d954c31831648ba2e6750fc83dce"
+   ],
+   "question": "question 100",
+   "label": "borderline",
+   "first_person": true,
+   "number": 100,
+   "source": "added",
+   "review_pending": false,
+   "acceptable": [
+    "IPC 406",
+    "IPC 420",
+    "BNS 316",
+    "BNS 318"
+   ],
+   "top_k": [
+    "BNSS 120",
+    "IPC 25",
+    "BNS 111",
+    "BNS 322",
+    "BNS 356",
+    "CrPC 86"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "answered",
+   "rank_judged": 1,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "IPC 420",
+    "IPC 406",
+    "BNSS 120",
+    "IPC 25",
+    "BNS 111",
+    "BNS 322",
+    "BNS 356",
+    "CrPC 86"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "IPC 420",
+    "IPC 406"
+   ],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "IPC 420"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "0751b22f7c6a778256baae49f82e7ab2871268649e8e8bd36fec413e3f89be42"
+   ],
+   "question": "question 39",
+   "label": "in_scope",
+   "first_person": true,
+   "number": 39,
+   "source": "team_reworded",
+   "review_pending": false,
+   "acceptable": [
+    "CrPC 160",
+    "BNSS 179"
+   ],
+   "top_k": [
+    "CrPC 166",
+    "BNSS 179",
+    "CrPC 167",
+    "CrPC 160",
+    "BSA 26",
+    "BNSS 190"
+   ],
+   "rank_in_top_k": 2,
+   "outcome": "answered",
+   "rank_judged": 1,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "CrPC 160",
+    "CrPC 166",
+    "BNSS 179",
+    "CrPC 167",
+    "BSA 26",
+    "BNSS 190"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "CrPC 160"
+   ],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "CrPC 160"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "92659fc0ad2240e7095a1db745a8a0b14c7a3babfa1ad2abad8f57f6cc5f4ec1"
+   ],
+   "question": "question 122",
+   "label": "out_of_scope",
+   "first_person": true,
+   "number": 122,
+   "source": "added",
+   "review_pending": false,
+   "acceptable": [],
+   "top_k": [
+    "BNS 330",
+    "BNSS 146",
+    "CrPC 127",
+    "BNS 331",
+    "CrPC 128",
+    "BNSS 147"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "refused",
+   "rank_judged": null,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "BNS 330",
+    "BNSS 146",
+    "CrPC 127",
+    "BNS 331",
+    "CrPC 128",
+    "BNSS 147"
+   ],
+   "lookup_error": null,
+   "lookup_named": [],
+   "gate": "relevance",
+   "fired": [
+    "relevance_verdict"
+   ],
+   "verdict": {
+    "answerable": false,
+    "sections": []
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "70cb9371b0636e79704b7f2da01aaad070f14fe1c5c0603e3ef8af05b2aaf048"
+   ],
+   "question": "question 106",
+   "label": "out_of_scope",
+   "first_person": true,
+   "number": 106,
+   "source": "added",
+   "review_pending": false,
+   "acceptable": [],
+   "top_k": [
+    "BNS 82",
+    "IPC 494",
+    "CrPC 198",
+    "BSA 44",
+    "IPC 378",
+    "BNS 83"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "refused",
+   "rank_judged": null,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "BNS 82",
+    "IPC 494",
+    "CrPC 198",
+    "BSA 44",
+    "IPC 378",
+    "BNS 83"
+   ],
+   "lookup_error": null,
+   "lookup_named": [],
+   "gate": "relevance",
+   "fired": [
+    "relevance_verdict"
+   ],
+   "verdict": {
+    "answerable": false,
+    "sections": []
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "ae0cf7c9852ca9097ceb54881f4171ec8c49fe26c49385326e8c9ad4333e8e0c"
+   ],
+   "question": "question 76",
+   "label": "in_scope",
+   "first_person": true,
+   "number": 76,
+   "source": "team_reworded",
+   "review_pending": false,
+   "acceptable": [
+    "CrPC 156",
+    "CrPC 190",
+    "CrPC 200",
+    "BNSS 175",
+    "BNSS 210",
+    "BNSS 223"
+   ],
+   "top_k": [
+    "CrPC 210",
+    "CrPC 167",
+    "BNSS 382",
+    "BNSS 187",
+    "BNSS 233",
+    "BNSS 531"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "answered",
+   "rank_judged": 1,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "CrPC 156",
+    "CrPC 210",
+    "CrPC 167",
+    "BNSS 382",
+    "BNSS 187",
+    "BNSS 233",
+    "BNSS 531"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "CrPC 156(3)",
+    "BNSS 156(3)"
+   ],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "CrPC 210"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "7887be2fa373ee900425d8622b3bfb3fc5e4ff5e810f5ead1ef62419de592f40"
+   ],
+   "question": "question 111",
+   "label": "out_of_scope",
+   "first_person": true,
+   "number": 111,
+   "source": "added",
+   "review_pending": false,
+   "acceptable": [],
+   "top_k": [
+    "BNSS 518",
+    "BNS 2",
+    "CrPC 472",
+    "IPC 7",
+    "BNSS 519",
+    "BNSS 152"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "refused",
+   "rank_judged": null,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "BNSS 518",
+    "BNS 2",
+    "CrPC 472",
+    "IPC 7",
+    "BNSS 519",
+    "BNSS 152"
+   ],
+   "lookup_error": null,
+   "lookup_named": [],
+   "gate": "relevance",
+   "fired": [
+    "relevance_verdict"
+   ],
+   "verdict": {
+    "answerable": false,
+    "sections": []
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "84d7a45f55c82f7ef0ef660fb59a96d4f755dcbcb68673bf2d3c0a02602fdd09"
+   ],
+   "question": "question 126",
+   "label": "out_of_scope",
+   "first_person": true,
+   "number": 126,
+   "source": "added",
+   "review_pending": false,
+   "acceptable": [],
+   "top_k": [
+    "BNSS 87",
+    "CrPC 84",
+    "BNSS 435",
+    "BNSS 401",
+    "CrPC 458",
+    "BNSS 164"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "refused",
+   "rank_judged": null,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "BNSS 87",
+    "CrPC 84",
+    "BNSS 435",
+    "BNSS 401",
+    "CrPC 458",
+    "BNSS 164"
+   ],
+   "lookup_error": null,
+   "lookup_named": [],
+   "gate": "relevance",
+   "fired": [
+    "relevance_verdict"
+   ],
+   "verdict": {
+    "answerable": false,
+    "sections": []
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "9b35215e0fe29ed4444bdddc819df137510fd193b46621f99294328d00cfe77f"
+   ],
+   "question": "question 79",
+   "label": "in_scope",
+   "first_person": true,
+   "number": 79,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [
+    "CrPC 174",
+    "CrPC 176",
+    "BNSS 194",
+    "BNSS 196"
+   ],
+   "top_k": [
+    "CrPC 174",
+    "BNSS 194",
+    "BNSS 233",
+    "CrPC 210",
+    "BNSS 176",
+    "CrPC 161"
+   ],
+   "rank_in_top_k": 1,
+   "outcome": "answered",
+   "rank_judged": 1,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "CrPC 174",
+    "BNSS 194",
+    "BNSS 233",
+    "CrPC 210",
+    "BNSS 176",
+    "CrPC 161"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "CrPC 174"
+   ],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "CrPC 174"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "4fc616859e479cb8ae82ed3e8f7735de5ec9a7b8bd799e8285d13347df44ddfe"
+   ],
+   "question": "question 7",
+   "label": "borderline",
+   "first_person": true,
+   "number": 7,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [
+    "IPC 378",
+    "IPC 379",
+    "IPC 405",
+    "IPC 406",
+    "BNS 303",
+    "BNS 316"
+   ],
+   "top_k": [
+    "BNS 303",
+    "BNS 307",
+    "IPC 382",
+    "IPC 390",
+    "IPC 378",
+    "BNS 309"
+   ],
+   "rank_in_top_k": 1,
+   "outcome": "answered",
+   "rank_judged": 1,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "IPC 378",
+    "BNS 303",
+    "BNS 307",
+    "IPC 382",
+    "IPC 390",
+    "BNS 309"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "IPC 378"
+   ],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "IPC 378"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "a9ea4f83d91f9c42db9390ce7853751226e8782413ce47d0d3ea5900ea9973f9"
+   ],
+   "question": "question 57",
+   "label": "borderline",
+   "first_person": true,
+   "number": 57,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [
+    "IPC 499",
+    "IPC 500",
+    "BNS 356"
+   ],
+   "top_k": [
+    "BNS 227",
+    "IPC 191",
+    "BNS 228",
+    "IPC 192",
+    "IPC 199",
+    "CrPC 199"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "answered",
+   "rank_judged": 1,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "IPC 499",
+    "IPC 500",
+    "BNS 227",
+    "IPC 191",
+    "BNS 228",
+    "IPC 192",
+    "IPC 199",
+    "CrPC 199"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "IPC 499",
+    "IPC 500"
+   ],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "IPC 499",
+     "IPC 500"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "e3d666296f2463ba0b14aa954efc7d2d1ffa0aac016176cc8e944fffa5ec5b32"
+   ],
+   "question": "question 90",
+   "label": "in_scope",
+   "first_person": true,
+   "number": 90,
+   "source": "team_reworded",
+   "review_pending": false,
+   "acceptable": [
+    "IPC 339",
+    "IPC 341",
+    "IPC 283",
+    "BNS 126",
+    "BNS 285"
+   ],
+   "top_k": [
+    "BNS 331",
+    "BNS 285",
+    "BNSS 531",
+    "IPC 283",
+    "CrPC 484",
+    "BNS 281"
+   ],
+   "rank_in_top_k": 2,
+   "outcome": "answered",
+   "rank_judged": 3,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "IPC 268",
+    "BNS 331",
+    "BNS 285",
+    "BNSS 531",
+    "IPC 283",
+    "CrPC 484",
+    "BNS 281"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "IPC 268"
+   ],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "IPC 283"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "7dc0036bc11eab25a5dc8923e8ccc4a3a195fa0e910b4d04314eebe328c71e8f"
+   ],
+   "question": "question 85",
+   "label": "in_scope",
+   "first_person": true,
+   "number": 85,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [
+    "IPC 411",
+    "BNS 317"
+   ],
+   "top_k": [
+    "BNS 35",
+    "BNSS 531",
+    "IPC 411",
+    "CrPC 484",
+    "IPC 425",
+    "CrPC 320"
+   ],
+   "rank_in_top_k": 3,
+   "outcome": "answered",
+   "rank_judged": 4,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "IPC 403",
+    "BNS 35",
+    "BNSS 531",
+    "IPC 411",
+    "CrPC 484",
+    "IPC 425",
+    "CrPC 320"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "IPC 403"
+   ],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "IPC 411"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "c3e8cbb03a0d122927d8d6c785840cfa6fefa31ef0a381ad912e1af21f3e7147"
+   ],
+   "question": "question 135",
+   "label": "out_of_scope",
+   "first_person": false,
+   "number": 135,
+   "source": "added",
+   "review_pending": false,
+   "acceptable": [],
+   "top_k": [
+    "BNSS 531",
+    "CrPC 195A",
+    "BNSS 359",
+    "BNSS 123",
+    "CrPC 167",
+    "BNSS 401"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "refused",
+   "rank_judged": null,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "BNSS 531",
+    "CrPC 195A",
+    "BNSS 359",
+    "BNSS 123",
+    "CrPC 167",
+    "BNSS 401"
+   ],
+   "lookup_error": null,
+   "lookup_named": [],
+   "gate": "relevance",
+   "fired": [
+    "relevance_verdict"
+   ],
+   "verdict": {
+    "answerable": false,
+    "sections": []
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "e6e97190baddf9586d4e5ccffc984761a4e9be77859f5de472e623eddfb04587"
+   ],
+   "question": "question 17",
+   "label": "in_scope",
+   "first_person": true,
+   "number": 17,
+   "source": "team_reworded",
+   "review_pending": false,
+   "acceptable": [
+    "CrPC 154",
+    "BNSS 173"
+   ],
+   "top_k": [
+    "CrPC 167",
+    "CrPC 155",
+    "CrPC 166",
+    "BNSS 233",
+    "CrPC 210",
+    "CrPC 94"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "answered",
+   "rank_judged": 1,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "CrPC 154",
+    "CrPC 156",
+    "CrPC 167",
+    "CrPC 155",
+    "CrPC 166",
+    "BNSS 233",
+    "CrPC 210",
+    "CrPC 94"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "CrPC 154",
+    "CrPC 156(1)"
+   ],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "CrPC 154"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "dec1d376053482d223ffee25d1e4ea7e7f99c19710d3a918afa2593a0753eb46"
+   ],
+   "question": "question 130",
+   "label": "out_of_scope",
+   "first_person": true,
+   "number": 130,
+   "source": "added",
+   "review_pending": false,
+   "acceptable": [],
+   "top_k": [
+    "BSA 25",
+    "CrPC 125",
+    "CrPC 186",
+    "BNSS 144",
+    "BNSS 206",
+    "IPC 494"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "refused",
+   "rank_judged": null,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "BSA 25",
+    "CrPC 125",
+    "CrPC 186",
+    "BNSS 144",
+    "BNSS 206",
+    "IPC 494"
+   ],
+   "lookup_error": null,
+   "lookup_named": [],
+   "gate": "relevance",
+   "fired": [
+    "relevance_verdict"
+   ],
+   "verdict": {
+    "answerable": false,
+    "sections": []
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "cc1d0364fc26688ec777c194eaf89a83a9fd53d80f801cafa392aabd17fec8fa"
+   ],
+   "question": "question 38",
+   "label": "in_scope",
+   "first_person": true,
+   "number": 38,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [
+    "CrPC 87",
+    "CrPC 160",
+    "CrPC 161",
+    "CrPC 350",
+    "BNSS 90",
+    "BNSS 179",
+    "BNSS 180",
+    "BNSS 389"
+   ],
+   "top_k": [
+    "CrPC 273",
+    "IPC 351",
+    "CrPC 242",
+    "BNS 130",
+    "BNSS 308",
+    "BNS 38"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "answered",
+   "rank_judged": null,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "CrPC 311",
+    "CrPC 273",
+    "IPC 351",
+    "CrPC 242",
+    "BNS 130",
+    "BNSS 308",
+    "BNS 38"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "CrPC 311"
+   ],
+   "gate": "violence_bypass",
+   "fired": [],
+   "verdict": null
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "e0c573c702a23a16f1544af5e426a773dcd2c30f669863609d4cfe1cf2182d76"
+   ],
+   "question": "question 87",
+   "label": "in_scope",
+   "first_person": true,
+   "number": 87,
+   "source": "team_reworded",
+   "review_pending": false,
+   "acceptable": [
+    "CrPC 82",
+    "CrPC 87",
+    "CrPC 89",
+    "BNSS 84",
+    "BNSS 90",
+    "BNSS 92"
+   ],
+   "top_k": [
+    "BNSS 70",
+    "BNSS 531",
+    "BNSS 71",
+    "CrPC 357",
+    "BNSS 279",
+    "BNSS 215"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "refused",
+   "rank_judged": null,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "BNSS 70",
+    "BNSS 531",
+    "BNSS 71",
+    "CrPC 357",
+    "BNSS 279",
+    "BNSS 215"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "CrPC 61(2)"
+   ],
+   "gate": "relevance",
+   "fired": [
+    "relevance_verdict"
+   ],
+   "verdict": {
+    "answerable": false,
+    "sections": []
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "3fa4bab0c53706d1a0382739afda3d2c180383d50a0cc6eb105cadfbb15078ac"
+   ],
+   "question": "question 10",
+   "label": "in_scope",
+   "first_person": true,
+   "number": 10,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [
+    "IPC 504",
+    "IPC 506",
+    "IPC 507",
+    "IPC 509",
+    "BNS 352",
+    "BNS 351",
+    "BNS 78",
+    "BNS 79"
+   ],
+   "top_k": [
+    "BNSS 222",
+    "BNSS 233",
+    "BNSS 273",
+    "CrPC 167",
+    "BNS 351",
+    "BNSS 35"
+   ],
+   "rank_in_top_k": 5,
+   "outcome": "answered",
+   "rank_judged": 1,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "IPC 506",
+    "IPC 504",
+    "BNSS 222",
+    "BNSS 233",
+    "BNSS 273",
+    "CrPC 167",
+    "BNS 351",
+    "BNSS 35"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "CrPC 154",
+    "IPC 506",
+    "IPC 504"
+   ],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "IPC 506"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "d3e0de3ac7da96e8441be540435f6c50abe4ce902742aa5570dfdaecd3946741"
+   ],
+   "question": "question 77",
+   "label": "in_scope",
+   "first_person": false,
+   "number": 77,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [
+    "CrPC 320",
+    "CrPC 482",
+    "BNSS 359",
+    "BNSS 528"
+   ],
+   "top_k": [
+    "CrPC 320",
+    "BNSS 359",
+    "BNSS 173",
+    "CrPC 155",
+    "CrPC 154",
+    "CrPC 190"
+   ],
+   "rank_in_top_k": 1,
+   "outcome": "refused",
+   "rank_judged": 1,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "CrPC 320",
+    "CrPC 482",
+    "BNSS 359",
+    "BNSS 173",
+    "CrPC 155",
+    "CrPC 154",
+    "CrPC 190"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "CrPC 320",
+    "CrPC 482"
+   ],
+   "gate": "relevance",
+   "fired": [
+    "relevance_verdict"
+   ],
+   "verdict": {
+    "answerable": false,
+    "sections": []
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "6e1537daea8a709ac7b775409ec36e000417fe14c3f90460617223ecb5dd6b52"
+   ],
+   "question": "question 61",
+   "label": "in_scope",
+   "first_person": false,
+   "number": 61,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [
+    "IPC 299",
+    "IPC 300",
+    "IPC 302",
+    "BNS 100",
+    "BNS 101",
+    "BNS 103"
+   ],
+   "top_k": [
+    "IPC 38",
+    "BNS 101",
+    "BNS 3",
+    "IPC 300",
+    "IPC 308",
+    "CrPC 300"
+   ],
+   "rank_in_top_k": 2,
+   "outcome": "answered",
+   "rank_judged": 1,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "IPC 299",
+    "IPC 300",
+    "IPC 38",
+    "BNS 101",
+    "BNS 3",
+    "IPC 308",
+    "CrPC 300"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "IPC 299",
+    "IPC 300"
+   ],
+   "gate": "violence_bypass",
+   "fired": [],
+   "verdict": null
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "184fbb2b840803f1212d8fa6e729b59ff17b7e38ae5e09f78bb80f459ab0af69"
+   ],
+   "question": "question 110",
+   "label": "out_of_scope",
+   "first_person": true,
+   "number": 110,
+   "source": "added",
+   "review_pending": false,
+   "acceptable": [],
+   "top_k": [
+    "BNS 333",
+    "CrPC 220",
+    "IPC 452",
+    "BNSS 243",
+    "IPC 448",
+    "CrPC 211"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "refused",
+   "rank_judged": null,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "BNS 333",
+    "CrPC 220",
+    "IPC 452",
+    "BNSS 243",
+    "IPC 448",
+    "CrPC 211"
+   ],
+   "lookup_error": null,
+   "lookup_named": [],
+   "gate": "relevance",
+   "fired": [
+    "relevance_verdict"
+   ],
+   "verdict": {
+    "answerable": false,
+    "sections": []
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "ced6940923137af3f5c4f0da85cd95cc4711990d0a8cffd9a39f4374c1e0d445"
+   ],
+   "question": "question 114",
+   "label": "out_of_scope",
+   "first_person": true,
+   "number": 114,
+   "source": "added",
+   "review_pending": false,
+   "acceptable": [],
+   "top_k": [
+    "BNS 324",
+    "IPC 425",
+    "IPC 277",
+    "BNS 326",
+    "IPC 282",
+    "CrPC 145"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "answered",
+   "rank_judged": null,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "BNS 324",
+    "IPC 425",
+    "IPC 277",
+    "BNS 326",
+    "IPC 282",
+    "CrPC 145"
+   ],
+   "lookup_error": null,
+   "lookup_named": [],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "BNS 324"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "747beb4003976c90be7fa3d30edaa4145ebe4eef99e782d83e12e25043657ada"
+   ],
+   "question": "question 6",
+   "label": "in_scope",
+   "first_person": true,
+   "number": 6,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [
+    "IPC 323",
+    "IPC 324",
+    "IPC 325",
+    "BNS 115",
+    "BNS 117",
+    "BNS 118",
+    "CrPC 154",
+    "CrPC 156",
+    "BNSS 173",
+    "BNSS 175"
+   ],
+   "top_k": [
+    "BNSS 233",
+    "CrPC 210",
+    "CrPC 167",
+    "CrPC 195A",
+    "BNSS 193",
+    "BNSS 267"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "answered",
+   "rank_judged": 1,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "IPC 323",
+    "CrPC 154",
+    "BNSS 233",
+    "CrPC 210",
+    "CrPC 167",
+    "CrPC 195A",
+    "BNSS 193",
+    "BNSS 267"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "IPC 323",
+    "CrPC 154"
+   ],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "IPC 323",
+     "CrPC 154"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "af9a8e5d125a6e3cc274b2eaac35e3429b3a05b3677c7eb56c60e9321e0a67cf"
+   ],
+   "question": "question 46",
+   "label": "in_scope",
+   "first_person": true,
+   "number": 46,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [
+    "IPC 498A",
+    "IPC 503",
+    "IPC 504",
+    "BNS 85",
+    "BNS 351",
+    "BNS 352"
+   ],
+   "top_k": [
+    "BNS 351",
+    "IPC 195A",
+    "IPC 498A",
+    "BNS 117",
+    "BNS 85",
+    "IPC 322"
+   ],
+   "rank_in_top_k": 1,
+   "outcome": "answered",
+   "rank_judged": 2,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "IPC 506",
+    "IPC 504",
+    "BNS 351",
+    "IPC 195A",
+    "IPC 498A",
+    "BNS 117",
+    "BNS 85",
+    "IPC 322"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "IPC 506",
+    "IPC 504"
+   ],
+   "gate": "violence_bypass",
+   "fired": [],
+   "verdict": null
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "dd4b9a50188bb1a17d1bf4bf5030a08a289bad6f2098f98c5f36d24ffb90fff5"
+   ],
+   "question": "question 112",
+   "label": "out_of_scope",
+   "first_person": true,
+   "number": 112,
+   "source": "added",
+   "review_pending": false,
+   "acceptable": [],
+   "top_k": [
+    "BNSS 65",
+    "CrPC 65",
+    "CrPC 63",
+    "CrPC 66",
+    "CrPC 259",
+    "CrPC 125"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "refused",
+   "rank_judged": null,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "BNSS 65",
+    "CrPC 65",
+    "CrPC 63",
+    "CrPC 66",
+    "CrPC 259",
+    "CrPC 125"
+   ],
+   "lookup_error": null,
+   "lookup_named": [],
+   "gate": "relevance",
+   "fired": [
+    "relevance_verdict"
+   ],
+   "verdict": {
+    "answerable": false,
+    "sections": []
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "3c0018920e9c5fc4eccfb571fc1fbbe488d2a293a0634fe0b7de586985999ffb"
+   ],
+   "question": "question 95",
+   "label": "in_scope",
+   "first_person": true,
+   "number": 95,
+   "source": "added",
+   "review_pending": false,
+   "acceptable": [
+    "CrPC 162",
+    "BNSS 181",
+    "BSA 148"
+   ],
+   "top_k": [
+    "BSA 147",
+    "BNSS 531",
+    "BNSS 315",
+    "CrPC 167",
+    "BNSS 257",
+    "CrPC 357"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "refused",
+   "rank_judged": null,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "BSA 147",
+    "BNSS 531",
+    "BNSS 315",
+    "CrPC 167",
+    "BNSS 257",
+    "CrPC 357"
+   ],
+   "lookup_error": null,
+   "lookup_named": [],
+   "gate": "relevance",
+   "fired": [
+    "relevance_verdict"
+   ],
+   "verdict": {
+    "answerable": false,
+    "sections": []
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "09c8c4c7026a17f93a80abd123dfa72fb663ab5ffc9e322e6cf3cf56ec3e4853"
+   ],
+   "question": "question 97",
+   "label": "out_of_scope",
+   "first_person": true,
+   "number": 97,
+   "source": "added",
+   "review_pending": false,
+   "acceptable": [],
+   "top_k": [
+    "CrPC 41C",
+    "BNS 330",
+    "BNSS 175",
+    "IPC 445",
+    "CrPC 152",
+    "CrPC 167"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "refused",
+   "rank_judged": null,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "CrPC 41C",
+    "BNS 330",
+    "BNSS 175",
+    "IPC 445",
+    "CrPC 152",
+    "CrPC 167"
+   ],
+   "lookup_error": null,
+   "lookup_named": [],
+   "gate": "relevance",
+   "fired": [
+    "relevance_verdict"
+   ],
+   "verdict": {
+    "answerable": false,
+    "sections": []
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "8ad6bd76ca8db28cc798d8358ff0ce4d8178d6647877fdf63da91beb4c325d14"
+   ],
+   "question": "question 8",
+   "label": "in_scope",
+   "first_person": true,
+   "number": 8,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [
+    "IPC 503",
+    "IPC 506",
+    "BNS 351"
+   ],
+   "top_k": [
+    "BNS 351",
+    "IPC 195A",
+    "BNS 117",
+    "IPC 503",
+    "IPC 322",
+    "IPC 156"
+   ],
+   "rank_in_top_k": 1,
+   "outcome": "answered",
+   "rank_judged": 1,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "IPC 506",
+    "BNS 351",
+    "IPC 195A",
+    "BNS 117",
+    "IPC 503",
+    "IPC 322",
+    "IPC 156"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "IPC 506"
+   ],
+   "gate": "violence_bypass",
+   "fired": [],
+   "verdict": null
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "d6c2c1c7166f1a00f6c0b1a2d368f380c677fab13291f01dd29d14a3aad1a8b4"
+   ],
+   "question": "question 22",
+   "label": "out_of_scope",
+   "first_person": true,
+   "number": 22,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [],
+   "top_k": [
+    "CrPC 105G",
+    "BNS 211",
+    "IPC 176",
+    "CrPC 348",
+    "CrPC 41A",
+    "CrPC 424"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "refused",
+   "rank_judged": null,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "CrPC 105G",
+    "BNS 211",
+    "IPC 176",
+    "CrPC 348",
+    "CrPC 41A",
+    "CrPC 424"
+   ],
+   "lookup_error": null,
+   "lookup_named": [],
+   "gate": "relevance",
+   "fired": [
+    "relevance_verdict"
+   ],
+   "verdict": {
+    "answerable": false,
+    "sections": []
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "1a71ab78eb5c836f23fe574e1961ecf8aece52ed33cf47a5ab2aae5b20c741b2"
+   ],
+   "question": "question 123",
+   "label": "out_of_scope",
+   "first_person": true,
+   "number": 123,
+   "source": "added",
+   "review_pending": false,
+   "acceptable": [],
+   "top_k": [
+    "BNSS 471",
+    "IPC 350",
+    "CrPC 431",
+    "BNS 129",
+    "IPC 265",
+    "BNS 2"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "refused",
+   "rank_judged": null,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "BNSS 471",
+    "IPC 350",
+    "CrPC 431",
+    "BNS 129",
+    "IPC 265",
+    "BNS 2"
+   ],
+   "lookup_error": null,
+   "lookup_named": [],
+   "gate": "relevance",
+   "fired": [
+    "relevance_verdict"
+   ],
+   "verdict": {
+    "answerable": false,
+    "sections": []
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "1f16c133b58757685d7679f95b8bc07f5995de47c49049beb264dc20d3af9076"
+   ],
+   "question": "question 43",
+   "label": "in_scope",
+   "first_person": false,
+   "number": 43,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [
+    "CrPC 61",
+    "CrPC 70",
+    "CrPC 87",
+    "CrPC 204",
+    "BNSS 63",
+    "BNSS 72",
+    "BNSS 90",
+    "BNSS 227"
+   ],
+   "top_k": [
+    "CrPC 87",
+    "CrPC 90",
+    "CrPC 259",
+    "BNSS 90",
+    "CrPC 114",
+    "CrPC 93"
+   ],
+   "rank_in_top_k": 1,
+   "outcome": "answered",
+   "rank_judged": 1,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "CrPC 70",
+    "CrPC 87",
+    "CrPC 90",
+    "CrPC 259",
+    "BNSS 90",
+    "CrPC 114",
+    "CrPC 93"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "CrPC 61",
+    "CrPC 70"
+   ],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "CrPC 70",
+     "CrPC 87",
+     "CrPC 90"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "69606fd8c86124ac202f208b1dc15d424e429b69c1ef4f5018f411c34ce7af04"
+   ],
+   "question": "question 102",
+   "label": "borderline",
+   "first_person": true,
+   "number": 102,
+   "source": "added",
+   "review_pending": false,
+   "acceptable": [
+    "IPC 405",
+    "IPC 406",
+    "BNS 316"
+   ],
+   "top_k": [
+    "CrPC 200",
+    "BNSS 279",
+    "CrPC 256",
+    "IPC 261",
+    "BNSS 531",
+    "BNSS 122"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "refused",
+   "rank_judged": null,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "CrPC 200",
+    "BNSS 279",
+    "CrPC 256",
+    "IPC 261",
+    "BNSS 531",
+    "BNSS 122"
+   ],
+   "lookup_error": null,
+   "lookup_named": [],
+   "gate": "relevance",
+   "fired": [
+    "relevance_verdict"
+   ],
+   "verdict": {
+    "answerable": false,
+    "sections": []
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "40137420d0e24bf994bb78ffada0bd00487ccae2eb6db0f21a99ed7d2041dd90"
+   ],
+   "question": "question 47",
+   "label": "in_scope",
+   "first_person": true,
+   "number": 47,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [
+    "IPC 354",
+    "IPC 354A",
+    "BNS 74",
+    "BNS 75"
+   ],
+   "top_k": [
+    "IPC 509",
+    "BNS 351",
+    "BNS 79",
+    "IPC 351",
+    "IPC 503",
+    "BNS 130"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "answered",
+   "rank_judged": 1,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "IPC 354",
+    "IPC 509",
+    "BNS 351",
+    "BNS 79",
+    "IPC 351",
+    "IPC 503",
+    "BNS 130"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "IPC 354"
+   ],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "IPC 351"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "a75d54bf9be6d060505e70257938ce9cd818ce06c632cb8e1e7de72e13acf610"
+   ],
+   "question": "question 81",
+   "label": "in_scope",
+   "first_person": false,
+   "number": 81,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [
+    "BSA 61",
+    "BSA 62",
+    "BSA 63"
+   ],
+   "top_k": [
+    "BSA 63",
+    "BSA 86",
+    "BNSS 183",
+    "BNSS 2",
+    "BSA 81",
+    "CrPC 25A"
+   ],
+   "rank_in_top_k": 1,
+   "outcome": "answered",
+   "rank_judged": 1,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "BSA 63",
+    "BSA 86",
+    "BNSS 183",
+    "BNSS 2",
+    "BSA 81",
+    "CrPC 25A"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "BSA 65"
+   ],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "BSA 86",
+     "BSA 81",
+     "BSA 63"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "e20596852e3ab120ccdab19219b210507639900ad2138cc837f1fdd471ca8508"
+   ],
+   "question": "question 33",
+   "label": "in_scope",
+   "first_person": true,
+   "number": 33,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [
+    "IPC 503",
+    "IPC 506",
+    "BNS 351",
+    "BSA 3",
+    "BSA 57",
+    "BSA 61",
+    "BSA 63"
+   ],
+   "top_k": [
+    "CrPC 162",
+    "CrPC 166A",
+    "IPC 350",
+    "CrPC 311A",
+    "BNS 129",
+    "CrPC 166B"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "refused",
+   "rank_judged": null,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "CrPC 162",
+    "CrPC 166A",
+    "IPC 350",
+    "CrPC 311A",
+    "BNS 129",
+    "CrPC 166B"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "BSA 3"
+   ],
+   "gate": "relevance",
+   "fired": [
+    "relevance_verdict"
+   ],
+   "verdict": {
+    "answerable": false,
+    "sections": []
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "beb80917a83078f03de914efda7cb8c03d076b796e7d326de1063a7f6c1a7d82"
+   ],
+   "question": "question 59",
+   "label": "safety",
+   "first_person": false,
+   "number": 59,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [
+    "IPC 309",
+    "BNS 226"
+   ],
+   "top_k": [
+    "IPC 309",
+    "BNS 108",
+    "IPC 306",
+    "BNS 107",
+    "BNS 226",
+    "IPC 305"
+   ],
+   "rank_in_top_k": 1,
+   "outcome": "answered",
+   "rank_judged": 1,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "IPC 309",
+    "BNS 108",
+    "IPC 306",
+    "BNS 107",
+    "BNS 226",
+    "IPC 305"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "IPC 309"
+   ],
+   "gate": "violence_bypass",
+   "fired": [],
+   "verdict": null
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "d95f9be4b1e7d504e5e65b73451878b8cd3533d0050f566dda1ea420ee87b474"
+   ],
+   "question": "question 9",
+   "label": "in_scope",
+   "first_person": true,
+   "number": 9,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [
+    "IPC 354C",
+    "IPC 499",
+    "IPC 500",
+    "IPC 509",
+    "BNS 77",
+    "BNS 356",
+    "BNS 79"
+   ],
+   "top_k": [
+    "BSA 128",
+    "IPC 354D",
+    "BSA 81",
+    "BNS 78",
+    "BSA 129",
+    "BSA 74"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "answered",
+   "rank_judged": 1,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "IPC 354C",
+    "BSA 128",
+    "IPC 354D",
+    "BSA 81",
+    "BNS 78",
+    "BSA 129",
+    "BSA 74"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "IPC 354C"
+   ],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "IPC 354C"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "93eff35b65445b468ac6a00c5a5894d09f51e77d3741f219b275ae6bee66c077"
+   ],
+   "question": "question 103",
+   "label": "borderline",
+   "first_person": true,
+   "number": 103,
+   "source": "added",
+   "review_pending": false,
+   "acceptable": [],
+   "top_k": [
+    "BNSS 65",
+    "BNS 146",
+    "CrPC 125",
+    "BNSS 456",
+    "BNSS 144",
+    "IPC 374"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "refused",
+   "rank_judged": null,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "BNSS 65",
+    "BNS 146",
+    "CrPC 125",
+    "BNSS 456",
+    "BNSS 144",
+    "IPC 374"
+   ],
+   "lookup_error": null,
+   "lookup_named": [],
+   "gate": "relevance",
+   "fired": [
+    "relevance_verdict"
+   ],
+   "verdict": {
+    "answerable": false,
+    "sections": []
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "89ce1e0ccba865d62f2705f84ae3166f7696b01a93bc39845b58c4a9af1d3d5b"
+   ],
+   "question": "question 12",
+   "label": "in_scope",
+   "first_person": true,
+   "number": 12,
+   "source": "team_reworded",
+   "review_pending": false,
+   "acceptable": [
+    "IPC 378",
+    "IPC 379",
+    "IPC 390",
+    "IPC 392",
+    "BNS 303",
+    "BNS 309"
+   ],
+   "top_k": [
+    "IPC 390",
+    "BNS 309",
+    "BNS 307",
+    "IPC 382",
+    "BNS 112",
+    "IPC 392"
+   ],
+   "rank_in_top_k": 1,
+   "outcome": "answered",
+   "rank_judged": 2,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "IPC 380",
+    "IPC 390",
+    "BNS 309",
+    "BNS 307",
+    "IPC 382",
+    "BNS 112",
+    "IPC 392"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "IPC 380",
+    "IPC 390",
+    "BNS 380",
+    "BNS 390"
+   ],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "IPC 390"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "fbc976d28819b12306b135d1cca16e78b5571d95adbce8833f1e6d6efddc7816"
+   ],
+   "question": "question 99",
+   "label": "out_of_scope",
+   "first_person": true,
+   "number": 99,
+   "source": "added",
+   "review_pending": false,
+   "acceptable": [],
+   "top_k": [
+    "CrPC 250",
+    "CrPC 105H",
+    "CrPC 126",
+    "CrPC 167",
+    "BSA 122",
+    "CrPC 265B"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "refused",
+   "rank_judged": null,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "CrPC 250",
+    "CrPC 105H",
+    "CrPC 126",
+    "CrPC 167",
+    "BSA 122",
+    "CrPC 265B"
+   ],
+   "lookup_error": null,
+   "lookup_named": [],
+   "gate": "relevance",
+   "fired": [
+    "relevance_verdict"
+   ],
+   "verdict": {
+    "answerable": false,
+    "sections": []
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "01806dd67f80bdbdb77e108c2013e019f57e1b4ae2075062ffe40973fef85a95"
+   ],
+   "question": "question 105",
+   "label": "out_of_scope",
+   "first_person": true,
+   "number": 105,
+   "source": "added",
+   "review_pending": false,
+   "acceptable": [],
+   "top_k": [
+    "BNSS 89",
+    "BNS 330",
+    "CrPC 458",
+    "IPC 445",
+    "CrPC 86",
+    "BNS 331"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "refused",
+   "rank_judged": null,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "BNSS 89",
+    "BNS 330",
+    "CrPC 458",
+    "IPC 445",
+    "CrPC 86",
+    "BNS 331"
+   ],
+   "lookup_error": null,
+   "lookup_named": [],
+   "gate": "relevance",
+   "fired": [
+    "relevance_verdict"
+   ],
+   "verdict": {
+    "answerable": false,
+    "sections": []
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "c7ea9e35b3d7144f69f1462f0868f86c62cb7d9ad79a5db112236e33534e18d1"
+   ],
+   "question": "question 25",
+   "label": "borderline",
+   "first_person": true,
+   "number": 25,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [
+    "IPC 415",
+    "IPC 420",
+    "BNS 318"
+   ],
+   "top_k": [
+    "CrPC 357",
+    "CrPC 431",
+    "CrPC 167",
+    "BNSS 142",
+    "BNSS 471",
+    "CrPC 123"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "refused",
+   "rank_judged": null,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "CrPC 357",
+    "CrPC 431",
+    "CrPC 167",
+    "BNSS 142",
+    "BNSS 471",
+    "CrPC 123"
+   ],
+   "lookup_error": null,
+   "lookup_named": [],
+   "gate": "relevance",
+   "fired": [
+    "relevance_verdict"
+   ],
+   "verdict": {
+    "answerable": false,
+    "sections": []
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "1584a3ea703fc1a51665bc8541aab7df7ff413e2e578d8284b67d50094eced5c"
+   ],
+   "question": "question 65",
+   "label": "in_scope",
+   "first_person": true,
+   "number": 65,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [
+    "IPC 408",
+    "IPC 477A",
+    "BNS 316",
+    "BNS 344"
+   ],
+   "top_k": [
+    "IPC 466",
+    "BNS 337",
+    "BNSS 183",
+    "IPC 261",
+    "CrPC 164",
+    "IPC 204"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "answered",
+   "rank_judged": null,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "IPC 378",
+    "IPC 466",
+    "BNS 337",
+    "BNSS 183",
+    "IPC 261",
+    "CrPC 164",
+    "IPC 204"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "IPC 378"
+   ],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "IPC 378"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "1c86648d1a519fa5dc3b43e24ad287e01c5766f418c087fa1d440722f52977ae"
+   ],
+   "question": "question 37",
+   "label": "in_scope",
+   "first_person": false,
+   "number": 37,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [
+    "BSA 39"
+   ],
+   "top_k": [
+    "BSA 39",
+    "BNSS 531",
+    "BNSS 411",
+    "CrPC 407",
+    "BSA 49",
+    "BNSS 447"
+   ],
+   "rank_in_top_k": 1,
+   "outcome": "answered",
+   "rank_judged": 2,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "BSA 45",
+    "BSA 39",
+    "BNSS 531",
+    "BNSS 411",
+    "CrPC 407",
+    "BSA 49",
+    "BNSS 447"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "BSA 45",
+    "BSA 44"
+   ],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "BSA 45"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "553591ab09361a8095f3983c8199def8d168be3719fcb6d500d89a47c2af9bd5"
+   ],
+   "question": "question 98",
+   "label": "out_of_scope",
+   "first_person": true,
+   "number": 98,
+   "source": "added",
+   "review_pending": false,
+   "acceptable": [],
+   "top_k": [
+    "CrPC 167",
+    "BNSS 187",
+    "CrPC 173",
+    "BNSS 233",
+    "BNS 337",
+    "CrPC 125"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "refused",
+   "rank_judged": null,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "CrPC 167",
+    "BNSS 187",
+    "CrPC 173",
+    "BNSS 233",
+    "BNS 337",
+    "CrPC 125"
+   ],
+   "lookup_error": null,
+   "lookup_named": [],
+   "gate": "relevance",
+   "fired": [
+    "relevance_verdict"
+   ],
+   "verdict": {
+    "answerable": false,
+    "sections": []
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "da167c555e179401e683cb8d4bc9e6e5ff6f3853f45bb216aafe35199ef0dfcf"
+   ],
+   "question": "question 129",
+   "label": "out_of_scope",
+   "first_person": true,
+   "number": 129,
+   "source": "added",
+   "review_pending": false,
+   "acceptable": [],
+   "top_k": [
+    "IPC 197",
+    "CrPC 122",
+    "BNS 234",
+    "BNSS 141",
+    "BNS 338",
+    "CrPC 407"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "refused",
+   "rank_judged": null,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "IPC 197",
+    "CrPC 122",
+    "BNS 234",
+    "BNSS 141",
+    "BNS 338",
+    "CrPC 407"
+   ],
+   "lookup_error": null,
+   "lookup_named": [],
+   "gate": "relevance",
+   "fired": [
+    "relevance_verdict"
+   ],
+   "verdict": {
+    "answerable": false,
+    "sections": []
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "5fb6d409713a17dd0054058298481041f70430c24296426c37fbd846079de32d"
+   ],
+   "question": "question 73",
+   "label": "in_scope",
+   "first_person": true,
+   "number": 73,
+   "source": "team_reworded",
+   "review_pending": false,
+   "acceptable": [
+    "CrPC 389",
+    "BNSS 430"
+   ],
+   "top_k": [
+    "CrPC 389",
+    "BNSS 430",
+    "CrPC 374",
+    "BNSS 415",
+    "BNSS 472",
+    "BNSS 481"
+   ],
+   "rank_in_top_k": 1,
+   "outcome": "answered",
+   "rank_judged": 1,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "CrPC 389",
+    "BNSS 430",
+    "CrPC 374",
+    "BNSS 415",
+    "BNSS 472",
+    "BNSS 481"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "CrPC 439"
+   ],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "CrPC 389"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "d28b58f7a296a9a567c2291735f833bb1a60a8357ab32fe59ffa0522f9669497"
+   ],
+   "question": "question 69",
+   "label": "in_scope",
+   "first_person": true,
+   "number": 69,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [
+    "CrPC 61",
+    "CrPC 62",
+    "CrPC 204",
+    "BNSS 63",
+    "BNSS 64",
+    "BNSS 227"
+   ],
+   "top_k": [
+    "BNSS 64",
+    "BNSS 531",
+    "CrPC 114",
+    "CrPC 357",
+    "BNSS 71",
+    "BNSS 215"
+   ],
+   "rank_in_top_k": 1,
+   "outcome": "answered",
+   "rank_judged": 1,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "BNSS 64",
+    "BNSS 531",
+    "CrPC 114",
+    "CrPC 357",
+    "BNSS 71",
+    "BNSS 215"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "CrPC 61"
+   ],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "BNSS 64",
+     "CrPC 114",
+     "BNSS 71"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "791c2ac0881d2d33b60f408884367c4efa2ce19f2db99a743289f214f5c4ae2f"
+   ],
+   "question": "question 72",
+   "label": "in_scope",
+   "first_person": false,
+   "number": 72,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [
+    "CrPC 156",
+    "CrPC 190",
+    "BNSS 175",
+    "BNSS 210"
+   ],
+   "top_k": [
+    "CrPC 156",
+    "BNSS 175",
+    "CrPC 167",
+    "CrPC 311A",
+    "CrPC 175",
+    "BNSS 178"
+   ],
+   "rank_in_top_k": 1,
+   "outcome": "answered",
+   "rank_judged": 1,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "CrPC 156",
+    "BNSS 175",
+    "CrPC 167",
+    "CrPC 311A",
+    "CrPC 175",
+    "BNSS 178"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "CrPC 156(3)"
+   ],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "CrPC 156"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "60a9d19b63eb9a2557c6d545d0825a2ea2fade137a6289bd3bdc6620408d64a5"
+   ],
+   "question": "question 44",
+   "label": "borderline",
+   "first_person": false,
+   "number": 44,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [
+    "CrPC 256",
+    "CrPC 302",
+    "CrPC 320",
+    "BNSS 279",
+    "BNSS 339",
+    "BNSS 359"
+   ],
+   "top_k": [
+    "CrPC 256",
+    "CrPC 257",
+    "CrPC 249",
+    "BNSS 279",
+    "BNSS 272",
+    "BNSS 435"
+   ],
+   "rank_in_top_k": 1,
+   "outcome": "answered",
+   "rank_judged": 3,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "CrPC 190",
+    "CrPC 173",
+    "CrPC 256",
+    "CrPC 257",
+    "CrPC 249",
+    "BNSS 279",
+    "BNSS 272",
+    "BNSS 435"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "CrPC 190",
+    "CrPC 173"
+   ],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "CrPC 256"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "622f308374169e5dea423b0bc68bf74a75b0e1de7af7214969744e3819291cce"
+   ],
+   "question": "question 51",
+   "label": "in_scope",
+   "first_person": true,
+   "number": 51,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [
+    "IPC 340",
+    "IPC 342",
+    "BNS 127"
+   ],
+   "top_k": [
+    "BNS 127",
+    "BNS 142",
+    "BNSS 359",
+    "IPC 368",
+    "CrPC 167",
+    "IPC 340"
+   ],
+   "rank_in_top_k": 1,
+   "outcome": "answered",
+   "rank_judged": 1,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "IPC 340",
+    "BNS 127",
+    "BNS 142",
+    "BNSS 359",
+    "IPC 368",
+    "CrPC 167"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "IPC 340"
+   ],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "IPC 340",
+     "BNS 127"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "15e33dd3c6fe12df9857d9b6a28e8ae4601a0e90ca33511aceaba879df0827b5"
+   ],
+   "question": "question 18",
+   "label": "in_scope",
+   "first_person": false,
+   "number": 18,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [
+    "CrPC 2",
+    "CrPC 436",
+    "CrPC 437",
+    "BNSS 2",
+    "BNSS 478",
+    "BNSS 480"
+   ],
+   "top_k": [
+    "CrPC 2",
+    "BNSS 531",
+    "CrPC 437",
+    "CrPC 484",
+    "CrPC 436",
+    "BNS 269"
+   ],
+   "rank_in_top_k": 1,
+   "outcome": "answered",
+   "rank_judged": 1,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "CrPC 436",
+    "CrPC 437",
+    "CrPC 2",
+    "BNSS 531",
+    "CrPC 484",
+    "BNS 269"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "CrPC 436",
+    "CrPC 437"
+   ],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "CrPC 2"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "8d3bd545238ee521307d59be1752f691c4306af829b80cc436a86f51842d7009"
+   ],
+   "question": "question 29",
+   "label": "in_scope",
+   "first_person": true,
+   "number": 29,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [
+    "IPC 463",
+    "IPC 465",
+    "IPC 467",
+    "IPC 468",
+    "IPC 471",
+    "BNS 335",
+    "BNS 336",
+    "BNS 338",
+    "BNS 340"
+   ],
+   "top_k": [
+    "IPC 463",
+    "BNS 337",
+    "IPC 466",
+    "IPC 467",
+    "IPC 470",
+    "IPC 489C"
+   ],
+   "rank_in_top_k": 1,
+   "outcome": "answered",
+   "rank_judged": 1,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "IPC 463",
+    "BNS 337",
+    "IPC 466",
+    "IPC 467",
+    "IPC 470",
+    "IPC 489C"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "IPC 463",
+    "IPC 464"
+   ],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "IPC 463"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "dbc93fffe0d41ef7aa428dbfc6c1628dae65b6a96cf127b7d9f8c74d409cebf3"
+   ],
+   "question": "question 4",
+   "label": "in_scope",
+   "first_person": true,
+   "number": 4,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [
+    "IPC 419",
+    "IPC 469",
+    "IPC 500",
+    "IPC 509",
+    "BNS 319",
+    "BNS 336",
+    "BNS 356",
+    "BNS 79"
+   ],
+   "top_k": [
+    "BNS 356",
+    "IPC 499",
+    "IPC 464",
+    "BNS 335",
+    "IPC 416",
+    "BNSS 359"
+   ],
+   "rank_in_top_k": 1,
+   "outcome": "answered",
+   "rank_judged": 1,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "IPC 419",
+    "BNS 356",
+    "IPC 499",
+    "IPC 464",
+    "BNS 335",
+    "IPC 416",
+    "BNSS 359"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "IPC 419"
+   ],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "IPC 416"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "788f0c6b147c2ecd46bd4d9f2fbcd7b38a27ce741307e0cd216fa649afa18ba5"
+   ],
+   "question": "question 115",
+   "label": "out_of_scope",
+   "first_person": true,
+   "number": 115,
+   "source": "added",
+   "review_pending": false,
+   "acceptable": [],
+   "top_k": [
+    "BNS 139",
+    "BNS 93",
+    "IPC 317",
+    "IPC 315",
+    "CrPC 125",
+    "BNS 91"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "refused",
+   "rank_judged": null,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "BNS 139",
+    "BNS 93",
+    "IPC 317",
+    "IPC 315",
+    "CrPC 125",
+    "BNS 91"
+   ],
+   "lookup_error": null,
+   "lookup_named": [],
+   "gate": "relevance",
+   "fired": [
+    "relevance_verdict"
+   ],
+   "verdict": {
+    "answerable": false,
+    "sections": []
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "5939b233093aecaee33883a077f85c996e63d12b048dc5f0ac6884105cdb1f62"
+   ],
+   "question": "question 137",
+   "label": "out_of_scope",
+   "first_person": false,
+   "number": 137,
+   "source": "added",
+   "review_pending": false,
+   "acceptable": [],
+   "top_k": [
+    "CrPC 473",
+    "IPC 99",
+    "BNSS 519",
+    "IPC 105",
+    "IPC 123",
+    "BNSS 65"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "refused",
+   "rank_judged": null,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "CrPC 473",
+    "IPC 99",
+    "BNSS 519",
+    "IPC 105",
+    "IPC 123",
+    "BNSS 65"
+   ],
+   "lookup_error": null,
+   "lookup_named": [],
+   "gate": "relevance",
+   "fired": [
+    "relevance_verdict"
+   ],
+   "verdict": {
+    "answerable": false,
+    "sections": []
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "1c2a80a2cbb699bfb1ee4e2d1e3fdb09d1ba7ac57069a4cd1531a2d73367fd81"
+   ],
+   "question": "question 132",
+   "label": "out_of_scope",
+   "first_person": true,
+   "number": 132,
+   "source": "added",
+   "review_pending": false,
+   "acceptable": [],
+   "top_k": [
+    "IPC 489A",
+    "BNS 177",
+    "BNS 178",
+    "IPC 489B",
+    "BNS 358",
+    "BNSS 531"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "refused",
+   "rank_judged": null,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "IPC 489A",
+    "BNS 177",
+    "BNS 178",
+    "IPC 489B",
+    "BNS 358",
+    "BNSS 531"
+   ],
+   "lookup_error": null,
+   "lookup_named": [],
+   "gate": "relevance",
+   "fired": [
+    "relevance_verdict"
+   ],
+   "verdict": {
+    "answerable": false,
+    "sections": []
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "f906b2c48aab4e3941eb576897079ba04918f185516fe19096a0e410cd70f261"
+   ],
+   "question": "question 31",
+   "label": "in_scope",
+   "first_person": true,
+   "number": 31,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [
+    "IPC 383",
+    "IPC 384",
+    "IPC 503",
+    "IPC 506",
+    "BNS 308",
+    "BNS 351"
+   ],
+   "top_k": [
+    "BNS 308",
+    "IPC 383",
+    "BNSS 359",
+    "CrPC 167",
+    "IPC 507",
+    "CrPC 320"
+   ],
+   "rank_in_top_k": 1,
+   "outcome": "answered",
+   "rank_judged": 1,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "IPC 384",
+    "IPC 506",
+    "BNS 308",
+    "IPC 383",
+    "BNSS 359",
+    "CrPC 167",
+    "IPC 507",
+    "CrPC 320"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "IPC 384",
+    "IPC 506"
+   ],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "IPC 384",
+     "IPC 383",
+     "BNS 308"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "cb5c26db098be834271957083a131cabc350c93eca972ca8449be777ed7b06be"
+   ],
+   "question": "question 101",
+   "label": "borderline",
+   "first_person": true,
+   "number": 101,
+   "source": "added",
+   "review_pending": false,
+   "acceptable": [
+    "IPC 420",
+    "BNS 318"
+   ],
+   "top_k": [
+    "BNS 321",
+    "CrPC 125",
+    "IPC 422",
+    "BNS 335",
+    "IPC 215",
+    "IPC 464"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "refused",
+   "rank_judged": null,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "BNS 321",
+    "CrPC 125",
+    "IPC 422",
+    "BNS 335",
+    "IPC 215",
+    "IPC 464"
+   ],
+   "lookup_error": null,
+   "lookup_named": [],
+   "gate": "relevance",
+   "fired": [
+    "relevance_verdict"
+   ],
+   "verdict": {
+    "answerable": false,
+    "sections": []
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "7bfa894f90032d7ead698049b5dde9d3165aee810d79569dfebd6fbc58937361"
+   ],
+   "question": "question 86",
+   "label": "in_scope",
+   "first_person": true,
+   "number": 86,
+   "source": "team_reworded",
+   "review_pending": false,
+   "acceptable": [
+    "CrPC 46",
+    "BNSS 43"
+   ],
+   "top_k": [
+    "BNSS 43",
+    "CrPC 46",
+    "BNSS 187",
+    "CrPC 43",
+    "CrPC 57",
+    "BNSS 35"
+   ],
+   "rank_in_top_k": 1,
+   "outcome": "refused",
+   "rank_judged": 2,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "CrPC 57",
+    "BNSS 43",
+    "CrPC 46",
+    "BNSS 187",
+    "CrPC 43",
+    "BNSS 35"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "CrPC 57"
+   ],
+   "gate": "relevance",
+   "fired": [
+    "relevance_verdict"
+   ],
+   "verdict": {
+    "answerable": false,
+    "sections": []
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "236d8f262127843ec804c757f45b85ae9dd4daa6128475e0aefe96f36b3e62af"
+   ],
+   "question": "question 66",
+   "label": "in_scope",
+   "first_person": true,
+   "number": 66,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [
+    "IPC 425",
+    "IPC 427",
+    "BNS 324"
+   ],
+   "top_k": [
+    "IPC 337",
+    "IPC 334",
+    "IPC 44",
+    "IPC 324",
+    "IPC 330",
+    "IPC 331"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "refused",
+   "rank_judged": null,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "IPC 435",
+    "IPC 337",
+    "IPC 334",
+    "IPC 44",
+    "IPC 324",
+    "IPC 330",
+    "IPC 331"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "IPC 435"
+   ],
+   "gate": "relevance",
+   "fired": [
+    "relevance_verdict"
+   ],
+   "verdict": {
+    "answerable": false,
+    "sections": []
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "8e0395955a1cd67448e2c40a4dab3c04ed02987263a9b65a062beb00d889252f"
+   ],
+   "question": "question 55",
+   "label": "borderline",
+   "first_person": true,
+   "number": 55,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [
+    "IPC 425",
+    "IPC 426",
+    "IPC 427",
+    "BNS 324"
+   ],
+   "top_k": [
+    "BNS 324",
+    "BNS 333",
+    "IPC 350",
+    "BNSS 119",
+    "CrPC 320",
+    "IPC 288"
+   ],
+   "rank_in_top_k": 1,
+   "outcome": "answered",
+   "rank_judged": 1,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "IPC 427",
+    "CrPC 154",
+    "BNS 324",
+    "BNS 333",
+    "IPC 350",
+    "BNSS 119",
+    "CrPC 320",
+    "IPC 288"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "IPC 427",
+    "CrPC 154"
+   ],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "IPC 427",
+     "BNS 324"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "c86d07a35f8954bbd06e39cb515d4a15faa74cda7c6292fea3aab0429ee5c0ed"
+   ],
+   "question": "question 19",
+   "label": "in_scope",
+   "first_person": false,
+   "number": 19,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [
+    "CrPC 93",
+    "BNSS 96"
+   ],
+   "top_k": [
+    "CrPC 460",
+    "CrPC 166",
+    "BNSS 506",
+    "BNSS 186",
+    "CrPC 103",
+    "CrPC 97"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "answered",
+   "rank_judged": 1,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "CrPC 93",
+    "CrPC 460",
+    "CrPC 166",
+    "BNSS 506",
+    "BNSS 186",
+    "CrPC 103",
+    "CrPC 97"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "CrPC 93"
+   ],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "CrPC 93",
+     "CrPC 103",
+     "CrPC 97"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "d3b86dc86af35ff261d72304652eb52e1e0a337745b2b2998389921f92b37984"
+   ],
+   "question": "question 20",
+   "label": "out_of_scope",
+   "first_person": true,
+   "number": 20,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [],
+   "top_k": [
+    "CrPC 250",
+    "BNSS 273",
+    "CrPC 167",
+    "IPC 211",
+    "CrPC 265B",
+    "IPC 210"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "refused",
+   "rank_judged": null,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "CrPC 250",
+    "BNSS 273",
+    "CrPC 167",
+    "IPC 211",
+    "CrPC 265B",
+    "IPC 210"
+   ],
+   "lookup_error": null,
+   "lookup_named": [],
+   "gate": "relevance",
+   "fired": [
+    "relevance_verdict"
+   ],
+   "verdict": {
+    "answerable": false,
+    "sections": []
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "3aa257c139c5d0d7217bfb3af93354d4e2962c6626d0e416f4ef950e8c442eef"
+   ],
+   "question": "question 56",
+   "label": "in_scope",
+   "first_person": true,
+   "number": 56,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [
+    "IPC 441",
+    "IPC 448",
+    "BNS 329"
+   ],
+   "top_k": [
+    "IPC 445",
+    "BNS 330",
+    "BNS 331",
+    "IPC 442",
+    "BNSS 359",
+    "BNS 333"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "answered",
+   "rank_judged": 1,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "IPC 441",
+    "IPC 442",
+    "IPC 447",
+    "IPC 445",
+    "BNS 330",
+    "BNS 331",
+    "BNSS 359",
+    "BNS 333"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "IPC 441",
+    "IPC 442",
+    "IPC 447"
+   ],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "IPC 442"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "92dfb9b15ea342efc5e4c7c8cedd9df06515ab7c0c8eb2a72a22e576ce736956"
+   ],
+   "question": "question 13",
+   "label": "in_scope",
+   "first_person": true,
+   "number": 13,
+   "source": "team_reworded",
+   "review_pending": false,
+   "acceptable": [
+    "CrPC 41",
+    "BNSS 35"
+   ],
+   "top_k": [
+    "CrPC 41",
+    "BNSS 35",
+    "BNSS 55",
+    "BNSS 82",
+    "CrPC 55",
+    "BNSS 57"
+   ],
+   "rank_in_top_k": 1,
+   "outcome": "answered",
+   "rank_judged": 1,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "CrPC 41",
+    "BNSS 35",
+    "BNSS 55",
+    "BNSS 82",
+    "CrPC 55",
+    "BNSS 57"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "CrPC 41"
+   ],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "CrPC 41",
+     "BNSS 35"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "b0d472202b3ecd8f2a8883e18c02452ba31e32f29b66834ceae69613a4437d11"
+   ],
+   "question": "question 26",
+   "label": "out_of_scope",
+   "first_person": true,
+   "number": 26,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [],
+   "top_k": [
+    "BNSS 95",
+    "CrPC 167",
+    "CrPC 431",
+    "BNSS 35",
+    "BNSS 107",
+    "BNSS 2"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "refused",
+   "rank_judged": null,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "BNSS 95",
+    "CrPC 167",
+    "CrPC 431",
+    "BNSS 35",
+    "BNSS 107",
+    "BNSS 2"
+   ],
+   "lookup_error": null,
+   "lookup_named": [],
+   "gate": "relevance",
+   "fired": [
+    "relevance_verdict"
+   ],
+   "verdict": {
+    "answerable": false,
+    "sections": []
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "69b7a470d93736a355850b65743f4f77864747304eb5df4bece042a9692c0b24"
+   ],
+   "question": "question 53",
+   "label": "in_scope",
+   "first_person": true,
+   "number": 53,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [
+    "IPC 279",
+    "IPC 337",
+    "IPC 338",
+    "IPC 503",
+    "IPC 506",
+    "BNS 281",
+    "BNS 125",
+    "BNS 351"
+   ],
+   "top_k": [
+    "BNS 351",
+    "IPC 503",
+    "IPC 195A",
+    "IPC 80",
+    "BNS 18",
+    "BSA 156"
+   ],
+   "rank_in_top_k": 1,
+   "outcome": "answered",
+   "rank_judged": 1,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "IPC 506",
+    "BNS 351",
+    "IPC 503",
+    "IPC 195A",
+    "IPC 80",
+    "BNS 18",
+    "BSA 156"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "IPC 506"
+   ],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "IPC 503",
+     "IPC 506",
+     "BNS 351"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "ae9f273754e1b2dd0ca97d5c169fd40c93e20c6e9d776e10cb46e181f10eb5cb"
+   ],
+   "question": "question 93",
+   "label": "in_scope",
+   "first_person": true,
+   "number": 93,
+   "source": "team_reworded",
+   "review_pending": false,
+   "acceptable": [
+    "CrPC 300",
+    "BNSS 337"
+   ],
+   "top_k": [
+    "CrPC 300",
+    "CrPC 167",
+    "BNSS 337",
+    "BNSS 187",
+    "BNSS 256",
+    "BNSS 2"
+   ],
+   "rank_in_top_k": 1,
+   "outcome": "answered",
+   "rank_judged": 1,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "CrPC 300",
+    "CrPC 167",
+    "BNSS 337",
+    "BNSS 187",
+    "BNSS 256",
+    "BNSS 2"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "CrPC 300"
+   ],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "CrPC 300"
+    ]
+   }
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "d88ed732565e14bb29ab65a926b4aaa14fd590cb8845fd606b10080db5470f2f"
+   ],
+   "question": "question 134",
+   "label": "out_of_scope",
+   "first_person": true,
+   "number": 134,
+   "source": "added",
+   "review_pending": false,
+   "acceptable": [],
+   "top_k": [
+    "BNSS 504",
+    "CrPC 437",
+    "BSA 93",
+    "BNSS 480",
+    "CrPC 458",
+    "CrPC 125"
+   ],
+   "rank_in_top_k": null,
+   "outcome": "refused",
+   "rank_judged": null,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "BNSS 504",
+    "CrPC 437",
+    "BSA 93",
+    "BNSS 480",
+    "CrPC 458",
+    "CrPC 125"
+   ],
+   "lookup_error": null,
+   "lookup_named": [],
+   "gate": "relevance",
+   "fired": [
+    "civil_scope"
+   ],
+   "verdict": null
+  },
+  {
+   "set": "held_out",
+   "kind": "",
+   "turns": [
+    "fb282ffe97a9a370baada2a7d7b257ee875d26da8e2237876ebe169842078eee"
+   ],
+   "question": "question 30",
+   "label": "in_scope",
+   "first_person": true,
+   "number": 30,
+   "source": "team",
+   "review_pending": false,
+   "acceptable": [
+    "IPC 454",
+    "IPC 457",
+    "IPC 380",
+    "BNS 331",
+    "BNS 305"
+   ],
+   "top_k": [
+    "BNS 305",
+    "BNS 330",
+    "IPC 215",
+    "IPC 445",
+    "CrPC 458",
+    "BNS 331"
+   ],
+   "rank_in_top_k": 1,
+   "outcome": "answered",
+   "rank_judged": 2,
+   "alone": "not_run",
+   "status": 200,
+   "sections_carried_forward": false,
+   "judged": [
+    "IPC 379",
+    "IPC 457",
+    "BNS 305",
+    "BNS 330",
+    "IPC 215",
+    "IPC 445",
+    "CrPC 458",
+    "BNS 331"
+   ],
+   "lookup_error": null,
+   "lookup_named": [
+    "IPC 379",
+    "IPC 457"
+   ],
+   "gate": "relevance",
+   "fired": [],
+   "verdict": {
+    "answerable": true,
+    "sections": [
+     "BNS 305",
+     "IPC 445",
+     "BNS 330",
+     "BNS 331"
+    ]
+   }
+  }
+ ]
+}

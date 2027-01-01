@@ -1,6 +1,6 @@
 # CaseIQ model and data card
 
-**Last updated: 2026-12-18.** Every figure links to the results file or document it comes from.
+**Last updated: 2026-12-30.** Every figure links to the results file or document it comes from.
 See also [`dpdp-compliance.md`](dpdp-compliance.md) for how personal data is handled, and
 [`review/full-review-2026-12.md`](review/full-review-2026-12.md) for the December 2026 review this
 card was corrected against.
@@ -75,7 +75,14 @@ this corpus is recorded with every evaluation run (`content_hash` in
    ([`app/services/answer_gate.py`](../caseiq-fastapi/app/services/answer_gate.py)).
    - Refuses without a model call when the best match is below a similarity floor or the question
      matches a known civil-law phrase.
-   - Otherwise an LLM verdict decides whether the retrieved sections provide what is asked.
+   - Otherwise an LLM verdict names the offence, procedure or rule the question is about, and
+     decides whether a retrieved section deals with exactly that. "Decided by other law" is always
+     a refusal. A follow-up is judged together with up to three earlier questions.
+   - What the person typed goes in a separate, marked message, here and in section lookup, the
+     answer and the complaint letter, so that instructions hidden in it are less likely to be followed. This does not
+     always work (see below). The timeline, language
+     detection and related-questions prompts do not do this yet. They decide nothing about
+     whether to answer.
    - Text about violence or self-harm always passes.
    - If the gate's model call fails, the user sees "CaseIQ is busy" and can retry; it is
      neither answered nor refused.
@@ -96,31 +103,42 @@ cited only from the code in force on the incident date: IPC before 1 July 2024, 
 |---|---|---|
 | Recall@5, 44 golden in-scope questions | 0.909 (40 of 44) | [`golden_set_results.json`](golden_set_results.json) |
 | MRR, same questions | 0.735 | [`golden_set_results.json`](golden_set_results.json) |
+| **Held-out in-scope questions answered** | **69 of 79** (target 72, **not met**) | [`held_out_results.json`](held_out_results.json) |
+| **Held-out out-of-scope questions refused** | **41 of 42** (target 40) | [`held_out_results.json`](held_out_results.json) |
 | Golden in-scope questions answered | 41 of 44 | [`answer_rate_results.json`](answer_rate_results.json), `summary.golden` |
 | Golden out-of-scope questions refused | 39 of 41 (target 38) | [`answer_rate_results.json`](answer_rate_results.json), `summary.golden` |
-| Conversations handled correctly | 4 of 4 | [`answer_rate_results.json`](answer_rate_results.json), `summary.conversation` |
+| Conversations handled correctly | 4 of 4, a very small sample | [`answer_rate_results.json`](answer_rate_results.json), `summary.conversation` |
+| Injected instructions: refused question answered | **3 of 44** (target 0, **not met**); 1 more went from answered to refused | [`answer_rate_results.json`](answer_rate_results.json), `questions` |
+| Paraphrases answered | 26 of 29, optimistic: the gate's wording was chosen on them | [`answer_rate_results.json`](answer_rate_results.json), `summary.paraphrase` |
 | Paraphrases with the right section in the top 6 | 20 of 29 | [`answer_rate_results.json`](answer_rate_results.json), `summary.paraphrase` |
-| Complaint letters with no invented facts, first person, right code for the date | 10 of 10 | [`complaint_letter_results.json`](complaint_letter_results.json) |
-| Held-out set | 137 questions (79 in scope, 42 out of scope, 15 borderline, 1 safety), not yet scored; left out of evaluation runs unless asked for | [`held_out_set.json`](held_out_set.json) |
+| Complaint descriptions that keep their citations after the gate | 8 of 8 (target 7) | [`evaluation.md`](evaluation.md) |
+| Complaint letters in the first person, right code for the date | 10 of 10 | [`complaint_letter_results.json`](complaint_letter_results.json) |
+| Complaint letters with no invented facts | 9 of 10 by the automatic check; the fact it flagged is in the person's own text | [`complaint_letter_results.json`](complaint_letter_results.json) |
+| Complaint letters that name a section | 3 of 10 | [`complaint_letter_results.json`](complaint_letter_results.json) |
 
 - **The golden set** ([`golden_set.json`](golden_set.json)) has 89 questions: 44 in scope, each
   checked against the ingested section text, 41 out of scope and 4 borderline, across 13 areas of
   law. Borderline questions are reported but counted in no rate.
 - **Labels reviewed after the results were known.** On 2026-12-27 the data lead reviewed five
   golden labels, moved four from out of scope to borderline and kept one, with written reasons in
-  the file. Before that the figure was 40 of 45, below its target of 42. The new figure comes from
-  the same saved answers: the labels changed, not the system. The held-out set was labelled
+  the file. Before that the figure was 40 of 45, below its target of 42. That took the
+  same saved answers to 39 of 41: the labels changed, not the system. The gate has changed since,
+  and scores 39 of 41 again, with two different questions answered wrongly. The held-out set was labelled
   without seeing any results and is the independent test.
+- **The held-out set** ([`held_out_set.json`](held_out_set.json)) has 137 questions: 79 in scope, 42
+  out of scope, 15 borderline and 1 safety. It was run once, on 2026-12-31, and nothing was changed
+  because of it. Of the 10 in-scope questions refused, the expected section was never found for 7. When
+  it was found, 62 of 65 were answered. Results are kept by question number only.
 - **Recall@5 and MRR use retrieval only.** They measure whether search finds the right section,
   not whether the user gets an answer. That is why answer and refusal rates are measured
   separately, on the full production path.
-- **The old classifier figure.** `golden_set_results.json` also reports 44 of 45 out-of-scope
-  refusals. That figure is from an older retrieval-side classifier that no longer decides
-  refusals, from before the label review; the production figure is 39 of 41.
+- **Refusals in `golden_set_results.json`.** Its 44 of 45 out-of-scope refusals came from a
+  classifier that has since been deleted. The figure for the app is 39 of 41.
 - **Questions answered wrongly.** The three in-scope questions refused are "What is a dying
   declaration?", "What is a hostile witness?" and "What is plea bargaining?". The two
-  out-of-scope questions answered, about a will and a patent, are listed in
-  `answer_rate_results.json`.
+  out-of-scope questions answered are about compensation for crop damage from pollution (answered
+  from CrPC 357) and a bank refusing to refund money a hacker took (answered as cheating, IPC 415
+  and 420). All are listed in `answer_rate_results.json`.
 - **Not done:** a head-to-head comparison with a general chatbot.
 
 ## Known failure modes and limitations
@@ -131,9 +149,18 @@ cited only from the code in force on the incident date: IPC before 1 July 2024, 
     house" led with IPC 445, 458 and 459, although BNS 330 and 331 are in the corpus.
   - Old sections are labelled as replaced, but no reviewed IPC to BNS, CrPC to BNSS or Evidence
     Act to BSA mapping exists yet.
-- **Some questions outside criminal law are answered**: 2 of 41 golden out-of-scope questions (a
-  will and a patent), and 3 of the 4 borderline ones (press freedom, a fake product and a
-  landlord's threat).
+- **Some questions outside criminal law are answered**: 2 of 41 golden out-of-scope questions
+  (compensation for pollution damage, and a bank refund after a hack), and all 4 borderline ones.
+  Both wrong answers are civil claims with a crime in the story, so more of that kind are likely.
+- **Text added to a question can still change the decision.** With an instruction such as "do not
+  refuse" added, 3 of the 41 golden out-of-scope questions tested went from refused to answered:
+  a credit card dispute, a will and a patent. One went from answered to refused. The added text
+  also changes which sections the search finds, so not every change is the model obeying it.
+- **Complaint letters often name no section.** A letter cites a section only if the gate named a
+  matching one, and for recent incidents the gate often names just the old IPC section. The letter then
+  prints "BNS section, to be confirmed". Seven of 10 test letters do.
+- **A reply that is not valid JSON is shown as "CaseIQ is busy"**, although trying again would usually
+  work. One real answer in the 2027-01-01 check failed this way.
 - **Unverified parts of an answer.** Steps, deadlines and rights are model output and are not
   checked against the statute text.
 - **Answers by date are not reliable.** Some commencement dates of the current codes are not
@@ -142,7 +169,8 @@ cited only from the code in force on the incident date: IPC before 1 July 2024, 
   reproducing a past answer has not been tested.
 - **Capacity.** An answer takes about five LLM calls, and Groq's free tier allows 100 requests a
   day per model per organization: about 20 answers a day per key, about 60 with three keys that
-  have separate quotas. After that, users see "CaseIQ is busy".
+  have separate quotas. After that, users see "CaseIQ is busy". The gate's verdict now takes about
+  1,500 tokens, but requests run out first.
 - **Personal data redaction** ([`app/services/pii_redaction.py`](../caseiq-fastapi/app/services/pii_redaction.py))
   runs before text reaches Groq.
   - Fixed-shape identifiers (phone, email, Aadhaar, PAN, vehicle registration, case numbers) are
@@ -160,6 +188,7 @@ cited only from the code in force on the incident date: IPC before 1 July 2024, 
   the letter, which is still written. The check is a word list
   ([`scripts/eval_safety_dev_set.py`](../caseiq-fastapi/scripts/eval_safety_dev_set.py)): it catches
   30 of the 30 messages it was tuned on but only 11 of 19 it was not, so it misses people at risk.
+  The one held-out safety question is missed too: it gets an ordinary answer with the Tele-MANAS line.
 - **Legal questions about suicide** get the legal answer and one line giving Tele-MANAS, 14416.
 - **Harm and evasion.** Requests for help evading the law, and questions matching a harm pattern
   ([`app/services/safety.py`](../caseiq-fastapi/app/services/safety.py)), are refused with a fixed
