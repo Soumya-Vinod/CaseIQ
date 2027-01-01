@@ -48,7 +48,8 @@ const LANGUAGE_OPTIONS: { value: string; label: string }[] = [
  * specifically never needed a server round-trip.
  */
 export function AccountPage() {
-  const { user, loading, login, register, logout, deleteAccount, updatePreferences } = useAuth();
+  const { user, loading, loginUnchecked, retryLogin, login, register, logout, deleteAccount, updatePreferences } =
+    useAuth();
   const [mode, setMode] = useState<"login" | "register">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -217,18 +218,33 @@ export function AccountPage() {
 
       <p className={styles.eyebrow}>Account</p>
       <h1 className={styles.title}>
-        {accountDeleted ? "Account deleted" : user ? "Your account" : "Log in or create an account"}
+        {accountDeleted ? "Account deleted" : user || loginUnchecked ? "Your account" : "Log in or create an account"}
       </h1>
       <p className={styles.subtitle}>
         {accountDeleted
           ? "You can create a new account at any time -- CaseIQ works fully without one too."
-          : user
+          : user || loginUnchecked
             ? "Manage your CaseIQ account."
             : "An account isn't required to use CaseIQ — everything works fully without one. Creating one will let you save and revisit your question history."}
       </p>
       <div className={styles.rule} aria-hidden="true" />
 
       {loading && <p className={styles.comingSoon}>Checking your session…</p>}
+
+      {!loading && loginUnchecked && (
+        <div className={styles.noteBox} role="alert">
+          <p>
+            Couldn't check your login: the server can't be reached. You are still logged in on this
+            device.
+          </p>
+          <button type="button" className={styles.linkButton} onClick={retryLogin}>
+            Try again
+          </button>
+          <button type="button" className={styles.linkButton} onClick={logout}>
+            Log out
+          </button>
+        </div>
+      )}
 
       {accountDeleted && (
         <>
@@ -455,7 +471,7 @@ export function AccountPage() {
         </>
       )}
 
-      {!accountDeleted && !loading && !user && (
+      {!accountDeleted && !loading && !user && !loginUnchecked && (
         <>
           <div className={styles.guestCard}>
             <p className={styles.guestEyebrow}>Guest</p>

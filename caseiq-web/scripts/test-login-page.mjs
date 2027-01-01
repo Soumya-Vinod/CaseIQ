@@ -98,5 +98,43 @@ for (const [name, viewport] of Object.entries(VIEWPORTS)) {
   );
   await page.close();
 }
+
+// A page opened while the server is down or restarting keeps the login, says
+// so, and recovers. Only a 401 ends the login.
+{
+  const page = await browser.newPage({ viewport: VIEWPORTS["360"] });
+  const user = { id: "u", email: "person@example.com", full_name: "A Person", preferred_language: "en", state: null, district: null, created_at: "2026-09-01T00:00:00Z" };
+  let reply;
+  await page.route("**/api/v1/**", (route) => {
+    if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers: CORS });
+    if (!route.request().url().endsWith("/auth/me")) return route.fulfill({ json: [], headers: CORS });
+    if (reply === "network") return route.abort("connectionrefused");
+    return route.fulfill({ status: reply, json: reply === 200 ? user : envelope("error", "No"), headers: CORS });
+  });
+  const token = () => page.evaluate(() => sessionStorage.getItem("caseiq_access_token"));
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  await page.goto(`${url}/account`, { waitUntil: "load" });
+  await page.evaluate(() => sessionStorage.setItem("caseiq_access_token", "fixture"));
+  for (const down of ["network", 503, 500]) {
+    reply = down;
+    await page.reload({ waitUntil: "load" });
+    await page.getByRole("alert").filter({ hasText: "Couldn't check your login" }).waitFor();
+    assert.equal(await page.locator('input[type="password"]').count(), 0, `login form shown, ${down}`);
+    assert.equal(await token(), "fixture", `login kept, ${down}`);
+    await noSidewaysScroll(page, `login unchecked, ${down}`);
+    reply = 200;
+    await page.getByRole("button", { name: "Try again" }).click();
+    await page.getByText("person@example.com").waitFor();
+    assert.equal(await page.getByText("Couldn't check your login").count(), 0, `note gone, ${down}`);
+  }
+  reply = 401;
+  await page.reload({ waitUntil: "load" });
+  await page.getByText("Log in or create an account").waitFor();
+  assert.equal(await token(), null, "login over after a 401");
+  assert.deepEqual(errors, [], "errors on the page");
+  await page.close();
+  console.log("Server down or restarting: the login is kept and checked again; a 401 ends it");
+}
 await browser.close();
 console.log("Login and sign-up: all checks passed");

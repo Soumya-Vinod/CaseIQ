@@ -19,6 +19,10 @@ interface AuthState {
    * "checking..." state instead of flashing "logged out" for a moment
    * before a real session is confirmed. */
   loading: boolean;
+  /** The server could not say who this is: it was unreachable or failing. The
+   * login is kept, and `retryLogin` asks again. */
+  loginUnchecked: boolean;
+  retryLogin: () => void;
   login: (email: string, password: string) => Promise<{ error?: string }>;
   register: (fields: RegisterFields) => Promise<{ error?: string }>;
   logout: () => void;
@@ -36,6 +40,7 @@ const CANT_REACH_SERVER = "Can't reach the server, try again.";
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<UserOut | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loginUnchecked, setLoginUnchecked] = useState(false);
 
   // `silent` skips the loading flip. login()/register() already have the
   // fresh user object in hand and call setUser() directly -- but they also
@@ -52,19 +57,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   async function refreshUser(silent = false) {
     if (!getAccessToken()) {
       setUser(null);
+      setLoginUnchecked(false);
       if (!silent) setLoading(false);
       return;
     }
     if (!silent) setLoading(true);
-    const { data, error } = await api.GET("/api/v1/auth/me");
-    if (error) {
-      // Token present but rejected (expired, user deactivated, etc.) --
-      // the api client's own onResponse middleware already clears it on a
-      // 401; this just makes sure local state agrees, for any other error.
-      clearTokens();
+    // Only a 401 means the login is over (expired, user deactivated, etc.),
+    // and the api client has then already cleared it. A restart or a dropped
+    // connection says nothing about the login, so it is kept.
+    const reply = await api.GET("/api/v1/auth/me").catch(() => null);
+    if (reply?.data) {
+      setUser(reply.data);
+      setLoginUnchecked(false);
+    } else if (reply?.response.status === 401) {
       setUser(null);
-    } else {
-      setUser(data ?? null);
+      setLoginUnchecked(false);
+    } else if (!silent) {
+      setLoginUnchecked(true);
     }
     if (!silent) setLoading(false);
   }
@@ -176,7 +185,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, loading, login, register, logout, deleteAccount, updatePreferences }}
+      value={{ user, loading, loginUnchecked, retryLogin: () => void refreshUser(), login, register, logout, deleteAccount, updatePreferences }}
     >
       {children}
     </AuthContext.Provider>
