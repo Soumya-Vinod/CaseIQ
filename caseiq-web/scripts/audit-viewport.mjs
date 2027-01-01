@@ -22,7 +22,7 @@ console.log(`[${width}px] scrollWidth=${overflow.scrollWidth} clientWidth=${over
   + (overflow.scrollWidth > overflow.clientWidth ? "  <-- OVERFLOW" : "  OK"));
 
 // Tap-target check on the tab nav and (if on browse) act pills.
-const tabSizes = await page.$$eval("nav button", (els) =>
+const tabSizes = await page.$$eval("nav a, nav button", (els) =>
   els.map((el) => { const r = el.getBoundingClientRect(); return { text: el.textContent, h: r.height }; })
 );
 console.log("tab heights:", JSON.stringify(tabSizes));

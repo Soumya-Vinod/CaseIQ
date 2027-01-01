@@ -255,10 +255,10 @@ Severity: **P0** breaks core function, **P1** serious, **P2** should fix, **P3**
 | FE-06 | P2 | Fixed (#21) | `index.css` `--text-dim` | Dim text fails WCAG AA | 3.74, 3.41 and 3.17 to 1 against the 4.5 minimum, used in 65 places. Gold passes at 9.41. | Hard to read | Lighten to about `#8a8a92` | S | Fix |
 | FE-07 | P2 | Fixed (#10, #21, #22) | `pages/QueryPage.tsx:252` | The question box has no label, and loading and errors are not announced | No `<label>`, `aria-live` or `role="alert"` there | Screen-reader users get no feedback | Add them | S | Fix |
 | FE-08 | P3 | Fixed (#22) | `App.tsx:43`; `pages/QueryPage.tsx:178` | Nested `<main>` elements | Both render one | Invalid landmarks | Use `<div>` or `<section>` inside | S | Fix |
-| FE-09 | P3 | Open (PR 15) | `App.tsx` | No URLs for pages | Tabs are React state | Back button and links do not work | Add a small router | M | Fix |
-| FE-10 | P3 | Open (PR 15) | build output | The whole site is one bundle, now over 500 kB, including Leaflet for one tab | `npm run build` on 2026-12-26: 502 kB (153 kB gzip), over the build tool's 500 kB warning limit. It was 493 kB at the review. | Slower on mobile | Lazy-load the stations page | S | Fix |
-| FE-11 | P3 | Open (PR 15) | `api/client.ts` | Falls back to `127.0.0.1:8000` if the variable is missing | Code read | A bad build fails confusingly | Fail the build instead | S | Fix |
-| FE-12 | P2 | Open (PR 15) | `caseiq-web/src/pages/` | There is no "my complaints" page | Checked again on 2026-12-26. `GET /complaints/history` exists, but no page calls it, and it returns no download links | The PDF cannot be downloaded from the website once the one-hour link expires, even by its logged-in owner | Add a page listing past complaints, and have the history endpoint return fresh links | M | Fix |
+| FE-09 | P3 | Fixed (PR C, `feat/web-complaints-and-urls`) | `App.tsx` | No URLs for pages | Tabs are React state | Back button and links do not work | Add a small router | M | Fix |
+| FE-10 | P3 | Fixed (PR C, `feat/web-complaints-and-urls`) | build output | The whole site is one bundle, now over 500 kB, including Leaflet for one tab | `npm run build` on 2026-12-26: 502 kB (153 kB gzip), over the build tool's 500 kB warning limit. It was 493 kB at the review. | Slower on mobile | Lazy-load the stations page | S | Fix |
+| FE-11 | P3 | Fixed (PR C, `feat/web-complaints-and-urls`) | `api/client.ts` | Falls back to `127.0.0.1:8000` if the variable is missing | Code read | A bad build fails confusingly | Fail the build instead | S | Fix |
+| FE-12 | P2 | Fixed without dates (PR C, `feat/web-complaints-and-urls`) | `caseiq-web/src/pages/` | There is no "my complaints" page | Checked again on 2026-12-26. `GET /complaints/history` exists, but no page calls it, and it returns no download links | The PDF cannot be downloaded from the website once the one-hour link expires, even by its logged-in owner | Add a page listing past complaints, and have the history endpoint return fresh links | M | Fix |
 
 The TypeScript build passes and lint gives 6 warnings. `npm audit` found no production vulnerabilities and 5 in dev tools. The 360px layout was **not** re-tested in a browser.
 
@@ -980,7 +980,9 @@ An IPC or CrPC marker passes if the section appears **either as a cited section 
 
 **Effort:** 1.5–2.5 working days
 
-**Goal:** FE-09 to FE-12, TEST-04. FE-03 to FE-08 are already fixed.
+**Goal:** FE-09 to FE-12. FE-03 to FE-08 are already fixed, and frontend CI already runs the page tests (TEST-04).
+
+**Built ahead of its place in the order, as PR C.** Still open from FE-12: the past complaints page shows no dates, because the API does not return them. That is a schema change, so it waits for PR 5b, which also changes the generated API files. The history also stops at the 20 most recent complaints.
 
 **Groq requests:** 0.
 
@@ -991,7 +993,6 @@ An IPC or CrPC marker passes if the section appears **either as a cited section 
 - `perf(web): load the stations page on demand` (FE-10)
 - `feat(web): add page urls` (FE-09)
 - `fix(web): fail the build without an api url` (FE-11)
-- `ci(web): run the page tests` (TEST-04)
 
 ### PR 16: `docs/refresh-claims`
 

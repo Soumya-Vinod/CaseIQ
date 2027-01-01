@@ -1,3 +1,4 @@
+import { goBack } from "../utils/router";
 import styles from "./LegalPage.module.css";
 
 // Plain-language version of docs/dpdp-compliance.md, kept consistent with
@@ -5,10 +6,10 @@ import styles from "./LegalPage.module.css";
 // that document (or app/services/pii_redaction.py) actually delivers. See
 // that doc's own note on why an accurate "detects and removes common
 // personal details" is the honest claim, not "removes all personal details."
-export function PrivacyPage({ onBack }: { onBack: () => void }) {
+export function PrivacyPage() {
   return (
     <section className={styles.page}>
-      <button type="button" className={styles.backLink} onClick={onBack}>
+      <button type="button" className={styles.backLink} onClick={goBack}>
         ← Back
       </button>
 

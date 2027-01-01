@@ -1,9 +1,10 @@
+import { goBack } from "../utils/router";
 import styles from "./LegalPage.module.css";
 
-export function TermsPage({ onBack }: { onBack: () => void }) {
+export function TermsPage() {
   return (
     <section className={styles.page}>
-      <button type="button" className={styles.backLink} onClick={onBack}>
+      <button type="button" className={styles.backLink} onClick={goBack}>
         ← Back
       </button>
 

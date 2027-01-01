@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../contexts/AuthContext";
+import { PATHS, usePath } from "../utils/router";
 import {
   ArrestIcon,
   AskIcon,
@@ -15,29 +16,19 @@ import {
   RightsIcon,
   StationsIcon,
 } from "./icons";
+import { Link } from "./Link";
 import styles from "./Sidebar.module.css";
 
-export type Tab =
-  | "ask"
-  | "lookup"
-  | "browse"
-  | "arrest"
-  | "rights"
-  | "guides"
-  | "complaint"
-  | "news"
-  | "stations";
-
-const NAV_ITEMS: { id: Tab; label: string; Icon: typeof AskIcon }[] = [
-  { id: "ask", label: "Ask", Icon: AskIcon },
-  { id: "lookup", label: "Look up a section", Icon: LookupIcon },
-  { id: "browse", label: "Browse by act", Icon: BrowseIcon },
-  { id: "arrest", label: "Arrest & bail", Icon: ArrestIcon },
-  { id: "rights", label: "Your rights", Icon: RightsIcon },
-  { id: "guides", label: "Situation guides", Icon: GuidesIcon },
-  { id: "complaint", label: "File a complaint", Icon: ComplaintIcon },
-  { id: "news", label: "News", Icon: NewsIcon },
-  { id: "stations", label: "Nearby stations", Icon: StationsIcon },
+const NAV_ITEMS: { to: string; label: string; Icon: typeof AskIcon }[] = [
+  { to: PATHS.ask, label: "Ask", Icon: AskIcon },
+  { to: PATHS.lookup, label: "Look up a section", Icon: LookupIcon },
+  { to: PATHS.browse, label: "Browse by act", Icon: BrowseIcon },
+  { to: PATHS.arrest, label: "Arrest & bail", Icon: ArrestIcon },
+  { to: PATHS.rights, label: "Your rights", Icon: RightsIcon },
+  { to: PATHS.guides, label: "Situation guides", Icon: GuidesIcon },
+  { to: PATHS.complaint, label: "File a complaint", Icon: ComplaintIcon },
+  { to: PATHS.news, label: "News", Icon: NewsIcon },
+  { to: PATHS.stations, label: "Nearby stations", Icon: StationsIcon },
 ];
 
 const COLLAPSE_KEY = "caseiq_sidebar_collapsed";
@@ -53,15 +44,10 @@ const COLLAPSE_KEY = "caseiq_sidebar_collapsed";
  * shape as SectionDetailSheet's bottom sheet, because an off-canvas panel
  * over the page has the same failure modes a modal does.
  */
-export function Sidebar({
-  tab,
-  onTabChange,
-  onOpenAccount,
-}: {
-  tab: Tab;
-  onTabChange: (t: Tab) => void;
-  onOpenAccount: () => void;
-}) {
+export function Sidebar() {
+  const path = usePath();
+  // A guide belongs to "Situation guides".
+  const isCurrent = (to: string) => path === to || (to !== "/" && path.startsWith(`${to}/`));
   // Added 2026-09-07: found live -- the sidebar had NO auth-aware entry at
   // all; the only way into AccountPage was a small text link in the
   // footer, easy to miss entirely (see docs/evaluation.md's undiscoverable-
@@ -91,10 +77,8 @@ export function Sidebar({
     });
   }
 
-  function selectTab(t: Tab) {
-    onTabChange(t);
-    setDrawerOpen(false);
-  }
+  // Any change of page closes the drawer, the browser's Back button included.
+  useEffect(() => setDrawerOpen(false), [path]);
 
   // Drawer accessibility: focus in on open, trap Tab, Escape closes,
   // restore focus to the hamburger on close. Mirrors SectionDetailSheet's
@@ -144,19 +128,17 @@ export function Sidebar({
     const label = user ? user.full_name : "Guest";
     return (
       <div className={styles.accountRow}>
-        <button
-          type="button"
+        <Link
+          to={PATHS.account}
           className={styles.accountButton}
-          onClick={() => {
-            onOpenAccount();
-            setDrawerOpen(false);
-          }}
+          onClick={() => setDrawerOpen(false)}
+          aria-current={isCurrent(PATHS.account) ? "page" : undefined}
           title={isCollapsed ? label : undefined}
           aria-label={label}
         >
           <PersonIcon className={styles.navIcon} />
           <span className={styles.navLabel}>{label}</span>
-        </button>
+        </Link>
       </div>
     );
   }
@@ -176,18 +158,17 @@ export function Sidebar({
 
       <ul className={styles.navList}>
         {NAV_ITEMS.map((item) => (
-          <li key={item.id}>
-            <button
-              type="button"
-              className={`${styles.navItem} ${tab === item.id ? styles.navItemActive : ""}`}
-              onClick={() => selectTab(item.id)}
-              aria-current={tab === item.id ? "page" : undefined}
+          <li key={item.to}>
+            <Link
+              to={item.to}
+              className={`${styles.navItem} ${isCurrent(item.to) ? styles.navItemActive : ""}`}
+              aria-current={isCurrent(item.to) ? "page" : undefined}
               title={collapsed ? item.label : undefined}
               aria-label={item.label}
             >
               <item.Icon className={styles.navIcon} />
               <span className={styles.navLabel}>{item.label}</span>
-            </button>
+            </Link>
           </li>
         ))}
       </ul>
@@ -262,17 +243,17 @@ export function Sidebar({
         </div>
         <ul className={styles.navList}>
           {NAV_ITEMS.map((item) => (
-            <li key={item.id}>
-              <button
-                type="button"
-                className={`${styles.navItem} ${tab === item.id ? styles.navItemActive : ""}`}
-                onClick={() => selectTab(item.id)}
-                aria-current={tab === item.id ? "page" : undefined}
+            <li key={item.to}>
+              <Link
+                to={item.to}
+                className={`${styles.navItem} ${isCurrent(item.to) ? styles.navItemActive : ""}`}
+                onClick={() => setDrawerOpen(false)}
+                aria-current={isCurrent(item.to) ? "page" : undefined}
                 aria-label={item.label}
               >
                 <item.Icon className={styles.navIcon} />
                 <span className={styles.navLabel}>{item.label}</span>
-              </button>
+              </Link>
             </li>
           ))}
         </ul>

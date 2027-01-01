@@ -99,7 +99,7 @@ async function complaintPage(viewport, reply) {
   await page.goto(url, { waitUntil: "load" });
   const menu = page.getByRole("button", { name: "Open navigation menu" });
   if (await menu.isVisible()) await menu.click();
-  await page.getByRole("button", { name: "File a complaint" }).first().click();
+  await page.getByRole("link", { name: "File a complaint" }).first().click();
   await page.getByText("Type of complaint").waitFor();
   return page;
 }

@@ -226,6 +226,14 @@ CI step that runs once) before this goes beyond a spike.
 - Root Directory: `caseiq-web` (the frontend lives in a subdirectory of this monorepo, not at the
   repo root).
 - Framework preset: Vite, auto-detected once Root Directory is correct.
+- **`VITE_API_BASE_URL`** is the API's address, built into the site. It is the bare origin, such as
+  `https://api.example.com`, with no `/api/v1`. `caseiq-web/.env.production` supplies it, and a
+  variable of that name in Vercel's settings replaces it, per environment (Production, Preview).
+  The build fails if the result is missing, empty or not an origin. A wrong but well-formed address
+  still builds.
+- `caseiq-web/vercel.json` sends page addresses such as `/stations` to `index.html`. It leaves out
+  `/api`, `/assets` and any path with a dot in it, so a missing file is a 404 and not a page. A new
+  page's address must therefore not contain a dot.
 
 ### GitHub integration was never actually working — found and fixed 2026-09-19
 
