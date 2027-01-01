@@ -8,6 +8,7 @@ from types import SimpleNamespace
 import pytest
 import structlog
 
+from app.core.logging import configure_logging, logger
 from app.services.answer_gate import GateDecision
 from scripts import eval_answer_rate
 from scripts.eval_answer_rate import (
@@ -181,13 +182,24 @@ class _Session:
         return None
 
 
+def _unused_logger():
+    """Any earlier test that starts the app leaves a logger that still writes to
+    that test's output."""
+    structlog.reset_defaults()
+    vars(logger).pop("bind", None)
+
+
 @pytest.fixture
 def app_logs():
+    _unused_logger()
     yield
-    structlog.reset_defaults()
+    _unused_logger()
 
 
-def test_the_app_logs_no_verdicts_during_a_held_out_run(app_logs, capsys):
+@pytest.mark.parametrize("app_started", [False, True])
+def test_the_app_logs_no_verdicts_during_a_held_out_run(app_logs, capsys, app_started):
+    if app_started:
+        configure_logging()  # as at startup; the logger then keeps its first setup
     decision = GateDecision(True, verdict={"asks_for": "the red scooter"})
     decision.log()
     assert "scooter" in capsys.readouterr().out

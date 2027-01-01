@@ -73,6 +73,7 @@ from sqlalchemy import delete
 from app.api.v1 import legal
 from app.core.config import settings
 from app.core.exceptions import register_exception_handlers
+from app.core.logging import logger as app_logger
 from app.core.ratelimit import limiter
 from app.db.base import SessionLocal, engine
 from app.models.legal import LegalQuery
@@ -129,8 +130,13 @@ def _without_text(verdict: dict | None) -> dict | None:
 
 
 def silence_logs() -> None:
-    """The app logs each verdict, in words that repeat the question."""
-    structlog.configure(wrapper_class=structlog.make_filtering_bound_logger(logging.CRITICAL))
+    """The app logs each verdict, in words that repeat the question.
+
+    configure_logging() makes the app's logger keep the setup it had when first
+    used, so a new setup alone would not reach it. Forgetting the kept one does."""
+    structlog.configure(wrapper_class=structlog.make_filtering_bound_logger(logging.CRITICAL),
+                        cache_logger_on_first_use=False)
+    vars(app_logger).pop("bind", None)
 
 
 def _labels(sections: list[dict]) -> list[str]:
