@@ -66,7 +66,7 @@ for (const [name, viewport] of Object.entries(VIEWPORTS)) {
   await page.goto(url, { waitUntil: "load" });
   const menu = page.getByRole("button", { name: "Open navigation menu" });
   if (await menu.isVisible()) await menu.click();
-  await page.getByRole("button", { name: /Guest/ }).first().click();
+  await page.getByRole("link", { name: /Guest/ }).first().click();
   await page.getByText("Log in or create an account").waitFor();
 
   for (const [form, { tab, button, cases }] of Object.entries(FORMS)) {

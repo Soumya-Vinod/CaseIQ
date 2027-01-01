@@ -40,16 +40,18 @@ for (const [name, viewport] of Object.entries(VIEWPORTS)) {
   const seen = [];
   for (const tab of TABS) {
     await openMenu(page);
-    await page.getByRole("button", { name: tab, exact: true }).first().click();
+    await page.getByRole("link", { name: tab, exact: true }).first().click();
     await oneMain(page, `${name}, ${tab}`);
     seen.push(tab);
   }
-  await page.locator("main button").filter({ hasText: /\w/ }).nth(1).click();
-  await page.getByRole("button", { name: /Back/ }).first().waitFor();
+  await openMenu(page);
+  await page.getByRole("link", { name: "Situation guides", exact: true }).first().click();
+  await page.locator("main li a").nth(1).click();
+  await page.getByRole("link", { name: "← All situation guides" }).waitFor();
   await oneMain(page, `${name}, a situation guide`);
   seen.push("a guide");
   for (const link of ["Privacy Policy", "Terms of Use", "Log in"]) {
-    await page.locator("footer").getByRole("button", { name: link, exact: true }).click();
+    await page.locator("footer").getByRole("link", { name: link, exact: true }).click();
     await oneMain(page, `${name}, ${link}`);
     seen.push(link);
   }

@@ -13,7 +13,7 @@ await page.goto(url, { waitUntil: "load" });
 await page.waitForTimeout(300);
 
 // Switch to the "File a complaint" tab
-await page.getByRole("button", { name: "File a complaint" }).click();
+await page.getByRole("link", { name: "File a complaint" }).first().click();
 await page.waitForTimeout(200);
 await page.screenshot({ path: `${outDir}/complaint-step1-390.png`, fullPage: true });
 

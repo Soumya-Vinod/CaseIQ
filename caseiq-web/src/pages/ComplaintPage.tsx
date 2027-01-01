@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { api, API_BASE_URL } from "../api/client";
 import type { ComplaintIn, ComplaintOut, ComplaintType } from "../api/types";
 import { LetterEditor } from "../components/LetterEditor";
@@ -6,6 +6,7 @@ import { SafetyCard } from "../components/SafetyCard";
 import { SourcesPanel } from "../components/SourcesPanel";
 import { citationsInText } from "../utils/citations";
 import { toFillIn } from "../utils/placeholders";
+import { useLeaveWarning } from "../utils/router";
 import { useInlineSources } from "../utils/useWideLayout";
 import styles from "./ComplaintPage.module.css";
 
@@ -363,13 +364,7 @@ function ComplaintResult({
   const left = toFillIn(letter);
   const unsaved = letter !== saved;
 
-  // Leaving the page would lose edits that are not saved.
-  useEffect(() => {
-    if (!unsaved) return;
-    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [unsaved]);
+  useLeaveWarning(unsaved, "Your changes to the letter are not saved. Leave this page and lose them?");
 
   /** Saves the letter as it stands; the PDF is rebuilt from it. */
   async function save(): Promise<ComplaintOut | null> {

@@ -416,9 +416,9 @@ async function slowAnswer(name, viewport) {
   // Leaving the Ask page and coming back does not ask again.
   const menu = page.getByRole("button", { name: "Open navigation menu" });
   if (await menu.isVisible()) await menu.click();
-  await page.getByRole("button", { name: "Your rights", exact: true }).first().click();
+  await page.getByRole("link", { name: "Your rights", exact: true }).first().click();
   if (await menu.isVisible()) await menu.click();
-  await page.getByRole("button", { name: "Ask", exact: true }).first().click();
+  await page.getByRole("link", { name: "Ask", exact: true }).first().click();
   await sleep(500);
   assert.equal(pings, 1, `/health asked again on returning, ${label}`);
   await page.close();

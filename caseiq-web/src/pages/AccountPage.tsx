@@ -3,6 +3,7 @@ import { api } from "../api/client";
 import type { ConversationDetailOut, ConversationSummaryOut } from "../api/types";
 import { useAuth } from "../contexts/AuthContext";
 import { dismissRedactionNote, isRedactionNoteDismissed } from "../utils/preferences";
+import { goBack, navigate, PATHS } from "../utils/router";
 import { setSessionId } from "../utils/session";
 import styles from "./AccountPage.module.css";
 
@@ -25,7 +26,7 @@ const LANGUAGE_OPTIONS: { value: string; label: string }[] = [
 
 /**
  * Terms/Privacy/Account are reachable only from the footer, not the primary
- * eight-tab nav -- see App.tsx's own comment on FooterPage. This is also
+ * eight-tab nav -- see App.tsx's own comment on PAGES. This is also
  * where checklist item 6, Phase C's history surface lives: a logged-in
  * user's own past conversations, listed, resumable, and deletable.
  *
@@ -46,13 +47,7 @@ const LANGUAGE_OPTIONS: { value: string; label: string }[] = [
  * own dismiss button below) -- see utils/preferences.ts for why those two
  * specifically never needed a server round-trip.
  */
-export function AccountPage({
-  onBack,
-  onGoToAsk,
-}: {
-  onBack: () => void;
-  onGoToAsk: () => void;
-}) {
+export function AccountPage() {
   const { user, loading, login, register, logout, deleteAccount, updatePreferences } = useAuth();
   const [mode, setMode] = useState<"login" | "register">("login");
   const [email, setEmail] = useState("");
@@ -158,7 +153,7 @@ export function AccountPage({
 
   function handleResume(sessionId: string) {
     setSessionId(sessionId);
-    onGoToAsk();
+    navigate(PATHS.ask);
   }
 
   async function handleExport() {
@@ -182,9 +177,8 @@ export function AccountPage({
     const result = await deleteAccount(deletePassword);
     setDeleting(false);
     if (result.error) setDeleteError(result.error);
-    // Deliberately not an immediate onBack() -- that would silently drop
-    // whoever just deleted their account back onto whatever sidebar tab was
-    // showing underneath, with nothing on screen confirming it worked.
+    // Deliberately not an immediate change of page -- that would leave whoever
+    // just deleted their account with nothing on screen confirming it worked.
     else setAccountDeleted(true);
   }
 
@@ -217,7 +211,7 @@ export function AccountPage({
 
   return (
     <section className={styles.page}>
-      <button type="button" className={styles.backLink} onClick={onBack}>
+      <button type="button" className={styles.backLink} onClick={goBack}>
         ← Back
       </button>
 
@@ -241,7 +235,7 @@ export function AccountPage({
           <p className={styles.noteBox}>
             Your account and saved conversations have been permanently deleted.
           </p>
-          <button type="button" className={styles.submit} onClick={onBack}>
+          <button type="button" className={styles.submit} onClick={() => navigate(PATHS.ask)}>
             Continue
           </button>
         </>

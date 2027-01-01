@@ -7,7 +7,7 @@ const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
 
 await page.goto(url, { waitUntil: "load" });
-await page.getByRole("button", { name: "File a complaint" }).click();
+await page.getByRole("link", { name: "File a complaint" }).first().click();
 await page.locator("select").first().selectOption("fir");
 await page.locator('input[type="date"]').fill("2026-08-15");
 await page.getByPlaceholder("e.g. Residence in Shivajinagar, Pune").fill("Residence in Pune");

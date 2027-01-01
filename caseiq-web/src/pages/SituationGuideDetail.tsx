@@ -1,16 +1,14 @@
 import { useState } from "react";
 import { SectionDetailSheet } from "../components/SectionDetailSheet";
+import { Link } from "../components/Link";
 import type { SituationGuide } from "../data/situationGuides";
+import { guidePath, PATHS } from "../utils/router";
 import styles from "./SituationGuideDetail.module.css";
 
 export function SituationGuideDetail({
   guide,
-  onBack,
-  onNavigateToGuide,
 }: {
   guide: SituationGuide;
-  onBack: () => void;
-  onNavigateToGuide: (slug: string) => void;
 }) {
   const [detail, setDetail] = useState<{ act: string; section: string } | null>(null);
   const [triggerEl, setTriggerEl] = useState<HTMLElement | null>(null);
@@ -22,9 +20,9 @@ export function SituationGuideDetail({
 
   return (
     <section className={styles.page}>
-      <button type="button" className={styles.backLink} onClick={onBack}>
+      <Link to={PATHS.guides} className={styles.backLink}>
         ← All situation guides
-      </button>
+      </Link>
 
       <header className={styles.header}>
         <p className={styles.eyebrow}>{guide.eyebrow}</p>
@@ -45,13 +43,9 @@ export function SituationGuideDetail({
       {guide.crossLink && (
         <p className={styles.crossLink}>
           {guide.crossLink.situationText}{" "}
-          <button
-            type="button"
-            className={styles.crossLinkButton}
-            onClick={() => onNavigateToGuide(guide.crossLink!.targetSlug)}
-          >
+          <Link to={guidePath(guide.crossLink.targetSlug)} className={styles.crossLinkButton}>
             {guide.crossLink.linkLabel}
-          </button>
+          </Link>
           .
         </p>
       )}
