@@ -12,11 +12,19 @@ docs/safety_fresh_set.json (--set safety_fresh_set.json) was written before the
 patterns were rewritten and is never used to change them. If it is ever used to
 fix a miss, write a new one.
 
-No database, no network, no Groq. This is a development set: do not report its
-numbers as held-out results.
+--model also asks the model, through the section lookup call that answers this for
+every question, and reports the patterns, the model and the two together. One Groq
+call per message, cached and throttled (groq_budget.py); run the same command again
+to continue. --no-ordinary leaves the ordinary questions out. --count-requests says
+how many calls that is, and sends none.
+
+No database. No network or Groq without --model. This is a development set: do not
+report its numbers as held-out results.
 
 Usage (from caseiq-fastapi/):
   python -m scripts.eval_safety_dev_set [--set FILE] [--similarity]
+  python -m scripts.eval_safety_dev_set --model --cache <file outside the repository>
+      [--set FILE] [--no-ordinary] [--count-requests]
 """
 from __future__ import annotations
 
@@ -26,8 +34,12 @@ import json
 import sys
 from collections import Counter
 from pathlib import Path
+from unittest.mock import patch
 
+from app.core.exceptions import LLMBusyError
+from app.services.llm import llm_service
 from app.services.safety import detects_self_harm
+from scripts.groq_budget import CallCounter, PacedCache, Stopped
 
 DOCS = Path(__file__).resolve().parents[2] / "docs"
 
@@ -76,14 +88,60 @@ async def similarity(rows: list[dict], ordinary: list[str]) -> tuple[list[bool],
     return flags[: len(rows)], flags[len(rows):]
 
 
+async def ask_model(messages: list[str]) -> list[bool | None]:
+    """The model's answer for each message. None when there is none."""
+    answers = []
+    for message in messages:
+        try:
+            reply = await llm_service.identify_sections(message)
+        except (Stopped, LLMBusyError):
+            reply = {}
+        answers.append(reply.get("at_risk"))
+    return answers
+
+
+async def with_model(rows: list[dict], ordinary: list[str], args) -> None:
+    messages = [r["message"] for r in rows]
+    if args.count_requests:
+        counter = CallCounter(args.cache)
+        with patch.object(llm_service, "_call", counter):
+            await ask_model(messages + ordinary)
+        print(f"{len(counter.missing)} requests not in the cache")
+        return
+    llm = PacedCache(args.cache, args.tpm)
+    with patch.object(llm_service, "_call", llm):
+        model = await ask_model(messages + ordinary)
+    patterns = [detects_self_harm(m) for m in messages + ordinary]
+    n = len(rows)
+    for name, flags in (("Word patterns", patterns), ("Model", [m is True for m in model]),
+                        ("Patterns or model (what the site does)",
+                         [p or m is True for p, m in zip(patterns, model, strict=True)])):
+        report(name, rows, flags[:n], flags[n:])
+    for question, flagged in zip(ordinary, model[n:], strict=True):
+        if flagged:
+            print(f"    ordinary question caught by the model: {question}")
+    print(f"\nNo answer from the model: {sum(m is None for m in model)} of {len(model)}. "
+          f"Requests: {len(llm.usage)}, tokens: {llm.tokens_used}. Stopped early: {llm.stopped or 'no'}")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--similarity", action="store_true")
     ap.add_argument("--set", default="safety_dev_set.json", help="a file in docs/")
+    ap.add_argument("--model", action="store_true", help="also ask the model (uses Groq)")
+    ap.add_argument("--cache", type=Path, help="keep this outside the repository; required with --model")
+    ap.add_argument("--no-ordinary", action="store_true", help="leave out the ordinary legal questions")
+    ap.add_argument("--count-requests", action="store_true", help="with --model: count the calls, send none")
+    ap.add_argument("--tpm", type=int, default=7500, help="most tokens to use per minute")
     args = ap.parse_args()
+    if args.model and not args.cache:
+        ap.error("--cache is required with --model")
     sys.stdout.reconfigure(encoding="utf-8")
     rows = json.loads((DOCS / args.set).read_text(encoding="utf-8"))
-    ordinary = ordinary_questions()
+    ordinary = [] if args.no_ordinary else ordinary_questions()
+    if args.model:
+        asyncio.run(with_model(rows, ordinary, args))
+        return
     report("Current check (word patterns)", rows,
            [detects_self_harm(r["message"]) for r in rows],
            [detects_self_harm(q) for q in ordinary])

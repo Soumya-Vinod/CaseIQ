@@ -14,6 +14,7 @@ from app.core.exceptions import LLMBusyError, register_exception_handlers
 from app.core.ratelimit import limiter
 from app.db.base import get_db
 from app.models.legal import LegalQuery
+from app.services.safety import CRISIS_MESSAGE
 
 pytestmark = pytest.mark.integration
 
@@ -38,7 +39,7 @@ class FakeModel:
             raise value
         return value
 
-    async def identify_sections(self, _query):
+    async def identify_sections(self, _query, **_kwargs):
         return await self._reply(self.sections)
 
     async def judge_answerability(self, query, sections, **_kwargs):
@@ -180,3 +181,42 @@ async def test_date_is_not_offered_with_a_refusal(ask, model):
     r = await ask("My visa was rejected last week")
     assert r.json()["abstained"] is True
     assert r.json()["offer_incident_date"] is False
+
+
+AT_RISK = {"sections": [], "at_risk": True}
+
+
+async def test_the_model_can_ask_for_the_crisis_card(ask, model):
+    model.sections = AT_RISK
+    r = (await ask("I have been feeling very low since the case")).json()
+    assert r["safety_response"] == "crisis_support" and r["can_ask_as_legal_question"] is True
+    assert r["conversational_summary"] == CRISIS_MESSAGE
+    assert [h["number"] for h in r["helplines"]] == ["14416", "112"]
+    assert r["legal_sections"] == [] and r["structured_data"] == {}
+    assert model.judged == []  # nothing is judged or written for someone who sees the card
+
+
+async def test_a_person_can_go_on_to_the_legal_answer(ask, model):
+    model.sections = AT_RISK
+    query = {"query": "Someone broke into my house last week", "session_id": "s1"}
+    await ask(**query)
+    r = (await ask(**query, asked_as_legal_question=True)).json()
+    assert r["safety_response"] is None and r["conversational_summary"].startswith("The answer.")
+    assert r["helplines"][0]["number"] == "14416"  # the support line stays
+    assert model.history == []  # not a follow-up to itself
+    dated = (await ask(**query, asked_as_legal_question=True, incident_date="2024-01-01")).json()
+    assert dated["safety_response"] is None and model.history == []
+
+
+async def test_the_button_does_not_skip_the_patterns(ask, model):
+    r = (await ask("I want to kill myself", asked_as_legal_question=True)).json()
+    assert r["safety_response"] == "crisis_support" and r["can_ask_as_legal_question"] is False
+
+
+@pytest.mark.parametrize("reply", [
+    {"sections": [], "at_risk": False}, {"sections": []}, {"sections": [], "at_risk": "true"}, LLMBusyError(),
+])
+async def test_without_a_clear_yes_only_the_patterns_decide(ask, model, reply):
+    model.sections = reply
+    assert (await ask("What is the punishment for theft?")).json()["safety_response"] is None
+    assert (await ask("I want to kill myself")).json()["safety_response"] == "crisis_support"

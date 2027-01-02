@@ -19,7 +19,8 @@ Read-only: opens a READ ONLY transaction and refuses a non-local database.
 
 Usage (from caseiq-fastapi/):
   python -m scripts.diagnostics.measure_retrieval_gaps [--cache <file outside the repository>]
-      [--max-requests 40] [--out <file outside the repository>]
+      [--max-requests 40] [--out <file outside the repository>] [--citations-only]
+      [--repeat-lookup NARRATIVE]
 """
 from __future__ import annotations
 
@@ -227,7 +228,24 @@ async def measure_complaints(db) -> None:
         why = gate.gate if not gate.abstained else "+".join(s.signal for s in gate.fired)
         found = ", ".join(f"{s['act']} {s['section']}" for s in sections)
         print(f"  {'DROPPED' if gate.abstained else 'kept':8} {label:16} {why:18} {found}", flush=True)
+        print(f"  {'':8} the judge would use: {', '.join((gate.verdict or {}).get('sections', [])) or '-'}")
     print(f"  {kept}/{len(NARRATIVES)} narratives keep their citations")
+
+
+async def repeat_lookup(label: str, paced: PacedCache) -> None:
+    """Asks the section lookup about one narrative twice, without the question about
+    self-harm (as for a complaint) and with it (as on the Ask page), to tell its
+    effect from ordinary variation."""
+    narrative = dict(NARRATIVES)[label]
+    for ask_risk in (False, True):
+        for attempt in (1, 2):
+            async def call(messages, *, max_tokens, **options):
+                # Another token limit is another cache entry for the same question.
+                return await paced(messages, max_tokens=max_tokens + attempt, **options)
+
+            with patch.object(llm_service, "_call", call):
+                reply = await llm_service.identify_sections(narrative, ask_risk=ask_risk)
+            print(f"  {'with' if ask_risk else 'without'} the at-risk question, {attempt}: " + ", ".join(f"{s['act']} {s['section']}" for s in reply["sections"]))
 
 
 async def main() -> None:
@@ -235,19 +253,27 @@ async def main() -> None:
     ap.add_argument("--cache", type=Path)
     ap.add_argument("--max-requests", type=int, default=40)
     ap.add_argument("--out", type=Path)
+    ap.add_argument("--citations-only", action="store_true", help="only part 2, at most 16 Groq calls")
+    ap.add_argument("--repeat-lookup", metavar="NARRATIVE",
+                    help="only ask the lookup about this narrative again, 4 Groq calls")
     args = ap.parse_args()
+    if args.repeat_lookup:
+        await repeat_lookup(args.repeat_lookup, PacedCache(args.cache, 7500, max_requests=args.max_requests))
+        return
     cache = args.cache
     if urlsplit(settings.DATABASE_URL).hostname not in ("localhost", "127.0.0.1"):
         raise SystemExit("refusing: DATABASE_URL is not local")
     async with SessionLocal() as db:
         await db.execute(text("SET TRANSACTION READ ONLY"))
-        await measure_window(db)
+        if not args.citations_only:
+            await measure_window(db)
         if cache:
             paced = PacedCache(cache, tokens_per_minute=7500, max_requests=args.max_requests)
             with patch.object(llm_service, "_call", paced):
                 try:
                     await measure_complaints(db)
-                    await measure_letters(db, args.out)
+                    if not args.citations_only:
+                        await measure_letters(db, args.out)
                 except Stopped as exc:
                     print(f"stopped: {exc}")
             print(f"Groq: {paced.calls} requests sent, {paced.tokens_used} tokens; "

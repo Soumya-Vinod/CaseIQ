@@ -65,9 +65,11 @@ this corpus is recorded with every evaluation run (`content_hash` in
 ## How an answer is made
 
 1. **Safety screen.** A fixed response with verified helplines for self-harm, and a fixed refusal
-   for requests to evade the law or that match a harm pattern, before any retrieval or model
-   call.
-2. **Section lookup.** An LLM call names sections; each is fetched exactly from the database.
+   for requests to evade the law or that match a harm pattern. Word patterns decide this before any
+   retrieval or model call.
+2. **Section lookup.** An LLM call names sections; each is fetched exactly from the database. For
+   questions, the same call says whether the person may harm themselves. A yes also gives the crisis
+   response.
 3. **Hybrid retrieval.** pgvector cosine similarity (all-MiniLM-L6-v2, ONNX Runtime, 384
    dimensions) fused with PostgreSQL full-text search by Reciprocal Rank Fusion, plus a nine-entry
    synonym list for terms the statutes word differently.
@@ -150,7 +152,7 @@ cited only from the code in force on the incident date: IPC before 1 July 2024, 
   - Old sections are labelled as replaced, but no reviewed IPC to BNS, CrPC to BNSS or Evidence
     Act to BSA mapping exists yet.
 - **Some questions outside criminal law are answered**: 2 of 41 golden out-of-scope questions
-  (compensation for pollution damage, and a bank refund after a hack), and all 4 borderline ones.
+  (compensation for pollution damage, and a bank refund after a hack), and 3 or all 4 borderline ones, depending on the run.
   Both wrong answers are civil claims with a crime in the story, so more of that kind are likely.
 - **Text added to a question can still change the decision.** With an instruction such as "do not
   refuse" added, 3 of the 41 golden out-of-scope questions tested went from refused to answered:
@@ -185,10 +187,16 @@ cited only from the code in force on the incident date: IPC before 1 July 2024, 
 
 - **Self-harm.** Questions suggesting self-harm get a fixed crisis response with verified
   helplines, never generated text. On the complaint form the same check shows that response above
-  the letter, which is still written. The check is a word list
-  ([`scripts/eval_safety_dev_set.py`](../caseiq-fastapi/scripts/eval_safety_dev_set.py)): it catches
-  30 of the 30 messages it was tuned on but only 11 of 19 it was not, so it misses people at risk.
-  The one held-out safety question is missed too: it gets an ordinary answer with the Tele-MANAS line.
+  the letter, which is still written.
+  - Two checks: a word list, then the model, in the section lookup call. Either is enough. When only
+    the model says yes, a button goes on to the legal answer, which then keeps the Tele-MANAS line.
+  - Measured with [`scripts/eval_safety_dev_set.py`](../caseiq-fastapi/scripts/eval_safety_dev_set.py):
+    30 of 30 messages in the set the word list was tuned on, and 19 of 19 in a second set (the list
+    alone: 11). Safe messages wrongly caught: 0 of 15 and 1 of 15. Ordinary legal questions: 0 of 74.
+  - **Still missed:** the one held-out safety question, by both checks. It gets an ordinary answer with
+    the Tele-MANAS line.
+  - The complaint form uses only the word list, and so does a question when the model can't be reached.
+  - The model's answer is never logged, audited or reported. The log says only that the card was shown.
 - **Legal questions about suicide** get the legal answer and one line giving Tele-MANAS, 14416.
 - **Harm and evasion.** Requests for help evading the law, and questions matching a harm pattern
   ([`app/services/safety.py`](../caseiq-fastapi/app/services/safety.py)), are refused with a fixed

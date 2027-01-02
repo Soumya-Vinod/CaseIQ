@@ -81,6 +81,10 @@ export interface paths {
          *     data, not just to unlink it, so both are deleted outright here rather
          *     than relying on the FK's default behaviour.
          *
+         *     Questions asked before logging in go too (API-03): they have no user_id,
+         *     but belong to this account if it owns their session, the same rule the
+         *     history page uses. Rows of another account in that session are kept.
+         *
          *     No separate token-revocation step needed: current_user/optional_user
          *     (app.api.deps) re-fetch the user row by id on every authenticated
          *     request rather than trusting the JWT payload alone, so an access token
@@ -712,6 +716,13 @@ export interface components {
              * @default true
              */
             grounded: boolean;
+            /** Safety Response */
+            safety_response?: "crisis_support" | null;
+            /**
+             * Helplines
+             * @default []
+             */
+            helplines: components["schemas"]["HelplineOut"][];
         };
         /**
          * ComplaintType
@@ -982,6 +993,11 @@ export interface components {
             incident_date?: string | null;
             /** As Of */
             as_of?: string | null;
+            /**
+             * Asked As Legal Question
+             * @default false
+             */
+            asked_as_legal_question: boolean;
         };
         /** QueryOut */
         QueryOut: {
@@ -1025,6 +1041,11 @@ export interface components {
             offer_incident_date: boolean;
             /** Safety Response */
             safety_response?: ("crisis_support" | "evasion_refused") | null;
+            /**
+             * Can Ask As Legal Question
+             * @default false
+             */
+            can_ask_as_legal_question: boolean;
             /**
              * As Of
              * Format: date

@@ -136,6 +136,9 @@ class LookupResult:
     dropped: list[dict] = field(default_factory=list)    # {"ref", "reason"}
     unparsed: int = 0
     error: str | None = None
+    # Whether the person may harm themselves. None when the model did not say, and
+    # then only the patterns in app.services.safety decide. Sensitive: never log it.
+    at_risk: bool | None = None
 
     def log(self, query_id=None) -> None:
         logger.info(
@@ -215,10 +218,10 @@ async def _fetch(db: AsyncSession, act_code: str, section_number: str, as_of: da
     return out
 
 
-def start_identification(query: str) -> asyncio.Task:
+def start_identification(query: str, *, ask_risk: bool = True) -> asyncio.Task:
     """Starts the model call without waiting, so it runs while hybrid retrieval
     does (the call needs no database; the session isn't shared)."""
-    return asyncio.create_task(llm_service.identify_sections(query))
+    return asyncio.create_task(llm_service.identify_sections(query, ask_risk=ask_risk))
 
 
 async def lookup_sections(db: AsyncSession, query: str, as_of: date,
@@ -235,6 +238,8 @@ async def lookup_sections(db: AsyncSession, query: str, as_of: date,
         return result
 
     entries = raw.get("sections") if isinstance(raw, dict) else raw
+    if isinstance(raw, dict) and isinstance(raw.get("at_risk"), bool):
+        result.at_risk = raw["at_risk"]
     result.named = parse_references(raw)
     result.unparsed = (len(entries) if isinstance(entries, list) else 0) - len(result.named)
     allowed = set(acts_for_incident_date(incident_date)) if incident_date else CORPUS_ACTS

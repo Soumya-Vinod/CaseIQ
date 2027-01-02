@@ -140,7 +140,8 @@ _CYBER_FRAUD_PHRASES = (
 )
 
 
-def select_helplines(query: str, *, fallback_on_empty: str | None = None) -> list[dict]:
+def select_helplines(query: str, *, fallback_on_empty: str | None = None,
+                     support: bool = False) -> list[dict]:
     """Chosen by topic, capped at two -- never the wall of five. Checklist
     item 4: showing all five numbers on every abstention was noise, not
     help ("we show all five on every abstention. Select by topic... one or
@@ -176,7 +177,8 @@ def select_helplines(query: str, *, fallback_on_empty: str | None = None) -> lis
     q = query.lower()
     selected: list[dict] = []
 
-    if mentions_suicide(query):
+    # `support`: the person chose the legal answer on the crisis card.
+    if support or mentions_suicide(query):
         selected.append(_helpline("14416"))
     if any(p in q for p in _CYBER_FRAUD_PHRASES):
         selected.append(_helpline("1930"))

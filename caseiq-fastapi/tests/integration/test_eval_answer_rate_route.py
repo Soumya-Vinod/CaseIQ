@@ -33,7 +33,7 @@ def model(monkeypatch, db):
     async def search(_db, query, **_kwargs):
         return [_section("BNS", "303") if "theft" in query else _section("BNS", "1")]
 
-    async def identify(query):
+    async def identify(query, **_kwargs):
         if "lookup down" in query:
             raise LLMBusyError()
         return {"sections": []}

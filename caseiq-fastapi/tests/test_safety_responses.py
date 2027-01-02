@@ -64,6 +64,7 @@ async def test_self_harm_gets_crisis_support_only(must_not_reach):
     assert out.legal_sections == [] and out.structured_data == {}
     assert [h.number if hasattr(h, "number") else h["number"] for h in out.helplines] == ["14416", "112"]
     assert (out.helplines[1].name if hasattr(out.helplines[1], "name") else out.helplines[1]["name"]) == "Immediate danger"
+    assert out.conversational_summary == CRISIS_MESSAGE
     assert "309" not in out.conversational_summary and "punish" not in out.conversational_summary.lower()
 
 

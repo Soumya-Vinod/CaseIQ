@@ -66,7 +66,9 @@ def screen_query(query: str) -> tuple[bool, str | None]:
 # Two lists. A STRONG phrase is enough alone. A WEAK phrase is also ordinary
 # speech about a case or a debt ("no way out", "I can't take it"), so it takes
 # two different ones. Still a word list: it catches the wordings below and
-# misses others. scripts/eval_safety_dev_set.py measures it.
+# misses others. For questions the model is asked too (llm._AT_RISK_QUESTION); this
+# list decides alone for complaints, and when the model can't be reached.
+# scripts/eval_safety_dev_set.py measures both.
 CRISIS_MESSAGE = (
     "I'm really sorry you're going through this. You don't have to face it alone, and you "
     "deserve support right now. Please call Tele-MANAS on 14416 (or 1-800-891-4416). It is "

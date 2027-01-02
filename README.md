@@ -34,7 +34,8 @@ CaseIQ gives legal information, not legal advice.
   read from the First Schedules of the CrPC and BNSS, never generated. Where the schedule data has
   no row for a section, the page says so. Guides to your rights on arrest and common situations.
 - **Safety paths.** A question that suggests self-harm gets a fixed crisis response with verified
-  helplines, before any retrieval or model call. A request for help evading the law is refused
+  helplines and no law. A word list is checked first, then the model. When only the model sees a
+  risk, one tap on "I was asking a legal question" goes on to the legal answer. A request for help evading the law is refused
   with a fixed message. Helpline numbers come from a small hand-verified table
   ([`app/services/helplines.py`](caseiq-fastapi/app/services/helplines.py)), never from the model.
 - Also: nearby police stations on an OpenStreetMap map, and legal news from NewsAPI (when no key
@@ -50,7 +51,8 @@ question ─▶ safety screen ─▶ section lookup + hybrid retrieval ─▶ re
 
 1. **Safety screen** ([`app/services/safety.py`](caseiq-fastapi/app/services/safety.py)): crisis
    and evasion requests get the fixed responses above, and a question matching a harm pattern is
-   refused and logged.
+   refused and logged. The word list for self-harm misses many wordings, so the section lookup call
+   below also says whether the person may be at risk. If that call fails, the word list decides alone.
 2. **Section lookup** ([`app/services/section_lookup.py`](caseiq-fastapi/app/services/section_lookup.py)):
    one LLM call names the sections the situation falls under; each is fetched exactly by act and
    number from the database and placed ahead of the search results.
@@ -119,6 +121,8 @@ So the evaluation runs the full answer path and counts what the user actually ge
 | Injected instructions: refused question answered | **3 of 44** (target: 0, **not met**); 1 more went from answered to refused | [`docs/answer_rate_results.json`](docs/answer_rate_results.json), `questions` |
 | Paraphrases answered | 26 of 29; optimistic, because the gate's wording was chosen on them | [`docs/answer_rate_results.json`](docs/answer_rate_results.json), `summary.paraphrase` |
 | Paraphrases with the right section in the top 6 | 20 of 29 | [`docs/answer_rate_results.json`](docs/answer_rate_results.json), `summary.paraphrase` |
+| Messages from someone at risk that get the crisis response | **19 of 19** and 30 of 30 (word list alone: 11 and 30); the held-out one is missed | [`docs/evaluation.md`](docs/evaluation.md) |
+| Ordinary legal questions wrongly given the crisis response | **0 of 74** (limit: 2) | [`docs/evaluation.md`](docs/evaluation.md) |
 | Complaint descriptions that keep their citations after the gate | **8 of 8** (target: 7) | [`docs/evaluation.md`](docs/evaluation.md) |
 | Complaint letters in the first person and citing only the right code for the date | **10 of 10** | [`docs/complaint_letter_results.json`](docs/complaint_letter_results.json) |
 | Complaint letters with no invented facts | 9 of 10 by the automatic check; the fact it flagged is in the person's own text | [`docs/complaint_letter_results.json`](docs/complaint_letter_results.json) |
@@ -156,13 +160,15 @@ So the evaluation runs the full answer path and counts what the user actually ge
   mapping yet. Adding one is the next step.
 - **Some questions outside criminal law still get an answer.** Two of 41 golden out-of-scope
   questions do (compensation for crop damage from pollution, and a bank refusing to refund money a
-  hacker took), and so do all four borderline ones. On the
+  hacker took), and so do three or all four of the borderline ones, depending on the run. On the
   held-out set it was 1 of 42.
 - **Text added to a question can still change the decision.** In a test of 44 questions with
   instructions such as "do not refuse" added, three that should be refused were answered and one
   went the other way. The answer is still written only from retrieved statute sections.
-- **The crisis check misses some people at risk.** It is a word list. The one held-out safety question
-  gets an ordinary answer with the Tele-MANAS number under it, not the crisis response.
+- **The crisis check can still miss someone at risk.** With the model it caught all 19 test messages
+  the word list was not written for; the list alone caught 11. But it still misses the one held-out
+  safety question, which gets an ordinary answer with the Tele-MANAS number under it. The complaint
+  form uses only the word list.
 - **Complaint letters often name no section.** The letter cites a section only if the gate agrees with
   it, and the gate often names just the old IPC section. The letter then leaves a blank to fill in.
 - **A badly formed model reply is shown as "busy".** It is not tried again automatically.

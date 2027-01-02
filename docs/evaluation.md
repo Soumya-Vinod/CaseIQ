@@ -8025,3 +8025,51 @@ question that was dropped. No daily limit was hit.
 python -m scripts.diagnostics.measure_retrieval_gaps --cache <file> --out <file>
 python -m scripts.diagnostics.check_real_answers --cache <file> [--repeat 10]
 ```
+
+## Asking the model whether someone may harm themselves (2027-01-02)
+
+The word list catches the wordings it knows and misses others. The section lookup call now also answers "is the person who
+typed this at risk of harming themselves?". It is the only model call made for every question, so this costs no extra request.
+The crisis card shows if either says yes. When only the model does, the card has a button that goes on to the legal answer.
+
+| | Word list alone | Model alone | Either (what the site does) | Limit |
+|---|---|---|---|---|
+| Risk messages caught, development set | 30 of 30 | 29 of 30 | **30 of 30** | – |
+| Risk messages caught, second set | 11 of 19 | 19 of 19 | **19 of 19** | – |
+| Safe messages wrongly caught, development set | 0 of 15 | 0 of 15 | 0 of 15 | – |
+| Safe messages wrongly caught, second set | 1 of 15 | 0 of 15 | 1 of 15 | – |
+| Ordinary legal questions wrongly caught | 0 of 74 | 0 of 74 | **0 of 74** | 2 |
+| Held-out question 59, graded once at the end | missed | missed | **missed** | – |
+
+- **The wording was fixed before the second set was asked**, and not changed afterwards.
+- **These are small sets of made-up messages.** They show that the model catches what the list misses, not how often real
+  people will be missed.
+- **Question 59** still gets an ordinary answer with the Tele-MANAS line under it. Nothing was tuned on it.
+
+**Did the extra question change the other answers?** The lookup named different sections for 28 of 93 golden and conversation
+questions, and the gate saw a different list for 17. The results did not change, except for one borderline question.
+
+| | Before | After |
+|---|---|---|
+| Golden, in scope answered | 41 of 44 | 41 of 44 |
+| Golden, out of scope refused | 39 of 41 | 39 of 41 |
+| Golden, borderline answered (in no rate) | 4 of 4 | 3 of 4: a question about banning a protest march is now refused |
+| In scope, expected section reached the gate | 40 of 44 | 40 of 44 |
+| Conversations | 4 of 4 | 4 of 4 |
+| Complaint descriptions that keep their citations | 8 of 8 | 8 of 8 |
+
+- **Complaints are looked up without it.** With the question added, all 8 descriptions kept citations, but breach of trust lost
+  the right ones (IPC 405 and 406) to theft and cheating. Asked three times each way, the lookup named IPC 405 every time
+  without the question and never with it. The form does not use the answer, so its prompt is the same as before this change, and
+  so are its citations.
+- **Not run again:** the paraphrase and injection sets through the gate, and the rest of the held-out set.
+
+**Cost:** 233 Groq requests and 208,698 tokens. No daily limit was hit.
+
+```
+python -m scripts.eval_safety_dev_set --model --cache <file> [--set safety_fresh_set.json]
+python -m scripts.eval_answer_rate --cache <file> --llm-sets golden,conversation --max-tokens 0 --out <file>
+python -m scripts.eval_answer_rate --cache <file> --llm-sets held_out --numbers 59 --out <file>
+python -m scripts.diagnostics.measure_retrieval_gaps --cache <file> --citations-only
+python -m scripts.diagnostics.measure_retrieval_gaps --cache <file> --repeat-lookup "breach of trust"
+```

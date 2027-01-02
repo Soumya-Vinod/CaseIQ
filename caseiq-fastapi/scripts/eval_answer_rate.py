@@ -48,6 +48,8 @@ Usage (from caseiq-fastapi/):
   python -m scripts.eval_answer_rate --cache <file> --llm-sets held_out  # grading only
   python -m scripts.eval_answer_rate --cache <file> --llm-sets held_out --count-requests
                                                   # how many requests that run would send; sends none
+  python -m scripts.eval_answer_rate --cache <file> --llm-sets held_out --numbers 59 --out <file>
+                                                  # one question, kept out of the saved results
   python -m scripts.eval_answer_rate --relabel    # after a label change: recounts the saved
                                                   # outcomes, without a database or model
 """
@@ -465,7 +467,10 @@ async def main() -> None:
     ap.add_argument("--tpm", type=int, default=7500, help="most tokens to use per minute")
     ap.add_argument("--max-tokens", type=int, default=60_000,
                     help="most tokens to use in this run; 0 for no limit")
+    ap.add_argument("--numbers", help="held-out questions to ask, such as 59 or 3,59; needs --llm-sets held_out")
     args = ap.parse_args()
+    if args.numbers and args.llm_sets != "held_out":
+        ap.error("--numbers needs --llm-sets held_out")
     if args.relabel:
         saved = json.loads(args.out.read_text(encoding="utf-8"))
         named = {name: any(r["set"] == name for r in saved["questions"]) for name in ONLY_WHEN_NAMED}
@@ -487,6 +492,8 @@ async def main() -> None:
         print(HELD_OUT_WARNING, flush=True)
         silence_logs()
     cases = load_cases(**{name: name in llm_sets for name in ONLY_WHEN_NAMED})
+    if args.numbers:
+        cases = {"held_out": [c for c in cases["held_out"] if str(c.number) in args.numbers.split(",")]}
     if args.count_requests:
         silence_logs()
         await count_requests(cases, args.cache, llm_sets)
