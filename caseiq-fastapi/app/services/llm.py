@@ -582,12 +582,18 @@ class LLMService:
                 # connection, 5xx are per-request/per-service failures, not
                 # per-key), so this goes straight to the 503, same as before
                 # rotation existed, no rotation attempted.
-                logger.warning("groq_call_failed", error_type=type(exc).__name__, error=str(exc), key=key.label)
+                # Groq's message is not logged: for a reply that is not valid JSON it
+                # quotes the whole reply, which can repeat the question. `from None`
+                # below keeps it out of tracebacks too.
+                body = exc.body if isinstance(exc.body, dict) else {}
+                detail = body.get("error") if isinstance(body.get("error"), dict) else {}
+                logger.warning("groq_call_failed", error_type=type(exc).__name__, key=key.label,
+                               status=getattr(exc, "status_code", None), code=detail.get("code"))
                 # A real exception with a real stack trace -- capture the
                 # actual `exc`, not a message, so Sentry groups by the
                 # underlying Groq error type instead of one flat bucket.
                 sentry_sdk.capture_exception(exc)
-                raise LLMBusyError() from exc
+                raise LLMBusyError() from None
 
         # Every warm key hit a rate limit during this call (both cold now).
         logger.warning("groq_all_keys_rate_limited", keys=[k.label for k in warm])
