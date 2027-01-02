@@ -490,6 +490,9 @@ The plan below is kept as it was written. Full figures are in `docs/evaluation.m
 - **Safety question 59 still gets no crisis response**, also with the wider crisis check merged on 2026-12-31. It gets an
   ordinary answer with the Tele-MANAS line. This PR did not change that check. It needs its own fix, without reading the
   question for ideas.
+  **Update, 2027-01-02** (`fix/crisis-model-check`): the model is now asked too, in the section lookup call. Risk messages
+  caught in the second test set rose from 11 to 19 of 19, with 0 of 74 legal questions wrongly caught. Question 59 is still
+  missed. PR 9b changes the lookup call and must keep this question in it, and measure again.
 - **A side effect in complaint letters:** 3 of 10 test letters name a section; it was 4. The assault and break-in letters
   lost a correct one (BNS 118 and 330), because the judge now names only the IPC section and the letter cites only what the
   judge agrees with. They print "BNS section, to be confirmed". PR 7's mapping (RET-02) should fix this.
