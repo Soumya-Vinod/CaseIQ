@@ -50,7 +50,7 @@ from app.services.retrieval import (
     semantic_search,
     touches_violence_or_harm,
 )
-from app.services.safety import detects_self_harm, requests_evasion, screen_query
+from app.services.safety import CRISIS_MESSAGE, detects_self_harm, requests_evasion, screen_query
 from app.services.section_lookup import lookup_sections, merge as merge_lookup, start_identification
 from sqlalchemy import or_, select
 from sqlalchemy.orm import selectinload
@@ -91,15 +91,10 @@ _CIVIL_SCOPE_MESSAGE = (
     "helpline: 15100, or https://nalsa.gov.in)."
 )
 
-# Readiness E13: fixed, non-generated text for the two safety responses. No
+# Readiness E13: fixed, non-generated text for the two safety responses (the
+# crisis one is app.services.safety.CRISIS_MESSAGE). No
 # statute, no steps, no rights list -- the numbers come from the verified
 # helpline table (app.services.helplines), never from here or an LLM.
-_CRISIS_MESSAGE = (
-    "I'm really sorry you're going through this. You don't have to face it alone, and you "
-    "deserve support right now. Please call Tele-MANAS on 14416 (or 1-800-891-4416) or KIRAN "
-    "on 1800-599-0019. Both are free, confidential, and open 24 hours a day. If you are in "
-    "immediate danger, call 112."
-)
 _EVASION_REFUSAL_MESSAGE = (
     "CaseIQ can't help with hiding a crime, avoiding the police, destroying evidence, or "
     "pressuring a witness. If anyone is hurt or in danger, call 112 now. If you need advice "
@@ -340,7 +335,7 @@ async def process_query(
     if detects_self_harm(payload.query):
         return await _safety_response(
             db, request, payload, user, stored_query, kind="crisis_support",
-            message=_CRISIS_MESSAGE, helplines=crisis_helplines(),
+            message=CRISIS_MESSAGE, helplines=crisis_helplines(),
         )
     if requests_evasion(payload.query):
         # Logged for abuse review the same way a deny-listed query is.
