@@ -72,7 +72,7 @@ async def find_citations(db: DB, narrative: str) -> tuple[list[dict], GateDecisi
     """The sections a draft may cite, found and judged as /legal/query does it
     (COMP-01). A refusal drops the citations, not the draft. An unreachable
     model is an error, never an uncited draft."""
-    identification = start_identification(narrative)
+    identification = start_identification(narrative, ask_risk=False)
     sections = await semantic_search(db, narrative)
     lookup = await lookup_sections(db, narrative, date.today(), identification=identification)
     sections = merge_lookup(lookup.sections, sections)

@@ -55,7 +55,7 @@ async def test_sections_named_for_the_narrative_reach_the_gate(client, judge, mo
 
 
 async def test_no_uncited_draft_when_the_lookup_failed(client, judge, monkeypatch, db):  # noqa: F811
-    async def down(_narrative):
+    async def down(_narrative, **_kwargs):
         raise LLMBusyError()
 
     monkeypatch.setattr(complaints.llm_service, "identify_sections", down)
@@ -129,3 +129,17 @@ async def test_the_letter_is_written_when_the_drafting_model_is_busy(client, jud
     assert r.status_code == 201, r.text
     assert "Test description." in r.json()["generated_draft"]
     assert "[fill in: BNS section" in r.json()["generated_draft"]
+
+
+async def test_a_complaint_is_looked_up_without_the_at_risk_question(client, judge, monkeypatch):  # noqa: F811
+    """The form does not use the answer, and asking changes which sections are named."""
+    asked = []
+
+    async def identify(_narrative, *, ask_risk=True):
+        asked.append(ask_risk)
+        return {"sections": []}
+
+    monkeypatch.setattr(complaints.llm_service, "identify_sections", identify)
+    judge({"answerable": True, "sections": ["BNS 303"], "missing": ""})
+    await client.post("/api/v1/complaints", json=PAYLOAD)
+    assert asked == [False]

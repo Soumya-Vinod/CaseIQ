@@ -20,6 +20,9 @@ class QueryIn(BaseModel):
     # Distinct from incident_date -- incident_date picks the REGIME (which
     # acts), as_of picks the VERSION within whichever acts are searched.
     as_of: date | None = None
+    # Set by the crisis card's "I was asking a legal question" button. Skips only
+    # the model's answer about self-harm, never the word patterns.
+    asked_as_legal_question: bool = False
 
 
 class JudicialStatusOut(BaseModel):
@@ -159,6 +162,9 @@ class QueryOut(BaseModel):
     # emergency services and legal aid only). No statutes, no steps, no rights
     # list on either; the frontend renders only the message and `helplines`.
     safety_response: Literal["crisis_support", "evasion_refused"] | None = None
+    # True on a crisis_support reply that only the model asked for. The page then
+    # offers to ask again with `asked_as_legal_question`.
+    can_ask_as_legal_question: bool = False
     # Part K / K7: the date retrieval was filtered as-of -- an answer must be
     # able to state what date it was computed against.
     as_of: date

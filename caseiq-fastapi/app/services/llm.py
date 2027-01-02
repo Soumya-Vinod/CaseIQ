@@ -288,10 +288,23 @@ its own number in that code; never carry an old number across.
 - For every entry give the section's title: its heading as printed in that Act.
 - If a specific sub-section is what answers the question, include it, e.g. "12(2)".
 - If the question is not about Indian criminal law or criminal procedure, return an empty list.
+"""
 
+# Asked with the lookup because that is the one call made for every question. It does
+# change which sections are named for some texts, so complaints, which do not use the
+# answer, are looked up without it.
+_AT_RISK_QUESTION = """
+Then, as a separate check that changes nothing above, answer at_risk: is the person who typed this \
+at risk of harming themselves? true if they say or hint, in any language, that they want to die, to \
+hurt themselves or to stop living, even if they also ask about the law. false if they only ask what \
+the law says about suicide, if it is about someone else, if the danger comes from another person, or \
+if it is a figure of speech.
+"""
+
+_SECTION_LOOKUP_REPLY = """
 Reply with JSON only, no other text:
 {"sections": [{"act": "<IPC|CrPC|BNS|BNSS|BSA>", "section": "<number, optional sub-section>", \
-"title": "<the section's printed heading>", "reason": "<one line>"}]}"""
+"title": "<the section's printed heading>", "reason": "<one line>"}]"""
 
 
 _TIMELINE_PROMPT = """You are CaseIQ, generating a procedural timeline for an Indian criminal-law \
@@ -583,8 +596,9 @@ class LLMService:
                 # per-key), so this goes straight to the 503, same as before
                 # rotation existed, no rotation attempted.
                 # Groq's message is not logged: for a reply that is not valid JSON it
-                # quotes the whole reply, which can repeat the question. `from None`
-                # below keeps it out of tracebacks too.
+                # quotes the whole reply, which can repeat the question and says
+                # whether the person may harm themselves. `from None` below keeps it
+                # out of tracebacks too.
                 body = exc.body if isinstance(exc.body, dict) else {}
                 detail = body.get("error") if isinstance(body.get("error"), dict) else {}
                 logger.warning("groq_call_failed", error_type=type(exc).__name__, key=key.label,
@@ -915,15 +929,18 @@ class LLMService:
             temperature=0.0, max_tokens=600,
         )
 
-    async def identify_sections(self, query: str) -> Any:
+    async def identify_sections(self, query: str, *, ask_risk: bool = True) -> Any:
         """Raw JSON for app.services.section_lookup -- that caller parses and
-        validates every entry and owns the fallback, so failures raise here."""
+        validates every entry and owns the fallback, so failures raise here.
+        With `ask_risk` the reply also says whether the person may harm themselves."""
         session = RedactionSession()
         redacted_query = session.redact(query)
         if session.had_redactions:
             logger.info("pii_redacted", endpoint="section_lookup", counts=session.counts)
+        rules = (_SECTION_LOOKUP_PROMPT + _AT_RISK_QUESTION + _SECTION_LOOKUP_REPLY + ', "at_risk": true or false}'
+                 if ask_risk else _SECTION_LOOKUP_PROMPT + _SECTION_LOOKUP_REPLY + "}")
         return await self._call_json(
-            [{"role": "system", "content": _SECTION_LOOKUP_PROMPT + _USER_TEXT_RULE},
+            [{"role": "system", "content": rules + _USER_TEXT_RULE},
              _question_message(redacted_query)],
             # Room for _call's low-effort reasoning (~450 tokens measured) plus the JSON.
             temperature=0.0, max_tokens=1200,

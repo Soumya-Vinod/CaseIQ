@@ -243,9 +243,11 @@ async def _last_retrieved_sections(
 
 
 async def _safety_response(db: DB, request: Request, payload: QueryIn, user, stored_query: str, *,
-                           kind: str, message: str, helplines: list[dict]) -> QueryOut:
+                           kind: str, message: str, helplines: list[dict],
+                           only_the_model: bool = False) -> QueryOut:
     """Readiness E13: a fixed safety response, persisted like any other turn
-    and returned without retrieval, generation, or language detection."""
+    and returned with no law in it. `only_the_model`: the patterns did not
+    trigger it, so the person may ask for the legal answer instead."""
     as_of = payload.as_of or date.today()
     flagged = kind == "evasion_refused"
     q = LegalQuery(user_id=user.id if user else None, original_query=stored_query,
@@ -259,13 +261,14 @@ async def _safety_response(db: DB, request: Request, payload: QueryIn, user, sto
         confidence_score=0.0, response_language=payload.language, processing_time_ms=0,
         is_followup=False, as_of=as_of, corpus_version_id=None,
     ))
+    # Not whether the model asked for it: its answer about someone is never logged.
     logger.info("safety_response", kind=kind, query_id=str(q.id))
     return QueryOut(
         query_id=q.id, original_query=payload.query, conversational_summary=message,
         structured_data={}, confidence_score=0.0, legal_sections=[], language=payload.language,
         related_questions=[], is_followup=False, processing_time_ms=0, abstained=False,
         as_of=as_of, corpus_version_id=None, helplines=helplines,
-        safety_response=kind,
+        safety_response=kind, can_ask_as_legal_question=only_the_model,
     )
 
 
@@ -387,10 +390,12 @@ async def process_query(
         language = await llm_service.detect_language(payload.query)
 
     history = await _history(db, payload.session_id, user.id if user else None)
-    # Adding the incident date re-asks the question just answered. Without this it
-    # would count as a follow-up to itself and get the shorter follow-up answer.
-    if payload.incident_date and history[-2:-1] == [{"role": "user", "content": stored_query}]:
-        history = history[:-2]
+    # Adding the incident date, or choosing the legal answer on the crisis card,
+    # re-asks the question just answered. Without this it would count as a follow-up
+    # to itself and get the shorter follow-up answer. Both can happen in turn.
+    if payload.incident_date or payload.asked_as_legal_question:
+        while history[-2:-1] == [{"role": "user", "content": stored_query}]:
+            history = history[:-2]
     as_of = payload.as_of or date.today()
     # Hoisted from inside llm_service.process_query() (docs/evaluation.md, follow-up-
     # continuity entry) -- that call only happens AFTER retrieval and the abstention gate
@@ -410,6 +415,15 @@ async def process_query(
         db, payload.query, as_of=as_of, incident_date=payload.incident_date
     )
     lookup = await lookup_sections(db, payload.query, as_of, payload.incident_date, identification)
+    # The patterns above miss many wordings, so the same call also says whether the
+    # person may harm themselves. If it failed, only the patterns have decided.
+    if lookup.at_risk is None and not lookup.error:
+        logger.warning("risk_check_unanswered")
+    if lookup.at_risk and not payload.asked_as_legal_question:
+        return await _safety_response(
+            db, request, payload, user, stored_query, kind="crisis_support",
+            message=CRISIS_MESSAGE, helplines=crisis_helplines(), only_the_model=True,
+        )
     sections = merge_lookup(lookup.sections, sections)
 
     # A follow-up that names no subject of its own ("what happens if I am the one
@@ -636,6 +650,7 @@ async def process_query(
         # that's still the one path where the user got no answer at all.
         helplines=select_helplines(
             payload.query, fallback_on_empty="15100" if abstained else None,
+            support=bool(lookup.at_risk),
         ),
     )
 

@@ -46,7 +46,7 @@ async def client(db, monkeypatch, tmp_path):
     async def no_sections(*_args, **_kwargs):
         return []
 
-    async def names_nothing(_narrative):
+    async def names_nothing(_narrative, **_kwargs):
         return {"sections": []}
 
     async def no_parts(*_args, **_kwargs):

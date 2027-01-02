@@ -29,6 +29,7 @@ def sent(monkeypatch):
 @pytest.mark.parametrize("ask", [
     lambda s, q: s.judge_answerability(q, [SECTION]),
     lambda s, q: s.identify_sections(q),
+    lambda s, q: s.identify_sections(q, ask_risk=False),
 ])
 async def test_a_question_is_alone_in_its_own_message(sent, ask):
     service, messages = sent
