@@ -993,6 +993,11 @@ export interface components {
             incident_date?: string | null;
             /** As Of */
             as_of?: string | null;
+            /**
+             * Asked As Legal Question
+             * @default false
+             */
+            asked_as_legal_question: boolean;
         };
         /** QueryOut */
         QueryOut: {
@@ -1036,6 +1041,11 @@ export interface components {
             offer_incident_date: boolean;
             /** Safety Response */
             safety_response?: ("crisis_support" | "evasion_refused") | null;
+            /**
+             * Can Ask As Legal Question
+             * @default false
+             */
+            can_ask_as_legal_question: boolean;
             /**
              * As Of
              * Format: date

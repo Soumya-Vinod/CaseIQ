@@ -12,15 +12,21 @@ const CRISIS_TEXT =
  * Readiness E13: the two fixed safety responses (backend short-circuits
  * before retrieval). Renders ONLY the message and the verified numbers --
  * no statutes, no What-to-do panel, no rights list, no sources.
+ * `onLegalQuestion` is passed when only the model saw a risk, which it can get
+ * wrong: one tap goes on to the legal answer.
  */
 export function SafetyCard({
   kind,
   message,
   helplines,
+  onLegalQuestion,
+  disabled,
 }: {
   kind: "crisis_support" | "evasion_refused";
   message?: string;
   helplines: HelplineOut[];
+  onLegalQuestion?: () => void;
+  disabled?: boolean;
 }) {
   const crisis = kind === "crisis_support";
   return (
@@ -36,6 +42,11 @@ export function SafetyCard({
             </a>
           ))}
         </div>
+      )}
+      {onLegalQuestion && (
+        <button type="button" className={styles.legalQuestion} onClick={onLegalQuestion} disabled={disabled}>
+          I was asking a legal question
+        </button>
       )}
     </div>
   );

@@ -56,6 +56,7 @@ async function askPage(replies) {
 
 const line = (name, number) => ({ name, number, when_to_use: "", source_url: "", verified_on: "2026-10-13" });
 const TELE_MANAS = line("Tele-MANAS (mental health, 24x7)", "14416");
+const LEGAL_QUESTION = "I was asking a legal question";
 // The crisis card: the page's own text, whatever the API sends.
 {
   const { page } = await askPage([[200, {
@@ -68,6 +69,39 @@ const TELE_MANAS = line("Tele-MANAS (mental health, 24x7)", "14416");
   const text = await card.innerText();
   assert.ok(text.includes("It is free and open 24 hours a day") && !/confidential|another helpline/.test(text), text);
   assert.equal(await page.getByText("If this is affecting you").count(), 0, "support line on the crisis card");
+  // The patterns saw the risk, or an older API sent this: no way past the card.
+  assert.equal(await page.getByRole("button", { name: LEGAL_QUESTION }).count(), 0, "button on a pattern match");
+  await page.close();
+}
+// Only the model saw a risk: one tap goes on to the legal answer. A failed try keeps
+// the card and can be retried, and adding a date does not bring the card back.
+{
+  const crisis = {
+    ...ANSWER, safety_response: "crisis_support", can_ask_as_legal_question: true, structured_data: {},
+    legal_sections: [], helplines: [TELE_MANAS, line("Immediate danger", "112")],
+  };
+  const dated = { ...ANSWER, conversational_summary: "Dated answer.", offer_incident_date: false };
+  const { page, requests } = await askPage([
+    [200, crisis], [503, error("x", "Busy.")], [200, { ...ANSWER, helplines: [TELE_MANAS] }], [200, dated]]);
+  const card = page.getByRole("alert").filter({ hasText: "Please talk to someone now" });
+  const button = card.getByRole("button", { name: LEGAL_QUESTION });
+  await button.waitFor();
+  const [b, call] = [await button.boundingBox(), await card.getByRole("link").first().boundingBox()];
+  assert.ok(b.height >= 44 && b.y > call.y, "the button is easy to tap and below the helplines");
+  await noSidewaysScroll(page, "crisis card with the button");
+  if (shots) await page.screenshot({ path: `${shots}/crisis-button.png` });
+  await button.click();
+  await page.getByRole("button", { name: "Retry" }).waitFor();
+  assert.ok(await card.isVisible(), "the card stays when the answer fails");
+  await page.getByRole("button", { name: "Retry" }).click();
+  await page.getByText("This is the answer.").waitFor();
+  assert.equal(await card.count(), 0, "the answer replaces the card");
+  assert.equal(await page.getByText("If this is affecting you").count(), 1, "support line with the answer");
+  await page.locator("input[type=date]").fill("2024-01-01");
+  await page.getByRole("button", { name: "Check with this date" }).click();
+  await page.getByText("Dated answer.").waitFor();
+  assert.deepEqual(requests.map((r) => r.asked_as_legal_question), [false, true, true, true]);
+  assert.deepEqual(new Set(requests.map((r) => r.query)).size, 1);
   await page.close();
 }
 // A legal question about suicide: the answer, then one quiet line.

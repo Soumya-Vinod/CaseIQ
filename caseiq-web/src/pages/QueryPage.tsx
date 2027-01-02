@@ -39,11 +39,15 @@ interface Turn {
   id: string;
   query: string;
   result: QueryOut;
+  asLegalQuestion?: boolean;
 }
 
 interface QueryOptions {
   incidentDate?: string;
   replaceLastTurn?: boolean;
+  // Chosen on the crisis card. Kept with the turn, so that adding a date to the
+  // answer does not bring the card back.
+  asLegalQuestion?: boolean;
 }
 
 const WAIT_MESSAGES = [
@@ -153,6 +157,7 @@ export function QueryPage() {
             // stable id per tab, independent of login. See utils/session.ts.
             session_id: getSessionId(),
             incident_date: opts?.incidentDate ?? null,
+            asked_as_legal_question: opts?.asLegalQuestion ?? false,
           },
         },
       );
@@ -164,7 +169,9 @@ export function QueryPage() {
 
       // Adding the incident date refines the same question, so its answer
       // replaces the earlier one instead of appearing as a second question.
-      const turn: Turn = { id: crypto.randomUUID(), query: text.trim(), result: data };
+      const turn: Turn = {
+        id: crypto.randomUUID(), query: text.trim(), result: data, asLegalQuestion: opts?.asLegalQuestion,
+      };
       setTurns((prev) =>
         opts?.replaceLastTurn ? [...prev.slice(0, -1), turn] : [...prev, turn],
       );
@@ -260,7 +267,12 @@ export function QueryPage() {
               articleRef={i === turns.length - 1 ? newestTurnRef : undefined}
               loading={loading}
               onSubmitIncidentDate={(d) =>
-                void runQuery(turn.query, { incidentDate: d, replaceLastTurn: true })
+                void runQuery(turn.query, {
+                  incidentDate: d, replaceLastTurn: true, asLegalQuestion: turn.asLegalQuestion,
+                })
+              }
+              onLegalQuestion={() =>
+                void runQuery(turn.query, { replaceLastTurn: true, asLegalQuestion: true })
               }
               onFollowUp={handleFollowUp}
             />
@@ -344,6 +356,7 @@ function TurnBlock({
   articleRef,
   loading,
   onSubmitIncidentDate,
+  onLegalQuestion,
   onFollowUp,
 }: {
   turn: Turn;
@@ -351,6 +364,7 @@ function TurnBlock({
   articleRef?: Ref<HTMLElement>;
   loading: boolean;
   onSubmitIncidentDate: (date: string) => void;
+  onLegalQuestion: () => void;
   onFollowUp: (q: string) => void;
 }) {
   const { result } = turn;
@@ -391,6 +405,8 @@ function TurnBlock({
                 kind={result.safety_response}
                 message={result.conversational_summary}
                 helplines={result.helplines}
+                onLegalQuestion={isNewest && result.can_ask_as_legal_question ? onLegalQuestion : undefined}
+                disabled={loading}
               />
             </section>
           )}
